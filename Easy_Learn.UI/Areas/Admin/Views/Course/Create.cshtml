@@ -8,7 +8,7 @@
         <span class="page-card-title"><i class="fas fa-plus-circle" style="color:var(--primary);margin-left:8px;"></i> ایجاد دوره جدید</span>
     </div>
     <div class="page-card-body">
-        <form asp-action="Create" class="form-modern" style="max-width:720px;">
+        <form asp-action="Create" method="post" enctype="multipart/form-data" class="form-modern" style="max-width:720px;">
             <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
             <div class="form-group">
@@ -27,6 +27,19 @@
                 <label asp-for="Description"></label>
                 <textarea asp-for="Description" class="form-control" rows="5" placeholder="توضیحات کامل دوره"></textarea>
                 <span asp-validation-for="Description" class="text-danger"></span>
+
+                <div class="ck-preview-panel" id="course-description-preview">
+                    <div class="ck-preview-header">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                            <path d="M10.5 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z"/>
+                            <path d="M0 8s3-5.5 8-5.5S16 8 16 8s-3 5.5-8 5.5S0 8 0 8zm8 3.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/>
+                        </svg>
+                        پیش‌نمایش توضیحات
+                    </div>
+                    <div class="ck-preview-body" id="course-description-preview-content">
+                        <p class="ck-preview-placeholder">توضیحات شما اینجا نمایش داده می‌شود...</p>
+                    </div>
+                </div>
             </div>
 
             <div class="d-flex gap-3 flex-wrap">
@@ -81,7 +94,54 @@
 
 @section Scripts {
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script src="https://cdn.ckeditor.com/ckeditor5/41.0.0/classic/ckeditor.js"></script>
+    <script src="https://cdn.ckeditor.com/ckeditor5/41.0.0/classic/translations/fa.js"></script>
+    <script src="~/js/ckeditor-base64-adapter.js"></script>
+    <script src="~/js/ckeditor-preview.js"></script>
     <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            ClassicEditor
+                .create(document.querySelector('#Description'), {
+                    language: 'fa',
+                    toolbar: [
+                        'heading', '|',
+                        'bold', 'italic', 'underline', 'strikethrough', '|',
+                        'link', 'imageUpload', 'mediaEmbed', 'insertTable', 'blockQuote', '|',
+                        'bulletedList', 'numberedList', 'todoList', 'outdent', 'indent', '|',
+                        'undo', 'redo'
+                    ],
+                    extraPlugins: [Base64UploadAdapterPlugin],
+                    image: {
+                        toolbar: ['toggleImageCaption', 'imageTextAlternative']
+                    },
+                    table: {
+                        contentToolbar: ['tableColumn', 'tableRow', 'mergeTableCells']
+                    },
+                    heading: {
+                        options: [
+                            { model: 'paragraph', title: 'Paragraph', class: 'ck-heading_paragraph' },
+                            { model: 'heading1', view: 'h1', title: 'Heading 1', class: 'ck-heading_heading1' },
+                            { model: 'heading2', view: 'h2', title: 'Heading 2', class: 'ck-heading_heading2' },
+                            { model: 'heading3', view: 'h3', title: 'Heading 3', class: 'ck-heading_heading3' }
+                        ]
+                    },
+                    link: {
+                        addTargetToExternalLinks: true,
+                        defaultProtocol: 'https://'
+                    },
+                    placeholder: 'توضیحات کامل دوره را اینجا وارد کنید...'
+                })
+                .then(editor => {
+                    initCkePreview(editor, 'course-description-preview-content', 'توضیحات شما اینجا نمایش داده می‌شود...');
+                    var preview = document.getElementById('course-description-preview-content');
+                    if (preview) {
+                        var data = editor.getData();
+                        preview.innerHTML = data.trim() === '' ? '<p class="ck-preview-placeholder">توضیحات شما اینجا نمایش داده می‌شود...</p>' : data;
+                    }
+                })
+                .catch(error => { console.error(error); });
+        });
+
         document.getElementById('free').addEventListener('change', function () {
             var priceGroup = document.getElementById('priceInput');
             if (this.checked) {

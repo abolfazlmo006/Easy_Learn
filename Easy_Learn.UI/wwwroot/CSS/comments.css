@@ -403,69 +403,6 @@
     background: #e5e7eb;
 }
 
-/* CKEditor Live Preview Panel */
-.ck-preview-panel {
-    margin-top: 1rem;
-    border: 1px dashed var(--comment-border);
-    border-radius: 12px;
-    overflow: hidden;
-    background: #fafafa;
-    transition: border-color 0.2s ease;
-}
-
-.ck-preview-panel:hover {
-    border-color: #d1d5db;
-}
-
-.ck-preview-header {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.6rem 1rem;
-    background: #f3f4f6;
-    border-bottom: 1px dashed var(--comment-border);
-    font-family: 'Yekan Bakh FaNum', sans-serif;
-    font-size: 0.85rem;
-    font-weight: 600;
-    color: var(--comment-muted);
-}
-
-.ck-preview-header svg {
-    flex-shrink: 0;
-}
-
-.ck-preview-body {
-    padding: 1rem 1.25rem;
-    min-height: 80px;
-    font-family: 'Yekan Bakh FaNum', sans-serif;
-    font-size: 0.95rem;
-    line-height: 1.7;
-    color: var(--comment-text);
-    direction: rtl;
-    text-align: right;
-}
-
-.ck-preview-body :is(p, ul, ol, blockquote) {
-    margin-bottom: 0.6rem;
-}
-
-.ck-preview-body blockquote {
-    border-right: 4px solid var(--comment-primary);
-    padding-right: 1rem;
-    margin-right: 0;
-    color: var(--comment-text);
-    background: #eff6ff;
-    padding: 0.5rem 1rem;
-    border-radius: 0 8px 8px 0;
-}
-
-.ck-preview-placeholder {
-    color: var(--comment-muted);
-    font-style: italic;
-    margin: 0;
-    text-align: center;
-}
-
 /* Empty State */
 .comments-empty {
     text-align: center;
