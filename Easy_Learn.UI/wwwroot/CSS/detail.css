@@ -1,129 +1,617 @@
-.title-box {
-    padding: 24px 0px;
-    width: 100%;
-    margin-top: 20px;
+:root {
+    --detail-primary: #3b82f6;
+    --detail-primary-light: #eff6ff;
+    --detail-success: #22c55e;
+    --detail-success-light: #f0fdf4;
+    --detail-danger: #ef4444;
+    --detail-text: #1f2937;
+    --detail-text-secondary: #6b7280;
+    --detail-text-muted: #9ca3af;
+    --detail-border: #e5e7eb;
+    --detail-bg-card: #ffffff;
+    --detail-bg-body: #f3f4f6;
+    --detail-shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --detail-shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+    --detail-shadow-lg: 0 10px 25px rgba(0,0,0,0.08);
+    --detail-radius: 12px;
+    --detail-radius-sm: 8px;
+    --detail-transition: all 0.25s ease;
 }
 
-.img-course {
-    width: 100%;
-    height: 235px;
-    border-radius: 8px;
+/* === Header / Hero Section === */
+.detail-hero {
+    background: linear-gradient(135deg, #1e3a5f 0%, #2d5a87 50%, #3b82f6 100%);
+    border-radius: var(--detail-radius);
+    padding: 2rem 2.5rem;
+    margin-top: 1.5rem;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--detail-shadow-lg);
 }
 
-.title-text-course {
-    font-family: "Yekan Bakh FaNum";
+.detail-hero::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -20%;
+    width: 400px;
+    height: 400px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.detail-hero::after {
+    content: '';
+    position: absolute;
+    bottom: -30%;
+    left: -10%;
+    width: 300px;
+    height: 300px;
+    background: rgba(255,255,255,0.03);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.hero-content {
+    display: flex;
+    gap: 2rem;
+    align-items: center;
+    position: relative;
+    z-index: 1;
+}
+
+.hero-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.hero-title {
+    font-family: "Yekan Bakh FaNum Heavy", "Yekan Bakh FaNum", sans-serif;
     font-weight: 700;
-    font-size: 2.2rem;
-    margin-right: 8%;
-    display: block;
+    font-size: 2.4rem;
+    line-height: 1.3;
+    color: #ffffff;
+    margin: 0 0 0.75rem;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.15);
 }
 
-.txt-title-description-course {
-    margin-right: 14%;
-    font-family: "Yekan Bakh FaNum";
-    font-size: 1.25rem;
-    color: rgb(134, 141, 153);
-    font-weight: 400;
+.hero-description {
+    font-family: "Yekan Bakh FaNum", sans-serif;
+    font-size: 1.1rem;
+    line-height: 1.7;
+    color: rgba(255,255,255,0.85);
+    margin: 0 0 1.5rem;
+    max-width: 600px;
 }
 
-.icon {
-    width: 24px;
-    height: 24px;
+.hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: center;
+}
+
+.hero-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.7rem 1.5rem;
+    border-radius: var(--detail-radius-sm);
+    border: none;
+    font-family: "Yekan Bakh FaNum", sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: var(--detail-transition);
+    text-decoration: none;
+    line-height: 1.4;
+}
+
+.hero-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+
+.hero-btn:active {
+    transform: translateY(0);
+}
+
+.hero-btn-primary {
+    background: var(--detail-success);
+    color: #fff;
+}
+
+.hero-btn-primary:hover {
+    background: #16a34a;
+    color: #fff;
+}
+
+.hero-btn-outline {
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    border: 1.5px solid rgba(255,255,255,0.25);
+    backdrop-filter: blur(4px);
+}
+
+.hero-btn-outline:hover {
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+    border-color: rgba(255,255,255,0.4);
+}
+
+.hero-price {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: #fff;
+    font-family: "Yekan Bakh FaNum", sans-serif;
+}
+
+.hero-price-amount {
+    font-size: 1.8rem;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.hero-price-currency {
+    width: 16px;
+    height: 18px;
+    opacity: 0.8;
+}
+
+.hero-image-wrapper {
     flex-shrink: 0;
-    margin: auto;
+    width: 280px;
 }
 
-.videos-course {
-    margin: 20px 50px;
+.hero-image {
+    width: 100%;
+    height: 220px;
+    border-radius: var(--detail-radius-sm);
+    object-fit: cover;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    transition: var(--detail-transition);
 }
 
-.comments-course {
-    gap: 30px;
-    margin: 30px;
+.hero-image:hover {
+    transform: scale(1.02);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.25);
 }
 
-.comment-course {
-    padding: 15px 10px;
-    background-color: #ffffff;
-    border-radius: 8px;
-    border: 1px solid;
-    border-color: #eceeef;
+/* === Stats Bar === */
+.detail-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(255,255,255,0.15);
 }
 
-.price {
-    font-family: "Yekan Bakh FaNum";
+.detail-stat-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: rgba(255,255,255,0.8);
+    font-family: "Yekan Bakh FaNum", sans-serif;
+    font-size: 0.9rem;
+    transition: var(--detail-transition);
+    text-decoration: none;
+}
+
+.detail-stat-item:hover {
+    color: #fff;
+}
+
+.detail-stat-item svg {
+    flex-shrink: 0;
+}
+
+/* === Regular Cards === */
+.detail-card {
+    background: var(--detail-bg-card);
+    border-radius: var(--detail-radius);
+    padding: 1.75rem;
+    box-shadow: var(--detail-shadow-sm);
+    transition: var(--detail-transition);
+    border: 1px solid var(--detail-border);
+}
+
+.detail-card:hover {
+    box-shadow: var(--detail-shadow-md);
+}
+
+.detail-card-header {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid var(--detail-primary-light);
+}
+
+.detail-card-indicator {
+    width: 10px;
+    height: 10px;
+    border-radius: 9999px;
+    background: var(--detail-primary);
+    flex-shrink: 0;
+    position: relative;
+}
+
+.detail-card-indicator::after {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border-radius: 9999px;
+    border: 2px solid rgba(59, 130, 246, 0.25);
+    animation: pulse-ring 2s ease infinite;
+}
+
+@keyframes pulse-ring {
+    0% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.3); opacity: 0.5; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+.detail-card-title {
+    font-family: "Yekan Bakh FaNum Heavy", "Yekan Bakh FaNum", sans-serif;
     font-weight: 700;
-    font-size: 1.875rem;
-    line-height: 2.25rem;
+    font-size: 1.4rem;
+    color: var(--detail-primary);
+    margin: 0;
 }
 
-.SVG-17 {
-    width: 14px;
-    height: 16px;
+.detail-card-body {
+    padding: 0 0.5rem;
 }
 
+.detail-text {
+    font-family: "Yekan Bakh FaNum", sans-serif;
+    font-size: 1.05rem;
+    line-height: 1.8;
+    color: var(--detail-text-secondary);
+    margin: 0;
+}
+
+/* === Info Box (Sidebar stats) === */
+.detail-info-box {
+    display: flex;
+    background: var(--detail-bg-card);
+    border-radius: var(--detail-radius);
+    overflow: hidden;
+    box-shadow: var(--detail-shadow-sm);
+    border: 1px solid var(--detail-border);
+}
+
+.detail-info-item {
+    flex: 1;
+    text-align: center;
+    padding: 1.25rem 0.5rem;
+    position: relative;
+    transition: var(--detail-transition);
+}
+
+.detail-info-item:hover {
+    background: #f9fafb;
+}
+
+.detail-info-item + .detail-info-item {
+    border-right: 1px solid var(--detail-border);
+}
+
+.detail-info-icon {
+    width: 28px;
+    height: 28px;
+    margin: 0 auto 0.5rem;
+}
+
+.detail-info-label {
+    font-family: "Yekan Bakh FaNum", sans-serif;
+    font-size: 0.75rem;
+    color: var(--detail-text-muted);
+    margin: 0 0 0.25rem;
+    line-height: 1.4;
+}
+
+.detail-info-value {
+    font-family: "Yekan Bakh FaNum", sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--detail-text);
+    margin: 0;
+    line-height: 1.4;
+}
+
+/* === Teacher Card === */
+.detail-teacher-card {
+    background: var(--detail-bg-card);
+    border-radius: var(--detail-radius);
+    padding: 1.5rem;
+    text-align: center;
+    box-shadow: var(--detail-shadow-sm);
+    border: 1px solid var(--detail-border);
+    transition: var(--detail-transition);
+}
+
+.detail-teacher-card:hover {
+    box-shadow: var(--detail-shadow-md);
+}
+
+.detail-teacher-avatar {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid var(--detail-primary-light);
+    margin-bottom: 0.75rem;
+    transition: var(--detail-transition);
+}
+
+.detail-teacher-card:hover .detail-teacher-avatar {
+    border-color: var(--detail-primary);
+}
+
+.detail-teacher-name {
+    font-family: "Yekan Bakh FaNum", sans-serif;
+    font-weight: 700;
+    font-size: 1.15rem;
+    color: var(--detail-text);
+    margin: 0;
+}
+
+.detail-teacher-role {
+    font-family: "Yekan Bakh FaNum", sans-serif;
+    font-size: 0.9rem;
+    color: var(--detail-text-muted);
+    margin: 0.25rem 0 0;
+}
+
+/* === Q&A Card === */
+.detail-qa-card {
+    background: var(--detail-bg-card);
+    border-radius: var(--detail-radius);
+    padding: 1.5rem;
+    text-align: center;
+    border: 1.5px dashed var(--detail-border);
+    transition: var(--detail-transition);
+}
+
+.detail-qa-card:hover {
+    border-color: var(--detail-primary);
+    background: var(--detail-primary-light);
+    box-shadow: var(--detail-shadow-sm);
+}
+
+.detail-qa-image {
+    width: 90px;
+    height: 80px;
+    margin: 0 auto 0.75rem;
+    opacity: 0.7;
+    transition: var(--detail-transition);
+}
+
+.detail-qa-card:hover .detail-qa-image {
+    opacity: 1;
+}
+
+.detail-qa-title {
+    font-family: "Yekan Bakh FaNum", sans-serif;
+    font-weight: 700;
+    font-size: 1.2rem;
+    color: var(--detail-text);
+    margin: 0 0 0.5rem;
+}
+
+.detail-qa-desc {
+    font-family: "Yekan Bakh FaNum", sans-serif;
+    font-size: 0.9rem;
+    color: var(--detail-text-muted);
+    line-height: 1.6;
+    margin: 0 0 1rem;
+}
+
+.detail-qa-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: "Yekan Bakh FaNum", sans-serif;
+    font-weight: 600;
+    color: var(--detail-primary);
+    text-decoration: none;
+    padding: 0.5rem 1.25rem;
+    border-radius: var(--detail-radius-sm);
+    background: var(--detail-primary-light);
+    transition: var(--detail-transition);
+}
+
+.detail-qa-link:hover {
+    background: var(--detail-primary);
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+/* === Prerequisites List === */
+.detail-prereq-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.detail-prereq-item {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: "Yekan Bakh FaNum", sans-serif;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: #475569;
+    padding: 0.5rem 0.75rem;
+    background: #f8fafc;
+    border-radius: var(--detail-radius-sm);
+    border-right: 3px solid var(--detail-primary);
+}
+
+.detail-prereq-item::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    background: var(--detail-primary);
+    border-radius: 2px;
+    flex-shrink: 0;
+}
+
+/* === Video Accordion === */
+.detail-video-accordion .accordion-item {
+    border: 1px solid var(--detail-border);
+    border-radius: var(--detail-radius-sm) !important;
+    overflow: hidden;
+    margin-bottom: 0.75rem;
+    background: #fff;
+    transition: var(--detail-transition);
+}
+
+.detail-video-accordion .accordion-item:hover {
+    border-color: #d1d5db;
+    box-shadow: var(--detail-shadow-sm);
+}
+
+.detail-video-accordion .accordion-button {
+    padding: 1rem 1.25rem;
+    font-family: "Yekan Bakh FaNum", sans-serif;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: #475569;
+    background: #fff;
+    box-shadow: none !important;
+    transition: var(--detail-transition);
+}
+
+.detail-video-accordion .accordion-button:not(.collapsed) {
+    color: var(--detail-primary);
+    background: var(--detail-primary-light);
+}
+
+.detail-video-accordion .accordion-button::after {
+    background-size: 1rem;
+}
+
+.detail-video-accordion .accordion-body {
+    padding: 1rem 1.25rem;
+    background: #fafbfc;
+}
+
+.detail-video-accordion video {
+    border-radius: var(--detail-radius-sm);
+    width: 100%;
+}
+
+/* === Responsive === */
 @media (max-width: 991px) {
-    .txt-title-course {
-        order: 1;
+    .detail-hero {
+        padding: 1.5rem;
     }
 
-    .title-box {
+    .hero-content {
+        flex-direction: column-reverse;
         text-align: center;
     }
 
-    .img-course {
-        width: 90%;
+    .hero-title {
+        font-size: 1.8rem;
     }
 
-    .title-text-course {
-        margin-right: 0px;
+    .hero-description {
+        margin-left: auto;
+        margin-right: auto;
     }
 
-    .txt-title-description-course {
-        margin-right: 0px;
-        padding: 2%;
+    .hero-actions {
+        justify-content: center;
+    }
+
+    .hero-image-wrapper {
+        width: 200px;
+    }
+
+    .hero-image {
+        height: 160px;
+    }
+
+    .detail-stats {
+        justify-content: center;
+    }
+
+    .detail-info-box {
+        flex-wrap: wrap;
+    }
+
+    .detail-info-item {
+        min-width: 33.33%;
+    }
+
+    .detail-info-item:nth-child(-n+2) {
+        border-bottom: 1px solid var(--detail-border);
+    }
+
+    .detail-card {
+        padding: 1.25rem;
+    }
+
+    .detail-card-title {
+        font-size: 1.2rem;
     }
 }
 
-.comment-box {
-    background-color: #fff;
-    border-radius: 10px;
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
-    padding: 30px;
-    max-width: 800px;
-    margin: 0 auto;
+@media (max-width: 767px) {
+    .detail-hero {
+        padding: 1.25rem;
+        margin-top: 1rem;
+    }
+
+    .hero-title {
+        font-size: 1.5rem;
+    }
+
+    .hero-description {
+        font-size: 1rem;
+    }
+
+    .hero-image-wrapper {
+        width: 160px;
+    }
+
+    .hero-image {
+        height: 130px;
+    }
+
+    .hero-btn {
+        padding: 0.6rem 1.1rem;
+        font-size: 0.9rem;
+    }
+
+    .hero-price-amount {
+        font-size: 1.4rem;
+    }
+
+    .detail-info-item {
+        padding: 0.8rem 0.3rem;
+    }
+
+    .detail-qa-card {
+        padding: 1rem;
+    }
+
+    .detail-qa-image {
+        width: 70px;
+        height: 60px;
+    }
+
+    .detail-card-body {
+        padding: 0;
+    }
 }
-
-    .comment-box h2 {
-        margin-top: 0;
-        color: #333;
-        text-align: center;
-        font-size: 24px;
-    }
-
-    .comment-box textarea {
-        width: 100%;
-        height: 150px;
-        padding: 15px;
-        border: 1px solid #ccc;
-        border-radius: 5px;
-        resize: vertical;
-        font-size: 16px;
-        color: #555;
-    }
-
-    .comment-box .button {
-        background-color: #28a745;
-        color: #fff;
-        border: none;
-        padding: 12px 20px;
-        border-radius: 5px;
-        cursor: pointer;
-        margin-top: 10px;
-        font-size: 16px;
-        transition: background-color 0.3s ease;
-    }
-
-        .comment-box .button:hover {
-            background-color: #218838;
-        }

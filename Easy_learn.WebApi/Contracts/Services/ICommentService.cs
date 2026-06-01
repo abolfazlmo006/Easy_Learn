@@ -12,5 +12,15 @@ namespace Easy_learn.WebApi.Contracts.Services
         Task<List<CommentsDto>> GetByAdmin();
         Task Verify(int CommentId);
 
+        // Reply methods
+        Task<Response> AddReply(CreateCommentReplyDto dto, string userName);
+        Task<Response> UpdateReply(UpdateCommentReplyDto dto, string userName, int replyId);
+        Task DeleteReply(int replyId, string userName);
+        Task<List<CommentReplyDto>> GetRepliesByComment(int commentId);
+
+        // Reaction methods
+        Task<Response> AddReaction(CreateCommentReactionDto dto, string userId);
+        Task<Response> RemoveReaction(int commentId, string userId);
+        Task<CommentReactionDto?> GetUserReactionStatus(int commentId, string userId);
     }
 }

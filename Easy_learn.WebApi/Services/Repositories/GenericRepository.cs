@@ -33,5 +33,15 @@
             _context.Entry(entity).State = EntityState.Modified;
             await _context.SaveChangesAsync();
         }
+
+        public async Task Delete(int id)
+        {
+            var entity = await GetById(id);
+            if (entity != null)
+            {
+                _context.Set<TEntity>().Remove(entity);
+                await _context.SaveChangesAsync();
+            }
+        }
     }
 }

@@ -1,0 +1,246 @@
+/* ============================================
+   Modern Header / Navbar - Easy Learn
+   ============================================ */
+
+.site-header {
+    background: #ffffff;
+    border-bottom: 1px solid #e5e7eb;
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+
+.site-header .navbar {
+    padding: 0.75rem 0;
+}
+
+.site-header .navbar-brand {
+    padding: 0;
+    margin: 0;
+}
+
+.header-logo {
+    height: 42px;
+    width: auto;
+}
+
+/* Nav links */
+.nav-center-links {
+    gap: 0.25rem;
+}
+
+.nav-center-links .nav-link {
+    font-family: "Yekan Bakh FaNum", "vazir", sans-serif;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: #475466;
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+}
+
+.nav-center-links .nav-link:hover,
+.nav-center-links .nav-link:focus {
+    color: #3b82f6;
+    background: #eff6ff;
+}
+
+.nav-center-links .nav-link.active {
+    color: #3b82f6;
+    background: #eff6ff;
+    font-weight: 700;
+}
+
+.nav-center-links .dropdown-menu {
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    padding: 0.5rem;
+    min-width: 180px;
+}
+
+.nav-center-links .dropdown-item {
+    font-family: "Yekan Bakh FaNum", "vazir", sans-serif;
+    font-size: 0.9rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 6px;
+    color: #475466;
+    transition: all 0.15s ease;
+}
+
+.nav-center-links .dropdown-item:hover {
+    background: #eff6ff;
+    color: #3b82f6;
+}
+
+/* Auth buttons */
+.header-auth {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.btn-header {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.45rem 1rem;
+    border-radius: 8px;
+    font-family: "Yekan Bakh FaNum", "vazir", sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    border: none;
+    cursor: pointer;
+}
+
+.btn-header-primary {
+    background: #3b82f6;
+    color: #fff;
+}
+
+.btn-header-primary:hover {
+    background: #2563eb;
+    color: #fff;
+}
+
+.btn-header-outline {
+    background: transparent;
+    color: #3b82f6;
+    border: 1.5px solid #bfdbfe;
+}
+
+.btn-header-outline:hover {
+    background: #eff6ff;
+    color: #2563eb;
+    border-color: #3b82f6;
+}
+
+/* Bell */
+.header-bell {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    color: #475466;
+    transition: all 0.2s ease;
+    text-decoration: none;
+}
+
+.header-bell:hover {
+    background: #eff6ff;
+    color: #3b82f6;
+}
+
+/* User dropdown */
+.header-user-dropdown {
+    margin: 0 !important;
+}
+
+.header-user-toggle {
+    display: flex !important;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.25rem 0.5rem !important;
+    border-radius: 10px;
+    transition: all 0.2s ease;
+}
+
+.header-user-toggle:hover {
+    background: #f3f4f6;
+}
+
+.header-user-name {
+    font-family: "Yekan Bakh FaNum", "vazir", sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #1f2937;
+}
+
+.header-user-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #e5e7eb;
+}
+
+.header-user-dropdown .dropdown-menu {
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    padding: 0.5rem;
+    min-width: 180px;
+}
+
+.header-user-dropdown .dropdown-item {
+    font-family: "Yekan Bakh FaNum", "vazir", sans-serif;
+    font-size: 0.9rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 6px;
+    color: #475466;
+    transition: all 0.15s ease;
+}
+
+.header-user-dropdown .dropdown-item:hover {
+    background: #eff6ff;
+    color: #3b82f6;
+}
+
+/* Mobile toggle */
+.navbar-toggler {
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 0.4rem 0.6rem;
+}
+
+.navbar-toggler:focus {
+    box-shadow: 0 0 0 3px rgba(59,130,246,0.15);
+}
+
+/* ============================================
+   Responsive
+   ============================================ */
+
+@media (max-width: 991px) {
+    .site-header .navbar-collapse {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 1rem;
+        margin-top: 0.75rem;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+
+    .nav-center-links {
+        margin-bottom: 1rem !important;
+    }
+
+    .nav-center-links .nav-link {
+        padding: 0.6rem 0.75rem;
+    }
+
+    .header-auth {
+        justify-content: flex-start;
+        padding-top: 0.5rem;
+        border-top: 1px solid #f3f4f6;
+    }
+
+    .header-logo {
+        height: 36px;
+    }
+}
+
+@media (max-width: 374px) {
+    .btn-header {
+        padding: 0.4rem 0.75rem;
+        font-size: 0.8rem;
+    }
+
+    .header-logo {
+        height: 32px;
+    }
+}

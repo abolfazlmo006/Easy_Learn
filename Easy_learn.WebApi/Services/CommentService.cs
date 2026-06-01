@@ -1,5 +1,6 @@
 ﻿using Easy_learn.WebApi.DTOs.CommentDto;
 using Easy_learn.WebApi.DTOs.CommentDto.Validators;
+using Easy_learn.WebApi.Contracts.Repositories;
 
 namespace Easy_learn.WebApi.Services
 {
@@ -124,7 +125,9 @@ namespace Easy_learn.WebApi.Services
         public async Task Verify(int CommentId)
         {
             var builder = await _unitOfWork.Comment.GetById(CommentId);
+            if (builder == null) throw new InvalidOperationException("Comment not found");
             var product = await _unitOfWork.Course.GetById(builder.CourseId);
+            if (product == null) throw new InvalidOperationException("Course not found");
             var message = $"نظر برای محصول '<a href=\"/details/{product.Id}\">{product.Name}</a>' توسط ادمین تایید شد";
             await _unitOfWork.Comment.Verify(CommentId);
             await _unitOfWork.Notification.Add(new NotificationEntity()
@@ -134,6 +137,175 @@ namespace Easy_learn.WebApi.Services
                 Title = "نظر شما تایید شد",
                 Message = message
             });
+        }
+
+        // Reply Methods
+        public async Task<Response> AddReply(CreateCommentReplyDto dto, string userName)
+        {
+            var response = new Response();
+            if (string.IsNullOrWhiteSpace(dto.Title))
+            {
+                response.Message = "متن پاسخ نمی‌تواند خالی باشد";
+                response.SuccessFul = false;
+                return response;
+            }
+
+            var user = await _userManager.FindByNameAsync(userName);
+            
+            var comment = await _unitOfWork.Comment.GetById(dto.CommentId);
+            if (comment == null)
+            {
+                response.Message = "نظر یافت نشد";
+                response.SuccessFul = false;
+                return response;
+            }
+
+            var reply = new CommentReplyEntity
+            {
+                Title = dto.Title,
+                CommentId = dto.CommentId,
+                UserId = user.Id,
+                CreateTime = DateTime.Now
+            };
+
+            await _unitOfWork.CommentReply.Add(reply);
+            response.Message = "پاسخ با موفقیت اضافه شد";
+            response.SuccessFul = true;
+            return response;
+        }
+
+        public async Task<Response> UpdateReply(UpdateCommentReplyDto dto, string userName, int replyId)
+        {
+            var response = new Response();
+            if (string.IsNullOrWhiteSpace(dto.Title))
+            {
+                response.Message = "متن پاسخ نمی‌تواند خالی باشد";
+                response.SuccessFul = false;
+                return response;
+            }
+
+            var user = await _userManager.FindByNameAsync(userName);
+            var reply = await _unitOfWork.CommentReply.GetById(replyId);
+
+            if (reply == null)
+            {
+                response.Message = "پاسخ یافت نشد";
+                response.SuccessFul = false;
+                return response;
+            }
+
+            if (reply.UserId != user.Id)
+            {
+                response.Message = "شما مجاز به ویرایش این پاسخ نیستید";
+                response.SuccessFul = false;
+                return response;
+            }
+
+            reply.Title = dto.Title;
+            reply.ModifilyTime = DateTime.Now;
+            await _unitOfWork.CommentReply.Update(reply);
+
+            response.Message = "پاسخ با موفقیت ویرایش شد";
+            response.SuccessFul = true;
+            return response;
+        }
+
+        public async Task DeleteReply(int replyId, string userName)
+        {
+            var user = await _userManager.FindByNameAsync(userName);
+            var reply = await _unitOfWork.CommentReply.GetById(replyId);
+            if (reply == null) return;
+            var isAdmin = await _userManager.IsInRoleAsync(user, "Admin");
+
+            if (reply.UserId == user.Id || isAdmin)
+            {
+                await _unitOfWork.CommentReply.Delete(replyId);
+            }
+        }
+
+        public async Task<List<CommentReplyDto>> GetRepliesByComment(int commentId)
+        {
+            return await _unitOfWork.CommentReply.GetRepliesByCommentId(commentId);
+        }
+
+        // Reaction Methods
+        public async Task<Response> AddReaction(CreateCommentReactionDto dto, string userId)
+        {
+            var response = new Response();
+
+            var comment = await _unitOfWork.Comment.GetById(dto.CommentId);
+            if (comment == null)
+            {
+                response.Message = "کامنت یافت نشد";
+                response.SuccessFul = false;
+                return response;
+            }
+
+            var existingReaction = await _unitOfWork.CommentReaction.GetUserReaction(userId, dto.CommentId);
+
+            if (existingReaction != null)
+            {
+                if (existingReaction.IsLike == dto.IsLike)
+                {
+                    // Same reaction exists, remove it (toggle off)
+                    await _unitOfWork.CommentReaction.Delete(existingReaction.Id);
+                    response.Message = dto.IsLike ? "لایک حذف شد" : "دیسلایک حذف شد";
+                    response.SuccessFul = true;
+                    return response;
+                }
+                else
+                {
+                    // Different reaction, update it
+                    existingReaction.IsLike = dto.IsLike;
+                    await _unitOfWork.CommentReaction.Update(existingReaction);
+                    response.Message = dto.IsLike ? "لایک شد" : "دیسلایک شد";
+                    response.SuccessFul = true;
+                    return response;
+                }
+            }
+
+            var reaction = new CommentReactionEntity
+            {
+                UserId = userId,
+                CommentId = dto.CommentId,
+                IsLike = dto.IsLike,
+                CreateTime = DateTime.Now
+            };
+
+            await _unitOfWork.CommentReaction.Add(reaction);
+            response.Message = dto.IsLike ? "لایک شد" : "دیسلایک شد";
+            response.SuccessFul = true;
+            return response;
+        }
+
+        public async Task<Response> RemoveReaction(int commentId, string userId)
+        {
+            var response = new Response();
+            var reaction = await _unitOfWork.CommentReaction.GetUserReaction(userId, commentId);
+
+            if (reaction != null)
+            {
+                await _unitOfWork.CommentReaction.Delete(reaction.Id);
+            }
+
+            response.Message = "واکنش حذف شد";
+            response.SuccessFul = true;
+            return response;
+        }
+
+        public async Task<CommentReactionDto?> GetUserReactionStatus(int commentId, string userId)
+        {
+            var reaction = await _unitOfWork.CommentReaction.GetUserReaction(userId, commentId);
+            if (reaction == null) return null;
+
+            return new CommentReactionDto
+            {
+                Id = reaction.Id,
+                CommentId = reaction.CommentId,
+                UserId = reaction.UserId,
+                IsLike = reaction.IsLike,
+                CreateTime = reaction.CreateTime
+            };
         }
     }
 }

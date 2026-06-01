@@ -17,6 +17,7 @@ namespace Easy_learn.WebApi.Mapping_Profile
             CreateMap<UpdateCourseDto, CourseEntity>().ReverseMap();
             CreateMap<RequestForTeacherEntity, RequestForTeacherDto>().ReverseMap();
             CreateMap<CreateCommentDto, CommentEntity>().ReverseMap();
+            CreateMap<CreateCommentReplyDto, CommentReplyEntity>().ReverseMap();
             CreateMap<CreateCategoryDto, CategoryEntity>().ReverseMap();
             CreateMap<GetCategoryDto, CategoryEntity>().ReverseMap();
             CreateMap<CreateVideoDto, VideoEntity>().ReverseMap();

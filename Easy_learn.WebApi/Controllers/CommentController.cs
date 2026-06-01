@@ -1,5 +1,8 @@
 ﻿using Easy_learn.WebApi.DTOs.CommentDto;
+using Easy_Learn.Data.Entities;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Identity;
 
 // For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
 
@@ -10,10 +13,12 @@ namespace Easy_learn.WebApi.Controllers
     public class CommentController : ControllerBase
     {
         private readonly ICommentService _commentService;
+        private readonly UserManager<UserEntity> _userManager;
 
-        public CommentController(ICommentService commentService)
+        public CommentController(ICommentService commentService, UserManager<UserEntity> userManager)
         {
             _commentService = commentService;
+            _userManager = userManager;
         }
 
         // GET: api/<CommentController>
@@ -54,9 +59,10 @@ namespace Easy_learn.WebApi.Controllers
         // DELETE api/<CommentController>/5
         [HttpDelete("{id}")]
         [Authorize]
-        public async Task Delete(int id)
+        public async Task<ActionResult> Delete(int id)
         {
             await _commentService.Delete(id , User.Identity.Name);
+            return NoContent();
         }
 
         [HttpGet("GetByUser")]
@@ -74,6 +80,66 @@ namespace Easy_learn.WebApi.Controllers
             await _commentService.Verify(CommentId);
 
             return NoContent();
+        }
+
+        // Reply endpoints
+        [HttpPost("Reply")]
+        [Authorize]
+        public async Task<ActionResult<Response>> AddReply([FromBody] CreateCommentReplyDto dto)
+        {
+            var result = await _commentService.AddReply(dto, User.Identity.Name);
+            return Ok(result);
+        }
+
+        [HttpPut("Reply/{id}")]
+        [Authorize]
+        public async Task<ActionResult<Response>> UpdateReply(int id, [FromBody] UpdateCommentReplyDto dto)
+        {
+            var result = await _commentService.UpdateReply(dto, User.Identity.Name, id);
+            return Ok(result);
+        }
+
+        [HttpDelete("Reply/{id}")]
+        [Authorize]
+        public async Task<ActionResult> DeleteReply(int id)
+        {
+            await _commentService.DeleteReply(id, User.Identity.Name);
+            return NoContent();
+        }
+
+        [HttpGet("Replies/{commentId}")]
+        public async Task<ActionResult<List<CommentReplyDto>>> GetReplies(int commentId)
+        {
+            var result = await _commentService.GetRepliesByComment(commentId);
+            return Ok(result);
+        }
+
+        // Reaction endpoints
+        [HttpPost("Reaction")]
+        [Authorize]
+        public async Task<ActionResult<Response>> AddReaction([FromBody] CreateCommentReactionDto dto)
+        {
+            var user = await _userManager.FindByNameAsync(User.Identity.Name);
+            var result = await _commentService.AddReaction(dto, user.Id);
+            return Ok(result);
+        }
+
+        [HttpDelete("Reaction/{commentId}")]
+        [Authorize]
+        public async Task<ActionResult<Response>> RemoveReaction(int commentId)
+        {
+            var user = await _userManager.FindByNameAsync(User.Identity.Name);
+            var result = await _commentService.RemoveReaction(commentId, user.Id);
+            return Ok(result);
+        }
+
+        [HttpGet("Reaction/{commentId}")]
+        [Authorize]
+        public async Task<ActionResult<CommentReactionDto?>> GetReactionStatus(int commentId)
+        {
+            var user = await _userManager.FindByNameAsync(User.Identity.Name);
+            var result = await _commentService.GetUserReactionStatus(commentId, user.Id);
+            return Ok(result);
         }
     }
 }

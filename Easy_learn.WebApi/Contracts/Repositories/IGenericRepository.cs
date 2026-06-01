@@ -6,6 +6,7 @@
         Task<TEntity> GetById(int id);
         Task<TEntity> Add(TEntity entity);
         Task Update(TEntity entity);
+        Task Delete(int id);
 
     }
 }

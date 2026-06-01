@@ -1,17 +1,18 @@
-﻿@model Easy_Learn.UI.ViewModels.VideoVM.CreateVideoVM
-
+@model Easy_Learn.UI.ViewModels.VideoVM.CreateVideoVM
 @{
-    ViewData["Title"] = "createVideo";
+    ViewData["Title"] = "افزودن ویدیو";
     Layout = "~/Views/Shared/_LayoutTeacher.cshtml";
 }
 
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="createVideo" method="post" enctype="multipart/form-data" asp-route-Id="@ViewData["ID"]">
+<div class="page-card">
+    <div class="page-card-header">
+        <span class="page-card-title"><i class="fas fa-video" style="color:var(--primary);margin-left:8px;"></i> افزودن ویدیوی جدید</span>
+    </div>
+    <div class="page-card-body">
+        <form asp-action="createVideo" method="post" enctype="multipart/form-data" asp-route-Id="@ViewData["ID"]" class="form-modern" style="max-width:520px;">
             @if (ViewBag.Error != null)
             {
-                <ul class="text-danger">
+                <ul class="text-danger mb-3">
                     @foreach (var error in ViewBag.Error)
                     {
                         <li>@error</li>
@@ -20,27 +21,26 @@
             }
             else if (ViewBag.Message != null)
             {
-                <p class="text-danger">@ViewBag.Message</p>
+                <p class="text-danger mb-3">@ViewBag.Message</p>
             }
             <div class="form-group">
-                <label asp-for="Video" class="control-label"></label>
+                <label asp-for="Video">فایل ویدیو</label>
                 <input asp-for="Video" class="form-control" />
                 <span asp-validation-for="Video" class="text-danger"></span>
             </div>
             <div class="form-group">
-                <label asp-for="Title_Video" class="control-label"></label>
-                <input asp-for="Title_Video" class="form-control" />
+                <label asp-for="Title_Video">عنوان ویدیو</label>
+                <input asp-for="Title_Video" class="form-control" placeholder="عنوان ویدیو را وارد کنید" />
                 <span asp-validation-for="Title_Video" class="text-danger"></span>
             </div>
-            <div class="form-group">
-                <input type="submit" value="Create" class="btn btn-primary" />
+            <div class="d-flex gap-3 mt-4">
+                <button type="submit" class="form-btn-submit"><i class="fas fa-upload" style="margin-left:6px;"></i> آپلود ویدیو</button>
+                <a asp-controller="Teacher" asp-action="ManageCourse" asp-route-Id="@ViewData["ID"]" class="form-btn-cancel">انصراف</a>
             </div>
         </form>
     </div>
 </div>
 
 @section Scripts {
-    @{
-        await Html.RenderPartialAsync("_ValidationScriptsPartial");
-    }
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
 }

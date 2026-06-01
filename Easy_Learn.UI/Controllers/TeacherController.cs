@@ -19,8 +19,9 @@ namespace Easy_Learn.UI.Controllers
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                    new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
-            //var apiresponse = await _client.
-            return View();
+            var apiresponse = await _client.GetByTeacherAsync();
+
+            return View(apiresponse);
         }
         public async Task<ActionResult> CreateCourse()
         {
@@ -115,6 +116,104 @@ namespace Easy_Learn.UI.Controllers
 
             var map = _mapper.Map<List<VideosVM>>(apiresponse);
             return View(map);
+        }
+
+        [Route("Teacher/ManageCourse/{CourseId:int}/EditVideo/{Id:int}")]
+        public async Task<ActionResult> EditVideo(int CourseId, int Id)
+        {
+            var apiresponse = await _client.GetByCourse2Async(CourseId);
+            var video = apiresponse.FirstOrDefault(v => v.Id == Id);
+            if (video == null)
+            {
+                return RedirectToAction(nameof(ManageCourse), new { Id = CourseId });
+            }
+
+            var vm = new EditVideoVM
+            {
+                Id = video.Id,
+                CourseId = CourseId,
+                Title_Video = video.Title_Video,
+                OldAddress_Video = video.Address_Video
+            };
+            return View(vm);
+        }
+
+        [HttpPost]
+        [Route("Teacher/ManageCourse/{CourseId:int}/EditVideo/{Id:int}")]
+        [ValidateAntiForgeryToken]
+        public async Task<ActionResult> EditVideo(int CourseId, int Id, EditVideoVM vM)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(vM);
+            }
+
+            string addressVideo = vM.OldAddress_Video;
+
+            try
+            {
+                if (vM.Video != null)
+                {
+                    var ext = Path.GetExtension(vM.Video.FileName).ToLower();
+                    if (ext != ".mp4" && ext != ".mkv")
+                    {
+                        ModelState.AddModelError("Video", "فرمت‌های قابل قبول (mp4, mkv)");
+                        return View(vM);
+                    }
+
+                    addressVideo = Path.GetFileName(vM.Video.FileName);
+                    string filePath2 = Path.Combine(Directory.GetCurrentDirectory(),
+                        "wwwroot",
+                        "Videos",
+                        addressVideo);
+                    using (var stream = new FileStream(filePath2, FileMode.Create))
+                    {
+                        vM.Video.CopyTo(stream);
+                    }
+
+                    // Delete old video file
+                    string oldPath = Path.Combine(Directory.GetCurrentDirectory(),
+                        "wwwroot",
+                        "Videos",
+                        vM.OldAddress_Video);
+                    if (System.IO.File.Exists(oldPath))
+                    {
+                        System.IO.File.Delete(oldPath);
+                    }
+                }
+
+                _client.HttpClient.DefaultRequestHeaders.Authorization =
+                    new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+
+                var dto = new CreateVideoDto
+                {
+                    Title_Video = vM.Title_Video,
+                    Address_Video = addressVideo
+                };
+
+                var apiresponse = await _client.VideoPUTAsync(Id, dto);
+
+                if (apiresponse.SuccessFul)
+                {
+                    return RedirectToAction(nameof(ManageCourse), new { Id = CourseId });
+                }
+                else
+                {
+                    if (apiresponse.Errors != null)
+                    {
+                        ViewBag.Error = apiresponse.Errors;
+                    }
+                    else
+                    {
+                        ViewBag.Message = apiresponse.Message;
+                    }
+                    return View(vM);
+                }
+            }
+            catch
+            {
+                return View(vM);
+            }
         }
 
         [Route("Teacher/ManageCourse/{Id:int}/CreateVideo")]

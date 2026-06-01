@@ -27,6 +27,8 @@ namespace Easy_Learn.Data
         public DbSet<AnswerQuestionEntity> AnswerQuestions { get; set; }
         public DbSet<FavoriteEntity> Favorites { get; set; }
         public DbSet<NotificationEntity> Notifications { get; set; }
+        public DbSet<CommentReplyEntity> CommentReplies { get; set; }
+        public DbSet<CommentReactionEntity> CommentReactions { get; set; }
 
 
         protected override void OnModelCreating(ModelBuilder builder)

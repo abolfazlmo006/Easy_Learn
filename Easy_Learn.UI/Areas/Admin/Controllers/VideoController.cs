@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using System.Net.Http.Headers;
 using System.Security.Claims;
 
@@ -26,6 +26,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
 
             return View(map);
         }
+
         public async Task<ActionResult> Verify(int Id)
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
@@ -33,7 +34,17 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
 
             await _client.VerifyGET2Async(Id);
 
-            return RedirectToAction("index");
+            return RedirectToAction(nameof(Index));
+        }
+
+        public async Task<ActionResult> Delete(int id)
+        {
+            _client.HttpClient.DefaultRequestHeaders.Authorization =
+                new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+
+            await _client.VideoDELETEAsync(id);
+
+            return RedirectToAction(nameof(Index));
         }
     }
 }

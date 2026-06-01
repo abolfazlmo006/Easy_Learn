@@ -1,0 +1,59 @@
+@model Easy_Learn.UI.ViewModels.VideoVM.EditVideoVM
+@{
+    ViewData["Title"] = "ویرایش ویدیو";
+    Layout = "~/Views/Shared/_LayoutTeacher.cshtml";
+}
+
+<div class="page-card">
+    <div class="page-card-header">
+        <span class="page-card-title"><i class="fas fa-pen-to-square" style="color:var(--primary);margin-left:8px;"></i> ویرایش ویدیو</span>
+    </div>
+    <div class="page-card-body">
+        <form asp-action="EditVideo" method="post" enctype="multipart/form-data" asp-route-CourseId="@Model.CourseId" asp-route-Id="@Model.Id" class="form-modern" style="max-width:520px;">
+            @if (ViewBag.Error != null)
+            {
+                <ul class="text-danger mb-3">
+                    @foreach (var error in ViewBag.Error)
+                    {
+                        <li>@error</li>
+                    }
+                </ul>
+            }
+            else if (ViewBag.Message != null)
+            {
+                <p class="text-danger mb-3">@ViewBag.Message</p>
+            }
+
+            <div class="form-group">
+                <label>ویدیوی فعلی</label>
+                <video controls="controls" width="100%" style="border-radius:var(--radius-sm);border:1px solid var(--border-color);">
+                    <source src="~/Videos/@Model.OldAddress_Video" type="video/mp4" />
+                </video>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Video">جایگزینی فایل ویدیو (اختیاری)</label>
+                <input asp-for="Video" class="form-control" />
+                <span asp-validation-for="Video" class="text-danger"></span>
+                <small class="text-muted" style="display:block;margin-top:4px;font-size:0.8rem;">برای تغییر ویدیو، فایل جدید انتخاب کنید. در غیر این صورت عنوان ویرایش می‌شود.</small>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Title_Video">عنوان ویدیو</label>
+                <input asp-for="Title_Video" class="form-control" placeholder="عنوان ویدیو را وارد کنید" />
+                <span asp-validation-for="Title_Video" class="text-danger"></span>
+            </div>
+
+            <input asp-for="OldAddress_Video" type="hidden" />
+
+            <div class="d-flex gap-3 mt-4">
+                <button type="submit" class="form-btn-submit"><i class="fas fa-save" style="margin-left:6px;"></i> ذخیره تغییرات</button>
+                <a asp-controller="Teacher" asp-action="ManageCourse" asp-route-Id="@Model.CourseId" class="form-btn-cancel">انصراف</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

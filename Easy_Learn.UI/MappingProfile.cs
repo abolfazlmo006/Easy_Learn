@@ -13,6 +13,8 @@ namespace Easy_Learn.UI
     {
         public MappingProfile()
         {
+            CreateMap<DateTimeOffset, DateTime>().ConvertUsing(dto => dto.UtcDateTime);
+
             CreateMap<LoginDto, LoginVM>().ReverseMap();
             CreateMap<RegisterDto, RegisterVM>().ReverseMap();
             CreateMap<ConfirmEmailDto, ConfirmEmailVM>().ReverseMap();
@@ -35,6 +37,7 @@ namespace Easy_Learn.UI
             CreateMap<CreateCourseDto, CreateCourseVM>().ReverseMap();
             CreateMap<UpdateCourseDto, UpdateCourseVM>().ReverseMap();
             CreateMap<CommentsDto, CommentsVM>().ReverseMap();
+            CreateMap<CommentReplyDto, CommentReplyVM>().ReverseMap();
             CreateMap<UpdateCommentDto, UpdateCommentVM>().ReverseMap();
             CreateMap<CreateCommentDto, CreateCommentVM>().ReverseMap();
             CreateMap<CreateCategoryDto, CreateCategoryVM>().ReverseMap();

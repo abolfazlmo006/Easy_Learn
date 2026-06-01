@@ -25,6 +25,8 @@ namespace Easy_learn.WebApi.Services
             AnswerQuestion  = new AnswerQuestionRepository(_context);
             Favorite = new FavoriteRepository(_context);
             Notification = new NotificationRepository(_context);
+            CommentReply = new CommentReplyRepository(_context);
+            CommentReaction = new CommentReactionRepository(_context);
         }
 
         public IUserRepository User { get; private set; }
@@ -41,6 +43,8 @@ namespace Easy_learn.WebApi.Services
         public IAnswerQuestionRepository AnswerQuestion { get; private set; }
         public IFavoriteRepository Favorite { get; private set; }
         public INotificationRepository Notification { get; private set; }
+        public ICommentReplyRepository CommentReply { get; private set; }
+        public ICommentReactionRepository CommentReaction { get; private set; }
 
 
 

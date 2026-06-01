@@ -1,0 +1,497 @@
+/* Modern Comment System - EasyLearn */
+:root {
+    --comment-bg: #ffffff;
+    --comment-border: #e5e7eb;
+    --comment-text: #1f2937;
+    --comment-muted: #6b7280;
+    --comment-primary: #3b82f6;
+    --comment-success: #22c55e;
+    --comment-danger: #ef4444;
+    --comment-reply-bg: #f9fafb;
+    --comment-avatar-bg: #e5e7eb;
+}
+
+.comments-section {
+    padding: 1.5rem;
+}
+
+.comments-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+/* Comment Card */
+.comment-card {
+    background: var(--comment-bg);
+    border: 1px solid var(--comment-border);
+    border-radius: 12px;
+    padding: 1.25rem;
+    transition: box-shadow 0.2s ease;
+}
+
+.comment-card:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+
+/* Header */
+.comment-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+}
+
+.comment-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--comment-avatar-bg);
+    flex-shrink: 0;
+}
+
+.comment-meta {
+    flex: 1;
+    min-width: 0;
+}
+
+.comment-author {
+    font-family: 'Yekan Bakh FaNum', sans-serif;
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: var(--comment-text);
+    margin: 0;
+    line-height: 1.4;
+}
+
+.comment-date {
+    font-family: 'Yekan Bakh FaNum', sans-serif;
+    font-size: 0.85rem;
+    color: var(--comment-muted);
+    margin: 0;
+}
+
+.comment-actions {
+    display: flex;
+    gap: 0.4rem;
+    align-items: center;
+}
+
+.comment-action-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0.4rem;
+    border-radius: 8px;
+    color: var(--comment-muted);
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.comment-action-btn:hover {
+    background: #f3f4f6;
+    color: var(--comment-text);
+}
+
+/* Body */
+.comment-body {
+    font-family: 'Yekan Bakh FaNum', sans-serif;
+    font-size: 1rem;
+    line-height: 1.7;
+    color: var(--comment-text);
+    margin-bottom: 1rem;
+    word-wrap: break-word;
+}
+
+/* Reactions */
+.reaction-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.reaction-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.35rem 0.7rem;
+    border: 1px solid var(--comment-border);
+    border-radius: 9999px;
+    background: #fff;
+    cursor: pointer;
+    font-family: 'Yekan Bakh FaNum', sans-serif;
+    font-size: 0.85rem;
+    color: var(--comment-muted);
+    transition: all 0.2s ease;
+}
+
+.reaction-btn:hover {
+    background: #f9fafb;
+    border-color: #d1d5db;
+}
+
+.reaction-btn.like.active {
+    background: #f0fdf4;
+    border-color: var(--comment-success);
+    color: var(--comment-success);
+}
+
+.reaction-btn.dislike.active {
+    background: #fef2f2;
+    border-color: var(--comment-danger);
+    color: var(--comment-danger);
+}
+
+.reply-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.35rem 0.7rem;
+    border: 1px solid var(--comment-border);
+    border-radius: 9999px;
+    background: #fff;
+    cursor: pointer;
+    font-family: 'Yekan Bakh FaNum', sans-serif;
+    font-size: 0.85rem;
+    color: var(--comment-muted);
+    transition: all 0.2s ease;
+}
+
+.reply-btn:hover {
+    background: #f9fafb;
+    border-color: #d1d5db;
+    color: var(--comment-text);
+}
+
+/* Reply Form */
+.reply-form {
+    margin-top: 1rem;
+    padding: 1rem;
+    background: var(--comment-reply-bg);
+    border-radius: 10px;
+    border: 1px solid var(--comment-border);
+}
+
+.reply-form textarea {
+    width: 100%;
+    min-height: 80px;
+    padding: 0.75rem;
+    border: 1px solid var(--comment-border);
+    border-radius: 8px;
+    font-family: 'Yekan Bakh FaNum', sans-serif;
+    font-size: 0.95rem;
+    resize: vertical;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.reply-form textarea:focus {
+    outline: none;
+    border-color: var(--comment-primary);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.reply-form-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+}
+
+/* Replies List */
+.replies-list {
+    margin-top: 1rem;
+    margin-right: 2rem;
+    padding-right: 1.25rem;
+    border-right: 3px solid var(--comment-border);
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.reply-item {
+    background: var(--comment-reply-bg);
+    border-radius: 10px;
+    padding: 1rem;
+    border: 1px solid var(--comment-border);
+    transition: box-shadow 0.2s ease;
+}
+
+.reply-item:hover {
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+
+.reply-header {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin-bottom: 0.5rem;
+}
+
+.reply-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--comment-avatar-bg);
+    flex-shrink: 0;
+}
+
+.reply-author {
+    font-family: 'Yekan Bakh FaNum', sans-serif;
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--comment-text);
+    margin: 0;
+}
+
+.reply-date {
+    font-family: 'Yekan Bakh FaNum', sans-serif;
+    font-size: 0.8rem;
+    color: var(--comment-muted);
+    margin: 0;
+}
+
+.reply-body {
+    font-family: 'Yekan Bakh FaNum', sans-serif;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: var(--comment-text);
+}
+
+/* Admin Actions */
+.admin-actions {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.admin-action-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.4rem 0.7rem;
+    border-radius: 8px;
+    font-family: 'Yekan Bakh FaNum', sans-serif;
+    font-size: 0.85rem;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.admin-action-link.verify {
+    background: #f0fdf4;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+}
+
+.admin-action-link.verify:hover {
+    background: #dcfce7;
+}
+
+.admin-action-link.delete {
+    background: #fef2f2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+}
+
+.admin-action-link.delete:hover {
+    background: #fee2e2;
+}
+
+/* Guest Reactions */
+.guest-reactions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--comment-muted);
+    font-size: 0.9rem;
+    font-family: 'Yekan Bakh FaNum', sans-serif;
+}
+
+/* Page Containers */
+.comments-page {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+}
+
+.page-header {
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--comment-border);
+}
+
+.page-header h2 {
+    font-family: 'Yekan Bakh FaNum', sans-serif;
+    font-weight: 700;
+    font-size: 1.75rem;
+    color: var(--comment-text);
+    margin: 0;
+}
+
+.page-header p {
+    font-family: 'Yekan Bakh FaNum', sans-serif;
+    color: var(--comment-muted);
+    margin: 0.5rem 0 0;
+}
+
+/* Comment Form (Create / Edit) */
+.comment-form-card {
+    background: var(--comment-bg);
+    border: 1px solid var(--comment-border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.comment-form-card h3 {
+    font-family: 'Yekan Bakh FaNum', sans-serif;
+    font-weight: 700;
+    font-size: 1.25rem;
+    color: var(--comment-text);
+    margin: 0 0 1rem;
+}
+
+.comment-form-card .ck-editor__editable {
+    min-height: 120px;
+    border-radius: 8px;
+    font-family: 'Yekan Bakh FaNum', sans-serif;
+}
+
+.comment-form-options {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.comment-form-options label {
+    font-family: 'Yekan Bakh FaNum', sans-serif;
+    font-size: 0.9rem;
+    color: var(--comment-muted);
+    cursor: pointer;
+}
+
+.btn-comment {
+    padding: 0.55rem 1.5rem;
+    border-radius: 8px;
+    border: none;
+    font-family: 'Yekan Bakh FaNum', sans-serif;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-comment-primary {
+    background: var(--comment-primary);
+    color: #fff;
+}
+
+.btn-comment-primary:hover {
+    background: #2563eb;
+}
+
+.btn-comment-secondary {
+    background: #f3f4f6;
+    color: var(--comment-text);
+}
+
+.btn-comment-secondary:hover {
+    background: #e5e7eb;
+}
+
+/* CKEditor Live Preview Panel */
+.ck-preview-panel {
+    margin-top: 1rem;
+    border: 1px dashed var(--comment-border);
+    border-radius: 12px;
+    overflow: hidden;
+    background: #fafafa;
+    transition: border-color 0.2s ease;
+}
+
+.ck-preview-panel:hover {
+    border-color: #d1d5db;
+}
+
+.ck-preview-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 1rem;
+    background: #f3f4f6;
+    border-bottom: 1px dashed var(--comment-border);
+    font-family: 'Yekan Bakh FaNum', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--comment-muted);
+}
+
+.ck-preview-header svg {
+    flex-shrink: 0;
+}
+
+.ck-preview-body {
+    padding: 1rem 1.25rem;
+    min-height: 80px;
+    font-family: 'Yekan Bakh FaNum', sans-serif;
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: var(--comment-text);
+    direction: rtl;
+    text-align: right;
+}
+
+.ck-preview-body :is(p, ul, ol, blockquote) {
+    margin-bottom: 0.6rem;
+}
+
+.ck-preview-body blockquote {
+    border-right: 4px solid var(--comment-primary);
+    padding-right: 1rem;
+    margin-right: 0;
+    color: var(--comment-text);
+    background: #eff6ff;
+    padding: 0.5rem 1rem;
+    border-radius: 0 8px 8px 0;
+}
+
+.ck-preview-placeholder {
+    color: var(--comment-muted);
+    font-style: italic;
+    margin: 0;
+    text-align: center;
+}
+
+/* Empty State */
+.comments-empty {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--comment-muted);
+    font-family: 'Yekan Bakh FaNum', sans-serif;
+}
+
+/* Responsive */
+@media (max-width: 767px) {
+    .replies-list {
+        margin-right: 1rem;
+        padding-right: 0.75rem;
+    }
+
+    .comment-card {
+        padding: 1rem;
+    }
+
+    .comment-avatar {
+        width: 40px;
+        height: 40px;
+    }
+
+    .reply-avatar {
+        width: 32px;
+        height: 32px;
+    }
+}

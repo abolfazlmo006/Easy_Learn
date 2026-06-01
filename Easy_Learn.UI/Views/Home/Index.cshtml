@@ -1,74 +1,69 @@
 ﻿@model List<CourseListVM>
-@{
-    ViewData["Title"] = "Home Page";
-}
+@{ ViewData["Title"] = "ایزی لرن - آموزش برنامه‌نویسی"; }
 @section css{
     <link href="~/css/index.css" rel="stylesheet" />
-    <link href="~/css/covernew.css" rel="stylesheet" />
     <link href="~/css/course.css" rel="stylesheet" />
 }
 
-<partial name="_CoverPartial"></partial>
-
-<div class="container-lg course">
-    <div class="d-flex" style="margin-bottom: 9%;">
-        <div class="col-12 col-md-3 d-flex">
-            <svg style="--tw-text-opacity: 1;color: rgba(100,116,139,var(--tw-text-opacity));margin-left: 1%;"
-                 width="37" height="34" viewBox="0 0 37 34" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="10" cy="24" r="10" fill="currentColor"></circle>
-                <circle cx="30" cy="13" r="7" fill="currentColor" fill-opacity="0.4"></circle>
-                <circle cx="15" cy="4" r="4" fill="currentColor" fill-opacity="0.7"></circle>
-            </svg>
-            <div>
-                <p style="font-family: 'Yekan Bakh FaNum Heavy', Helvetica;
-                    font-weight: 400;
-                    color: #334155;
-                    font-size: 2.2rem;">جدیدترین دوره ها</p>
+<section class="home-hero">
+    <div class="container-lg">
+        <div class="home-hero-grid">
+            <div class="home-hero-content">
+                <h1 class="home-hero-title">تو اینجا آسون یاد بگیر <br>بدون دردسر!</h1>
+                <p class="home-hero-desc">برای یادگیری فقط کافیه، تلاش و تمرین داشته باشید، بقیه‌اش با ما</p>
+                <a asp-controller="course" asp-action="index" class="home-hero-btn">
+                    <span>شروع یادگیری برنامه‌نویسی</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8"/></svg>
+                </a>
+                <div class="home-hero-features">
+                    <div class="hero-feature-item"><div class="hero-feature-icon"><img src="~/Images/Course.svg" alt=""></div><span>اساتید با تجربه</span></div>
+                    <div class="hero-feature-item"><div class="hero-feature-icon"><img src="~/Images/zemanat.svg" alt=""></div><span>ضمانت بازگشت وجه</span></div>
+                    <div class="hero-feature-item"><div class="hero-feature-icon"><img src="~/Images/tamrin.svg" alt=""></div><span>یادگیری با تمرین</span></div>
+                    <div class="hero-feature-item"><div class="hero-feature-icon"><img src="~/Images/poshtibani.svg" alt=""></div><span>پشتیبانی ۲۴ ساعته</span></div>
+                </div>
             </div>
+            <div class="home-hero-image"><img src="~/Images/header-human-head.png.png" alt="ایزی لرن"></div>
         </div>
-        <!-- <div class="col-12 col-md-3 d-flex">
-            <div>
-                <p>مشاهده همه دوره ها</p>
-            </div>
+    </div>
+</section>
 
-        </div> -->
+<section class="home-stats">
+    <div class="container-lg">
+        <div class="home-stats-grid">
+            <div class="home-stat-item"><div class="home-stat-icon"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/><path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3.5a.5.5 0 0 1-.5-.5V4.5A.5.5 0 0 1 8 4"/></svg></div><div class="home-stat-value">+50</div><div class="home-stat-label">دوره آموزشی</div></div>
+            <div class="home-stat-item"><div class="home-stat-icon"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 16 16"><path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/><path fill-rule="evenodd" d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1"/></svg></div><div class="home-stat-value">+2000</div><div class="home-stat-label">دانشجوی فعال</div></div>
+            <div class="home-stat-item"><div class="home-stat-icon"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 16 16"><path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z"/></svg></div><div class="home-stat-value">95%</div><div class="home-stat-label">رضایت دانشجوها</div></div>
+        </div>
     </div>
-    <div class="row">
-        @foreach (var course in Model)
-        {
-            <partial name="_CoursePartial" model="course"></partial>
-        }
-    </div>
-</div>
+</section>
 
-<div class="container-lg Teacher mt-3 d-flex">
-    <div class="col-12 col-lg-7" style="margin-top: 10%;text-align: center;">
-        <p style="font-family: 'Yekan Bakh FaNum';
-            font-weight: 600;
-            font-size: 1.6rem;">تدریس در ایزی لرن</p>
-        <p style="    font-family: 'Yekan Bakh FaNum';
-            font-size: 1.25rem;
-            color: rgb(134, 141, 153);
-            font-weight: 400;">
-            برای همکاری آموزشی،تدریس و ارائه آموزش در ایزی لرن و پیوستن به آن به لینک زیر مراجعه
-            کنید
-        </p>
-        <a asp-controller="Home" asp-action="RequestTeacher" class="link-29" style="margin-right: 0px !important;">
-            <svg width="23" height="19" viewBox="0 0 23 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <g clip-path="url(#clip0_1017_42910)">
-                    <path d="M21.0625 0.0189514H7.5625C6.63086 0.0189514 5.875 0.801178 5.875 1.76376V3.39395C6.69836 3.39395 7.46055 3.63235 8.09336 4.02008V2.26895H20.4684V12.394H18.2184V10.7065C18.2184 10.3957 17.9665 10.144 17.6559 10.144H14.2809C13.9702 10.144 13.7184 10.3957 13.7184 10.7065V12.394H10.3504C11.1263 12.9733 11.7405 13.7475 12.1349 14.644H21.0611C21.9941 14.644 22.75 13.8635 22.75 12.9002V1.76376C22.75 0.801178 21.9941 0.0189514 21.0625 0.0189514ZM5.875 11.269C7.73898 11.269 9.25 9.75794 9.25 7.89395C9.25 6.02997 7.73898 4.51895 5.875 4.51895C3.98008 4.51895 2.5 5.99903 2.5 7.89395C2.5 9.75723 3.98008 11.269 5.875 11.269ZM7 12.394H4.75C2.2648 12.394 0.25 14.4088 0.25 16.894C0.25 17.5152 0.753789 18.019 1.375 18.019H10.375C10.9962 18.019 11.5 17.5152 11.5 16.894C11.5 14.4084 9.48555 12.394 7 12.394Z"
-                          fill="white"></path>
-                </g>
-                <defs>
-                    <clipPath id="clip0_1017_42910">
-                        <rect width="22.5" height="18" fill="white" transform="translate(0.25 0.0189514)"></rect>
-                    </clipPath>
-                </defs>
-            </svg>
-            <div class="span-font-medium">
-                <div class="text-wrapper-50 vazir">تدریس در ایزی لرن</div>
-            </div>
-        </a>
+<section class="home-courses">
+    <div class="container-lg">
+        <div class="section-header">
+            <div class="section-header-icon"><svg width="37" height="34" viewBox="0 0 37 34" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="10" cy="24" r="10" fill="#3B82F6"/><circle cx="30" cy="13" r="7" fill="#3B82F6" fill-opacity="0.4"/><circle cx="15" cy="4" r="4" fill="#3B82F6" fill-opacity="0.7"/></svg></div>
+            <div class="section-header-text"><h2>جدیدترین دوره‌ها</h2><p>آخرین دوره‌های آموزشی برنامه‌نویسی را از دست ندهید</p></div>
+        </div>
+        <div class="row">
+            @foreach (var course in Model)
+            {
+                <partial name="_CoursePartial" model="course"></partial>
+            }
+        </div>
+        <div class="home-courses-more">
+            <a asp-controller="course" asp-action="index" class="btn-home-more"><span>مشاهده همه دوره‌ها</span><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8"/></svg></a>
+        </div>
     </div>
-    <img class="col-12 col-lg-5" src="~/Images/tadris-dar-easylearn.webp" alt="">
-</div>
+</section>
+
+<section class="home-teach-cta">
+    <div class="container-lg">
+        <div class="home-teach-grid">
+            <div class="home-teach-content">
+                <h2 class="home-teach-title">تدریس در ایزی لرن</h2>
+                <p class="home-teach-desc">برای همکاری آموزشی، تدریس و ارائه آموزش در ایزی لرن و پیوستن به آن به لینک زیر مراجعه کنید</p>
+                <a asp-controller="Home" asp-action="RequestTeacher" class="home-teach-btn"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 16 16"><path d="M10.273 2.513-.921-.944.715-.698.622.637.89-.011a2.89 2.89 0 0 1 2.924 2.924l-.01.89.636.622a2.89 2.89 0 0 1 0 4.134l-.637.622.011.89a2.89 2.89 0 0 1-2.924 2.924l-.89-.01-.622.636a2.89 2.89 0 0 1-4.134 0l-.622-.637-.89.011a2.89 2.89 0 0 1-2.924-2.924l.01-.89-.636-.622a2.89 2.89 0 0 1 0-4.134l.637-.622-.011-.89a2.89 2.89 0 0 1 2.924-2.924l.89.01.622-.636a2.89 2.89 0 0 1 4.134 0l-.715.698a1.89 1.89 0 0 0-2.704 0l-.92.944-1.32-.016a1.89 1.89 0 0 0-1.911 1.912l.016 1.318-.944.921a1.89 1.89 0 0 0 0 2.704l.944.92-.016 1.32a1.89 1.89 0 0 0 1.912 1.911l1.318-.016.921.944a1.89 1.89 0 0 0 2.704 0l.92-.944 1.32.016a1.89 1.89 0 0 0 1.911-1.912l-.016-1.318.944-.921a1.89 1.89 0 0 0 0-2.704l-.944-.92.016-1.32a1.89 1.89 0 0 0-1.912-1.911z"/></svg><span>تدریس در ایزی لرن</span></a>
+            </div>
+            <div class="home-teach-image"><img src="~/Images/tadris-dar-easylearn.webp" alt="تدریس در ایزی لرن"></div>
+        </div>
+    </div>
+</section>

@@ -2,6 +2,8 @@
     .withUrl("/answersHub")
     .build();
 
+var answerEditor;
+
 
 connection.on("ResponseDeleteAnswer", function () {
     Swal.fire({
@@ -53,7 +55,11 @@ connection.on("ResponseCreateAnswer", function (successful, message, errors) {
             });
         }
     } else {
-        document.getElementById("Description").value = "";
+        if (answerEditor) {
+            answerEditor.setData("");
+        } else {
+            document.getElementById("Description").value = "";
+        }
         Swal.fire({
             icon: "success",
             text: message,
@@ -83,7 +89,7 @@ connection.on("ResponseAllCreateAnswer", function (description, full_name, id, d
     answer.classList.add("answer-" + id);
     answer.classList.remove("d-none");
 
-    document.getElementsByClassName("exam-description")[1].textContent = description;
+    document.getElementsByClassName("exam-description")[1].innerHTML = description;
 
     document.getElementsByClassName("exam-date")[1].textContent = date;
 
@@ -100,7 +106,7 @@ connection.start()
 
 function CreateAnswer(event, token, questionId) {
     event.preventDefault();
-    var text = document.getElementById("Description").value;
+    var text = answerEditor ? answerEditor.getData() : document.getElementById("Description").value;
     if (text.trim() == "") {
         document.getElementById("answerError").textContent = "فیلد الزامی است";
     } else {

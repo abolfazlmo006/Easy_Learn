@@ -25,13 +25,16 @@ namespace Easy_learn.WebApi.Services.Repositories
                 IsSuccess = c.IsSuccess,
                 Private = c.Private,
                 Title = c.Title,
-                CourseId = c.CourseId
-            }).AsNoTrackingWithIdentityResolution().Where(c => !c.IsSuccess ).ToListAsync();
+                CourseId = c.CourseId,
+                LikeCount = _context.CommentReactions.Count(r => r.CommentId == c.Id && r.IsLike),
+                DislikeCount = _context.CommentReactions.Count(r => r.CommentId == c.Id && !r.IsLike),
+                ReplyCount = _context.CommentReplies.Count(r => r.CommentId == c.Id)
+            }).AsNoTrackingWithIdentityResolution().ToListAsync();
         }
 
         public async Task<List<CommentsDto>> GetCommentByCourse(int CourseId , string UserName , string Role = null )
         {
-            return await _context.Comments.Select(c => new CommentsDto()
+            var comments = await _context.Comments.Select(c => new CommentsDto()
             {
                 Id = c.Id,
                 DateTime = (DateTime)(c.ModifilyTime == null ? c.CreateTime:c.ModifilyTime),
@@ -40,8 +43,41 @@ namespace Easy_learn.WebApi.Services.Repositories
                 Private = c.Private,
                 Title = c.Title,
                 CourseId = c.CourseId,
-                UserName = c.User.UserName
+                UserName = c.User.UserName,
+                LikeCount = _context.CommentReactions.Count(r => r.CommentId == c.Id && r.IsLike),
+                DislikeCount = _context.CommentReactions.Count(r => r.CommentId == c.Id && !r.IsLike),
+                ReplyCount = _context.CommentReplies.Count(r => r.CommentId == c.Id),
+                Replies = _context.CommentReplies.Where(r => r.CommentId == c.Id)
+                    .Select(r => new CommentReplyDto
+                    {
+                        Id = r.Id,
+                        Title = r.Title,
+                        DateTime = r.ModifilyTime ?? r.CreateTime,
+                        Full_Name = r.User.Full_Name,
+                        UserName = r.User.UserName,
+                        CommentId = r.CommentId
+                    }).ToList()
             }).AsNoTrackingWithIdentityResolution().Where(c=> c.IsSuccess == true && c.CourseId == CourseId && (Role == "Teacher" ? (c.Private || !c.Private) : !c.Private || c.UserName == UserName )).ToListAsync();
+
+            // Get user reactions if user is logged in
+            if (UserName != null)
+            {
+                var user = await _context.Users.FirstOrDefaultAsync(u => u.UserName == UserName);
+                if (user != null)
+                {
+                    var userReactions = await _context.CommentReactions
+                        .Where(r => r.UserId == user.Id && comments.Select(c => c.Id).Contains(r.CommentId))
+                        .ToListAsync();
+
+                    foreach (var comment in comments)
+                    {
+                        var userReaction = userReactions.FirstOrDefault(r => r.CommentId == comment.Id);
+                        comment.UserReaction = userReaction != null ? userReaction.IsLike : (bool?)null;
+                    }
+                }
+            }
+
+            return comments;
         }
 
         public async Task<List<CommentsDto>> GetCommentByUser(string UserName)
@@ -55,8 +91,10 @@ namespace Easy_learn.WebApi.Services.Repositories
                 Private = c.Private,
                 Title = c.Title,
                 CourseId = c.CourseId,
-                UserName = c.User.UserName
-                
+                UserName = c.User.UserName,
+                LikeCount = _context.CommentReactions.Count(r => r.CommentId == c.Id && r.IsLike),
+                DislikeCount = _context.CommentReactions.Count(r => r.CommentId == c.Id && !r.IsLike),
+                ReplyCount = _context.CommentReplies.Count(r => r.CommentId == c.Id)
             }).AsNoTrackingWithIdentityResolution().Where(c => c.IsSuccess && c.UserName == UserName).ToListAsync();
         }
 

@@ -54,7 +54,9 @@ namespace Easy_learn.WebApi.Services.Repositories
                 Id = c.Id,
                 CreateTime = c.CreateTime,
                 Description = c.Description,
+                Short_Description = c.Short_Description,
                 IsFree = c.IsFree,
+                Price = c.Price,
                 Level_Course = c.Level_Course,
                 Name = c.Name,
                 Number_Video = c.Videos.Count,
@@ -68,7 +70,7 @@ namespace Easy_learn.WebApi.Services.Repositories
                     Id = c.CategoryId,
                     Title = c.Category.Title
                 }
-            }).Where(c => !c.IsSuccess).ToListAsync();
+            }).ToListAsync();
             return course;
         }
 
@@ -94,7 +96,7 @@ namespace Easy_learn.WebApi.Services.Repositories
 
         public async Task<List<CourseListDto>> GetCourseByTeacher(int TeacherId)
         {
-            var courses = await _context.Courses.Where(c => c.TeacherId == TeacherId && c.IsSuccess).Select(c => new CourseListDto()
+            var courses = await _context.Courses.Where(c => c.TeacherId == TeacherId).Select(c => new CourseListDto()
             {
                 Id = c.Id,
                 IsSuccess = c.IsSuccess,

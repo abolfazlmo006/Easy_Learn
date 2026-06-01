@@ -1,21 +1,22 @@
-﻿namespace Easy_learn.WebApi.Contracts
+namespace Easy_learn.WebApi.Contracts
 {
     public interface IUnitOfWork : IDisposable
     {
-        public IUserRepository User { get; }
-        public ITeacherRepository Teacher { get; }
-        public ICommentRepository Comment { get; }
-        public ICourseRepository Course { get; }
-        public IPrerequisiteRepository Prerequisite { get; }
-        public IGenericRepository<CourseEntityUserEntity> CourseEntityUserEntity { get; }
-        public IVideoRepository Video { get; }
-        public IOrderRepository Order { get; }
-        public IOrderDetailRepository OrderDetail { get; }
-        public ICategoryRepository Category { get; }
-        public IQuestionCourseRepository QuestionCourse { get; }
-        public IAnswerQuestionRepository AnswerQuestion { get; }
-        public IFavoriteRepository Favorite { get; }
-        public INotificationRepository Notification { get; }
-
+        IUserRepository User { get; }
+        ITeacherRepository Teacher { get; }
+        ICommentRepository Comment { get; }
+        ICourseRepository Course { get; }
+        IPrerequisiteRepository Prerequisite { get; }
+        IGenericRepository<CourseEntityUserEntity> CourseEntityUserEntity { get; }
+        IVideoRepository Video { get; }
+        IOrderRepository Order { get; }
+        IOrderDetailRepository OrderDetail { get; }
+        ICategoryRepository Category { get; }
+        IQuestionCourseRepository QuestionCourse { get; }
+        IAnswerQuestionRepository AnswerQuestion { get; }
+        IFavoriteRepository Favorite { get; }
+        INotificationRepository Notification { get; }
+        ICommentReplyRepository CommentReply { get; }
+        ICommentReactionRepository CommentReaction { get; }
     }
-}
+}

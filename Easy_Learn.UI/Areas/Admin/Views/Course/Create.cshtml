@@ -1,75 +1,95 @@
-﻿@model Easy_Learn.UI.ViewModels.CourseVM.CreateCourseVM
-
+@model Easy_Learn.UI.ViewModels.CourseVM.CreateCourseVM
 @{
-    ViewData["Title"] = "Create";
+    ViewData["Title"] = "ایجاد دوره جدید";
 }
 
-<h1>Create</h1>
+<div class="page-card">
+    <div class="page-card-header">
+        <span class="page-card-title"><i class="fas fa-plus-circle" style="color:var(--primary);margin-left:8px;"></i> ایجاد دوره جدید</span>
+    </div>
+    <div class="page-card-body">
+        <form asp-action="Create" class="form-modern" style="max-width:720px;">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
-<h4>CreateCourseVM</h4>
-<hr />
-<div class="row">
-    <div class="">
-        <form asp-action="Create">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
             <div class="form-group">
-                <label asp-for="Name" class="control-label"></label>
-                <input asp-for="Name" class="form-control" />
+                <label asp-for="Name"></label>
+                <input asp-for="Name" class="form-control" placeholder="عنوان دوره را وارد کنید" />
                 <span asp-validation-for="Name" class="text-danger"></span>
             </div>
+
             <div class="form-group">
-                <label asp-for="Short_Description" class="control-label"></label>
-                <textarea asp-for="Short_Description" class="form-control" rows="2"></textarea>
+                <label asp-for="Short_Description"></label>
+                <textarea asp-for="Short_Description" class="form-control" rows="2" placeholder="توضیح کوتاه دوره"></textarea>
                 <span asp-validation-for="Short_Description" class="text-danger"></span>
             </div>
+
             <div class="form-group">
-                <label asp-for="Description" class="control-label"></label>
-                <textarea asp-for="Description" class="form-control" rows="5"></textarea>
+                <label asp-for="Description"></label>
+                <textarea asp-for="Description" class="form-control" rows="5" placeholder="توضیحات کامل دوره"></textarea>
                 <span asp-validation-for="Description" class="text-danger"></span>
             </div>
-            <div class="form-group" id="price">
-                <label asp-for="Price" class="control-label"></label>
-                <input asp-for="Price" class="form-control" />
-                <span asp-validation-for="Price" class="text-danger"></span>
+
+            <div class="d-flex gap-3 flex-wrap">
+                <div class="form-group" style="flex:1;min-width:200px;">
+                    <label asp-for="Price"></label>
+                    <input asp-for="Price" class="form-control" id="priceInput" placeholder="قیمت به تومان" />
+                    <span asp-validation-for="Price" class="text-danger"></span>
+                </div>
+                <div class="form-group" style="flex:1;min-width:200px;">
+                    <label asp-for="Status"></label>
+                    <input asp-for="Status" class="form-control" placeholder="وضعیت دوره" />
+                    <span asp-validation-for="Status" class="text-danger"></span>
+                </div>
+                <div class="form-group" style="flex:1;min-width:200px;">
+                    <label asp-for="Level_Course"></label>
+                    <input asp-for="Level_Course" class="form-control" placeholder="سطح دوره" />
+                    <span asp-validation-for="Level_Course" class="text-danger"></span>
+                </div>
             </div>
+
             <div class="form-group">
-                <label asp-for="Status" class="control-label"></label>
-                <input asp-for="Status" class="form-control" />
-                <span asp-validation-for="Status" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Level_Course" class="control-label"></label>
-                <input asp-for="Level_Course" class="form-control" />
-                <span asp-validation-for="Level_Course" class="text-danger"></span>
-            </div>
-            <div class="form-group form-check">
-                <label class="form-check-label">
-                    <input class="form-check-input" id="free" asp-for="IsFree" /> @Html.DisplayNameFor(model => model.IsFree)
-                </label>
-            </div>
-            <div class="form-group">
-                <label asp-for="Image" class="control-label"></label>
-                <input asp-for="Image" class="form-control" />
-                <span asp-validation-for="Image" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="CategoryId" class="control-label"></label>
+                <label asp-for="CategoryId">دسته‌بندی</label>
                 <select asp-for="CategoryId" class="form-control">
-                    @foreach(var item in ViewBag.category )
+                    @foreach (var item in ViewBag.category)
                     {
                         <option value="@item.Id">@item.Title</option>
                     }
                 </select>
                 <span asp-validation-for="CategoryId" class="text-danger"></span>
             </div>
+
             <div class="form-group">
-                <input type="submit" value="Create" class="btn btn-primary" />
+                <label asp-for="Image">تصویر دوره</label>
+                <input asp-for="Image" class="form-control" />
+                <span asp-validation-for="Image" class="text-danger"></span>
+            </div>
+
+            <div class="form-group form-check">
+                <label class="form-check-label">
+                    <input class="form-check-input" id="free" asp-for="IsFree" />
+                    <span>دوره رایگان است</span>
+                </label>
+            </div>
+
+            <div class="d-flex gap-3 mt-4">
+                <button type="submit" class="form-btn-submit"><i class="fas fa-save" style="margin-left:6px;"></i> ذخیره دوره</button>
+                <a asp-area="Admin" asp-controller="Home" asp-action="Index" class="form-btn-cancel">انصراف</a>
             </div>
         </form>
     </div>
 </div>
 
-
 @section Scripts {
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        document.getElementById('free').addEventListener('change', function () {
+            var priceGroup = document.getElementById('priceInput');
+            if (this.checked) {
+                priceGroup.disabled = true;
+                priceGroup.value = '';
+            } else {
+                priceGroup.disabled = false;
+            }
+        });
+    </script>
 }

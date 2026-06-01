@@ -1,48 +1,115 @@
 ﻿@model CommentsVM
 
-<div class="comment-course col-12">
-    <div class="d-flex mb-3" style="    background-color: #ffffff;
-                        border-radius: 8px;
-                        border-bottom: 1px solid;
-                        border-color: #eceeef;">
-        <div style="margin-left: 0.45rem;">
-            <img style="width: 50px; height: 50px;border-radius: 50%!important;"
-                 src="~/Images/9b04K1DH2DpNew697kBVLIJ9bdeIISvWAUSb3nW6.webp" alt="">
-        </div>
-        <div>
-            <h6 style="font-size: 1.25rem;
-                            line-height: 1.75rem;font-family: 'Yekan Bakh FaNum';margin: 0;">
-                @Model.Full_Name
-            </h6>
-            <p style="font-size: 1rem;
-                        line-height: 1rem;
-                        font-family: 'Yekan Bakh FaNum';
-                        color: rgb(134, 141, 153);line-height: 1.5rem;">
-                @Model.DateTime
-            </p>
+<div class="comment-card" data-comment-id="@Model.Id">
+    <div class="comment-header">
+        <img class="comment-avatar" src="~/Images/9b04K1DH2DpNew697kBVLIJ9bdeIISvWAUSb3nW6.webp" alt="">
+        <div class="comment-meta">
+            <p class="comment-author">@Model.Full_Name</p>
+            <p class="comment-date">@Model.DateTime</p>
         </div>
         @if (User.Identity.IsAuthenticated)
         {
             @if (User.Identity.Name == Model.UserName || User.IsInRole("Admin"))
             {
-                <div class="m-auto">
-                    <div onclick="edit(event,'@User.FindFirstValue(ClaimTypes.NameIdentifier)',@Model.Id)" style="display: inline;">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-pencil-square text-success" viewBox="0 0 16 16">
+                <div class="comment-actions">
+                    <button type="button" onclick="edit(event,'@User.FindFirstValue(ClaimTypes.NameIdentifier)',@Model.Id)" class="comment-action-btn" title="ویرایش">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
                             <path d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z" />
                             <path fill-rule="evenodd" d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5z" />
                         </svg>
-                    </div>
-                    <div onclick="Delete(event,'@User.FindFirstValue(ClaimTypes.NameIdentifier)',@Model.Id)" style="display: inline;">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-trash3 text-danger" viewBox="0 0 16 16">
+                    </button>
+                    <button type="button" onclick="Delete(event,'@User.FindFirstValue(ClaimTypes.NameIdentifier)',@Model.Id)" class="comment-action-btn" title="حذف">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
                             <path d="M6.5 1h3a.5.5 0 0 1 .5.5v1H6v-1a.5.5 0 0 1 .5-.5M11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3A1.5 1.5 0 0 0 5 1.5v1H1.5a.5.5 0 0 0 0 1h.538l.853 10.66A2 2 0 0 0 4.885 16h6.23a2 2 0 0 0 1.994-1.84l.853-10.66h.538a.5.5 0 0 0 0-1zm1.958 1-.846 10.58a1 1 0 0 1-.997.92h-6.23a1 1 0 0 1-.997-.92L3.042 3.5zm-7.487 1a.5.5 0 0 1 .528.47l.5 8.5a.5.5 0 0 1-.998.06L5 5.03a.5.5 0 0 1 .47-.53Zm5.058 0a.5.5 0 0 1 .47.53l-.5 8.5a.5.5 0 1 1-.998-.06l.5-8.5a.5.5 0 0 1 .528-.47M8 4.5a.5.5 0 0 1 .5.5v8.5a.5.5 0 0 1-1 0V5a.5.5 0 0 1 .5-.5" />
                         </svg>
-                    </div>
+                    </button>
                 </div>
             }
         }
     </div>
 
-    <p class="bug-txt" style="margin-right: 8%;font-family: 'Yekan Bakh FaNum';font-size: 1.2rem;">
-        @Model.Title
-    </p>
+    <div class="comment-body">@Html.Raw(Model.Title)</div>
+
+    @if (User.Identity.IsAuthenticated)
+    {
+        <div class="reaction-bar">
+            <button type="button" onclick="addReaction(event, '@User.FindFirstValue(ClaimTypes.NameIdentifier)', @Model.Id, true)"
+                    class="reaction-btn like @(Model.UserReaction == true ? "active" : "")">                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="@(Model.UserReaction == true ? "#22c55e" : "currentColor")" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                    <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/>
+                    <path d="M10.97 4.97a.235.235 0 0 0-.02.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-1.071-1.05"/>
+                </svg>
+                <span class="like-count">@Model.LikeCount</span>
+            </button>
+
+            <button type="button" onclick="addReaction(event, '@User.FindFirstValue(ClaimTypes.NameIdentifier)', @Model.Id, false)"
+                    class="reaction-btn dislike @(Model.UserReaction == false ? "active" : "")">                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="@(Model.UserReaction == false ? "#ef4444" : "currentColor")" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                    <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/>
+                    <path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z"/>
+                </svg>
+                <span class="dislike-count">@Model.DislikeCount</span>
+            </button>
+
+            @if (Model.IsSuccess)
+            {
+                <button type="button" onclick="toggleReplyForm(@Model.Id)" class="reply-btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                        <path d="M14.5 3a.5.5 0 0 1 .5.5v9a.5.5 0 0 1-.5.5h-13a.5.5 0 0 1-.5-.5v-9a.5.5 0 0 1 .5-.5h13zm-13-1A1.5 1.5 0 0 0 0 3.5v9A1.5 1.5 0 0 0 1.5 14h13a1.5 1.5 0 0 0 1.5-1.5v-9A1.5 1.5 0 0 0 14.5 2z"/>
+                        <path d="M7 5.5a.5.5 0 0 0-.5.5v5a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-5a.5.5 0 0 0-.5-.5z"/>
+                    </svg>
+                    <span>پاسخ (@Model.ReplyCount)</span>
+                </button>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="reaction-bar">
+            <span class="guest-reactions">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                    <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/>
+                    <path d="M10.97 4.97a.235.235 0 0 0-.02.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-1.071-1.05"/>
+                </svg>
+                @Model.LikeCount
+            </span>
+        </div>
+    }
+
+    @if (User.Identity.IsAuthenticated && Model.IsSuccess)
+    {
+        <div id="reply-form-@Model.Id" class="reply-form" style="display:none;">
+            <textarea id="reply-text-@Model.Id" placeholder="پاسخ خود را بنویسید..."></textarea>
+            <div class="reply-form-actions">
+                <button onclick="submitReply(event, '@User.FindFirstValue(ClaimTypes.NameIdentifier)', @Model.Id)" class="btn-comment btn-comment-primary">ارسال پاسخ</button>
+                <button onclick="toggleReplyForm(@Model.Id)" class="btn-comment btn-comment-secondary">انصراف</button>
+            </div>
+        </div>
+    }
+
+    @if (Model.Replies != null && Model.Replies.Any())
+    {
+        <div class="replies-list">
+            @foreach (var reply in Model.Replies)
+            {
+                <div class="reply-item">
+                    <div class="reply-header">
+                        <img class="reply-avatar" src="~/Images/9b04K1DH2DpNew697kBVLIJ9bdeIISvWAUSb3nW6.webp" alt="">
+                        <div class="comment-meta">
+                            <p class="reply-author">@reply.Full_Name</p>
+                            <p class="reply-date">@reply.DateTime</p>
+                        </div>
+                        @if (User.Identity.Name == reply.UserName || User.IsInRole("Admin"))
+                        {
+                            <button type="button" onclick="deleteReply(event, '@User.FindFirstValue(ClaimTypes.NameIdentifier)', @reply.Id)" class="comment-action-btn" style="margin-right:auto;" title="حذف پاسخ">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                                    <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"/>
+                                    <path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3V2h11v1h-11z"/>
+                                </svg>
+                            </button>
+                        }
+                    </div>
+                    <div class="reply-body">@Html.Raw(reply.Title)</div>
+                </div>
+            }
+        </div>
+    }
 </div>

@@ -23,7 +23,7 @@ namespace Easy_Learn.UI.Services.Base
 {
     using System = global::System;
 
-    [System.CodeDom.Compiler.GeneratedCode("NSwag", "14.0.7.0 (NJsonSchema v11.0.0.0 (Newtonsoft.Json v13.0.0.0))")]
+    //[System.CodeDom.Compiler.GeneratedCode("NSwag", "14.0.7.0 (NJsonSchema v11.0.0.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial interface IClient
     {
         /// <returns>Success</returns>
@@ -550,7 +550,7 @@ namespace Easy_Learn.UI.Services.Base
 
     }
 
-    [System.CodeDom.Compiler.GeneratedCode("NSwag", "14.0.7.0 (NJsonSchema v11.0.0.0 (Newtonsoft.Json v13.0.0.0))")]
+    //[System.CodeDom.Compiler.GeneratedCode("NSwag", "14.0.7.0 (NJsonSchema v11.0.0.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class Client : IClient
     {
 #pragma warning disable 8618
@@ -734,6 +734,10 @@ namespace Easy_Learn.UI.Services.Base
                             }
                             return objectResponse_.Object;
                         }
+                        else if (status_ == 204)
+                        {
+                            return new Response { SuccessFul = true };
+                        }
                         else
                         {
                             var responseData_ = response_.Content == null ? null : await response_.Content.ReadAsStringAsync().ConfigureAwait(false);
@@ -815,6 +819,10 @@ namespace Easy_Learn.UI.Services.Base
                                 throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
                             }
                             return objectResponse_.Object;
+                        }
+                        else if (status_ == 204)
+                        {
+                            return new Response { SuccessFul = true };
                         }
                         else
                         {
@@ -898,6 +906,10 @@ namespace Easy_Learn.UI.Services.Base
                             }
                             return objectResponse_.Object;
                         }
+                        else if (status_ == 204)
+                        {
+                            return new Response { SuccessFul = true };
+                        }
                         else
                         {
                             var responseData_ = response_.Content == null ? null : await response_.Content.ReadAsStringAsync().ConfigureAwait(false);
@@ -979,6 +991,10 @@ namespace Easy_Learn.UI.Services.Base
                                 throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
                             }
                             return objectResponse_.Object;
+                        }
+                        else if (status_ == 204)
+                        {
+                            return new Response { SuccessFul = true };
                         }
                         else
                         {
@@ -1134,7 +1150,7 @@ namespace Easy_Learn.UI.Services.Base
                         ProcessResponse(client_, response_);
 
                         var status_ = (int)response_.StatusCode;
-                        if (status_ == 200)
+                        if (status_ == 200 || status_ == 204)
                         {
                             return;
                         }
@@ -1298,6 +1314,10 @@ namespace Easy_Learn.UI.Services.Base
                             }
                             return objectResponse_.Object;
                         }
+                        else if (status_ == 204)
+                        {
+                            return new Response { SuccessFul = true };
+                        }
                         else
                         {
                             var responseData_ = response_.Content == null ? null : await response_.Content.ReadAsStringAsync().ConfigureAwait(false);
@@ -1384,6 +1404,10 @@ namespace Easy_Learn.UI.Services.Base
                             }
                             return objectResponse_.Object;
                         }
+                        else if (status_ == 204)
+                        {
+                            return new Response { SuccessFul = true };
+                        }
                         else
                         {
                             var responseData_ = response_.Content == null ? null : await response_.Content.ReadAsStringAsync().ConfigureAwait(false);
@@ -1456,7 +1480,7 @@ namespace Easy_Learn.UI.Services.Base
                         ProcessResponse(client_, response_);
 
                         var status_ = (int)response_.StatusCode;
-                        if (status_ == 200)
+                        if (status_ == 200 || status_ == 204)
                         {
                             return;
                         }
@@ -1706,6 +1730,10 @@ namespace Easy_Learn.UI.Services.Base
                             }
                             return objectResponse_.Object;
                         }
+                        else if (status_ == 204)
+                        {
+                            return new Response { SuccessFul = true };
+                        }
                         else
                         {
                             var responseData_ = response_.Content == null ? null : await response_.Content.ReadAsStringAsync().ConfigureAwait(false);
@@ -1792,6 +1820,10 @@ namespace Easy_Learn.UI.Services.Base
                             }
                             return objectResponse_.Object;
                         }
+                        else if (status_ == 204)
+                        {
+                            return new Response { SuccessFul = true };
+                        }
                         else
                         {
                             var responseData_ = response_.Content == null ? null : await response_.Content.ReadAsStringAsync().ConfigureAwait(false);
@@ -1864,7 +1896,7 @@ namespace Easy_Learn.UI.Services.Base
                         ProcessResponse(client_, response_);
 
                         var status_ = (int)response_.StatusCode;
-                        if (status_ == 200)
+                        if (status_ == 200 || status_ == 204)
                         {
                             return;
                         }
@@ -2018,7 +2050,7 @@ namespace Easy_Learn.UI.Services.Base
                         ProcessResponse(client_, response_);
 
                         var status_ = (int)response_.StatusCode;
-                        if (status_ == 200)
+                        if (status_ == 200 || status_ == 204)
                         {
                             return;
                         }
@@ -2181,6 +2213,10 @@ namespace Easy_Learn.UI.Services.Base
                                 throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
                             }
                             return objectResponse_.Object;
+                        }
+                        else if (status_ == 204)
+                        {
+                            return new Response { SuccessFul = true };
                         }
                         else
                         {
@@ -2350,6 +2386,10 @@ namespace Easy_Learn.UI.Services.Base
                             }
                             return objectResponse_.Object;
                         }
+                        else if (status_ == 204)
+                        {
+                            return new Response { SuccessFul = true };
+                        }
                         else
                         {
                             var responseData_ = response_.Content == null ? null : await response_.Content.ReadAsStringAsync().ConfigureAwait(false);
@@ -2422,7 +2462,7 @@ namespace Easy_Learn.UI.Services.Base
                         ProcessResponse(client_, response_);
 
                         var status_ = (int)response_.StatusCode;
-                        if (status_ == 200)
+                        if (status_ == 200 || status_ == 204)
                         {
                             return;
                         }
@@ -2577,7 +2617,7 @@ namespace Easy_Learn.UI.Services.Base
                         ProcessResponse(client_, response_);
 
                         var status_ = (int)response_.StatusCode;
-                        if (status_ == 200)
+                        if (status_ == 200 || status_ == 204)
                         {
                             return;
                         }
@@ -2980,6 +3020,10 @@ namespace Easy_Learn.UI.Services.Base
                             }
                             return objectResponse_.Object;
                         }
+                        else if (status_ == 204)
+                        {
+                            return new Response { SuccessFul = true };
+                        }
                         else
                         {
                             var responseData_ = response_.Content == null ? null : await response_.Content.ReadAsStringAsync().ConfigureAwait(false);
@@ -3052,7 +3096,7 @@ namespace Easy_Learn.UI.Services.Base
                         ProcessResponse(client_, response_);
 
                         var status_ = (int)response_.StatusCode;
-                        if (status_ == 200)
+                        if (status_ == 200 || status_ == 204)
                         {
                             return;
                         }
@@ -3202,7 +3246,7 @@ namespace Easy_Learn.UI.Services.Base
                         ProcessResponse(client_, response_);
 
                         var status_ = (int)response_.StatusCode;
-                        if (status_ == 200)
+                        if (status_ == 200 || status_ == 204)
                         {
                             return;
                         }
@@ -3520,6 +3564,10 @@ namespace Easy_Learn.UI.Services.Base
                             }
                             return objectResponse_.Object;
                         }
+                        else if (status_ == 204)
+                        {
+                            return new Response { SuccessFul = true };
+                        }
                         else
                         {
                             var responseData_ = response_.Content == null ? null : await response_.Content.ReadAsStringAsync().ConfigureAwait(false);
@@ -3603,6 +3651,10 @@ namespace Easy_Learn.UI.Services.Base
                             }
                             return objectResponse_.Object;
                         }
+                        else if (status_ == 204)
+                        {
+                            return new Response { SuccessFul = true };
+                        }
                         else
                         {
                             var responseData_ = response_.Content == null ? null : await response_.Content.ReadAsStringAsync().ConfigureAwait(false);
@@ -3675,7 +3727,7 @@ namespace Easy_Learn.UI.Services.Base
                         ProcessResponse(client_, response_);
 
                         var status_ = (int)response_.StatusCode;
-                        if (status_ == 200)
+                        if (status_ == 200 || status_ == 204)
                         {
                             return;
                         }
@@ -3993,7 +4045,7 @@ namespace Easy_Learn.UI.Services.Base
                         ProcessResponse(client_, response_);
 
                         var status_ = (int)response_.StatusCode;
-                        if (status_ == 200)
+                        if (status_ == 200 || status_ == 204)
                         {
                             return;
                         }
@@ -4079,6 +4131,10 @@ namespace Easy_Learn.UI.Services.Base
                             }
                             return objectResponse_.Object;
                         }
+                        else if (status_ == 204)
+                        {
+                            return new Response { SuccessFul = true };
+                        }
                         else
                         {
                             var responseData_ = response_.Content == null ? null : await response_.Content.ReadAsStringAsync().ConfigureAwait(false);
@@ -4161,6 +4217,10 @@ namespace Easy_Learn.UI.Services.Base
                             }
                             return objectResponse_.Object;
                         }
+                        else if (status_ == 204)
+                        {
+                            return new Response { SuccessFul = true };
+                        }
                         else
                         {
                             var responseData_ = response_.Content == null ? null : await response_.Content.ReadAsStringAsync().ConfigureAwait(false);
@@ -4233,7 +4293,7 @@ namespace Easy_Learn.UI.Services.Base
                         ProcessResponse(client_, response_);
 
                         var status_ = (int)response_.StatusCode;
-                        if (status_ == 200)
+                        if (status_ == 200 || status_ == 204)
                         {
                             return;
                         }
@@ -4310,7 +4370,7 @@ namespace Easy_Learn.UI.Services.Base
                         ProcessResponse(client_, response_);
 
                         var status_ = (int)response_.StatusCode;
-                        if (status_ == 200)
+                        if (status_ == 200 || status_ == 204)
                         {
                             return;
                         }
@@ -4474,6 +4534,10 @@ namespace Easy_Learn.UI.Services.Base
                             }
                             return objectResponse_.Object;
                         }
+                        else if (status_ == 204)
+                        {
+                            return new Response { SuccessFul = true };
+                        }
                         else
                         {
                             var responseData_ = response_.Content == null ? null : await response_.Content.ReadAsStringAsync().ConfigureAwait(false);
@@ -4556,6 +4620,10 @@ namespace Easy_Learn.UI.Services.Base
                             }
                             return objectResponse_.Object;
                         }
+                        else if (status_ == 204)
+                        {
+                            return new Response { SuccessFul = true };
+                        }
                         else
                         {
                             var responseData_ = response_.Content == null ? null : await response_.Content.ReadAsStringAsync().ConfigureAwait(false);
@@ -4637,6 +4705,10 @@ namespace Easy_Learn.UI.Services.Base
                                 throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
                             }
                             return objectResponse_.Object;
+                        }
+                        else if (status_ == 204)
+                        {
+                            return new Response { SuccessFul = true };
                         }
                         else
                         {
@@ -4884,6 +4956,10 @@ namespace Easy_Learn.UI.Services.Base
                             }
                             return objectResponse_.Object;
                         }
+                        else if (status_ == 204)
+                        {
+                            return new Response { SuccessFul = true };
+                        }
                         else
                         {
                             var responseData_ = response_.Content == null ? null : await response_.Content.ReadAsStringAsync().ConfigureAwait(false);
@@ -4970,6 +5046,10 @@ namespace Easy_Learn.UI.Services.Base
                             }
                             return objectResponse_.Object;
                         }
+                        else if (status_ == 204)
+                        {
+                            return new Response { SuccessFul = true };
+                        }
                         else
                         {
                             var responseData_ = response_.Content == null ? null : await response_.Content.ReadAsStringAsync().ConfigureAwait(false);
@@ -5042,7 +5122,7 @@ namespace Easy_Learn.UI.Services.Base
                         ProcessResponse(client_, response_);
 
                         var status_ = (int)response_.StatusCode;
-                        if (status_ == 200)
+                        if (status_ == 200 || status_ == 204)
                         {
                             return;
                         }
@@ -5196,7 +5276,7 @@ namespace Easy_Learn.UI.Services.Base
                         ProcessResponse(client_, response_);
 
                         var status_ = (int)response_.StatusCode;
-                        if (status_ == 200)
+                        if (status_ == 200 || status_ == 204)
                         {
                             return;
                         }

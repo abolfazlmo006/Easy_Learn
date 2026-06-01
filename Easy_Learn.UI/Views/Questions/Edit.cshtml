@@ -4,9 +4,13 @@
     ViewData["Title"] = "Edit";
 }
 
+@section css {
+    <link href="~/css/comments.css" rel="stylesheet" />
+}
 
-<div class="container-md">
-    <div class="col-md-4">
+<div class="comments-page container-md">
+    <h1 class="page-header">ویرایش سوال</h1>
+    <div class="comment-form-card" style="max-width: 700px;">
         <form asp-action="Edit" method="post">
             @if (ViewBag.Error != null)
             {
@@ -31,16 +35,37 @@
             </div>
             <div class="form-group">
                 <label asp-for="Description" class="control-label"></label>
-                <textarea asp-for="Description" class="form-control" rows="6"></textarea>
+                <textarea asp-for="Description" id="question-edit-editor" class="form-control" rows="6"></textarea>
                 <span asp-validation-for="Description" class="text-danger"></span>
             </div>
-            <div class="form-group">
-                <input type="submit" value="Save" class="btn btn-primary" />
+            <div class="ck-preview-panel" id="question-preview">
+                <div class="ck-preview-header">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M10.5 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z"/><path d="M0 8s3-5.5 8-5.5S16 8 16 8s-3 5.5-8 5.5S0 8 0 8zm8 3.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/></svg>
+                    پیش‌نمایش توضیحات
+                </div>
+                <div class="ck-preview-body" id="question-preview-content">
+                    <p class="ck-preview-placeholder">توضیحات شما اینجا نمایش داده می‌شود...</p>
+                </div>
+            </div>
+            <div class="reply-form-actions" style="margin-top:1rem;">
+                <input type="submit" value="ذخیره" class="btn-comment btn-comment-primary" />
             </div>
         </form>
     </div>
 </div>
 
 @section Scripts {
+    <script src="https://cdn.ckeditor.com/ckeditor5/41.0.0/classic/ckeditor.js"></script>
+    <script src="https://cdn.ckeditor.com/ckeditor5/41.0.0/classic/translations/fa.js"></script>
+    <script src="~/js/ckeditor-preview.js"></script>
+    <script src="~/js/ckeditor-base64-adapter.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            createRichEditor('#question-edit-editor', {
+                contentId: 'question-preview-content',
+                placeholder: 'توضیحات شما اینجا نمایش داده می‌شود...'
+            });
+        });
+    </script>
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
 }

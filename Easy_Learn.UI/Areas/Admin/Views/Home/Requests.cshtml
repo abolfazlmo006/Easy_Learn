@@ -1,47 +1,39 @@
-﻿@model IEnumerable<Easy_Learn.UI.ViewModels.TeacherVM.GetRequestForTeacherVM>
-
+@model IEnumerable<Easy_Learn.UI.ViewModels.TeacherVM.GetRequestForTeacherVM>
 @{
-    ViewData["Title"] = "مدیریت درخواست‌ها";
-    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "درخواست‌های تدریس";
 }
 
-<div class="container mt-5">
-    <div class="card shadow-lg">
-        <div class="card-header bg-primary text-white py-3">
-            <div class="d-flex justify-content-between align-items-center">
-                <h3 class="mb-0"><i class="fas fa-list-alt me-2"></i>لیست درخواست‌های تدریس</h3>
-            </div>
-        </div>
-
-        <div class="card-body">
+<div class="page-card">
+    <div class="page-card-header">
+        <span class="page-card-title"><i class="fas fa-chalkboard-user" style="color:var(--primary);margin-left:8px;"></i> لیست درخواست‌های تدریس</span>
+        <span class="badge badge-primary">@(Model?.Count() ?? 0) درخواست</span>
+    </div>
+    <div class="page-card-body">
+        @if (Model != null && Model.Any())
+        {
             <div class="table-responsive">
-                <table class="table table-striped table-hover align-middle">
-                    <thead class="table-dark">
+                <table class="data-table">
+                    <thead>
                         <tr>
-                            <th class="py-3">توضیحات</th>
-                            <th class="py-3">موبایل</th>
-                            <th class="py-3">ایمیل</th>
-                            <th class="py-3 text-center">آدرس رزومه</th>
-                            <th class="py-3 text-center">عملیات</th>
-
+                            <th>توضیحات</th>
+                            <th>موبایل</th>
+                            <th>ایمیل</th>
+                            <th>رزومه</th>
+                            <th style="text-align:center;">عملیات</th>
                         </tr>
                     </thead>
                     <tbody>
                         @foreach (var item in Model)
                         {
-                            <tr class="transition-effect">
-                                <td class="text-truncate" style="max-width: 300px;">@item.Descrption</td>
-                                <td>@item.Mobile</td>
-                                <td>@item.Email</td>
-                                <td class="text-center"><a href="@item.Address_Resumes" class="btn btn-sm btn-outline-info"><i class="fas fa-file-pdf"></i>دریافت</a></td>
-                                <td class="text-center">
-                                    <div class="btn-group" role="group">
-                                        <a asp-action="VerifyRequestTeacher" asp-route-Id="@item.Id" class="btn btn-sm btn-outline-info mx-2">
-                                            <i class="fa-solid fa-circle-check"></i>
-                                        </a>
-                                        <a href="#" class="btn btn-sm btn-outline-danger">
-                                            <i class="fas fa-trash-alt"></i>
-                                        </a>
+                            <tr>
+                                <td data-label="توضیحات">@item.Descrption</td>
+                                <td data-label="موبایل">@item.Mobile</td>
+                                <td data-label="ایمیل">@item.Email</td>
+                                <td data-label="رزومه"><a href="@item.Address_Resumes" class="header-btn header-btn-outline" style="padding:6px 12px;font-size:0.8rem;"><i class="fas fa-file-pdf"></i> دریافت</a></td>
+                                <td data-label="عملیات" style="text-align:center;">
+                                    <div class="d-flex align-center justify-between gap-2" style="justify-content:center;">
+                                        <a asp-action="VerifyRequestTeacher" asp-route-Id="@item.Id" class="btn-action btn-action-verify" title="تایید درخواست"><i class="fas fa-check"></i></a>
+                                        <a href="#" class="btn-action btn-action-delete" title="حذف درخواست"><i class="fas fa-trash"></i></a>
                                     </div>
                                 </td>
                             </tr>
@@ -49,38 +41,14 @@
                     </tbody>
                 </table>
             </div>
-        </div>
+        }
+        else
+        {
+            <div class="empty-state">
+                <div class="empty-state-icon"><i class="fas fa-inbox"></i></div>
+                <div class="empty-state-title">هیچ درخواستی یافت نشد</div>
+                <div class="empty-state-desc">در حال حاضر درخواست تدریسی در سیستم ثبت نشده است.</div>
+            </div>
+        }
     </div>
 </div>
-
-@section css  {
-    <style>
-        .transition-effect {
-            transition: all 0.2s ease;
-        }
-
-            .transition-effect:hover {
-                transform: translateX(5px);
-                background-color: #f8f9fa;
-            }
-
-        .table-hover tbody tr:hover {
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-        }
-
-        .text-truncate {
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .card {
-            border-radius: 15px;
-            border: none;
-        }
-
-        .table thead th {
-            letter-spacing: 0.5px;
-        }
-    </style>
-}

@@ -1,15 +1,30 @@
-﻿@model List<CommentsVM>
+@model List<CommentsVM>
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "مدیریت نظرات";
 }
 
-<h1>Index</h1>
-
-@section css{
-    <link href="~/css/detail.css" rel="stylesheet" />
-}
-
-@foreach(var item in Model)
-{
-    <partial name="_CommentPartial" model="item"></partial>
-}
+<div class="page-card">
+    <div class="page-card-header">
+        <span class="page-card-title"><i class="fas fa-comments" style="color:var(--primary);margin-left:8px;"></i> مدیریت نظرات</span>
+        <span class="badge badge-primary">@(Model?.Count ?? 0) نظر</span>
+    </div>
+    <div class="page-card-body">
+        @if (Model != null && Model.Any())
+        {
+            <div class="comments-list">
+                @foreach (var item in Model)
+                {
+                    <partial name="_CommentPartial" model="item"></partial>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">
+                <div class="empty-state-icon"><i class="fas fa-comments"></i></div>
+                <div class="empty-state-title">هیچ نظری یافت نشد</div>
+                <div class="empty-state-desc">در حال حاضر نظری در سیستم ثبت نشده است.</div>
+            </div>
+        }
+    </div>
+</div>
