@@ -8,10 +8,34 @@
     <link href="~/css/comments.css" rel="stylesheet" />
 }
 
+<!-- Breadcrumb -->
+<div class="container">
+    <nav class="detail-breadcrumb" aria-label="breadcrumb">
+        <a href="/">صفحه اصلی</a>
+        <span class="detail-breadcrumb-sep">/</span>
+        @if (Model.Category != null)
+        {
+            <a href="#">@Model.Category.Title</a>
+            <span class="detail-breadcrumb-sep">/</span>
+        }
+        <span style="color:var(--detail-text-secondary);font-weight:600;">@Model.Name</span>
+    </nav>
+</div>
+
 <!-- Hero Section -->
 <div class="detail-hero container">
     <div class="hero-content">
         <div class="hero-info">
+            @if (Model.Category != null)
+            {
+                <div class="hero-category-badge">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M3 2v4.586l7 7L14.586 9l-7-7H3zM2 2a1 1 0 0 1 1-1h4.586a1 1 0 0 1 .707.293l7 7a1 1 0 0 1 0 1.414l-4.586 4.586a1 1 0 0 1-1.414 0l-7-7A1 1 0 0 1 2 6.586V2z"/>
+                        <path d="M5.5 5a.5.5 0 1 1 0-1 .5.5 0 0 1 0 1zm0 1a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM1 7.086a1 1 0 0 0 .293.707l8 8a1 1 0 0 0 1.414 0l8-8a1 1 0 0 0 0-1.414l-8-8A1 1 0 0 0 9.586 0H2a1 1 0 0 0-1 1v6.086z"/>
+                    </svg>
+                    @Model.Category.Title
+                </div>
+            }
             <h1 class="hero-title">@Model.Name</h1>
             <p class="hero-description">@Model.Short_Description</p>
 
@@ -19,12 +43,11 @@
                 @if (Model.IsFree)
                 {
                     <span class="hero-btn hero-btn-primary">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 20" fill="none">
-                            <g clip-path="url(#clip0_149_208)">
-                                <path d="M5.3276 10.2747C11.5469 13.882 12.3247 13.8821 18.544 10.2747C24.7634 6.66746 24.7634 6.66746 18.544 3.06019C12.3247 -0.547076 11.5469 -0.547086 5.3276 3.06019C2.21793 4.86383 0.663086 5.76565 0.663086 6.66747V14.7839C0.663086 15.2819 1.06684 15.6857 1.5649 15.6857C2.06296 15.6857 2.46672 15.2819 2.46672 14.7839V8.89807C2.46672 8.75515 2.62521 8.66863 2.74626 8.74462C3.43561 9.17737 4.29606 9.67644 5.3276 10.2747Z" fill="white"/>
-                                <path d="M5.3275 11.1768C11.5468 14.784 12.3246 14.784 18.5439 11.1768L18.8987 10.9709C19.1802 10.8075 19.5352 10.9867 19.5559 11.3116C19.5872 11.8026 19.6011 12.3562 19.6011 12.9803C19.6011 17.4894 17.7975 18.3913 11.9047 18.3913C5.61774 18.3913 4.27026 17.4894 4.27026 12.9803C4.27026 12.3565 4.28363 11.8031 4.31379 11.3123C4.33379 10.9867 4.68936 10.8064 4.97149 10.9702L5.3275 11.1768Z" fill="white"/>
-                            </g>
-                            <defs><clipPath id="clip0_149_208"><rect width="23" height="19" fill="white" transform="translate(0.59082 0.318359)"/></clipPath></defs>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+                            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                            <line x1="12" y1="19" x2="12" y2="23"/>
+                            <line x1="8" y1="23" x2="16" y2="23"/>
                         </svg>
                         این دوره رایگان است
                     </span>
@@ -32,12 +55,9 @@
                 else if (User.Identity.IsAuthenticated && Model.IsStudent)
                 {
                     <span class="hero-btn hero-btn-primary">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 20" fill="none">
-                            <g clip-path="url(#clip0_149_208)">
-                                <path d="M5.3276 10.2747C11.5469 13.882 12.3247 13.8821 18.544 10.2747C24.7634 6.66746 24.7634 6.66746 18.544 3.06019C12.3247 -0.547076 11.5469 -0.547086 5.3276 3.06019C2.21793 4.86383 0.663086 5.76565 0.663086 6.66747V14.7839C0.663086 15.2819 1.06684 15.6857 1.5649 15.6857C2.06296 15.6857 2.46672 15.2819 2.46672 14.7839V8.89807C2.46672 8.75515 2.62521 8.66863 2.74626 8.74462C3.43561 9.17737 4.29606 9.67644 5.3276 10.2747Z" fill="white"/>
-                                <path d="M5.3275 11.1768C11.5468 14.784 12.3246 14.784 18.5439 11.1768L18.8987 10.9709C19.1802 10.8075 19.5352 10.9867 19.5559 11.3116C19.5872 11.8026 19.6011 12.3562 19.6011 12.9803C19.6011 17.4894 17.7975 18.3913 11.9047 18.3913C5.61774 18.3913 4.27026 17.4894 4.27026 12.9803C4.27026 12.3565 4.28363 11.8031 4.31379 11.3123C4.33379 10.9867 4.68936 10.8064 4.97149 10.9702L5.3275 11.1768Z" fill="white"/>
-                            </g>
-                            <defs><clipPath id="clip0_149_208"><rect width="23" height="19" fill="white" transform="translate(0.59082 0.318359)"/></clipPath></defs>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                            <polyline points="22 4 12 14.01 9 11.01"/>
                         </svg>
                         شما دانشجو دوره هستید
                     </span>
@@ -45,12 +65,10 @@
                 else if (User.Identity.IsAuthenticated)
                 {
                     <button class="hero-btn hero-btn-primary" onclick="AddToCart(event,'@User.FindFirstValue(ClaimTypes.NameIdentifier)',@Model.Id)">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 20" fill="none">
-                            <g clip-path="url(#clip0_149_208)">
-                                <path d="M5.3276 10.2747C11.5469 13.882 12.3247 13.8821 18.544 10.2747C24.7634 6.66746 24.7634 6.66746 18.544 3.06019C12.3247 -0.547076 11.5469 -0.547086 5.3276 3.06019C2.21793 4.86383 0.663086 5.76565 0.663086 6.66747V14.7839C0.663086 15.2819 1.06684 15.6857 1.5649 15.6857C2.06296 15.6857 2.46672 15.2819 2.46672 14.7839V8.89807C2.46672 8.75515 2.62521 8.66863 2.74626 8.74462C3.43561 9.17737 4.29606 9.67644 5.3276 10.2747Z" fill="white"/>
-                                <path d="M5.3275 11.1768C11.5468 14.784 12.3246 14.784 18.5439 11.1768L18.8987 10.9709C19.1802 10.8075 19.5352 10.9867 19.5559 11.3116C19.5872 11.8026 19.6011 12.3562 19.6011 12.9803C19.6011 17.4894 17.7975 18.3913 11.9047 18.3913C5.61774 18.3913 4.27026 17.4894 4.27026 12.9803C4.27026 12.3565 4.28363 11.8031 4.31379 11.3123C4.33379 10.9867 4.68936 10.8064 4.97149 10.9702L5.3275 11.1768Z" fill="white"/>
-                            </g>
-                            <defs><clipPath id="clip0_149_208"><rect width="23" height="19" fill="white" transform="translate(0.59082 0.318359)"/></clipPath></defs>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="9" cy="21" r="1"/>
+                            <circle cx="20" cy="21" r="1"/>
+                            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
                         </svg>
                         افزودن به سبد خرید
                     </button>
@@ -58,12 +76,10 @@
                 else
                 {
                     <a href="/Authentication/Login" class="hero-btn hero-btn-primary">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 20" fill="none">
-                            <g clip-path="url(#clip0_149_208)">
-                                <path d="M5.3276 10.2747C11.5469 13.882 12.3247 13.8821 18.544 10.2747C24.7634 6.66746 24.7634 6.66746 18.544 3.06019C12.3247 -0.547076 11.5469 -0.547086 5.3276 3.06019C2.21793 4.86383 0.663086 5.76565 0.663086 6.66747V14.7839C0.663086 15.2819 1.06684 15.6857 1.5649 15.6857C2.06296 15.6857 2.46672 15.2819 2.46672 14.7839V8.89807C2.46672 8.75515 2.62521 8.66863 2.74626 8.74462C3.43561 9.17737 4.29606 9.67644 5.3276 10.2747Z" fill="white"/>
-                                <path d="M5.3275 11.1768C11.5468 14.784 12.3246 14.784 18.5439 11.1768L18.8987 10.9709C19.1802 10.8075 19.5352 10.9867 19.5559 11.3116C19.5872 11.8026 19.6011 12.3562 19.6011 12.9803C19.6011 17.4894 17.7975 18.3913 11.9047 18.3913C5.61774 18.3913 4.27026 17.4894 4.27026 12.9803C4.27026 12.3565 4.28363 11.8031 4.31379 11.3123C4.33379 10.9867 4.68936 10.8064 4.97149 10.9702L5.3275 11.1768Z" fill="white"/>
-                            </g>
-                            <defs><clipPath id="clip0_149_208"><rect width="23" height="19" fill="white" transform="translate(0.59082 0.318359)"/></clipPath></defs>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
+                            <polyline points="10 17 15 12 10 7"/>
+                            <line x1="15" y1="12" x2="3" y2="12"/>
                         </svg>
                         برای یادگیری وارد سایت شوید
                     </a>
@@ -73,29 +89,70 @@
                 {
                     <div class="hero-price">
                         <span class="hero-price-amount">@Model.Price.ToString("n0")</span>
-                        <img class="hero-price-currency" src="~/Images/TOMAN.svg">
+                        <img class="hero-price-currency" src="~/Images/TOMAN.svg" alt="تومان">
                     </div>
                 }
             </div>
 
             <div class="detail-stats">
                 <a class="detail-stat-item" href="#comments">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M4.913 2.658c2.075-.27 4.19-.408 6.337-.408 2.147 0 4.262.139 6.337.408 1.922.25 3.291 1.861 3.405 3.727a4.403 4.403 0 0 0-1.032-.211 50.89 50.89 0 0 0-8.42 0c-2.358.196-4.04 2.19-4.04 4.434v4.286a4.47 4.47 0 0 0 2.433 3.984L7.28 21.53A.75.75 0 0 1 6 21v-4.03a48.527 48.527 0 0 1-1.087-.128C2.905 16.58 1.5 14.833 1.5 12.862V6.638c0-1.97 1.405-3.718 3.413-3.979Z" />
-                        <path d="M15.75 7.5c-1.376 0-2.739.057-4.086.169C10.124 7.797 9 9.103 9 10.609v4.285c0 1.507 1.128 2.814 2.67 2.94 1.243.102 2.5.157 3.768.165l2.782 2.781a.75.75 0 0 0 1.28-.53v-2.39l.33-.026c1.542-.125 2.67-1.433 2.67-2.94v-4.286c0-1.505-1.125-2.811-2.664-2.94A49.392 49.392 0 0 0 15.75 7.5Z" />
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M8 15c-4.418 0-8-3.134-8-7s3.582-7 8-7 8 3.134 8 7-3.582 7-8 7zm0 1c4.418 0 8-3.134 8-7s-3.582-7-8-7-8 3.134-8 7 3.582 7 8 7z"/>
+                        <path d="M5.255 5.786a.237.237 0 0 0 .241.247h.825c.138 0 .248-.113.266-.25.09-.656.54-1.134 1.342-1.134.686 0 1.314.343 1.314 1.168 0 .635-.374.927-.965 1.371-.673.489-1.206 1.06-1.168 1.987l.003.217a.25.25 0 0 0 .25.246h.811a.25.25 0 0 0 .25-.25v-.105c0-.718.273-.927 1.01-1.486.609-.463 1.244-.977 1.244-2.056 0-1.511-1.276-2.241-2.673-2.241-1.267 0-2.655.59-2.75 2.286zm1.557 5.763c0 .533.425.927 1.01.927.609 0 1.028-.394 1.028-.927 0-.552-.42-.94-1.029-.94-.584 0-1.009.388-1.009.94z"/>
                     </svg>
                     <span>@Model.Comments.Count دیدگاه</span>
                 </a>
                 <a class="detail-stat-item" href="#videos">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M4.5 4.5a3 3 0 0 0-3 3v9a3 3 0 0 0 3 3h8.25a3 3 0 0 0 3-3v-9a3 3 0 0 0-3-3H4.5ZM19.94 18.75l-2.69-2.69V7.94l2.69-2.69c.944-.945 2.56-.276 2.56 1.06v11.38c0 1.336-1.616 2.005-2.56 1.06Z" />
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M6 3.5a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V4a.5.5 0 0 1 .5-.5zm4 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V4a.5.5 0 0 1 .5-.5z"/>
+                        <path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V4zm2-1a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1H2z"/>
                     </svg>
                     <span>@Model.Number_Video جلسه</span>
                 </a>
+                <span class="detail-stat-item">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M10.5 8.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z"/>
+                        <path d="M2 4a2 2 0 0 0-2 2v1a2 2 0 0 0 2 2h1.133l.941 2.507A2 2 0 0 0 6 13h4a2 2 0 0 0 1.926-1.493L12.867 9H14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H2zm11 3a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm-2 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/>
+                    </svg>
+                    <span>@Model.Level_Course</span>
+                </span>
             </div>
         </div>
         <div class="hero-image-wrapper">
             <img class="hero-image" src="~/Images/course/@Model.Image" alt="@Model.Name">
+        </div>
+    </div>
+</div>
+
+<!-- Meta Strip -->
+<div class="container">
+    <div class="detail-meta-strip">
+        <div class="detail-meta-chip">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 16 16">
+                <path d="M8.515 1.019A13 13 0 0 0 8 1V0a8 8 0 0 1 .464.045zm4.95 1.081l.478-.477a.5.5 0 0 0-.707-.707l-.477.478A13 13 0 0 1 12 1.047V0a8 8 0 0 0-.707.123zM4.076 2.162l-.477-.477a.5.5 0 0 0-.707.707l.478.477A13 13 0 0 1 4 1.047V0a8 8 0 0 0-.293.115zM1.047 4a13 13 0 0 1 .115-.293l-.477-.478a.5.5 0 0 0-.707.707l.477.477A13 13 0 0 1 0 4.076V3a8 8 0 0 0 .123.707zM.045 8a13 13 0 0 1 .474-1.485l-.478-.477a.5.5 0 0 0-.707.707l.477.478A13 13 0 0 1 0 8.515V8a8 8 0 0 0 .045.464z"/>
+            </svg>
+            <span><strong>@Model.Number_Video</strong> جلسه آموزشی</span>
+        </div>
+        <div class="detail-meta-chip">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 16 16">
+                <path d="M8 3.5a.5.5 0 0 0-1 0V9a.5.5 0 0 0 .252.434l3.5 2a.5.5 0 0 0 .496-.868L8 8.71V3.5z"/>
+                <path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm7-8A7 7 0 1 1 1 8a7 7 0 0 1 14 0z"/>
+            </svg>
+            <span>آخرین بروزرسانی: <strong>@Model.UpdateTime.Year/@Model.UpdateTime.Month/@Model.UpdateTime.Day</strong></span>
+        </div>
+        <div class="detail-meta-chip">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 16 16">
+                <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
+                <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3.5a.5.5 0 0 1-.5-.5v-3.5a.5.5 0 0 1 .5-.5z"/>
+            </svg>
+            <span>تاریخ انتشار: <strong>@Model.CreateTime.Year/@Model.CreateTime.Month/@Model.CreateTime.Day</strong></span>
+        </div>
+        <div class="detail-meta-chip">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 16 16">
+                <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/>
+                <path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8zm8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1z"/>
+            </svg>
+            <span>مدرس: <strong>@Model.Teacher_Name</strong></span>
         </div>
     </div>
 </div>
@@ -108,11 +165,10 @@
             <div class="detail-info-box">
                 <div class="detail-info-item">
                     <div class="detail-info-icon">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 25 25" fill="none">
-                            <g clip-path="url(#clip0_149_278)">
-                                <path fill-rule="evenodd" clip-rule="evenodd" d="M12.3639 24.2517C2.72515 24.2517 0.659302 22.1858 0.659302 12.5471C0.659302 2.90838 2.72515 0.842529 12.3639 0.842529C22.0025 0.842529 24.0684 2.90838 24.0684 12.5471C24.0684 22.1858 22.0025 24.2517 12.3639 24.2517ZM11.3885 6.6948C11.3885 6.15609 11.8252 5.71942 12.3639 5.71942C12.9025 5.71942 13.3392 6.15609 13.3392 6.6948V11.5717H18.2161C18.7548 11.5717 19.1915 12.0084 19.1915 12.5471C19.1915 13.0858 18.7548 13.5225 18.2161 13.5225H12.3639C11.8252 13.5225 11.3885 13.0858 11.3885 12.5471V6.6948Z" fill="#3B82F6"/>
-                            </g>
-                            <defs><clipPath id="clip0_149_278"><rect width="24" height="24" fill="white" transform="translate(0.184692 0.318359)"/></clipPath></defs>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M8.211 2.047a.5.5 0 0 0-.422 0l-7.5 3.5a.5.5 0 0 0 .025.917l7.5 3a.5.5 0 0 0 .372 0l7.5-3a.5.5 0 0 0 .025-.917l-7.5-3.5Z"/>
+                            <path d="M8 5.5a.5.5 0 0 0-.5.5v4.598a.5.5 0 0 0 .283.447l3.5 1.75a.5.5 0 0 0 .434-.895l-3.217-1.608V6a.5.5 0 0 0-.5-.5z"/>
+                            <path d="M8.211 7.73a.5.5 0 0 0-.422 0l-7.5 3.5a.5.5 0 0 0 .025.917l7.5 3a.5.5 0 0 0 .372 0l7.5-3a.5.5 0 0 0 .025-.917l-7.5-3.5Z"/>
                         </svg>
                     </div>
                     <p class="detail-info-label">سطح دوره</p>
@@ -120,11 +176,9 @@
                 </div>
                 <div class="detail-info-item">
                     <div class="detail-info-icon">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 25 25" fill="none">
-                            <g clip-path="url(#clip0_149_278)">
-                                <path fill-rule="evenodd" clip-rule="evenodd" d="M12.3639 24.2517C2.72515 24.2517 0.659302 22.1858 0.659302 12.5471C0.659302 2.90838 2.72515 0.842529 12.3639 0.842529C22.0025 0.842529 24.0684 2.90838 24.0684 12.5471C24.0684 22.1858 22.0025 24.2517 12.3639 24.2517ZM11.3885 6.6948C11.3885 6.15609 11.8252 5.71942 12.3639 5.71942C12.9025 5.71942 13.3392 6.15609 13.3392 6.6948V11.5717H18.2161C18.7548 11.5717 19.1915 12.0084 19.1915 12.5471C19.1915 13.0858 18.7548 13.5225 18.2161 13.5225H12.3639C11.8252 13.5225 11.3885 13.0858 11.3885 12.5471V6.6948Z" fill="#3B82F6"/>
-                            </g>
-                            <defs><clipPath id="clip0_149_278"><rect width="24" height="24" fill="white" transform="translate(0.184692 0.318359)"/></clipPath></defs>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M11 2a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v12h.5a.5.5 0 0 1 0 1H.5a.5.5 0 0 1 0-1H1v-12a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4.382a1 1 0 0 0 .553.894l2.553 1.276a1 1 0 0 0 .894 0L11 7.276V2Z"/>
+                            <path d="M8 9a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-3 3a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm6 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"/>
                         </svg>
                     </div>
                     <p class="detail-info-label">آخرین بروزرسانی</p>
@@ -132,11 +186,9 @@
                 </div>
                 <div class="detail-info-item">
                     <div class="detail-info-icon">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 25 25" fill="none">
-                            <g clip-path="url(#clip0_149_278)">
-                                <path fill-rule="evenodd" clip-rule="evenodd" d="M12.3639 24.2517C2.72515 24.2517 0.659302 22.1858 0.659302 12.5471C0.659302 2.90838 2.72515 0.842529 12.3639 0.842529C22.0025 0.842529 24.0684 2.90838 24.0684 12.5471C24.0684 22.1858 22.0025 24.2517 12.3639 24.2517ZM11.3885 6.6948C11.3885 6.15609 11.8252 5.71942 12.3639 5.71942C12.9025 5.71942 13.3392 6.15609 13.3392 6.6948V11.5717H18.2161C18.7548 11.5717 19.1915 12.0084 19.1915 12.5471C19.1915 13.0858 18.7548 13.5225 18.2161 13.5225H12.3639C11.8252 13.5225 11.3885 13.0858 11.3885 12.5471V6.6948Z" fill="#3B82F6"/>
-                            </g>
-                            <defs><clipPath id="clip0_149_278"><rect width="24" height="24" fill="white" transform="translate(0.184692 0.318359)"/></clipPath></defs>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
+                            <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3.5a.5.5 0 0 1-.5-.5v-3.5a.5.5 0 0 1 .5-.5z"/>
                         </svg>
                     </div>
                     <p class="detail-info-label">تاریخ انتشار</p>
@@ -146,16 +198,21 @@
 
             <!-- Teacher Card -->
             <div class="detail-teacher-card mt-3">
-                <img class="detail-teacher-avatar" src="~/Images/9b04K1DH2DpNew697kBVLIJ9bdeIISvWAUSb3nW6.webp" alt="">
+                <img class="detail-teacher-avatar" src="~/Images/9b04K1DH2DpNew697kBVLIJ9bdeIISvWAUSb3nW6.webp" alt="@Model.Teacher_Name">
                 <p class="detail-teacher-name">@Model.Teacher_Name</p>
-                <p class="detail-teacher-role">مدرس دوره</p>
+                <p class="detail-teacher-role">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16" style="display:inline;">
+                        <path d="M10.478 1.647a.5.5 0 1 0-.956-.294l-4.5 13a.5.5 0 0 0 .956.294l4.5-13zM5.854 13.146a.5.5 0 0 1-.708 0l-2-2a.5.5 0 0 1 0-.708l2-2a.5.5 0 1 1 .708.708L4.207 10.5l1.647 1.646a.5.5 0 0 1 0 .708z"/>
+                    </svg>
+                    مدرس دوره
+                </p>
             </div>
 
             <!-- Q&A Card -->
             <div class="detail-qa-card mt-3">
-                <img class="detail-qa-image" src="~/Images/message.png" alt="">
-                <p class="detail-qa-title">گفتگوی‌ برنامه نویسان</p>
-                <p class="detail-qa-desc">برای پرسش و پاسخ سوالات برنامه نویسی مربوط به این دوره کلیک کنید</p>
+                <img class="detail-qa-image" src="~/Images/message.png" alt="گفتگو">
+                <p class="detail-qa-title">گفتگوی‌ برنامه‌نویسان</p>
+                <p class="detail-qa-desc">برای پرسش و پاسخ سوالات برنامه‌نویسی مربوط به این دوره کلیک کنید</p>
                 <a href="/Details/@Model.Id/Questions" class="detail-qa-link">
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
                         <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/>
@@ -171,8 +228,16 @@
             <!-- Description -->
             <div class="detail-card">
                 <div class="detail-card-header">
-                    <div class="detail-card-indicator"></div>
-                    <h4 class="detail-card-title">توضیحات</h4>
+                    <div class="detail-card-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M5 4a.5.5 0 0 0-.5.5v.063c0 .599.148 1.186.431 1.712l2.828 5.148A1 1 0 0 0 9.646 12h.708a1 1 0 0 0 .938-1.389l-2.828-5.148A3.5 3.5 0 0 1 8 3.563V3.5a.5.5 0 0 0-.5-.5h-2zM8 2a2 2 0 0 0-2 2v.5a2 2 0 0 0 .573 1.404l2.828 5.148A2 2 0 0 1 10.354 14h-.708a2 2 0 0 1-1.876-2.778l2.828-5.148A2.5 2.5 0 0 0 11 5.563V5.5a2 2 0 0 0-2-2H8z"/>
+                            <path d="M2.5 2a.5.5 0 0 0-.5.5v.063c0 .599.148 1.186.431 1.712l2.828 5.148A1 1 0 0 0 6.646 11h.708a1 1 0 0 0 .938-1.389l-2.828-5.148A3.5 3.5 0 0 1 5 2.563V2.5a.5.5 0 0 0-.5-.5h-2z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h4 class="detail-card-title">توضیحات دوره</h4>
+                        <p class="detail-card-subtitle">معرفی کامل دوره و سرفصل‌های آموزشی</p>
+                    </div>
                 </div>
                 <div class="detail-card-body">
                     <div class="detail-text">@Html.Raw(Model.Description)</div>
@@ -182,11 +247,19 @@
             <!-- Prerequisites -->
             <div class="detail-card mt-4">
                 <div class="detail-card-header">
-                    <div class="detail-card-indicator"></div>
-                    <h4 class="detail-card-title">پیشنیازها</h4>
+                    <div class="detail-card-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M10.067.87a2.89 2.89 0 0 0-4.134 0l-.622.638-.622-.638a2.89 2.89 0 0 0-4.134 0 2.89 2.89 0 0 0 0 4.134l.637.622-.637.622a2.89 2.89 0 0 0 0 4.134 2.89 2.89 0 0 0 4.134 0l.622-.637.622.637a2.89 2.89 0 0 0 4.134 0 2.89 2.89 0 0 0 0-4.134l-.637-.622.637-.622a2.89 2.89 0 0 0 0-4.134zM8 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8z"/>
+                            <path d="M9.283 6.57a.5.5 0 0 1 .353.607l-.76 3.036a.5.5 0 0 1-.909.19l-.85-1.7a.5.5 0 0 0-.894.447l.85 1.7a1.5 1.5 0 0 0 2.728-.633l.76-3.036a.5.5 0 0 1-.607-.353z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h4 class="detail-card-title">پیش‌نیازها</h4>
+                        <p class="detail-card-subtitle">آنچه قبل از شروع باید بدانید</p>
+                    </div>
                 </div>
                 <div class="detail-card-body">
-                    @if (Model.Prerequisites.Count != 0)
+                    @if (Model.Prerequisites != null && Model.Prerequisites.Count != 0)
                     {
                         <ul class="detail-prereq-list">
                             @foreach (var item in Model.Prerequisites)
@@ -197,7 +270,12 @@
                     }
                     else
                     {
-                        <div class="alert alert-info mb-0 vazir">پیشنیازی ندارد</div>
+                        <div class="alert alert-info mb-0 vazir d-flex align-items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                                <path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm.93-9.412-1 4.705c-.07.34.029.533.304.533.194 0 .487-.07.686-.246l-.088.416c-.287.346-.92.598-1.465.598-.703 0-1.002-.422-.808-1.319l.738-3.468c.064-.293.006-.399-.287-.47l-.451-.081.082-.381 2.29-.287zM8 5.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/>
+                            </svg>
+                            پیش‌نیازی ندارد
+                        </div>
                     }
                 </div>
             </div>
@@ -205,34 +283,59 @@
             <!-- Videos -->
             <div id="videos" class="detail-card mt-4">
                 <div class="detail-card-header">
-                    <div class="detail-card-indicator"></div>
-                    <h4 class="detail-card-title">جلسات دوره</h4>
+                    <div class="detail-card-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M6 3.5A1.5 1.5 0 0 1 7.5 2h1A1.5 1.5 0 0 1 10 3.5v1A1.5 1.5 0 0 1 8.5 6h-1A1.5 1.5 0 0 1 6 4.5v-1zM7.5 3a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5h-1z"/>
+                            <path d="M2 2a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H2zm12 1a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h12z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h4 class="detail-card-title">جلسات دوره</h4>
+                        <p class="detail-card-subtitle">@Model.Number_Video جلسه آموزشی</p>
+                    </div>
                 </div>
                 <div class="detail-card-body">
                     @if (Model.Videos.Count == 0)
                     {
-                        <div class="alert alert-info mb-0 vazir">به زودی</div>
+                        <div class="alert alert-info mb-0 vazir d-flex align-items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                                <path d="M8 3.5a.5.5 0 0 0-1 0V9a.5.5 0 0 0 .252.434l3.5 2a.5.5 0 0 0 .496-.868L8 8.71V3.5z"/>
+                                <path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm7-8A7 7 0 1 1 1 8a7 7 0 0 1 14 0z"/>
+                            </svg>
+                            به زودی منتشر می‌شود
+                        </div>
                     }
                     else
                     {
-                        <div class="detail-video-accordion">
+                        <div class="detail-video-accordion" id="accordionFlushExample">
                             @foreach (var item in Model.Videos)
                             {
                                 <div class="accordion-item">
                                     <h2 class="accordion-header">
                                         <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#flush-collapse-@(++i)" aria-expanded="false" aria-controls="flush-collapse-@(i)">
-                                            @item.Title_Video
+                                            <span class="lesson-number">@i</span>
+                                            <span class="flex-grow-1">@item.Title_Video</span>
                                         </button>
                                     </h2>
                                     <div id="flush-collapse-@(i)" class="accordion-collapse collapse" data-bs-parent="#accordionFlushExample">
                                         <div class="accordion-body">
                                             @if (!User.Identity.IsAuthenticated)
                                             {
-                                                <div class="alert alert-danger mb-0 vazir">برای دیدن ویدیو باید وارد سایت شوید</div>
+                                                <div class="alert alert-danger mb-0 vazir d-flex align-items-center gap-2">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                                                        <path d="M8 1a2 2 0 0 1 2 2v4H6V3a2 2 0 0 1 2-2zm3 6V3a3 3 0 0 0-6 0v4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/>
+                                                    </svg>
+                                                    برای دیدن ویدیو باید وارد سایت شوید
+                                                </div>
                                             }
                                             else if (!Model.IsStudent)
                                             {
-                                                <div class="alert alert-danger mb-0 vazir">شما دانشجوی دوره نیستید</div>
+                                                <div class="alert alert-danger mb-0 vazir d-flex align-items-center gap-2">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                                                        <path d="M8 1a2 2 0 0 1 2 2v4H6V3a2 2 0 0 1 2-2zm3 6V3a3 3 0 0 0-6 0v4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/>
+                                                    </svg>
+                                                    شما دانشجوی دوره نیستید
+                                                </div>
                                             }
                                             else
                                             {
@@ -252,8 +355,16 @@
             <!-- Comments -->
             <div id="comments" class="detail-card mt-4">
                 <div class="detail-card-header">
-                    <div class="detail-card-indicator"></div>
-                    <h4 class="detail-card-title">دیدگاه‌ها</h4>
+                    <div class="detail-card-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M8 15c-4.418 0-8-3.134-8-7s3.582-7 8-7 8 3.134 8 7-3.582 7-8 7zm0 1c4.418 0 8-3.134 8-7s-3.582-7-8-7-8 3.134-8 7 3.582 7 8 7z"/>
+                            <path d="M5.255 5.786a.237.237 0 0 0 .241.247h.825c.138 0 .248-.113.266-.25.09-.656.54-1.134 1.342-1.134.686 0 1.314.343 1.314 1.168 0 .635-.374.927-.965 1.371-.673.489-1.206 1.06-1.168 1.987l.003.217a.25.25 0 0 0 .25.246h.811a.25.25 0 0 0 .25-.25v-.105c0-.718.273-.927 1.01-1.486.609-.463 1.244-.977 1.244-2.056 0-1.511-1.276-2.241-2.673-2.241-1.267 0-2.655.59-2.75 2.286zm1.557 5.763c0 .533.425.927 1.01.927.609 0 1.028-.394 1.028-.927 0-.552-.42-.94-1.029-.94-.584 0-1.009.388-1.009.94z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h4 class="detail-card-title">دیدگاه‌ها</h4>
+                        <p class="detail-card-subtitle">@Model.Comments.Count نظر ثبت شده</p>
+                    </div>
                 </div>
                 <div class="detail-card-body">
                     @if (User.Identity.IsAuthenticated)
@@ -267,7 +378,7 @@
                                 <span class="text-danger" id="titleError"></span>
                                 <div class="comment-form-options">
                                     <input type="checkbox" asp-for="CreateCommentVM.Private" id="CreateCommentVM_Private">
-                                    <label for="CreateCommentVM_Private">فقط مدرس دوره می تواند این نظر را بخواند</label>
+                                    <label for="CreateCommentVM_Private">فقط مدرس دوره می‌تواند این نظر را بخواند</label>
                                 </div>
                                 <div class="reply-form-actions" style="margin-top:1rem;">
                                     <button onclick="create(event,'@User.FindFirstValue(ClaimTypes.NameIdentifier)',@Model.Id)" class="btn-comment btn-comment-primary">ارسال</button>
@@ -288,12 +399,22 @@
                         }
                         else
                         {
-                            <div class="alert alert-danger vazir">برای نظر دادن باید دوره را بخرید</div>
+                            <div class="alert alert-danger vazir d-flex align-items-center gap-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                                    <path d="M8.982 1.566a.5.5 0 0 0-.964 0l-1.4 4.992a.5.5 0 0 0 .048.398l3.6 6.4a.5.5 0 0 0 .868 0l3.6-6.4a.5.5 0 0 0 .048-.398L8.982 1.566zM8 5c.535 0 .954.462.9.995l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995A.905.905 0 0 1 8 5zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/>
+                                </svg>
+                                برای نظر دادن باید دوره را بخرید
+                            </div>
                         }
                     }
                     else
                     {
-                        <div class="alert alert-danger vazir">برای نظر دادن باید وارد سایت شوید</div>
+                        <div class="alert alert-danger vazir d-flex align-items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                                <path d="M8 1a2 2 0 0 1 2 2v4H6V3a2 2 0 0 1 2-2zm3 6V3a3 3 0 0 0-6 0v4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/>
+                            </svg>
+                            برای نظر دادن باید وارد سایت شوید
+                        </div>
                     }
 
                     <div class="comments-list mt-3">
@@ -307,7 +428,6 @@
         </div>
     </div>
 </div>
-
 
 @section Scripts {
     <script src="https://cdn.ckeditor.com/ckeditor5/41.0.0/classic/ckeditor.js"></script>
