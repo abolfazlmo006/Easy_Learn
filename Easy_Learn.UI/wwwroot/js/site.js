@@ -3,9 +3,48 @@
 
 // Write your JavaScript code.
 
-document.getElementById('logout-form').addEventListener('click', function () {
-    document.getElementById('logout-form').submit();
-});
+var logoutForm = document.getElementById('logout-form');
+if (logoutForm) {
+    logoutForm.addEventListener('click', function () {
+        logoutForm.submit();
+    });
+}
+
+// ============================================
+// Dark Mode Toggle
+// ============================================
+(function () {
+    const toggle = document.getElementById('darkModeToggle');
+    if (!toggle) return;
+
+    const html = document.documentElement;
+    const body = document.body;
+
+    function setDarkMode(enabled) {
+        if (enabled) {
+            html.classList.add('dark-mode');
+            body.classList.add('dark-mode');
+        } else {
+            html.classList.remove('dark-mode');
+            body.classList.remove('dark-mode');
+        }
+        localStorage.setItem('darkMode', enabled ? 'true' : 'false');
+    }
+
+    // Check current state
+    function isDarkMode() {
+        return body.classList.contains('dark-mode');
+    }
+
+    // Sync body with html in case the inline script already set it on html
+    if (html.classList.contains('dark-mode') && !body.classList.contains('dark-mode')) {
+        body.classList.add('dark-mode');
+    }
+
+    toggle.addEventListener('click', function () {
+        setDarkMode(!isDarkMode());
+    });
+})();
 
 
 function shakeBell() {
