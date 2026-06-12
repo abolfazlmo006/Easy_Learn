@@ -1,13 +1,14 @@
 ﻿@model List<CourseListVM>
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "دوره‌های آموزشی برنامه‌نویسی";
+    ViewData["MetaDescription"] = "لیست دوره‌های آموزشی برنامه‌نویسی ایزی لرن. آموزش پایتون، جاوااسکریپت، React، ASP.NET و سایر فناوری‌ها با اساتید مجرب.";
 }
 
 @section css{
     <link href="~/css/course.css" rel="stylesheet" />
 }
 <div class="container-lg">
-    <h1 class="vazir mb-3">لیست محصولات</h1>
+    <h1 class="vazir mb-3">دوره‌های آموزشی برنامه‌نویسی</h1>
     <div class="row mt-5">
         @foreach (var course in Model)
         {

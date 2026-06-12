@@ -1,6 +1,8 @@
 ﻿@model CourseDetailVM
 @{
     ViewData["Title"] = Model.Name;
+    ViewData["MetaDescription"] = Model.Short_Description ?? $"آموزش {Model.Name} با {Model.Number_Video} جلسه ویدیویی توسط {Model.Teacher_Name}. سطح دوره: {Model.Level_Course}";
+    ViewData["OgType"] = "article";
     var i = 0;
 }
 @section css {
@@ -235,7 +237,7 @@
                         </svg>
                     </div>
                     <div>
-                        <h4 class="detail-card-title">توضیحات دوره</h4>
+                        <h2 class="detail-card-title">توضیحات دوره</h2>
                         <p class="detail-card-subtitle">معرفی کامل دوره و سرفصل‌های آموزشی</p>
                     </div>
                 </div>
@@ -254,7 +256,7 @@
                         </svg>
                     </div>
                     <div>
-                        <h4 class="detail-card-title">پیش‌نیازها</h4>
+                        <h2 class="detail-card-title">پیش‌نیازها</h2>
                         <p class="detail-card-subtitle">آنچه قبل از شروع باید بدانید</p>
                     </div>
                 </div>
@@ -290,7 +292,7 @@
                         </svg>
                     </div>
                     <div>
-                        <h4 class="detail-card-title">جلسات دوره</h4>
+                        <h2 class="detail-card-title">جلسات دوره</h2>
                         <p class="detail-card-subtitle">@Model.Number_Video جلسه آموزشی</p>
                     </div>
                 </div>
@@ -362,7 +364,7 @@
                         </svg>
                     </div>
                     <div>
-                        <h4 class="detail-card-title">دیدگاه‌ها</h4>
+                        <h2 class="detail-card-title">دیدگاه‌ها</h2>
                         <p class="detail-card-subtitle">@Model.Comments.Count نظر ثبت شده</p>
                     </div>
                 </div>
@@ -428,6 +430,76 @@
         </div>
     </div>
 </div>
+
+@section seo {
+    <script type="application/ld+json">
+    {
+        "@@context": "https://schema.org",
+        "@@type": "Course",
+        "name": "@Model.Name",
+        "description": "@(Model.Short_Description ?? Model.Name)",
+        "provider": {
+            "@@type": "Organization",
+            "name": "ایزی لرن",
+            "sameAs": "https://easylearn.ir"
+        },
+        "image": "https://easylearn.ir/Images/course/@Model.Image",
+        "inLanguage": "fa",
+        "isAccessibleForFree": @(Model.IsFree ? "true" : "false"),
+        "coursePrerequisites": "@(Model.Prerequisites != null && Model.Prerequisites.Any() ? string.Join(", ", Model.Prerequisites) : "ندارد")",
+        "datePublished": "@Model.CreateTime.ToString("yyyy-MM-dd")",
+        "dateModified": "@Model.UpdateTime.ToString("yyyy-MM-dd")",
+        "author": {
+            "@@type": "Person",
+            "name": "@Model.Teacher_Name"
+        }
+        @if (!Model.IsFree)
+        {
+        <text>,
+        "offers": {
+            "@@type": "Offer",
+            "price": @Model.Price,
+            "priceCurrency": "IRR",
+            "availability": "https://schema.org/InStock"
+        }
+        </text>
+        }
+    }
+    </script>
+
+    <script type="application/ld+json">
+    {
+        "@@context": "https://schema.org",
+        "@@type": "BreadcrumbList",
+        "itemListElement": [
+            {
+                "@@type": "ListItem",
+                "position": 1,
+                "name": "صفحه اصلی",
+                "item": "https://easylearn.ir"
+            }
+            @if (Model.Category != null)
+            {
+            <text>,
+            {
+                "@@type": "ListItem",
+                "position": 2,
+                "name": "@Model.Category.Title",
+                "item": "https://easylearn.ir/Course"
+            }
+            </text>
+            }
+            ,
+            {
+                "@@type": "ListItem",
+                "position": @(Model.Category != null ? 3 : 2),
+                "name": "@Model.Name",
+                "item": "@($"{Context.Request.Scheme}://{Context.Request.Host}{Context.Request.Path}")"
+            }
+        ]
+    }
+    </script>
+}
 
 @section Scripts {
     <script src="https://cdn.ckeditor.com/ckeditor5/41.0.0/classic/ckeditor.js"></script>

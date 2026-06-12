@@ -162,6 +162,7 @@ connection.on("ResponseAddToCart", function (successful, message) {
         position: "bottom-end",
         showConfirmButton: false,
         timer: 3000,
+        theme: 'bulma',
         timerProgressBar: true,
         didOpen: (toast) => {
             toast.onmouseenter = Swal.stopTimer;
@@ -172,6 +173,7 @@ connection.on("ResponseAddToCart", function (successful, message) {
     if (!successful) {
         Toast.fire({
             icon: "error",
+            theme: 'bulma',
             title: message,
             customClass: {
                 popup: 'vazir',
@@ -186,6 +188,7 @@ connection.on("ResponseAddToCart", function (successful, message) {
     } else {
         Toast.fire({
             icon: "success",
+            theme: 'bulma',
             title: message,
             customClass: {
                 popup: 'vazir',

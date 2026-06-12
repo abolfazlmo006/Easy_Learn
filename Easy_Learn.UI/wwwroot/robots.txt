@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Disallow: /Admin/
+Disallow: /User/
+Disallow: /Teacher/
+Disallow: /Cart/
+Disallow: /Authentication/
+Disallow: /Answers/
+Disallow: /Comments/
+
+Sitemap: https://easylearn.ir/sitemap.xml

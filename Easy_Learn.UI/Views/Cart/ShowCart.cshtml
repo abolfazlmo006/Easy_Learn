@@ -1,6 +1,6 @@
 ﻿@model GetOrderDetailVM
 @{
-    ViewData["Title"] = "ShowCart";
+    ViewData["Title"] = "سبد خرید دوره‌ها";
 }
 
 <div class="container mt-4">
@@ -17,7 +17,7 @@
                     <div class="col-12 bg-white p-3 row m-0 mb-4" style="border-radius: 8px;text-align: center;">
                         <div class="row col-12 col-md-8 m-0" style="align-items: center; gap: 2%;">
                             <img class="col-12 col-md-7" style="border-radius: 17px;" width="200px" height="120px"
-                                 src="./Images/course/@item.Image" alt="">
+                                 src="./Images/course/@item.Image" alt="@item.Name">
                             <div class="col-12 col-md-4">
                                 <p>@item.Name</p>
                                 <p>@item.Teacher_Name</p>

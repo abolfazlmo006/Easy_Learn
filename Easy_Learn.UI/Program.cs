@@ -70,6 +70,23 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
 
+// Dynamic sitemap.xml
+app.MapGet("/sitemap.xml", async (HttpContext context) =>
+{
+    context.Response.ContentType = "application/xml";
+    var host = $"{context.Request.Scheme}://{context.Request.Host}";
+    var sb = new System.Text.StringBuilder();
+    sb.AppendLine("<?xml version=\"1.0\" encoding=\"UTF-8\"?>");
+    sb.AppendLine("<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">");
+    sb.AppendLine($"  <url><loc>{host}/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>");
+    sb.AppendLine($"  <url><loc>{host}/Course</loc><changefreq>daily</changefreq><priority>0.9</priority></url>");
+    sb.AppendLine($"  <url><loc>{host}/Home/RequestTeacher</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>");
+    sb.AppendLine($"  <url><loc>{host}/Authentication/Login</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>");
+    sb.AppendLine($"  <url><loc>{host}/Authentication/Register</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>");
+    sb.AppendLine("</urlset>");
+    await context.Response.WriteAsync(sb.ToString());
+});
+
 app.MapHub<CommentHub>("/commentHub");
 app.MapHub<AnswersHub>("/answersHub");
 

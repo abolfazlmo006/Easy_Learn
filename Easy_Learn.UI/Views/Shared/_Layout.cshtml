@@ -1,9 +1,63 @@
-﻿<!DOCTYPE html>
+﻿@{
+    var metaDescription = ViewData["MetaDescription"] as string ?? "ایزی لرن، پلتفرم آموزش آنلاین برنامه‌نویسی با بیش از ۵۰ دوره و ۲۰۰۰ دانشجو. آموزش پایتون، جاوااسکریپت، React و سایر زبان‌ها با پشتیبانی ۲۴ ساعته و ضمانت بازگشت وجه.";
+    var canonicalUrl = ViewData["CanonicalUrl"] as string ?? $"{Context.Request.Scheme}://{Context.Request.Host}{Context.Request.Path}";    var ogImage = ViewData["OgImage"] as string ?? $"{Context.Request.Scheme}://{Context.Request.Host}/Images/easy-learn.png";    var ogType = ViewData["OgType"] as string ?? "website";}
+<!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"]</title>
+    <title>@ViewData["Title"] | ایزی لرن</title>
+    <meta name="description" content="@metaDescription" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="@canonicalUrl" />
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="@ViewData["Title"] | ایزی لرن" />
+    <meta property="og:description" content="@metaDescription" />
+    <meta property="og:url" content="@canonicalUrl" />
+    <meta property="og:type" content="@ogType" />
+    <meta property="og:site_name" content="ایزی لرن" />
+    <meta property="og:locale" content="fa_IR" />
+    <meta property="og:image" content="@ogImage" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="@ViewData["Title"] | ایزی لرن" />
+    <meta name="twitter:description" content="@metaDescription" />
+    <meta name="twitter:image" content="@ogImage" />
+
+    <!-- JSON-LD WebSite + Organization -->
+    <script type="application/ld+json">
+    {
+        "@@context": "https://schema.org",
+        "@@graph": [
+            {
+                "@@type": "WebSite",
+                "name": "ایزی لرن",
+                "alternateName": "EasyLearn",
+                "url": "https://easylearn.ir",
+                "description": "پلتفرم آموزش آنلاین برنامه‌نویسی",
+                "inLanguage": "fa"
+            },
+            {
+                "@@type": "Organization",
+                "name": "ایزی لرن",
+                "alternateName": "EasyLearn",
+                "url": "https://easylearn.ir",
+                "logo": "https://easylearn.ir/Images/easy-learn.png",
+                "description": "پلتفرم آموزش آنلاین برنامه‌نویسی با بیش از ۵۰ دوره و ۲۰۰۰ دانشجو",
+                "contactPoint": {
+                    "@@type": "ContactPoint",
+                    "telephone": "09121234567",
+                    "contactLanguage": "fa",
+                    "contactType": "customer service",
+                    "areaServed": "IR"
+                }
+            }
+        ]
+    }
+    </script>
+    @await RenderSectionAsync("seo", required: false)
     <link rel="stylesheet" href="~/CSS/reset.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
           integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw=="
@@ -31,7 +85,7 @@
 
         <partial name="_Footer" />
 
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.7/dist/sweetalert2.all.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
