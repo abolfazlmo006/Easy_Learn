@@ -55,6 +55,7 @@ namespace Easy_Learn.UI.Controllers
 
         [Authorize]
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<ActionResult> RequestTeacher(RequestForTeacherVM vM)
         {
             if (!ModelState.IsValid)

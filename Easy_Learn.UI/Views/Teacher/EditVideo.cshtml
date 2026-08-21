@@ -4,53 +4,152 @@
     Layout = "~/Views/Shared/_LayoutTeacher.cshtml";
 }
 
-<div class="page-card">
-    <div class="page-card-header">
-        <span class="page-card-title"><i class="fas fa-pen-to-square" style="color:var(--primary);margin-left:8px;"></i> ویرایش ویدیو</span>
+@section css {
+    <link href="~/css/admin-dashboard.css" rel="stylesheet" />
+    <style>
+        .form-alert {
+            padding: 14px 18px;
+            border-radius: var(--radius-sm);
+            margin-bottom: 20px;
+            font-size: .9rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .form-alert-danger {
+            background: var(--danger-light);
+            color: var(--danger);
+            border: 1px solid var(--danger);
+        }
+
+        .current-video-section {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 24px;
+            overflow: hidden;
+        }
+
+        .current-video-section-header {
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--light);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .current-video-section-header i {
+            color: var(--primary);
+        }
+
+        .current-video-section-body {
+            padding: 20px 24px;
+        }
+
+        .current-video-section-body video {
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+        }
+
+        .form-modern .help-text {
+            display: block;
+            margin-top: 6px;
+            font-size: .82rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        @@media (max-width: 576px) {
+            .current-video-section-body {
+                padding: 12px;
+            }
+        }
+    </style>
+}
+
+<!-- Breadcrumb -->
+<div style="margin-bottom:20px;">
+    <a asp-controller="Teacher" asp-action="ManageCourse" asp-route-Id="@Model.CourseId" style="color:var(--text-muted);text-decoration:none;font-size:.9rem;">
+        <i class="fas fa-arrow-right" style="margin-left:4px;"></i> بازگشت به مدیریت ویدیوها
+    </a>
+</div>
+
+<!-- Error/Message -->
+@if (ViewBag.Error != null)
+{
+    <div class="form-alert form-alert-danger">
+        <i class="fas fa-circle-exclamation"></i>
+        <div>
+            @foreach (var error in ViewBag.Error)
+            {
+                <div>@error</div>
+            }
+        </div>
     </div>
-    <div class="page-card-body">
-        <form asp-action="EditVideo" method="post" enctype="multipart/form-data" asp-route-CourseId="@Model.CourseId" asp-route-Id="@Model.Id" class="form-modern" style="max-width:520px;">
-            @if (ViewBag.Error != null)
-            {
-                <ul class="text-danger mb-3">
-                    @foreach (var error in ViewBag.Error)
-                    {
-                        <li>@error</li>
-                    }
-                </ul>
-            }
-            else if (ViewBag.Message != null)
-            {
-                <p class="text-danger mb-3">@ViewBag.Message</p>
-            }
+}
+else if (ViewBag.Message != null)
+{
+    <div class="form-alert form-alert-danger">
+        <i class="fas fa-circle-exclamation"></i>
+        <div>@ViewBag.Message</div>
+    </div>
+}
 
-            <div class="form-group">
-                <label>ویدیوی فعلی</label>
-                <video controls="controls" width="100%" style="border-radius:var(--radius-sm);border:1px solid var(--border-color);">
-                    <source src="~/Videos/@Model.OldAddress_Video" type="video/mp4" />
-                </video>
+<!-- Current Video Preview -->
+<div class="current-video-section">
+    <div class="current-video-section-header">
+        <i class="fas fa-play-circle"></i> ویدیوی فعلی
+    </div>
+    <div class="current-video-section-body">
+        <video controls="controls" width="100%">
+            <source src="~/Videos/@Model.OldAddress_Video" type="video/mp4" />
+        </video>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+        <div class="page-card">
+            <div class="page-card-header">
+                <span class="page-card-title">
+                    <i class="fas fa-pen-to-square" style="color:var(--primary);margin-left:8px;"></i> ویرایش ویدیو
+                </span>
             </div>
+            <div class="page-card-body form-modern">
+                <form asp-action="EditVideo" method="post" enctype="multipart/form-data" asp-route-CourseId="@Model.CourseId" asp-route-Id="@Model.Id">
+                    <div class="form-group">
+                        <label asp-for="Video">
+                            <i class="fas fa-film" style="margin-left:4px;"></i> جایگزینی فایل ویدیو (اختیاری)
+                        </label>
+                        <input asp-for="Video" class="form-control" />
+                        <span asp-validation-for="Video" class="text-danger"></span>
+                        <span class="help-text">برای تغییر ویدیو، فایل جدید انتخاب کنید. در غیر این صورت فقط عنوان ویرایش می‌شود.</span>
+                    </div>
 
-            <div class="form-group">
-                <label asp-for="Video">جایگزینی فایل ویدیو (اختیاری)</label>
-                <input asp-for="Video" class="form-control" />
-                <span asp-validation-for="Video" class="text-danger"></span>
-                <small class="text-muted" style="display:block;margin-top:4px;font-size:0.8rem;">برای تغییر ویدیو، فایل جدید انتخاب کنید. در غیر این صورت عنوان ویرایش می‌شود.</small>
+                    <div class="form-group">
+                        <label asp-for="Title_Video">
+                            <i class="fas fa-heading" style="margin-left:4px;"></i> عنوان ویدیو
+                        </label>
+                        <input asp-for="Title_Video" class="form-control" placeholder="عنوان ویدیو را وارد کنید" />
+                        <span asp-validation-for="Title_Video" class="text-danger"></span>
+                    </div>
+
+                    <input asp-for="OldAddress_Video" type="hidden" />
+
+                    <!-- Actions -->
+                    <div class="d-flex gap-3 mt-4" style="justify-content:flex-end;">
+                        <a asp-controller="Teacher" asp-action="ManageCourse" asp-route-Id="@Model.CourseId" class="form-btn-cancel">انصراف</a>
+                        <button type="submit" class="form-btn-submit"><i class="fas fa-save" style="margin-left:6px;"></i> ذخیره تغییرات</button>
+                    </div>
+                </form>
             </div>
-
-            <div class="form-group">
-                <label asp-for="Title_Video">عنوان ویدیو</label>
-                <input asp-for="Title_Video" class="form-control" placeholder="عنوان ویدیو را وارد کنید" />
-                <span asp-validation-for="Title_Video" class="text-danger"></span>
-            </div>
-
-            <input asp-for="OldAddress_Video" type="hidden" />
-
-            <div class="d-flex gap-3 mt-4">
-                <button type="submit" class="form-btn-submit"><i class="fas fa-save" style="margin-left:6px;"></i> ذخیره تغییرات</button>
-                <a asp-controller="Teacher" asp-action="ManageCourse" asp-route-Id="@Model.CourseId" class="form-btn-cancel">انصراف</a>
-            </div>
-        </form>
+        </div>
     </div>
 </div>
 

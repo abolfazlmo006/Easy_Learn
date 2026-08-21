@@ -1,39 +1,48 @@
-﻿@model List<GetNotificationVM>
+@model List<GetNotificationVM>
 @{
     ViewData["Title"] = "اعلانات";
     Layout = "~/Views/Shared/_LayoutUser.cshtml";
 }
 
-@section css {
-    <style>
-        .side-item-notif {
-            border-radius: 10px;
-            background-color: rgba(111, 184, 243, 0.137);
-            color: rgb(65, 159, 236);
-        }
-
-            .side-item-notif svg {
-                color: rgb(65, 159, 236);
+<div class="uds-page-card">
+    <div class="uds-page-card-header">
+        <div class="uds-page-card-title">
+            <i class="fas fa-bell" style="color:var(--uds-warning)"></i>
+            اعلانات شما
+            @if (Model != null && Model.Any())
+            {
+                <span class="uds-badge uds-badge-primary">@Model.Count</span>
             }
-
-        .b {
-            border-left: 1px dashed #d3d4d4;
-        }
-    </style>
-}
-
-<div class="m-5 vazir">
-    @foreach (var item in Model)
-    {
-        <div class="card mb-3">
-            <div class="card-body">
-                <h5 class="card-title mb-3">@item.Title</h5>
-                <p class="card-text ms-4">@Html.Raw(item.Message)</p>
-                <p style="text-align:center;">@item.DateTime</p>
-            </div>
         </div>
-    }
-    
+        @if (Model != null && Model.Any())
+        {
+            <form asp-action="DeleteAllNotifications" method="post" onsubmit="return confirm('آیا از پاک کردن همه اعلانات مطمئن هستید؟')">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="uds-btn uds-btn-danger">
+                    <i class="fas fa-trash"></i> پاک کردن همه
+                </button>
+            </form>
+        }
+    </div>
+    <div class="uds-page-card-body uds-nopad">
+        @if (Model != null && Model.Any())
+        {
+            @foreach (var item in Model)
+            {
+                <div class="uds-notification-item">
+                    <div class="uds-notification-title">@item.Title</div>
+                    <div class="uds-notification-message uds-richtext">@Html.Raw(item.Message)</div>
+                    <div class="uds-notification-date"><i class="fas fa-calendar"></i> @item.DateTime</div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="uds-empty">
+                <div class="uds-empty-icon"><i class="fas fa-bell-slash"></i></div>
+                <div class="uds-empty-title">هیچ اعلانی ندارید</div>
+                <div class="uds-empty-text">اعلانات جدید شما اینجا نمایش داده می‌شود</div>
+            </div>
+        }
+    </div>
 </div>
-
-

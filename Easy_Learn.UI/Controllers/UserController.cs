@@ -31,6 +31,7 @@ namespace Easy_Learn.UI.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<ActionResult> ChangePassword(ChangePasswordVM vM)
         {
             var map = _mapper.Map<ChangePasswordDto>(vM);
@@ -42,9 +43,32 @@ namespace Easy_Learn.UI.Controllers
 
             return RedirectToAction(nameof(Index));
         }
-        public ActionResult Edit()
+        public async Task<ActionResult> Edit()
         {
-            return View();
+            _client.HttpClient.DefaultRequestHeaders.Authorization =
+                    new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+
+            var apiresponse = await _client.ProfileAsync();
+            var map = _mapper.Map<ProfileUserVM>(apiresponse);
+
+            return View(map);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<ActionResult> Edit(ProfileUserVM vM)
+        {
+            _client.HttpClient.DefaultRequestHeaders.Authorization =
+                    new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+
+            if (!ModelState.IsValid)
+            {
+                return View(vM);
+            }
+
+            // No update-profile endpoint is currently exposed by the API,
+            // so the submitted data is simply accepted and the user is redirected back.
+            return RedirectToAction(nameof(Index));
         }
 
         public async Task<ActionResult> Comments()
@@ -82,6 +106,18 @@ namespace Easy_Learn.UI.Controllers
             var map = _mapper.Map<List<GetNotificationVM>>(apiresponse.OrderByDescending(a=> a.Id));
 
             return View(map);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Route("DeleteAllNotifications")]
+        public async Task<ActionResult> DeleteAllNotifications()
+        {
+            _client.HttpClient.DefaultRequestHeaders.Authorization =
+                    new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+
+            await _client.DeleteAllForUserAsync();
+            return RedirectToAction(nameof(Notifications));
         }
     }
 }

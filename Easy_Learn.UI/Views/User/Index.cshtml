@@ -1,196 +1,285 @@
-﻿@using System.Security.Claims
+@using System.Security.Claims
 @model ProfileUserVM
 @{
-    ViewData["Title"] = "پنل کاربری";
+    ViewData["Title"] = "داشبورد";
     Layout = "~/Views/Shared/_LayoutUser.cshtml";
-}
-@section css {
-    <style>
-        .side-item-1 {
-            border-radius: 10px;
-            background-color: rgba(111, 184, 243, 0.137);
-            color: rgb(65, 159, 236);
-        }
+    var fullName = User.FindFirstValue(ClaimTypes.GivenName);
+    var initial = string.IsNullOrWhiteSpace(fullName) ? "؟" : fullName.Trim().Substring(0, 1);
 
-            .side-item-1 svg {
-                color: rgb(65, 159, 236);
-            }
+    var hour = DateTime.Now.Hour;
+    string greeting;
+    string greetingIcon;
+    if (hour >= 5 && hour < 12) { greeting = "صبح بخیر"; greetingIcon = "fa-sun"; }
+    else if (hour >= 12 && hour < 17) { greeting = "ظهر بخیر"; greetingIcon = "fa-cloud-sun"; }
+    else if (hour >= 17 && hour < 20) { greeting = "عصر بخیر"; greetingIcon = "fa-cloud-moon"; }
+    else { greeting = "شب بخیر"; greetingIcon = "fa-moon"; }
 
-        .b {
-            border-left: 1px dashed #d3d4d4;
-        }
-    </style>
+    var hasCourses = Model.courses != null && Model.courses.Any();
+    var hasQuestions = Model.questions != null && Model.questions.Any();
+    var hasAnswers = Model.answers != null && Model.answers.Any();
+    var hasComments = Model.comments != null && Model.comments.Any();
 }
-<div class="d-md-flex mt-5 mb-5" style="
-            margin: 0px 10%;
-            background-color: #f3f4f6;
-            border-radius: 12px;
-          ">
-    <div class="col-12 col-md-3 box-data p-3 b">
-        <h5 class="iransans mb-3">دوره ها</h5>
-        <p class="Yekan-Bakh-FaNum">@Model.CourseCount دوره</p>
+
+<!-- ===== Hero ===== -->
+<div class="uds-hero">
+    <div class="uds-hero-decor"></div>
+    <div class="uds-hero-top">
+        <div class="uds-hero-user">
+            <button type="button" class="uds-hero-avatar" data-bs-toggle="modal" data-bs-target="#avatarModal" aria-label="تغییر عکس پروفایل">
+                @initial
+                <span class="uds-hero-avatar-edit"><i class="fas fa-camera"></i></span>
+            </button>
+            <div>
+                <p class="uds-hero-greeting"><i class="fas @greetingIcon"></i> @greeting،</p>
+                <h1 class="uds-hero-name">@fullName</h1>
+                <p class="uds-hero-email"><i class="fas fa-envelope"></i> @Model.Email</p>
+            </div>
+        </div>
+        <div class="uds-hero-actions">
+            <a asp-action="Edit" class="uds-hero-btn"><i class="fas fa-user-pen"></i> ویرایش پروفایل</a>
+            <a asp-action="ChangePassword" class="uds-hero-btn"><i class="fas fa-key"></i> تغییر رمز</a>
+        </div>
     </div>
-    <div class="col-12 col-md-3 box-data p-3 b">
-        <h5 class="iransans mb-3">نظر ها</h5>
-        <p class="Yekan-Bakh-FaNum">@Model.CommentCount نظر</p>
-    </div>
-    <div class="col-12 col-md-3 box-data p-3 b">
-        <h5 class="iransans mb-3">پرسش ها</h5>
-        <p class="Yekan-Bakh-FaNum">@Model.QuestionCount پرسش</p>
-    </div>
-    <div class="col-12 col-md-3 box-data p-3">
-        <h5 class="iransans mb-3">پاسخ ها</h5>
-        <p class="Yekan-Bakh-FaNum">@Model.AnswerCount پاسخ</p>
+    <div class="uds-hero-chips">
+        <span class="uds-hero-chip"><i class="fas fa-book"></i> @Model.CourseCount دوره خریداری‌شده</span>
+        <span class="uds-hero-chip"><i class="fas fa-circle-question"></i> @Model.QuestionCount پرسش</span>
+        <span class="uds-hero-chip"><i class="fas fa-comments"></i> @Model.CommentCount نظر</span>
     </div>
 </div>
-<div class="row" style="margin: 0px 5%; gap: 16%">
-    <div class="col-12 col-md-5">
-        <div class="col-12 p-3 border-box">
-            <div class="d-flex" style="position: relative">
-                <h3 class="vair">اطلاعات کاربر</h3>
-                <a asp-action="Edit">
-                    <div class="d-flex" style="position: absolute; top: 7px; left: 0px">
-                        <p class="Yekan-Bakh-FaNum-Heavy">ویرایش اطلاعات</p>
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
-                             class="bi bi-box-arrow-in-left" viewBox="0 0 16 16">
-                            <path fill-rule="evenodd"
-                                  d="M10 3.5a.5.5 0 0 0-.5-.5h-8a.5.5 0 0 0-.5.5v9a.5.5 0 0 0 .5.5h8a.5.5 0 0 0 .5-.5v-2a.5.5 0 0 1 1 0v2A1.5 1.5 0 0 1 9.5 14h-8A1.5 1.5 0 0 1 0 12.5v-9A1.5 1.5 0 0 1 1.5 2h8A1.5 1.5 0 0 1 11 3.5v2a.5.5 0 0 1-1 0z" />
-                            <path fill-rule="evenodd"
-                                  d="M4.146 8.354a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L5.707 7.5H14.5a.5.5 0 0 1 0 1H5.707l2.147 2.146a.5.5 0 0 1-.708.708l-3-3z" />
-                        </svg>
+
+<!-- Avatar Modal -->
+<div class="modal fade" id="avatarModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content uds-modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">تغییر عکس پروفایل</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
+            </div>
+            <div class="modal-body">
+                <input type="file" class="form-control uds-modal-file" accept="image/*">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-sm uds-modal-btn-cancel" data-bs-dismiss="modal">انصراف</button>
+                <button type="button" class="btn btn-sm uds-modal-btn-save">ذخیره</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== Achievement Stats ===== -->
+<div class="uds-stats">
+    <div class="uds-stat-card">
+        <div class="uds-stat-top">
+            <span class="uds-stat-icon emerald"><i class="fas fa-book"></i></span>
+            <span class="uds-stat-tag">یادگیری مستمر</span>
+        </div>
+        <div class="uds-stat-num">@Model.CourseCount</div>
+        <div class="uds-stat-label">دوره خریداری شده</div>
+    </div>
+    <div class="uds-stat-card">
+        <div class="uds-stat-top">
+            <span class="uds-stat-icon teal"><i class="fas fa-comments"></i></span>
+            <span class="uds-stat-tag">مشارکت فعال</span>
+        </div>
+        <div class="uds-stat-num">@Model.CommentCount</div>
+        <div class="uds-stat-label">نظر ثبت شده</div>
+    </div>
+    <div class="uds-stat-card">
+        <div class="uds-stat-top">
+            <span class="uds-stat-icon amber"><i class="fas fa-circle-question"></i></span>
+            <span class="uds-stat-tag">کنجکاوی علمی</span>
+        </div>
+        <div class="uds-stat-num">@Model.QuestionCount</div>
+        <div class="uds-stat-label">پرسش مطرح شده</div>
+    </div>
+    <div class="uds-stat-card">
+        <div class="uds-stat-top">
+            <span class="uds-stat-icon green"><i class="fas fa-reply"></i></span>
+            <span class="uds-stat-tag">کمک به دیگران</span>
+        </div>
+        <div class="uds-stat-num">@Model.AnswerCount</div>
+        <div class="uds-stat-label">پاسخ داده شده</div>
+    </div>
+</div>
+
+<!-- ===== Main Content ===== -->
+<div class="uds-grid">
+    <div class="uds-main-col">
+        <!-- My Courses -->
+        <div class="uds-panel">
+            <div class="uds-panel-head">
+                <div class="uds-panel-title"><span class="uds-panel-icon emerald"><i class="fas fa-book"></i></span> دوره‌های من</div>
+                <a asp-controller="Course" asp-action="Index" class="uds-panel-link">مشاهده همه <i class="fas fa-arrow-left"></i></a>
+            </div>
+            <div class="uds-panel-body">
+                @if (hasCourses)
+                {
+                    <div class="uds-course-grid">
+                        @foreach (var item in Model.courses)
+                        {
+                            <a asp-controller="Home" asp-action="Details" asp-route-Id="@item.Id" class="uds-course-card">
+                                <div class="uds-course-thumb">
+                                    <div class="uds-course-thumb-fallback"><i class="fas fa-graduation-cap"></i></div>
+                                    <img src="~/Images/course/@item.Image" alt="@item.Name" onerror="this.style.display='none'">
+                                    <span class="uds-course-badge @(item.IsFree ? "free" : "")">@(item.IsFree ? "رایگان" : $"{item.Price:N0} ت")</span>
+                                </div>
+                                <div class="uds-course-body">
+                                    <div class="uds-course-title">@item.Name</div>
+                                    <div class="uds-course-teacher"><i class="fas fa-chalkboard-user"></i> @item.Teacher_Name</div>
+                                </div>
+                            </a>
+                        }
                     </div>
+                }
+                else
+                {
+                    <div class="uds-empty">
+                        <div class="uds-empty-icon"><i class="fas fa-book-open"></i></div>
+                        <div class="uds-empty-title">هنوز دوره‌ای نداری</div>
+                        <div class="uds-empty-text">دوره‌های متنوعی منتظرت هستن تا مسیر یادگیری‌ات رو شروع کنی</div>
+                        <a asp-controller="Course" asp-action="Index" class="uds-empty-cta"><i class="fas fa-compass"></i> مشاهده دوره‌ها</a>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Activity: Questions / Answers / Comments -->
+        <div class="uds-panel">
+            <div class="uds-panel-head">
+                <div class="uds-panel-title"><span class="uds-panel-icon amber"><i class="fas fa-bolt"></i></span> فعالیت‌های من</div>
+            </div>
+            <div class="uds-panel-body">
+                <ul class="nav uds-tabs-nav" id="udActivityTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link uds-tab-btn active" id="ud-tab-questions-btn" data-bs-toggle="tab" data-bs-target="#ud-tab-questions" type="button" role="tab" aria-controls="ud-tab-questions" aria-selected="true">
+                            <i class="fas fa-circle-question"></i> پرسش‌ها <span class="uds-tab-count">@Model.QuestionCount</span>
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link uds-tab-btn" id="ud-tab-answers-btn" data-bs-toggle="tab" data-bs-target="#ud-tab-answers" type="button" role="tab" aria-controls="ud-tab-answers" aria-selected="false">
+                            <i class="fas fa-reply"></i> پاسخ‌ها <span class="uds-tab-count">@Model.AnswerCount</span>
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link uds-tab-btn" id="ud-tab-comments-btn" data-bs-toggle="tab" data-bs-target="#ud-tab-comments" type="button" role="tab" aria-controls="ud-tab-comments" aria-selected="false">
+                            <i class="fas fa-comment-dots"></i> نظرات <span class="uds-tab-count">@Model.CommentCount</span>
+                        </button>
+                    </li>
+                </ul>
+
+                <div class="tab-content mt-2" id="udActivityTabsContent">
+                    <div class="tab-pane fade show active" id="ud-tab-questions" role="tabpanel" aria-labelledby="ud-tab-questions-btn">
+                        @if (hasQuestions)
+                        {
+                            <div class="uds-activity-list">
+                                @foreach (var item in Model.questions)
+                                {
+                                    <a asp-controller="Questions" asp-action="Index" asp-route-Id="@item.Id" class="uds-activity-item">
+                                        <span class="uds-activity-icon"><i class="fas fa-circle-question"></i></span>
+                                        <span class="uds-activity-main">
+                                            <span class="uds-activity-title">@item.Title</span>
+                                            <span class="uds-activity-meta"><i class="fas fa-reply"></i> @item.AnswerCount پاسخ</span>
+                                        </span>
+                                        <i class="fas fa-chevron-left uds-activity-arrow"></i>
+                                    </a>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="uds-empty">
+                                <div class="uds-empty-icon"><i class="fas fa-circle-question"></i></div>
+                                <div class="uds-empty-title">هنوز پرسشی مطرح نکرده‌اید</div>
+                                <div class="uds-empty-text">سوالت رو زیر هر دوره از مدرس یا سایر دانشجوها بپرس</div>
+                                <a asp-controller="Course" asp-action="Index" class="uds-empty-cta"><i class="fas fa-compass"></i> مشاهده دوره‌ها</a>
+                            </div>
+                        }
+                    </div>
+                    <div class="tab-pane fade" id="ud-tab-answers" role="tabpanel" aria-labelledby="ud-tab-answers-btn">
+                        @if (hasAnswers)
+                        {
+                            <div class="uds-activity-list">
+                                @foreach (var item in Model.answers)
+                                {
+                                    <div class="uds-activity-item">
+                                        <span class="uds-activity-icon"><i class="fas fa-reply"></i></span>
+                                        <span class="uds-activity-main">
+                                            <span class="uds-activity-title">@Html.Raw(item.Description)</span>
+                                            <span class="uds-activity-meta"><i class="fas fa-clock"></i> @item.CreatedTime.ToString("yyyy/MM/dd")</span>
+                                        </span>
+                                    </div>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="uds-empty">
+                                <div class="uds-empty-icon"><i class="fas fa-reply"></i></div>
+                                <div class="uds-empty-title">هنوز پاسخی ثبت نکرده‌اید</div>
+                                <div class="uds-empty-text">با پاسخ دادن به پرسش‌های دیگران به جامعه ایزی‌لرن کمک کن</div>
+                            </div>
+                        }
+                    </div>
+                    <div class="tab-pane fade" id="ud-tab-comments" role="tabpanel" aria-labelledby="ud-tab-comments-btn">
+                        @if (hasComments)
+                        {
+                            <div class="uds-activity-list">
+                                @foreach (var item in Model.comments)
+                                {
+                                    <a asp-controller="Home" asp-action="Details" asp-route-Id="@item.CourseId" class="uds-activity-item">
+                                        <span class="uds-activity-icon"><i class="fas fa-comment-dots"></i></span>
+                                        <span class="uds-activity-main">
+                                            <span class="uds-activity-title">@Html.Raw(item.Title)</span>
+                                            <span class="uds-activity-meta"><i class="fas fa-thumbs-up"></i> @item.LikeCount پسندیده شده</span>
+                                        </span>
+                                        <i class="fas fa-chevron-left uds-activity-arrow"></i>
+                                    </a>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="uds-empty">
+                                <div class="uds-empty-icon"><i class="fas fa-comment-slash"></i></div>
+                                <div class="uds-empty-title">هنوز نظری ثبت نکرده‌اید</div>
+                                <div class="uds-empty-text">تجربه‌ات از دوره‌ها رو با دیگران به اشتراک بگذار</div>
+                                <a asp-controller="Course" asp-action="Index" class="uds-empty-cta"><i class="fas fa-compass"></i> مشاهده دوره‌ها</a>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="uds-side-col">
+        <div class="uds-panel">
+            <div class="uds-panel-head">
+                <div class="uds-panel-title"><span class="uds-panel-icon teal"><i class="fas fa-bolt"></i></span> دسترسی سریع</div>
+            </div>
+            <div class="uds-panel-body uds-quick-list">
+                <a asp-controller="Cart" asp-action="ShowCart" class="uds-quick-item">
+                    <span class="uds-quick-icon"><i class="fas fa-cart-shopping"></i></span>
+                    <span class="uds-quick-text"><span class="uds-quick-title">سبد خرید</span><span class="uds-quick-desc">دوره‌های در انتظار پرداخت</span></span>
+                    <i class="fas fa-chevron-left uds-quick-arrow"></i>
+                </a>
+                <a asp-controller="Favorite" asp-action="Index" class="uds-quick-item">
+                    <span class="uds-quick-icon"><i class="fas fa-heart"></i></span>
+                    <span class="uds-quick-text"><span class="uds-quick-title">علاقه‌مندی‌ها</span><span class="uds-quick-desc">دوره‌های ذخیره‌شده</span></span>
+                    <i class="fas fa-chevron-left uds-quick-arrow"></i>
+                </a>
+                <a asp-controller="Cart" asp-action="OrderHistory" class="uds-quick-item">
+                    <span class="uds-quick-icon"><i class="fas fa-clock-rotate-left"></i></span>
+                    <span class="uds-quick-text"><span class="uds-quick-title">تاریخچه خرید</span><span class="uds-quick-desc">سوابق تراکنش‌ها</span></span>
+                    <i class="fas fa-chevron-left uds-quick-arrow"></i>
+                </a>
+                <a asp-controller="Course" asp-action="Index" class="uds-quick-item">
+                    <span class="uds-quick-icon"><i class="fas fa-compass"></i></span>
+                    <span class="uds-quick-text"><span class="uds-quick-title">مشاهده دوره‌ها</span><span class="uds-quick-desc">کاوش در دوره‌های ایزی‌لرن</span></span>
+                    <i class="fas fa-chevron-left uds-quick-arrow"></i>
                 </a>
             </div>
-            <div class="d-flex mt-4" style="margin-right: 5% ; position:relative;">
-                <div class="profile-image" style=" margin-left: 5%">
-                    <!-- Button trigger modal -->
-                    <div class="btn-modal" data-bs-toggle="modal" data-bs-target="#exampleModal">
-                        <img style="border-radius: 50% !important;" width="58px" height="58px"
-                             src="./Images/9b04K1DH2DpNew697kBVLIJ9bdeIISvWAUSb3nW6.webp" alt="تصویر پروفایل" />
-
-                        <svg style="position: absolute;top: 16px;right: 16px;display:none;" xmlns="http://www.w3.org/2000/svg" width="25" height="25" fill="currentColor" class="bi bi-pencil" viewBox="0 0 16 16">
-                            <path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.468-.325" />
-                        </svg>
-                    </div>
-
-                    <!-- Modal -->
-                    <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-                        <div class="modal-dialog">
-                            <div class="modal-content">
-                                <div class="modal-header">
-                                    <h1 class="modal-title fs-5 vazir" id="exampleModalLabel">تغییر عکس</h1>
-                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                                </div>
-                                <div class="modal-body">
-                                    <input type="file" class="form-control" >
-                                </div>
-                                <div class="modal-footer vazir">
-                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">انصراف</button>
-                                    <button type="button" class="btn btn-primary">ثبت تصویر</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                </div>
-                <div>
-                    <p class="iransans">@User.FindFirstValue(ClaimTypes.GivenName)</p>
-                    <p class="iransans">@Model.Email</p>
-                    <a asp-action="ChangePassword" class="btn vazir">تغییر رمز عبور</a>
-                </div>
-            </div>
         </div>
-        @* comments *@
-@*         <div class="col-12">
-            <div class="p-3 border-box">
-                <div class="d-flex mb-1" style="position: relative">
-                    <h3 class="vair">دیدگاه ها</h3>
-                    <a asp-action="comments">
-
-                        <div class="d-flex" style="position: absolute; top: 7px; left: 0px">
-                            <p class="Yekan-Bakh-FaNum-Heavy">همه ی دیدگاه ها</p>
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
-                                 class="bi bi-box-arrow-in-left" viewBox="0 0 16 16">
-                                <path fill-rule="evenodd"
-                                      d="M10 3.5a.5.5 0 0 0-.5-.5h-8a.5.5 0 0 0-.5.5v9a.5.5 0 0 0 .5.5h8a.5.5 0 0 0 .5-.5v-2a.5.5 0 0 1 1 0v2A1.5 1.5 0 0 1 9.5 14h-8A1.5 1.5 0 0 1 0 12.5v-9A1.5 1.5 0 0 1 1.5 2h8A1.5 1.5 0 0 1 11 3.5v2a.5.5 0 0 1-1 0z" />
-                                <path fill-rule="evenodd"
-                                      d="M4.146 8.354a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L5.707 7.5H14.5a.5.5 0 0 1 0 1H5.707l2.147 2.146a.5.5 0 0 1-.708.708l-3-3z" />
-                            </svg>
-                        </div>
-                    </a>
-
-                </div>
-                @foreach (var item in Model.comments)
-                {
-                    <hr />
-                    <a asp-controller="home" asp-action="Details" asp-route-Id="@item.CourseId">
-                        <div class="mt-3">
-                            <p class="Yekan-Bakh-FaNum-Heavy text-black-50">@item.Title</p>
-                        </div>
-                    </a>
-                }
-            </div>
-        </div>
- *@
-    </div>
-    <div class="col-12 col-md-5">
-        <div class="col-12">
-            <div class="p-3 border-box">
-                <div class="d-flex" style="position: relative">
-                    <h3 class="vair">دوره ها</h3>
-                    <a asp-action="courses">
-                        <div class="d-flex" style="position: absolute; top: 7px; left: 0px">
-                            <p class="Yekan-Bakh-FaNum-Heavy">همه ی دوره ها</p>
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
-                                 class="bi bi-box-arrow-in-left" viewBox="0 0 16 16">
-                                <path fill-rule="evenodd"
-                                      d="M10 3.5a.5.5 0 0 0-.5-.5h-8a.5.5 0 0 0-.5.5v9a.5.5 0 0 0 .5.5h8a.5.5 0 0 0 .5-.5v-2a.5.5 0 0 1 1 0v2A1.5 1.5 0 0 1 9.5 14h-8A1.5 1.5 0 0 1 0 12.5v-9A1.5 1.5 0 0 1 1.5 2h8A1.5 1.5 0 0 1 11 3.5v2a.5.5 0 0 1-1 0z" />
-                                <path fill-rule="evenodd"
-                                      d="M4.146 8.354a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L5.707 7.5H14.5a.5.5 0 0 1 0 1H5.707l2.147 2.146a.5.5 0 0 1-.708.708l-3-3z" />
-                            </svg>
-                        </div>
-                    </a>
-                </div>
-                @foreach (var item in Model.courses)
-                {
-                    <hr />
-                    <a asp-controller="home" asp-action="Details" asp-route-Id="@item.Id">
-                        <div class="mt-3">
-                            <p class="Yekan-Bakh-FaNum-Heavy text-black-50">@item.Name</p>
-                        </div>
-                    </a>
-                }
-            </div>
-        </div>
-        <div class="col-12">
-            <div class="p-3 border-box">
-                <div class="d-flex" style="position: relative">
-                    <h3 class="vair">پرسش ها</h3>
-                    <a asp-action="questions">
-                        <div class="d-flex" style="position: absolute; top: 7px; left: 0px">
-                            <p class="Yekan-Bakh-FaNum-Heavy">همه ی پرسش ها</p>
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
-                                 class="bi bi-box-arrow-in-left" viewBox="0 0 16 16">
-                                <path fill-rule="evenodd"
-                                      d="M10 3.5a.5.5 0 0 0-.5-.5h-8a.5.5 0 0 0-.5.5v9a.5.5 0 0 0 .5.5h8a.5.5 0 0 0 .5-.5v-2a.5.5 0 0 1 1 0v2A1.5 1.5 0 0 1 9.5 14h-8A1.5 1.5 0 0 1 0 12.5v-9A1.5 1.5 0 0 1 1.5 2h8A1.5 1.5 0 0 1 11 3.5v2a.5.5 0 0 1-1 0z" />
-                                <path fill-rule="evenodd"
-                                      d="M4.146 8.354a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L5.707 7.5H14.5a.5.5 0 0 1 0 1H5.707l2.147 2.146a.5.5 0 0 1-.708.708l-3-3z" />
-                            </svg>
-                        </div>
-                    </a>
-                </div>
-                @foreach (var item in Model.questions)
-                {
-                    <hr />
-                    <a asp-controller="questions" asp-action="index" asp-route-Id="@item.Id">
-                        <div class="mt-3">
-                            <p class="Yekan-Bakh-FaNum-Heavy text-black-50">@item.Title</p>
-                        </div>
-                    </a>
-                }
-            </div>
-        </div>
-
     </div>
 </div>
-

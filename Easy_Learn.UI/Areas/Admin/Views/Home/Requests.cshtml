@@ -33,7 +33,7 @@
                                 <td data-label="عملیات" style="text-align:center;">
                                     <div class="d-flex align-center justify-between gap-2" style="justify-content:center;">
                                         <a asp-action="VerifyRequestTeacher" asp-route-Id="@item.Id" class="btn-action btn-action-verify" title="تایید درخواست"><i class="fas fa-check"></i></a>
-                                        <a href="#" class="btn-action btn-action-delete" title="حذف درخواست"><i class="fas fa-trash"></i></a>
+                                        <a href="#" class="btn-action btn-action-delete" title="حذف درخواست" onclick="if(confirm('آیا از حذف این درخواست مطمئن هستید؟'))alert('قابلیت حذف به زودی اضافه خواهد شد.');return false;"><i class="fas fa-trash"></i></a>
                                     </div>
                                 </td>
                             </tr>

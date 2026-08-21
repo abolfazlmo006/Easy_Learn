@@ -17,6 +17,7 @@ namespace Easy_Learn.UI.Controllers
         }
 
         [HttpPost("answer/create/{Id:int}")]
+        [ValidateAntiForgeryToken]
         public async Task<ActionResult> create(GetQuestionCourseDetailVM vM, int Id)
         {
             vM.CreateAnswerQuestionVM.QuestionCourseId = Id;
@@ -79,6 +80,7 @@ namespace Easy_Learn.UI.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<ActionResult> Edit(UpdateAnswerQuestionVM vM, int? questionId = null)
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =

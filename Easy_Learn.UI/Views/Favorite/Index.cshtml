@@ -1,0 +1,60 @@
+@model List<Easy_Learn.UI.ViewModels.CourseVM.CourseListVM>
+@{
+    ViewData["Title"] = "علاقه‌مندی‌های من";
+    Layout = "~/Views/Shared/_LayoutUser.cshtml";
+}
+
+<div class="uds-page-card">
+    <div class="uds-page-card-header">
+        <div class="uds-page-card-title">
+            <i class="fas fa-heart" style="color:var(--uds-danger)"></i>
+            علاقه‌مندی‌های من
+            @if (Model != null && Model.Any())
+            {
+                <span class="uds-badge uds-badge-danger">@Model.Count</span>
+            }
+        </div>
+        <a asp-action="Index" asp-controller="User" class="uds-btn uds-btn-outline"><i class="fas fa-arrow-right"></i> بازگشت</a>
+    </div>
+    <div class="uds-page-card-body">
+        @if (Model != null && Model.Any())
+        {
+            <div class="uds-course-grid-full">
+                @foreach (var item in Model)
+                {
+                    <div class="uds-course-card-full">
+                        <img src="~/Images/course/@item.Image" class="uds-course-card-full-img" alt="@item.Name" />
+                        <div class="uds-course-card-full-body">
+                            <div class="uds-course-card-full-title">@item.Name</div>
+                            <div class="uds-course-card-full-desc">@item.Short_Description</div>
+                            <div class="uds-course-card-full-meta">
+                                <span class="uds-badge @(item.IsFree ? "uds-badge-success" : "uds-badge-primary")">
+                                    @(item.IsFree ? "رایگان" : $"{item.Price:N0} تومان")
+                                </span>
+                                <a asp-controller="Home" asp-action="Details" asp-route-id="@item.Id" class="uds-btn uds-btn-outline">
+                                    <i class="fas fa-eye"></i> مشاهده
+                                </a>
+                            </div>
+                        </div>
+                        <div class="uds-course-card-full-footer">
+                            <a asp-action="Remove" asp-route-courseId="@item.Id" class="uds-btn uds-btn-danger" onclick="return confirm('از حذف این مورد از علاقه‌مندی‌ها مطمئن هستید؟')">
+                                <i class="fas fa-heart-broken"></i> حذف
+                            </a>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="uds-empty">
+                <div class="uds-empty-icon"><i class="fas fa-heart"></i></div>
+                <div class="uds-empty-title">هیچ دوره‌ای در علاقه‌مندی‌ها نیست</div>
+                <div class="uds-empty-text">دوره‌های مورد علاقه خود را اینجا ذخیره کنید.</div>
+                <a asp-controller="Course" asp-action="Index" class="uds-empty-cta">
+                    <i class="fas fa-compass"></i> مشاهده دوره‌ها
+                </a>
+            </div>
+        }
+    </div>
+</div>

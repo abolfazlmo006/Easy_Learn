@@ -3,6 +3,7 @@ body {
     /* flex-direction: row; */
     justify-content: center;
     width: 100%;
+    font-family: 'Vazir', 'Tahoma', sans-serif;
 }
 @font-face {
     font-family: "Yekan Bakh FaNum Fat";
@@ -30,19 +31,19 @@ a{
 }
 
 .iransans{
-    font-family: "IranSans";
+    font-family: 'Vazir', "IranSans", 'Tahoma', sans-serif;
 }
 
 .Yekan-Bakh-FaNum-Heavy{
-    font-family: "Yekan Bakh FaNum Heavy";
+    font-family: 'Vazir', "Yekan Bakh FaNum Heavy", 'Tahoma', sans-serif;
 }
 
 .Yekan-Bakh-FaNum{
-    font-family: "Yekan Bakh FaNum";
+    font-family: 'Vazir', "Yekan Bakh FaNum", 'Tahoma', sans-serif;
 }
 
 .Yekan-Bakh-FaNum-Fat{
-    font-family: "Yekan Bakh FaNum Fat";
+    font-family: 'Vazir', "Yekan Bakh FaNum Fat", 'Tahoma', sans-serif;
 }
 .bug-txt {
     overflow-wrap: anywhere;
@@ -76,7 +77,7 @@ span {
     padding: 0.6rem 1rem;
     background: #f3f4f6;
     border-bottom: 1px dashed #e5e7eb;
-    font-family: 'Yekan Bakh FaNum', sans-serif;
+    font-family: 'Vazir', 'Yekan Bakh FaNum', sans-serif;
     font-size: 0.85rem;
     font-weight: 600;
     color: #6b7280;
@@ -89,7 +90,7 @@ span {
 .ck-preview-body {
     padding: 1rem 1.25rem;
     min-height: 80px;
-    font-family: 'Yekan Bakh FaNum', sans-serif;
+    font-family: 'Vazir', 'Yekan Bakh FaNum', sans-serif;
     font-size: 0.95rem;
     line-height: 1.7;
     color: #1f2937;

@@ -1,0 +1,31 @@
+@model Easy_Learn.UI.ViewModels.CategoryVM.UpdateCategoryVM
+@{
+    ViewData["Title"] = "ویرایش دسته‌بندی";
+}
+
+<div class="page-card">
+    <div class="page-card-header">
+        <span class="page-card-title"><i class="fas fa-edit" style="color:var(--primary);margin-left:8px;"></i> ویرایش دسته‌بندی</span>
+    </div>
+    <div class="page-card-body">
+        <form asp-action="Edit" method="post" class="form-modern" style="max-width:500px;">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <input type="hidden" asp-for="Id" />
+
+            <div class="form-group">
+                <label asp-for="Title"></label>
+                <input asp-for="Title" class="form-control" placeholder="عنوان دسته‌بندی" />
+                <span asp-validation-for="Title" class="text-danger"></span>
+            </div>
+
+            <div class="d-flex gap-3 mt-4">
+                <button type="submit" class="form-btn-submit"><i class="fas fa-save" style="margin-left:6px;"></i> ذخیره تغییرات</button>
+                <a asp-action="Index" class="form-btn-cancel">انصراف</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

@@ -1,5 +1,10 @@
 ﻿@using System.Security.Claims
 @inject IClient _client
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+    Func<string, string?, bool> isActive = (ctrl, act) => currentController == ctrl && (act == null || currentAction == act);
+}
 
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
@@ -7,7 +12,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] | ایزی لرن</title>
+    <title>@ViewData["Title"] | پنل کاربری ایزی لرن</title>
     <link rel="stylesheet" href="~/CSS/reset.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.7/dist/sweetalert2.min.css">
@@ -17,119 +22,72 @@
           integrity="sha512-ZHFuHiK3EA1uh2tx7nB0j9HyXR/IAFW24KVNFGjY8QIjtDKHmcowjUyObXF40wYrG25+kECHEbH8rL+HbvRwYA=="
           crossorigin="anonymous" referrerpolicy="no-referrer" />
     <link rel="icon" type="image/png" href="~/EasyLearn.ico">
-    <link href="~/css/user.css" rel="stylesheet" />
     <link href="~/css/global.css" rel="stylesheet" />
-    <link href="~/css/header.css" rel="stylesheet" />
-    <link href="~/css/footer.css" rel="stylesheet" />
+    <link href="~/css/user-dashboard.css" rel="stylesheet" />
     <link href="~/css/dark-mode.css" rel="stylesheet" />
     @await RenderSectionAsync("css", false)
 </head>
 
-<body>
-    <partial name="_Header" />
-
-
-    <div class="d-lg-flex">
-        <div class="col-12 col-lg-2">
-            <div style="margin: 20px 10% 0px">
-                @{
-                    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
-                    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
-                }
-                <a class="text-black" asp-action="index" asp-controller="user">
-                    <div class="d-flex side-item side-item-1 @(currentAction == "Index" && currentController == "User" ? "side-item-active" : "")" style="gap: 10%">
-                        <i class="fas fa-gauge-high mt-2" style="width:16px;text-align:center;"></i>
-                        <p class="Yekan-Bakh-FaNum mt-1" style="font-size: 1.3rem">
-                            صفحه اصلی پنل
-                        </p>
-                    </div>
-                </a>
-                <a class="text-black" asp-action="edit" asp-controller="user">
-                    <div class="d-flex side-item side-item-2 @(currentAction == "Edit" ? "side-item-active" : "")" style="gap: 10%">
-                        <i class="fas fa-user-pen mt-2" style="width:16px;text-align:center;"></i>
-                        <p class="Yekan-Bakh-FaNum mt-1" style="font-size: 1.3rem">
-                            ویرایش اطلاعات
-                        </p>
-                    </div>
-                </a>
-                <a class="text-black" asp-action="comments" asp-controller="user">
-                    <div class="d-flex side-item side-item-3 @(currentAction == "Comments" ? "side-item-active" : "")" style="gap: 10%">
-                        <i class="fas fa-comments mt-2" style="width:16px;text-align:center;"></i>
-                        <p class="Yekan-Bakh-FaNum mt-1" style="font-size: 1.3rem">
-                            نظر ها
-                        </p>
-                    </div>
-                </a>
-
-                <a class="text-black" asp-action="questions" asp-controller="user">
-                    <div class="d-flex side-item side-item-4 @(currentAction == "Questions" ? "side-item-active" : "")" style="gap: 10%">
-                        <i class="fas fa-circle-question mt-2" style="width:16px;text-align:center;"></i>
-                        <p class="Yekan-Bakh-FaNum mt-1" style="font-size: 1.3rem">
-                            پرسش و پاسخ ها
-                        </p>
-                    </div>
-                </a>
-                <a class="text-black" asp-controller="User" asp-action="Notifications">
-                    <div class="d-flex side-item side-item-notif @(currentAction == "Notifications" ? "side-item-active" : "")" style="gap: 10%">
-                        <i class="fas fa-bell mt-2" style="width:16px;text-align:center;"></i>
-                        <p class="Yekan-Bakh-FaNum mt-1" style="font-size: 1.3rem">
-                            اعلانات
-                        </p>
-                    </div>
-                </a>
-                <a class="text-black" asp-controller="Cart" asp-action="showcart">
-                    <div class="d-flex side-item side-item-6 @(currentController == "Cart" ? "side-item-active" : "")" style="gap: 10%">
-                        <i class="fas fa-cart-shopping mt-2" style="width:16px;text-align:center;"></i>
-                        <p class="Yekan-Bakh-FaNum mt-1" style="font-size: 1.3rem">
-                            سبد خرید
-                        </p>
-                    </div>
-                </a>
-                @if (User.IsInRole("Admin"))
-                {
-                    <a class="text-black" asp-area="Admin" asp-action="index" asp-controller="Home">
-                        <div class="d-flex side-item side-item-7" style="gap: 10%">
-                            <i class="fas fa-shield-halved mt-2" style="width:16px;text-align:center;"></i>
-                            <p class="Yekan-Bakh-FaNum mt-1" style="font-size: 1.3rem">
-                                پنل مدیر
-                            </p>
-                        </div>
-                    </a>
-                }
+<body class="ud-shell">
+    <div class="uds-wrapper">
+        <aside class="uds-sidebar">
+            <div class="uds-sidebar-brand">
+                <div class="uds-sidebar-brand-icon"><i class="fas fa-graduation-cap"></i></div>
+                <span class="uds-sidebar-brand-text">پنل کاربری</span>
+            </div>
+            <ul class="uds-sidebar-nav">
+                <li><a asp-controller="User" asp-action="Index" class="@(isActive("User", "Index") ? "active" : "")"><i class="fas fa-gauge-high"></i> داشبورد</a></li>
+                <li><a asp-controller="User" asp-action="Edit" class="@(isActive("User", "Edit") ? "active" : "")"><i class="fas fa-user-pen"></i> ویرایش پروفایل</a></li>
+                <li><a asp-controller="User" asp-action="ChangePassword" class="@(isActive("User", "ChangePassword") ? "active" : "")"><i class="fas fa-key"></i> تغییر رمز عبور</a></li>
+                <li><a asp-controller="User" asp-action="Questions" class="@(isActive("User", "Questions") ? "active" : "")"><i class="fas fa-circle-question"></i> پرسش و پاسخ‌ها</a></li>
+                <li><a asp-controller="User" asp-action="Comments" class="@(isActive("User", "Comments") ? "active" : "")"><i class="fas fa-comment-dots"></i> نظرات من</a></li>
+                <li><a asp-controller="User" asp-action="Notifications" class="@(isActive("User", "Notifications") ? "active" : "")"><i class="fas fa-bell"></i> اعلانات</a></li>
+                <li><a asp-controller="Favorite" asp-action="Index" class="@(isActive("Favorite", null) ? "active" : "")"><i class="fas fa-heart"></i> علاقه‌مندی‌ها</a></li>
+                <li class="uds-nav-sep"></li>
+                <li><a asp-controller="Cart" asp-action="ShowCart" class="@(isActive("Cart", "ShowCart") ? "active" : "")"><i class="fas fa-cart-shopping"></i> سبد خرید</a></li>
+                <li><a asp-controller="Cart" asp-action="OrderHistory" class="@(isActive("Cart", "OrderHistory") || isActive("Cart", "OrderHistoryDetail") ? "active" : "")"><i class="fas fa-clock-rotate-left"></i> تاریخچه خرید</a></li>
                 @if (User.IsInRole("Teacher"))
                 {
-                    <a class="text-black" asp-action="index" asp-controller="Teacher">
-                        <div class="d-flex side-item side-item-8" style="gap: 10%">
-                            <i class="fas fa-chalkboard-user mt-2" style="width:16px;text-align:center;"></i>
-                            <p class="Yekan-Bakh-FaNum mt-1" style="font-size: 1.3rem">
-                                پنل مدرس
-                            </p>
-                        </div>
-                    </a>
+                    <li class="uds-nav-sep"></li>
+                    <li><a asp-controller="Teacher" asp-action="Index"><i class="fas fa-chalkboard-user"></i> پنل مدرس</a></li>
                 }
-                <a class="text-black" href="/">
-                    <div class="d-flex side-item" style="gap: 10%">
-                        <i class="fas fa-arrow-right-from-bracket mt-2" style="width:16px;text-align:center;"></i>
-                        <p class="Yekan-Bakh-FaNum mt-1" style="font-size: 1.3rem">
-                            بازگشت به سایت
-                        </p>
-                    </div>
-                </a>
-                <form method="post" id="logout-form" asp-controller="Authentication" asp-action="logout">
-                    <div class="d-flex side-item side-item-5" style="gap: 10%">
-                        <i class="fas fa-right-from-bracket mt-2" style="width:16px;text-align:center;"></i>
-                        <p class="Yekan-Bakh-FaNum mt-1" style="font-size: 1.3rem">
-                            خروج
-                        </p>
-                    </div>
-                </form>
-            </div>
-        </div>
-        <div class="col-12 col-lg-10 bg-white pt-2 mt-2 pt-lg-0 mt-lg-0" style="border-top-right-radius: 35px">
-            @RenderBody()
+                @if (User.IsInRole("Admin"))
+                {
+                    <li><a asp-area="Admin" asp-controller="Home" asp-action="Index"><i class="fas fa-shield-halved"></i> پنل مدیریت</a></li>
+                }
+                <li class="uds-nav-sep"></li>
+                <li><a href="/"><i class="fas fa-arrow-right-from-bracket"></i> بازگشت به سایت</a></li>
+            </ul>
+            <div class="uds-sidebar-footer">EasyLearn © @DateTime.Now.Year</div>
+        </aside>
+
+        <div class="uds-main">
+            <header class="uds-topbar">
+                <div class="uds-topbar-title">
+                    <button type="button" class="uds-topbar-toggle" aria-label="نمایش/پنهان کردن منو"><i class="fas fa-bars-staggered"></i></button>
+                    <span>@ViewData["Title"]</span>
+                </div>
+                <div class="uds-topbar-actions">
+                    <button type="button" class="dark-mode-toggle" id="darkModeToggle" aria-label="تغییر حالت تاریک" title="حالت تاریک / روشن">
+                        <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M6 .278a.768.768 0 0 1 .08.858 7.208 7.208 0 0 0-.878 3.46c0 4.021 3.278 7.277 7.318 7.277.527 0 1.04-.055 1.533-.16a.787.787 0 0 1 .81.316.733.733 0 0 1-.031.893A8.349 8.349 0 0 1 8.344 16C3.734 16 0 12.286 0 7.71 0 4.266 2.114 1.312 5.124.06A.752.752 0 0 1 6 .278"/>
+                        </svg>
+                        <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M8 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6m0 1a4 4 0 1 0 0-8 4 4 0 0 0 0 8M8 0a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 0m0 13a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 13m8-5a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2a.5.5 0 0 1 .5.5M3 8a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2A.5.5 0 0 1 3 8m10.657-5.657a.5.5 0 0 1 0 .707l-1.414 1.415a.5.5 0 1 1-.707-.708l1.414-1.414a.5.5 0 0 1 .707 0m-9.193 9.193a.5.5 0 0 1 0 .707L3.05 13.657a.5.5 0 0 1-.707-.707l1.414-1.414a.5.5 0 0 1 .707 0m9.193 2.121a.5.5 0 0 1-.707 0l-1.414-1.414a.5.5 0 0 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .707M4.464 4.465a.5.5 0 0 1-.707 0L2.343 3.05a.5.5 0 1 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .708"/>
+                        </svg>
+                    </button>
+                    <a href="/" class="uds-btn uds-btn-outline"><i class="fas fa-globe"></i> سایت</a>
+                    <form method="post" asp-controller="Authentication" asp-action="LogOut">
+                        <button type="submit" class="uds-btn uds-btn-danger"><i class="fas fa-right-from-bracket"></i> خروج</button>
+                    </form>
+                </div>
+            </header>
+            <main class="uds-content">
+                @RenderBody()
+            </main>
         </div>
     </div>
-    <partial name="_Footer" />
+
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.7/dist/sweetalert2.all.min.js"></script>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
@@ -147,6 +105,17 @@
             var body = document.body;
             if (html.classList.contains('dark-mode') && !body.classList.contains('dark-mode')) {
                 body.classList.add('dark-mode');
+            }
+        })();
+    </script>
+    <script>
+        (function () {
+            var toggle = document.querySelector('.uds-topbar-toggle');
+            var sidebar = document.querySelector('.uds-sidebar');
+            if (toggle && sidebar) {
+                toggle.addEventListener('click', function () {
+                    sidebar.classList.toggle('open');
+                });
             }
         })();
     </script>

@@ -52,7 +52,7 @@ namespace Easy_Learn.UI.Controllers
                 {
                     ModelState.AddModelError("Image", "فرمت های قابل قبول (png,jpg,jpeg)");
                     ViewBag.category = categorymap;
-                    return View("Course", vM);
+                    return View("Create", vM);
                 }
 
                 var map = _mapper.Map<CreateCourseDto>(vM);
@@ -275,7 +275,6 @@ namespace Easy_Learn.UI.Controllers
             catch
             {
                 return View(vM);
-                throw;
             }
 
         }

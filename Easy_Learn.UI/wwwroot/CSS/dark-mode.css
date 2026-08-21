@@ -11,7 +11,7 @@ html.dark-mode {
 }
 
 .dark-mode a {
-    color: #818cf8;
+     /*color: #818cf8;*/
 }
 
 /* Fix specific UI images in dark mode */
@@ -253,7 +253,7 @@ html.dark-mode {
 
 .dark-mode .home-hero-btn {
     background: #4f46e5;
-    color: #fff;
+    color: #fff !important;
 }
 
 .dark-mode .home-hero-btn:hover {
@@ -771,96 +771,6 @@ html.dark-mode {
     color: #f0f2f5;
 }
 
-/* === User Panel === */
-.dark-mode .side-item p {
-    color: #c0c8d8;
-}
-
-.dark-mode .side-item svg {
-    color: rgba(255, 255, 255, 0.55);
-}
-
-.dark-mode .side-item {
-    border-color: #253040;
-}
-
-.dark-mode .side-item:hover {
-    background-color: rgba(129, 140, 248, 0.12);
-}
-
-.dark-mode .side-item:hover i,
-.dark-mode .side-item:hover svg {
-    color: #a5b4fc !important;
-}
-
-.dark-mode .side-item:hover p {
-    color: #a5b4fc !important;
-}
-
-.dark-mode .side-item-5:hover i,
-.dark-mode .side-item-5:hover svg {
-    color: #fb7185 !important;
-}
-
-.dark-mode .side-item-5:hover p {
-    color: #fb7185 !important;
-}
-
-.dark-mode .side-item-6:hover i,
-.dark-mode .side-item-6:hover svg {
-    color: #4ade80 !important;
-}
-
-.dark-mode .side-item-6:hover p {
-    color: #4ade80 !important;
-}
-
-/* Active sidebar item in dark mode */
-.dark-mode .side-item-active {
-    background-color: rgba(129, 140, 248, 0.12);
-    border-right-color: #818cf8;
-}
-
-.dark-mode .side-item-active i,
-.dark-mode .side-item-active svg {
-    color: #a5b4fc !important;
-}
-
-.dark-mode .side-item-active p {
-    color: #a5b4fc !important;
-}
-
-.dark-mode .border-box {
-    border-color: #253040;
-    background: #1a2235;
-}
-
-.dark-mode .side-item-5:hover {
-    background-color: rgba(239, 68, 68, 0.12);
-}
-
-.dark-mode .side-item-5:hover i,
-.dark-mode .side-item-5:hover svg {
-    color: #fb7185;
-}
-
-.dark-mode .side-item-5:hover p {
-    color: #fb7185;
-}
-
-.dark-mode .side-item-6:hover {
-    background-color: rgba(34, 197, 94, 0.12);
-}
-
-.dark-mode .side-item-6:hover i,
-.dark-mode .side-item-6:hover svg {
-    color: #4ade80;
-}
-
-.dark-mode .side-item-6:hover p {
-    color: #4ade80;
-}
-
 /* === CKEditor Preview === */
 .dark-mode .ck-preview-panel {
     background: #131b2e;
@@ -1142,8 +1052,11 @@ body {
    Admin / Teacher Dashboard Dark Mode
    ============================================ */
 
-/* --- CSS Variable Overrides --- */
-.dashboard-body.dark-mode {
+/* --- CSS Variable Overrides ---
+   Not scoped to .dashboard-body: pages like the User panel (_LayoutUser.cshtml)
+   and Cart views use admin-dashboard.css classes (.page-card, .stat-card, etc.)
+   without that wrapper class, so these vars must apply on .dark-mode alone. */
+.dark-mode {
     --body-bg: #0c1320;
     --card-bg: #1a2235;
     --text-main: #e0e4eb;
@@ -1552,27 +1465,6 @@ body {
 
 .dark-mode .ck.ck-list__item .ck-button:hover {
     background: #1e293b;
-}
-
-/* --- User Layout Body Override --- */
-.dark-mode .bg-white {
-    background-color: #101826 !important;
-}
-
-/* --- User Panel Inline Styles --- */
-.dark-mode .box-data h5,
-.dark-mode .box-data p {
-    color: #e0e4eb;
-}
-
-.dark-mode .box-data {
-    background: #1a2235 !important;
-}
-
-/* border-box consolidated above */
-
-.dark-mode .profile-image .btn-modal {
-    color: #e0e4eb;
 }
 
 .dark-mode .vair,
@@ -2077,3 +1969,89 @@ body {
     border-color: #253040;
     color: #e0e4eb;
 }
+
+/* ============================================
+   User Dashboard (Redesign) Dark Mode
+   ============================================ */
+
+.dark-mode .quick-action-item {
+    color: #c0c8d8;
+}
+
+.dark-mode .quick-action-item i {
+    color: #818cf8;
+}
+
+.dark-mode .quick-action-item:hover {
+    background: rgba(129, 140, 248, 0.12);
+    color: #a5b4fc;
+}
+
+/* ============================================
+   User Dashboard v3 + Cart v3 Dark Mode
+   (most colors flow from the --* variable overrides
+   defined above; the rules below only cover the few
+   spots that intentionally use fixed white/black
+   overlays for glass effects on colored surfaces)
+   ============================================ */
+
+/* ============================================
+   User Dashboard + Cart Dark Mode (Emerald-Teal)
+   Re-declares the --uds-* tokens from user-dashboard.css
+   so every uds-* component picks up dark colors for free.
+   ============================================ */
+.dark-mode.ud-shell,
+.dark-mode .ud-shell,
+.dark-mode.cart-shell,
+.dark-mode .cart-shell {
+    /* Bright, high-contrast variants used as TEXT/ICON color on dark
+       surfaces (badges, links, borders-on-hover, etc). */
+    --uds-primary: #34d399;
+    --uds-primary-dark: #6ee7b7;
+    --uds-primary-light: rgba(52, 211, 153, 0.16);
+    --uds-accent: #2dd4bf;
+    --uds-accent-light: rgba(45, 212, 191, 0.16);
+    --uds-success: #4ade80;
+    --uds-success-light: rgba(74, 222, 128, 0.16);
+    --uds-danger: #f87171;
+    --uds-danger-light: rgba(248, 113, 113, 0.16);
+    --uds-warning: #fbbf24;
+    --uds-warning-light: rgba(251, 191, 36, 0.16);
+    --uds-info: #22d3ee;
+    --uds-info-light: rgba(34, 211, 238, 0.16);
+    /* Deeper, saturated variants used as SOLID FILL behind white text
+       (buttons, hero banner, active tab/sidebar link, pay button, avatar).
+       Kept darker than the "text" tokens above so white text on top of
+       them stays readable instead of sitting on a pale/washed-out chip. */
+    --uds-primary-fill: #0d9668;
+    --uds-primary-fill-dark: #0b7d59;
+    --uds-accent-fill: #0f8a7d;
+    --uds-danger-fill: #dc4646;
+    --uds-info-fill: #0e7f9b;
+    --uds-dark: #eafaf3;
+    --uds-sidebar-bg: #081812;
+    --uds-sidebar-hover: #10241b;
+    --uds-light: #14251e;
+    --uds-body-bg: #0d1b16;
+    --uds-card-bg: #132720;
+    --uds-text-main: #e7f3ee;
+    --uds-text-muted: #93a8a0;
+    --uds-border-color: #1f3830;
+}
+
+/* Rich-text safety net: pasted CKEditor content (comments,
+   notifications) may carry inline color styles from paste
+   (e.g. style="color:#000") that would otherwise render as
+   invisible dark-on-dark text once dark mode is active. */
+.dark-mode .uds-richtext,
+.dark-mode .uds-richtext * {
+    color: inherit !important;
+}
+
+/* Hero glass surfaces stay legible in dark mode too;
+   only the ambient shadow needs to get deeper. */
+.dark-mode .uds-hero { box-shadow: var(--uds-shadow-lg); }
+
+/* Tab pill counter: light black overlay reads too faint
+   on dark chip backgrounds, switch to a light overlay. */
+.dark-mode .uds-tabs-nav .uds-tab-btn .uds-tab-count { background: rgba(255, 255, 255, 0.14); }

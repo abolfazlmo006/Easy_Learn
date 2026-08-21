@@ -89,6 +89,7 @@ app.MapGet("/sitemap.xml", async (HttpContext context) =>
 
 app.MapHub<CommentHub>("/commentHub");
 app.MapHub<AnswersHub>("/answersHub");
+app.MapHub<CartHub>("/cartHub");
 
 
 

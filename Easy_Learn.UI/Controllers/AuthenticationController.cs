@@ -35,6 +35,7 @@ namespace Easy_Learn.UI.Controllers
             return View();
         }
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Login(LoginVM vM)
         {
             if (!ModelState.IsValid)
@@ -81,6 +82,7 @@ namespace Easy_Learn.UI.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<ActionResult> Register(RegisterVM vM)
         {
             var map = _mapper.Map<RegisterDto>(vM);
@@ -120,11 +122,62 @@ namespace Easy_Learn.UI.Controllers
             return RedirectToAction("Login", "Authentication");
         }
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<ActionResult> Logout()
         {
             await HttpContext.SignOutAsync();
-
             return RedirectToAction("Login", "Authentication");
+        }
+
+        [HttpGet]
+        [AllowAnonymous]
+        public IActionResult ForgotPassword()
+        {
+            return View();
+        }
+
+        [HttpPost]
+        [AllowAnonymous]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ForgotPassword(string email)
+        {
+            if (string.IsNullOrEmpty(email))
+            {
+                ViewBag.Message = "لطفاً ایمیل خود را وارد کنید";
+                return View();
+            }
+
+            var response = await _client.ForgotPasswordAsync(email);
+            ViewBag.Message = response.Message;
+            ViewBag.Success = response.SuccessFul;
+            return View();
+        }
+
+        [HttpGet]
+        [AllowAnonymous]
+        public IActionResult ResetPassword()
+        {
+            return View();
+        }
+
+        [HttpPost]
+        [AllowAnonymous]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ResetPassword(ResetPasswordVM vM)
+        {
+            if (!ModelState.IsValid)
+                return View(vM);
+
+            var map = _mapper.Map<ResetPasswordDto>(vM);
+            var response = await _client.ResetPasswordAsync(map);
+            ViewBag.Message = response.Message;
+            ViewBag.Success = response.SuccessFul;
+
+            if (response.SuccessFul)
+                return RedirectToAction("Login");
+
+            return View(vM);
         }
     }
 }
+

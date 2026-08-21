@@ -58,6 +58,7 @@ namespace Easy_Learn.UI.Controllers
         }
         
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<ActionResult> Edit(int Id, UpdateCommentVM vM, int? courseId = null)
         {
             var map = _mapper.Map<UpdateCommentDto>(vM);

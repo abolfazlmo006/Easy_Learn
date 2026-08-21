@@ -1,32 +1,33 @@
-﻿@model List<CommentsVM>
+@model List<CommentsVM>
 @{
     ViewData["Title"] = "نظرات من";
     Layout = "~/Views/Shared/_LayoutUser.cshtml";
 }
-@section css {
-    <link href="~/css/comments.css" rel="stylesheet" />
-    <style>
-        .side-item-3 {
-            border-radius: 10px;
-            background-color: rgba(111, 184, 243, 0.137);
-            color: rgb(65, 159, 236);
-        }
 
-            .side-item-3 svg {
-                color: rgb(65, 159, 236);
-            }
-    </style>
-}
-
-<div class="comments-page">
-    <div class="page-header">
-        <h2>نظرات من</h2>
-        <p>لیست تمامی نظراتی که ثبت کرده‌اید</p>
+<div class="uds-page-card">
+    <div class="uds-page-card-header">
+        <div class="uds-page-card-title">
+            <i class="fas fa-comment-dots"></i>
+            نظرات من
+            <span class="uds-badge uds-badge-primary">@Model.Count</span>
+        </div>
+        <a asp-action="Index" class="uds-btn uds-btn-outline"><i class="fas fa-arrow-right"></i> بازگشت</a>
     </div>
-    <div class="comments-list">
-        @foreach (var comment in Model)
+    <div class="uds-page-card-body uds-nopad">
+        @if (Model != null && Model.Any())
         {
-            <partial name="_CommentPartial" model="@comment" />
+            @foreach (var comment in Model)
+            {
+                <partial name="_CommentPartial" model="@comment" />
+            }
+        }
+        else
+        {
+            <div class="uds-empty">
+                <div class="uds-empty-icon"><i class="fas fa-comment-dots"></i></div>
+                <div class="uds-empty-title">هنوز نظری ثبت نشده</div>
+                <div class="uds-empty-text">نظرهای شما روی دوره‌ها اینجا نمایش داده می‌شود</div>
+            </div>
         }
     </div>
 </div>

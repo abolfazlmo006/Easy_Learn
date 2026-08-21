@@ -32,6 +32,7 @@ namespace Easy_Learn.UI.Controllers
 
         [Authorize]
         [HttpPost("Question/Create/{Id:int}")]
+        [ValidateAntiForgeryToken]
         public async Task<ActionResult> create(CreateQuestionCourseVM vM, int Id)
         {
             vM.CourseId = Id;
@@ -97,6 +98,7 @@ namespace Easy_Learn.UI.Controllers
 
         [Authorize]
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<ActionResult> Edit(UpdateQuestionCourseVM vM)
         {
             var map = _mapper.Map<UpdateQuestionCourseDto>(vM);

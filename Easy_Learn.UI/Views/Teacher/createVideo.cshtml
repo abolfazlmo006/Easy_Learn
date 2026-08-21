@@ -4,40 +4,181 @@
     Layout = "~/Views/Shared/_LayoutTeacher.cshtml";
 }
 
-<div class="page-card">
-    <div class="page-card-header">
-        <span class="page-card-title"><i class="fas fa-video" style="color:var(--primary);margin-left:8px;"></i> افزودن ویدیوی جدید</span>
+@section css {
+    <link href="~/css/admin-dashboard.css" rel="stylesheet" />
+    <style>
+        .video-upload-hero {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            padding: 28px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .video-upload-hero-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: var(--radius);
+            background: var(--primary-light);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            flex-shrink: 0;
+        }
+
+        .video-upload-hero-info h3 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 4px;
+        }
+
+        .video-upload-hero-info p {
+            color: var(--text-muted);
+            font-size: .9rem;
+            margin: 0;
+        }
+
+        .upload-dropzone {
+            border: 2px dashed var(--border-color);
+            border-radius: var(--radius);
+            padding: 40px 20px;
+            text-align: center;
+            background: var(--light);
+            transition: var(--transition);
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+
+        .upload-dropzone:hover {
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        .upload-dropzone i {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .upload-dropzone-text {
+            font-size: .95rem;
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 4px;
+        }
+
+        .upload-dropzone-sub {
+            font-size: .82rem;
+            color: var(--text-muted);
+        }
+
+        .form-alert {
+            padding: 14px 18px;
+            border-radius: var(--radius-sm);
+            margin-bottom: 20px;
+            font-size: .9rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .form-alert-danger {
+            background: var(--danger-light);
+            color: var(--danger);
+            border: 1px solid var(--danger);
+        }
+    </style>
+}
+
+<!-- Breadcrumb -->
+<div style="margin-bottom:20px;">
+    <a asp-controller="Teacher" asp-action="ManageCourse" asp-route-Id="@ViewData["ID"]" style="color:var(--text-muted);text-decoration:none;font-size:.9rem;">
+        <i class="fas fa-arrow-right" style="margin-left:4px;"></i> بازگشت به مدیریت ویدیوها
+    </a>
+</div>
+
+<!-- Hero -->
+<div class="video-upload-hero">
+    <div class="video-upload-hero-icon">
+        <i class="fas fa-cloud-arrow-up"></i>
     </div>
-    <div class="page-card-body">
-        <form asp-action="createVideo" method="post" enctype="multipart/form-data" asp-route-Id="@ViewData["ID"]" class="form-modern" style="max-width:520px;">
-            @if (ViewBag.Error != null)
+    <div class="video-upload-hero-info">
+        <h3>افزودن ویدیوی جدید</h3>
+        <p>فایل ویدیو را انتخاب کرده و عنوان آن را وارد کنید.</p>
+    </div>
+</div>
+
+<!-- Error/Message -->
+@if (ViewBag.Error != null)
+{
+    <div class="form-alert form-alert-danger">
+        <i class="fas fa-circle-exclamation"></i>
+        <div>
+            @foreach (var error in ViewBag.Error)
             {
-                <ul class="text-danger mb-3">
-                    @foreach (var error in ViewBag.Error)
-                    {
-                        <li>@error</li>
-                    }
-                </ul>
+                <div>@error</div>
             }
-            else if (ViewBag.Message != null)
-            {
-                <p class="text-danger mb-3">@ViewBag.Message</p>
-            }
-            <div class="form-group">
-                <label asp-for="Video">فایل ویدیو</label>
-                <input asp-for="Video" class="form-control" />
-                <span asp-validation-for="Video" class="text-danger"></span>
+        </div>
+    </div>
+}
+else if (ViewBag.Message != null)
+{
+    <div class="form-alert form-alert-danger">
+        <i class="fas fa-circle-exclamation"></i>
+        <div>@ViewBag.Message</div>
+    </div>
+}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+        <div class="page-card">
+            <div class="page-card-header">
+                <span class="page-card-title">
+                    <i class="fas fa-video" style="color:var(--primary);margin-left:8px;"></i> اطلاعات ویدیو
+                </span>
             </div>
-            <div class="form-group">
-                <label asp-for="Title_Video">عنوان ویدیو</label>
-                <input asp-for="Title_Video" class="form-control" placeholder="عنوان ویدیو را وارد کنید" />
-                <span asp-validation-for="Title_Video" class="text-danger"></span>
+            <div class="page-card-body form-modern">
+                <form asp-action="createVideo" method="post" enctype="multipart/form-data" asp-route-Id="@ViewData["ID"]">
+                    <!-- Upload Zone -->
+                    <div class="form-group">
+                        <label asp-for="Video">
+                            <i class="fas fa-film" style="margin-left:4px;"></i> فایل ویدیو
+                        </label>
+                        <div class="upload-dropzone" onclick="this.querySelector('input').click()">
+                            <i class="fas fa-cloud-arrow-up"></i>
+                            <div class="upload-dropzone-text">فایل ویدیو را اینجا کلیک کنید</div>
+                            <div class="upload-dropzone-sub">فرمت‌های پشتیبانی شده: MP4, AVI, MOV</div>
+                            <input asp-for="Video" class="form-control" style="display:none;" />
+                        </div>
+                        <span asp-validation-for="Video" class="text-danger"></span>
+                    </div>
+
+                    <!-- Title -->
+                    <div class="form-group">
+                        <label asp-for="Title_Video">
+                            <i class="fas fa-heading" style="margin-left:4px;"></i> عنوان ویدیو
+                        </label>
+                        <input asp-for="Title_Video" class="form-control" placeholder="عنوان ویدیو را وارد کنید" />
+                        <span asp-validation-for="Title_Video" class="text-danger"></span>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="d-flex gap-3 mt-4" style="justify-content:flex-end;">
+                        <a asp-controller="Teacher" asp-action="ManageCourse" asp-route-Id="@ViewData["ID"]" class="form-btn-cancel">انصراف</a>
+                        <button type="submit" class="form-btn-submit"><i class="fas fa-upload" style="margin-left:6px;"></i> آپلود ویدیو</button>
+                    </div>
+                </form>
             </div>
-            <div class="d-flex gap-3 mt-4">
-                <button type="submit" class="form-btn-submit"><i class="fas fa-upload" style="margin-left:6px;"></i> آپلود ویدیو</button>
-                <a asp-controller="Teacher" asp-action="ManageCourse" asp-route-Id="@ViewData["ID"]" class="form-btn-cancel">انصراف</a>
-            </div>
-        </form>
+        </div>
     </div>
 </div>
 

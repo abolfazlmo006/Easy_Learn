@@ -1,0 +1,70 @@
+@model List<Easy_Learn.UI.ViewModels.UserVM.GetOrderListVM>
+@{
+    ViewData["Title"] = "تاریخچه خرید";
+}
+@section css {
+    <link href="~/css/user-dashboard.css" rel="stylesheet" />
+}
+
+<div class="cart-shell">
+    <div class="uds-order-page">
+        <div class="uds-page-card">
+            <div class="uds-page-card-header">
+                <span class="uds-page-card-title"><i class="fas fa-clock-rotate-left"></i> تاریخچه خرید</span>
+            </div>
+            <div class="uds-page-card-body">
+                @if (Model != null && Model.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="uds-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>تاریخ خرید</th>
+                                    <th>مبلغ کل</th>
+                                    <th>وضعیت</th>
+                                    <th>عملیات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{ var i = 1; }
+                                @foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td>@i</td>
+                                        <td>@(item.BuyTime?.ToString("yyyy/MM/dd") ?? "-")</td>
+                                        <td>@item.Total_Price.ToString("N0") تومان</td>
+                                        <td>
+                                            @if (item.Finaly)
+                                            {
+                                                <span class="uds-badge uds-badge-success">تکمیل شده</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="uds-badge uds-badge-warning">در انتظار</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            <a asp-action="OrderHistoryDetail" asp-route-orderId="@item.Id" class="uds-btn uds-btn-outline">
+                                                <i class="fas fa-eye"></i> جزئیات
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    i++;
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="uds-empty">
+                        <div class="uds-empty-icon"><i class="fas fa-shopping-bag"></i></div>
+                        <div class="uds-empty-title">هیچ خریدی ثبت نشده</div>
+                        <div class="uds-empty-text">تاریخچه خریدهای شما اینجا نمایش داده خواهد شد.</div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

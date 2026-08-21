@@ -51,5 +51,26 @@ namespace Easy_Learn.UI.Controllers
             var apiresponse = await _client.BuyAsync();
             return Redirect("/ShowCart");
         }
+
+        [Route("OrderHistory")]
+        public async Task<ActionResult> OrderHistory()
+        {
+            _client.HttpClient.DefaultRequestHeaders.Authorization =
+                new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+            var apiresponse = await _client.GetOrderHistoriesAsync();
+            var map = _mapper.Map<List<GetOrderListVM>>(apiresponse);
+            return View(map);
+        }
+
+        [Route("OrderHistoryDetail/{orderId:int}")]
+        public async Task<ActionResult> OrderHistoryDetail(int orderId)
+        {
+            _client.HttpClient.DefaultRequestHeaders.Authorization =
+                new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+            var apiresponse = await _client.GetOrderHistoryDetailAsync(orderId);
+            ViewData["OrderId"] = orderId;
+            ViewData["TotalPrice"] = apiresponse?.FirstOrDefault()?.Total_Price ?? 0;
+            return View(apiresponse);
+        }
     }
 }

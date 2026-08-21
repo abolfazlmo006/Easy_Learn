@@ -1,64 +1,117 @@
-﻿@model GetOrderDetailVM
+@model GetOrderDetailVM
 @{
-    ViewData["Title"] = "سبد خرید دوره‌ها";
+    ViewData["Title"] = "سبد خرید";
+    var hasItems = Model?.CourseListDtos != null && Model.CourseListDtos.Any();
+}
+@section css {
+    <link href="~/css/user-dashboard.css" rel="stylesheet" />
 }
 
-<div class="container mt-4">
-    <div class="row m-0">
-        @if (Model == null)
+<div class="cart-shell">
+    <div class="uds-cart">
+        <div class="uds-cart-page-head">
+            <div>
+                <h1 class="uds-cart-page-title"><i class="fas fa-cart-shopping"></i> سبد خرید</h1>
+                @if (hasItems)
+                {
+                    <div class="uds-cart-page-sub">@Model.CourseListDtos.Count دوره در سبد خرید شما</div>
+                }
+            </div>
+            <a asp-controller="Course" asp-action="Index" class="uds-cart-continue-btn"><i class="fas fa-arrow-left"></i> ادامه خرید</a>
+        </div>
+
+        @if (!hasItems)
         {
-            <h2 class="alert alert-info vazir">سبد خرید شما خالی است</h2>
+            <div class="uds-cart-empty">
+                <div class="uds-cart-empty-art">
+                    <div class="uds-cart-empty-circle"><i class="fas fa-cart-shopping"></i></div>
+                    <span class="uds-cart-empty-float f1"><i class="fas fa-graduation-cap"></i></span>
+                    <span class="uds-cart-empty-float f2"><i class="fas fa-star"></i></span>
+                    <span class="uds-cart-empty-float f3"><i class="fas fa-book"></i></span>
+                </div>
+                <h2>سبد خرید شما خالی است</h2>
+                <p>هنوز دوره‌ای انتخاب نکرده‌اید؛ گشتی در دوره‌های ایزی‌لرن بزنید و مسیر یادگیری خودتان را همین امروز شروع کنید.</p>
+                <a asp-controller="Course" asp-action="Index" class="uds-cart-empty-cta"><i class="fas fa-compass"></i> کاوش دوره‌ها</a>
+            </div>
         }
         else
         {
-            @foreach (var item in Model.CourseListDtos)
-            {
-                <div class="col-12 col-md-8 vazir">
-                    <div class="col-12 bg-white p-3 row m-0 mb-4" style="border-radius: 8px;text-align: center;">
-                        <div class="row col-12 col-md-8 m-0" style="align-items: center; gap: 2%;">
-                            <img class="col-12 col-md-7" style="border-radius: 17px;" width="200px" height="120px"
-                                 src="./Images/course/@item.Image" alt="@item.Name">
-                            <div class="col-12 col-md-4">
-                                <p>@item.Name</p>
-                                <p>@item.Teacher_Name</p>
+            <div class="uds-cart-layout">
+                <div class="uds-cart-items-col">
+                    @foreach (var item in Model.CourseListDtos)
+                    {
+                        <div class="uds-cart-item">
+                            <div class="uds-cart-item-thumb">
+                                <div class="uds-cart-item-thumb-fallback"><i class="fas fa-graduation-cap"></i></div>
+                                <img src="~/Images/course/@item.Image" alt="@item.Name" onerror="this.style.display='none'">
+                            </div>
+                            <div class="uds-cart-item-body">
+                                <div class="uds-cart-item-name">@item.Name</div>
+                                <div class="uds-cart-item-teacher"><i class="fas fa-chalkboard-user"></i> @item.Teacher_Name</div>
+                            </div>
+                            <div class="uds-cart-item-price-block">
+                                <div class="uds-cart-item-price @(item.IsFree ? "free" : "")">
+                                    @(item.IsFree ? "رایگان" : $"{item.Price:N0} تومان")
+                                </div>
+                                <a asp-action="Delete" asp-route-id="@item.Id" class="uds-cart-item-remove"
+                                   title="حذف از سبد خرید" onclick="return confirm('از حذف این دوره مطمئن هستید؟')">
+                                    <i class="fas fa-trash-can"></i>
+                                </a>
                             </div>
                         </div>
-                        <div class="d-flex col-12 col-md-4" style="align-items: center;gap: 20px;">
-                            <p>قیمت :@item.Price تومان</p>
-                            <a asp-action="Delete" asp-route-id="@item.Id">
-                            <svg class="text-danger" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash" viewBox="0 0 16 16">
-                                <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z" />
-                                <path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z" />
-                            </svg>
-                            </a>
-                        </div>
-                    </div>
+                    }
                 </div>
-            }
-            @if (Model.CourseListDtos.Count !=0)
-            {
-                <div class="col-12 col-md-4 Yekan-Bakh-FaNum" style="padding-left: 9px;padding-right: 2.5rem;">
-                    <div class="bg-white p-3 col-12" style="border-radius: 8px;text-align: center;">
-                        <div class="col-12 mb-3" style="border-bottom: 1px solid #E5E5E5;text-align: center;">
-                            <p>اطلاعات پرداخت</p>
-                        </div>
-                        <div class="col-12 mb-3" style="border-bottom: 1px solid #E5E5E5;">
-                            <p>جمع کل : @Model.Total_Price تومان</p>
-                        </div>
-                        <div class="col-12 mb-3">
-                            <p>مبلغ قابل پرداخت : @Model.Total_Price تومان</p>
-                        </div>
-                        <div class="col-12">
-                            <a asp-action="Pay"><button class="btn btn-primary" style="width: 100%;">پرداخت</button></a>
-                        </div>
-                    </div>
-                </div>
-            }
-            else
-            {
-                <h2 class="alert alert-info vazir">سبد خرید شما خالی است</h2>
-            }
-        }
 
+                <aside class="uds-cart-summary-col">
+                    <div class="uds-cart-summary">
+                        <div class="uds-cart-steps">
+                            <div class="uds-cart-step active">
+                                <span class="uds-cart-step-dot"><i class="fas fa-cart-shopping"></i></span>
+                                <span class="uds-cart-step-label">سبد خرید</span>
+                                <span class="uds-cart-step-line"></span>
+                            </div>
+                            <div class="uds-cart-step">
+                                <span class="uds-cart-step-dot">2</span>
+                                <span class="uds-cart-step-label">پرداخت</span>
+                                <span class="uds-cart-step-line"></span>
+                            </div>
+                            <div class="uds-cart-step">
+                                <span class="uds-cart-step-dot">3</span>
+                                <span class="uds-cart-step-label">تکمیل</span>
+                            </div>
+                        </div>
+
+                        <div class="uds-cart-summary-title"><i class="fas fa-receipt"></i> خلاصه سفارش</div>
+                        <div class="uds-cart-row">
+                            <span>تعداد دوره‌ها</span>
+                            <span>@Model.CourseListDtos.Count دوره</span>
+                        </div>
+                        <div class="uds-cart-row uds-cart-row-total">
+                            <span>جمع کل</span>
+                            <span>@Model.Total_Price.ToString("N0") تومان</span>
+                        </div>
+                        <a asp-action="Pay" class="uds-cart-pay-btn">
+                            <i class="fas fa-lock"></i> پرداخت امن و تکمیل خرید
+                        </a>
+                        <p class="uds-cart-secure-note"><i class="fas fa-shield-halved"></i> پرداخت شما کاملاً امن و رمزنگاری‌شده است</p>
+
+                        <div class="uds-cart-trust">
+                            <div class="uds-cart-trust-item">
+                                <span class="uds-cart-trust-icon"><i class="fas fa-hand-holding-dollar"></i></span>
+                                ضمانت بازگشت وجه
+                            </div>
+                            <div class="uds-cart-trust-item">
+                                <span class="uds-cart-trust-icon"><i class="fas fa-bolt"></i></span>
+                                دسترسی فوری پس از خرید
+                            </div>
+                            <div class="uds-cart-trust-item">
+                                <span class="uds-cart-trust-icon"><i class="fas fa-headset"></i></span>
+                                پشتیبانی ۲۴ ساعته
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        }
     </div>
 </div>

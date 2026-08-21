@@ -4,129 +4,253 @@
     Layout = "~/Views/Shared/_LayoutTeacher.cshtml";
 }
 
-<div class="page-card">
-    <div class="page-card-header">
-        <span class="page-card-title"><i class="fas fa-pen-to-square" style="color:var(--primary);margin-left:8px;"></i> ویرایش دوره</span>
+@section css {
+    <link href="~/css/admin-dashboard.css" rel="stylesheet" />
+    <style>
+        .form-section {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 24px;
+            overflow: hidden;
+        }
+
+        .form-section-header {
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--light);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .form-section-header i {
+            color: var(--primary);
+        }
+
+        .form-section-body {
+            padding: 24px;
+        }
+
+        .form-alert {
+            padding: 14px 18px;
+            border-radius: var(--radius-sm);
+            margin-bottom: 20px;
+            font-size: .9rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .form-alert-danger {
+            background: var(--danger-light);
+            color: var(--danger);
+            border: 1px solid var(--danger);
+        }
+
+        .form-actions-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        .form-actions-bar .form-actions-right {
+            display: flex;
+            gap: 10px;
+        }
+
+        .existing-items-label {
+            font-size: .82rem;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        @@media (max-width: 576px) {
+            .form-section-body {
+                padding: 16px;
+            }
+        }
+    </style>
+}
+
+<!-- Breadcrumb -->
+<div style="margin-bottom:20px;">
+    <a asp-controller="Teacher" asp-action="Manage" style="color:var(--text-muted);text-decoration:none;font-size:.9rem;">
+        <i class="fas fa-arrow-right" style="margin-left:4px;"></i> بازگشت به مدیریت دوره‌ها
+    </a>
+</div>
+
+<!-- Error/Message -->
+@if (ViewBag.Error != null)
+{
+    <div class="form-alert form-alert-danger">
+        <i class="fas fa-circle-exclamation"></i>
+        <div>
+            @foreach (var item in ViewBag.Error)
+            {
+                <div>@item</div>
+            }
+        </div>
     </div>
-    <div class="page-card-body">
-        <form asp-action="EditCourse" method="post" enctype="multipart/form-data" asp-route-Id="@ViewData["Id"]" class="form-modern" style="max-width:720px;">
-            @if (ViewBag.Error != null)
-            {
-                <ul class="text-danger mb-3">
-                    @foreach (var item in ViewBag.Error)
-                    {
-                        <li>@item</li>
-                    }
-                </ul>
-            }
-            else if (ViewBag.Message != null)
-            {
-                <p class="text-danger mb-3">@ViewBag.Message</p>
-            }
+}
+else if (ViewBag.Message != null)
+{
+    <div class="form-alert form-alert-danger">
+        <i class="fas fa-circle-exclamation"></i>
+        <div>@ViewBag.Message</div>
+    </div>
+}
 
-            <div class="form-group">
-                <label asp-for="Name"></label>
-                <input asp-for="Name" class="form-control" placeholder="عنوان دوره" />
-                <span asp-validation-for="Name" class="text-danger"></span>
-            </div>
-
-            <div class="form-group">
-                <label asp-for="Short_Description"></label>
-                <textarea asp-for="Short_Description" class="form-control" rows="4" placeholder="توضیح کوتاه دوره"></textarea>
-                <span asp-validation-for="Short_Description" class="text-danger"></span>
-            </div>
-
-            <div class="form-group">
-                <label asp-for="Description"></label>
-                <textarea asp-for="Description" class="form-control" rows="6" placeholder="توضیحات کامل دوره"></textarea>
-                <span asp-validation-for="Description" class="text-danger"></span>
-
-                <div class="ck-preview-panel" id="course-description-preview">
-                    <div class="ck-preview-header">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-                            <path d="M10.5 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z"/>
-                            <path d="M0 8s3-5.5 8-5.5S16 8 16 8s-3 5.5-8 5.5S0 8 0 8zm8 3.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/>
-                        </svg>
-                        پیش‌نمایش توضیحات
+<form asp-action="EditCourse" method="post" enctype="multipart/form-data" asp-route-Id="@ViewData["Id"]">
+    <div class="row g-4">
+        <div class="col-12 col-lg-8">
+            <!-- Basic Info Section -->
+            <div class="form-section">
+                <div class="form-section-header">
+                    <i class="fas fa-info-circle"></i> اطلاعات پایه
+                </div>
+                <div class="form-section-body form-modern">
+                    <div class="form-group">
+                        <label asp-for="Name"></label>
+                        <input asp-for="Name" class="form-control" placeholder="عنوان دوره" />
+                        <span asp-validation-for="Name" class="text-danger"></span>
                     </div>
-                    <div class="ck-preview-body" id="course-description-preview-content">
-                        <p class="ck-preview-placeholder">توضیحات شما اینجا نمایش داده می‌شود...</p>
+
+                    <div class="form-group">
+                        <label asp-for="Short_Description"></label>
+                        <textarea asp-for="Short_Description" class="form-control" rows="4" placeholder="توضیح کوتاه دوره"></textarea>
+                        <span asp-validation-for="Short_Description" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Description"></label>
+                        <textarea asp-for="Description" class="form-control" rows="6" placeholder="توضیحات کامل دوره"></textarea>
+                        <span asp-validation-for="Description" class="text-danger"></span>
+
+                        <div class="ck-preview-panel" id="course-description-preview">
+                            <div class="ck-preview-header">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                                    <path d="M10.5 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z"/>
+                                    <path d="M0 8s3-5.5 8-5.5S16 8 16 8s-3 5.5-8 5.5S0 8 0 8zm8 3.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/>
+                                </svg>
+                                پیش‌نمایش توضیحات
+                            </div>
+                            <div class="ck-preview-body" id="course-description-preview-content">
+                                <p class="ck-preview-placeholder">توضیحات شما اینجا نمایش داده می‌شود...</p>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <div class="d-flex gap-3 flex-wrap">
-                <div class="form-group" style="flex:1;min-width:200px;">
-                    <label asp-for="Price"></label>
-                    <input asp-for="Price" class="form-control" placeholder="قیمت به تومان" />
-                    <span asp-validation-for="Price" class="text-danger"></span>
+            <!-- Price & Status Section -->
+            <div class="form-section">
+                <div class="form-section-header">
+                    <i class="fas fa-tag"></i> قیمت و وضعیت
                 </div>
-                <div class="form-group" style="flex:1;min-width:200px;">
-                    <label asp-for="Status"></label>
-                    <input asp-for="Status" class="form-control" placeholder="وضعیت دوره" />
-                    <span asp-validation-for="Status" class="text-danger"></span>
-                </div>
-                <div class="form-group" style="flex:1;min-width:200px;">
-                    <label asp-for="Level_Course"></label>
-                    <input asp-for="Level_Course" class="form-control" placeholder="سطح دوره" />
-                    <span asp-validation-for="Level_Course" class="text-danger"></span>
-                </div>
-            </div>
-
-            <div class="form-group">
-                <label asp-for="Image">تصویر دوره</label>
-                <input asp-for="Image" class="form-control" />
-                <span asp-validation-for="Image" class="text-danger"></span>
-            </div>
-
-            <div class="form-group">
-                <label asp-for="CategoryId">دسته‌بندی</label>
-                <select asp-for="CategoryId" class="form-control">
-                    @foreach (var item in ViewBag.category)
-                    {
-                        <option value="@item.Id">@item.Title</option>
-                    }
-                </select>
-                <span asp-validation-for="CategoryId" class="text-danger"></span>
-            </div>
-
-            <div class="form-group form-check">
-                <label class="form-check-label">
-                    <input class="form-check-input" asp-for="IsFree" />
-                    <span>دوره رایگان است</span>
-                </label>
-            </div>
-
-            <!-- Todo List Section -->
-            <div class="form-group">
-                <label>پیش‌نیازها</label>
-                <div id="todo-list">
-                    <div class="d-flex gap-2">
-                        <input type="text" id="new-todo" class="form-control" placeholder="افزودن پیش‌نیاز جدید" />
-                        <button type="button" id="add-todo" class="form-btn-submit" style="padding:10px 18px;"><i class="fas fa-plus"></i></button>
+                <div class="form-section-body form-modern">
+                    <div class="row g-3">
+                        <div class="col-12 col-md-4">
+                            <div class="form-group">
+                                <label asp-for="Price"></label>
+                                <input asp-for="Price" class="form-control" placeholder="قیمت به تومان" />
+                                <span asp-validation-for="Price" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <div class="form-group">
+                                <label asp-for="Status"></label>
+                                <input asp-for="Status" class="form-control" placeholder="وضعیت دوره" />
+                                <span asp-validation-for="Status" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <div class="form-group">
+                                <label asp-for="Level_Course"></label>
+                                <input asp-for="Level_Course" class="form-control" placeholder="سطح دوره" />
+                                <span asp-validation-for="Level_Course" class="text-danger"></span>
+                            </div>
+                        </div>
                     </div>
-                    <ul id="todo-items" class="list-group mt-2" style="list-style:none;padding:0;">
-                        @for (int i = 0; i < Model.TodoItems.Count; i++)
-                        {
-                            <li style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#f8fafc;border:1px solid var(--border-color);border-radius:var(--radius-sm);margin-bottom:8px;">
-                                <input type="hidden" name="TodoItems[@i]" value="@Model.TodoItems[i]" />
-                                <span>@Model.TodoItems[i]</span>
-                                <button type="button" class="btn-action btn-action-delete remove-todo"><i class="fas fa-trash"></i></button>
-                            </li>
-                        }
-                    </ul>
+
+                    <div class="form-group">
+                        <label asp-for="CategoryId">دسته‌بندی</label>
+                        <select asp-for="CategoryId" class="form-control">
+                            @foreach (var item in ViewBag.category)
+                            {
+                                <option value="@item.Id">@item.Title</option>
+                            }
+                        </select>
+                        <span asp-validation-for="CategoryId" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group form-check">
+                        <label class="form-check-label">
+                            <input class="form-check-input" asp-for="IsFree" />
+                            <span>دوره رایگان است</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-4">
+            <!-- Image Upload -->
+            <div class="form-section">
+                <div class="form-section-header">
+                    <i class="fas fa-image"></i> تصویر دوره
+                </div>
+                <div class="form-section-body form-modern">
+                    <div class="form-group">
+                        <label asp-for="Image" style="display:none;">تصویر دوره</label>
+                        <input asp-for="Image" class="form-control" />
+                        <span asp-validation-for="Image" class="text-danger"></span>
+                    </div>
                 </div>
             </div>
 
+            <!-- Prerequisites -->
+            <div class="form-section">
+                <div class="form-section-header">
+                    <i class="fas fa-clipboard-list"></i> پیش‌نیازها
+                </div>
+                <div class="form-section-body form-modern">
+                    <div id="todo-list">
+                        <div class="d-flex gap-2">
+                            <input type="text" id="new-todo" class="form-control" placeholder="افزودن پیش‌نیاز جدید" />
+                            <button type="button" id="add-todo" class="form-btn-submit" style="padding:10px 18px;white-space:nowrap;"><i class="fas fa-plus"></i></button>
+                        </div>
+                        <ul id="todo-items" class="list-group mt-2" style="list-style:none;padding:0;">
+                            @for (int i = 0; i < Model.TodoItems.Count; i++)
+                            {
+                                <li style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--light);border:1px solid var(--border-color);border-radius:var(--radius-sm);margin-bottom:8px;color:var(--text-main);">
+                                    <input type="hidden" name="TodoItems[@i]" value="@Model.TodoItems[i]" />
+                                    <span>@Model.TodoItems[i]</span>
+                                    <button type="button" class="btn-action btn-action-delete remove-todo"><i class="fas fa-trash"></i></button>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
             <input asp-for="OldImage" type="hidden" />
-
-            <div class="d-flex gap-3 mt-4">
+            <div class="form-actions-bar">
                 <button type="submit" class="form-btn-submit"><i class="fas fa-save" style="margin-left:6px;"></i> ذخیره تغییرات</button>
                 <a asp-controller="Teacher" asp-action="Manage" class="form-btn-cancel">انصراف</a>
             </div>
-        </form>
+        </div>
     </div>
-</div>
+</form>
 
 @section Scripts {
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
@@ -188,7 +312,7 @@
                 if (taskText !== '') {
                     const index = todoList.children.length;
                     const li = document.createElement('li');
-                    li.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#f8fafc;border:1px solid var(--border-color);border-radius:var(--radius-sm);margin-bottom:8px;';
+                    li.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--light);border:1px solid var(--border-color);border-radius:var(--radius-sm);margin-bottom:8px;color:var(--text-main);';
 
                     const hiddenInput = document.createElement('input');
                     hiddenInput.type = 'hidden';

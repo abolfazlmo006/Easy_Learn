@@ -4,36 +4,194 @@
     Layout = "~/Views/Shared/_LayoutTeacher.cshtml";
 }
 
+@section css {
+    <link href="~/css/admin-dashboard.css" rel="stylesheet" />
+    <style>
+        .video-count-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 14px 20px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-sm);
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .video-count-bar-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .video-count-bar-left i {
+            color: var(--primary);
+        }
+
+        .video-list-modern {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .video-item-modern {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .video-item-modern:hover {
+            box-shadow: var(--shadow);
+        }
+
+        .video-item-header-modern {
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            background: var(--card-bg);
+            border: none;
+            width: 100%;
+            text-align: right;
+            font-family: inherit;
+            font-size: .95rem;
+            font-weight: 600;
+            color: var(--text-main);
+            transition: var(--transition);
+        }
+
+        .video-item-header-modern:hover {
+            background: var(--light);
+        }
+
+        .video-item-number {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--primary-light);
+            color: var(--primary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: .85rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .video-item-title {
+            flex: 1;
+            margin-right: 12px;
+            margin-left: 12px;
+        }
+
+        .video-item-chevron {
+            color: var(--text-muted);
+            font-size: .85rem;
+            transition: var(--transition);
+            flex-shrink: 0;
+        }
+
+        .video-item-header-modern[aria-expanded="true"] .video-item-chevron {
+            transform: rotate(180deg);
+        }
+
+        .video-item-actions {
+            display: flex;
+            gap: 6px;
+            margin-left: 12px;
+        }
+
+        .video-item-body-modern {
+            padding: 0 20px 20px;
+        }
+
+        .video-item-body-modern video {
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+        }
+
+        @@media (max-width: 576px) {
+            .video-item-header-modern {
+                padding: 14px 16px;
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+
+            .video-item-actions {
+                margin-left: 0;
+            }
+
+            .video-item-body-modern {
+                padding: 0 16px 16px;
+            }
+        }
+    </style>
+}
+
+<!-- Breadcrumb -->
+<div style="margin-bottom:20px;">
+    <a asp-controller="Teacher" asp-action="Manage" style="color:var(--text-muted);text-decoration:none;font-size:.9rem;">
+        <i class="fas fa-arrow-right" style="margin-left:4px;"></i> بازگشت به مدیریت دوره‌ها
+    </a>
+</div>
+
+<!-- Video Count Bar -->
+<div class="video-count-bar">
+    <div class="video-count-bar-left">
+        <i class="fas fa-video"></i>
+        <span>ویدیوهای دوره</span>
+        <span class="badge badge-primary">@(Model?.Count ?? 0) ویدیو</span>
+    </div>
+    <a asp-controller="Teacher" asp-action="createVideo" asp-route-Id="@ViewData["ID"]" class="header-btn header-btn-primary">
+        <i class="fas fa-plus"></i> ویدیو جدید
+    </a>
+</div>
+
+<!-- Video List -->
 <div class="page-card">
     <div class="page-card-header">
-        <span class="page-card-title"><i class="fas fa-video" style="color:var(--primary);margin-left:8px;"></i> ویدیوهای دوره</span>
-        <a asp-controller="Teacher" asp-action="createVideo" asp-route-Id="@ViewData["ID"]" class="header-btn header-btn-primary"><i class="fas fa-plus"></i> ویدیو جدید</a>
+        <span class="page-card-title">
+            <i class="fas fa-list-ol" style="color:var(--primary);margin-left:8px;"></i> لیست ویدیوها
+        </span>
     </div>
     <div class="page-card-body">
         @if (Model != null && Model.Any())
         {
-            <div class="video-list">
+            var counter = 1;
+            <div class="video-list-modern">
                 @foreach (var item in Model)
                 {
-                    <div class="video-item">
-                        <div class="video-item-header" data-bs-toggle="collapse" data-bs-target="#video-@item.Id" aria-expanded="false">
-                            <div class="d-flex align-center gap-3">
-                                <i class="fas fa-play-circle" style="color:var(--primary);font-size:1.2rem;"></i>
-                                <span>@item.Title_Video</span>
+                    <div class="video-item-modern">
+                        <div class="video-item-header-modern" data-bs-toggle="collapse" data-bs-target="#video-@item.Id" aria-expanded="false">
+                            <div class="d-flex align-center">
+                                <span class="video-item-number">@counter</span>
+                                <span class="video-item-title">@item.Title_Video</span>
                             </div>
-                            <div class="d-flex align-center gap-2">
-                                <a asp-controller="Teacher" asp-action="EditVideo" asp-route-CourseId="@ViewData["ID"]" asp-route-Id="@item.Id" class="btn-action btn-action-edit" title="ویرایش ویدیو"><i class="fas fa-pen"></i></a>
-                                <a asp-controller="Teacher" asp-action="DeleteVideo" asp-route-Id="@ViewData["ID"]" asp-route-VideoId="@item.Id" asp-route-Video="@item.Address_Video" class="btn-action btn-action-delete" title="حذف ویدیو"><i class="fas fa-trash"></i></a>
+                            <div class="d-flex align-center">
+                                <div class="video-item-actions">
+                                    <a asp-controller="Teacher" asp-action="EditVideo" asp-route-CourseId="@ViewData["ID"]" asp-route-Id="@item.Id" class="btn-action btn-action-edit" title="ویرایش ویدیو"><i class="fas fa-pen"></i></a>
+                                    <a asp-controller="Teacher" asp-action="DeleteVideo" asp-route-Id="@ViewData["ID"]" asp-route-VideoId="@item.Id" asp-route-Video="@item.Address_Video" class="btn-action btn-action-delete" title="حذف ویدیو"><i class="fas fa-trash"></i></a>
+                                </div>
+                                <span class="video-item-chevron"><i class="fas fa-chevron-down"></i></span>
                             </div>
                         </div>
                         <div id="video-@item.Id" class="collapse">
-                            <div class="video-item-body">
-                                <video controls="controls" width="100%" style="border-radius:var(--radius-sm);">
+                            <div class="video-item-body-modern">
+                                <video controls="controls" width="100%">
                                     <source src="~/Videos/@item.Address_Video" type="video/mp4" />
                                 </video>
                             </div>
                         </div>
                     </div>
+                    counter++;
                 }
             </div>
         }

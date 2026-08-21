@@ -1,0 +1,71 @@
+@model ICollection<Easy_Learn.UI.Services.Base.GetOrderDetailDto>
+@{
+    ViewData["Title"] = "جزئیات سفارش";
+}
+@section css {
+    <link href="~/css/user-dashboard.css" rel="stylesheet" />
+}
+
+<div class="cart-shell">
+    <div class="uds-order-page">
+        <div class="uds-page-card">
+            <div class="uds-page-card-header">
+                <span class="uds-page-card-title"><i class="fas fa-receipt"></i> جزئیات سفارش #@ViewData["OrderId"]</span>
+                <a asp-action="OrderHistory" class="uds-btn uds-btn-outline">بازگشت</a>
+            </div>
+            <div class="uds-page-card-body">
+                @if (Model != null && Model.Any())
+                {
+                    @foreach (var order in Model)
+                    {
+                        <div class="mb-4">
+                            <div class="uds-order-meta">
+                                <span><i class="fas fa-calendar-check"></i><strong>تاریخ تکمیل:</strong> @(order.FinalyTime?.ToString("yyyy/MM/dd HH:mm") ?? "تکمیل نشده")</span>
+                                <span><i class="fas fa-coins"></i><strong>مبلغ کل:</strong> @order.Total_Price.ToString("N0") تومان</span>
+                            </div>
+
+                            @if (order.CourseListDtos != null && order.CourseListDtos.Any())
+                            {
+                                <table class="uds-table">
+                                    <thead>
+                                        <tr>
+                                            <th>دوره</th>
+                                            <th>توضیحات</th>
+                                            <th>قیمت</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var course in order.CourseListDtos)
+                                        {
+                                            <tr>
+                                                <td>@course.Name</td>
+                                                <td style="font-size:0.85rem;">@course.Short_Description</td>
+                                                <td>
+                                                    @if (course.IsFree)
+                                                    {
+                                                        <span class="uds-badge uds-badge-success">رایگان</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span>@course.Price.ToString("N0") تومان</span>
+                                                    }
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            }
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="uds-empty">
+                        <div class="uds-empty-icon"><i class="fas fa-info-circle"></i></div>
+                        <div class="uds-empty-title">جزئیاتی یافت نشد</div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

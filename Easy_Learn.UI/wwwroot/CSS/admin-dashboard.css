@@ -37,7 +37,7 @@
 
 /* ---------- Base ---------- */
 .dashboard-body {
-  font-family: "Yekan Bakh FaNum", "Vazir", "Tahoma", sans-serif;
+  font-family: 'Vazir', "Yekan Bakh FaNum", "Vazir", "Tahoma", sans-serif;
   background-color: var(--body-bg);
   color: var(--text-main);
   margin: 0;

@@ -24,6 +24,8 @@
                 <li><a asp-area="Admin" asp-controller="Home" asp-action="Index" class="@((ViewContext.RouteData.Values["controller"]?.ToString()=="Home" && ViewContext.RouteData.Values["action"]?.ToString()=="Index") ? "active" : "")"><i class="fas fa-gauge-high"></i> داشبورد</a></li>
                 <li><a asp-area="Admin" asp-controller="Comment" asp-action="Index" class="@((ViewContext.RouteData.Values["controller"]?.ToString()=="Comment") ? "active" : "")"><i class="fas fa-comments"></i> مدیریت نظرات</a></li>
                 <li><a asp-area="Admin" asp-controller="Video" asp-action="Index" class="@((ViewContext.RouteData.Values["controller"]?.ToString()=="Video") ? "active" : "")"><i class="fas fa-video"></i> مدیریت ویدیوها</a></li>
+                <li><a asp-area="Admin" asp-controller="Category" asp-action="Index" class="@((ViewContext.RouteData.Values["controller"]?.ToString()=="Category") ? "active" : "")"><i class="fas fa-tags"></i> مدیریت دسته‌بندی‌ها</a></li>
+                <li><a asp-area="Admin" asp-controller="User" asp-action="Index" class="@((ViewContext.RouteData.Values["controller"]?.ToString()=="User") ? "active" : "")"><i class="fas fa-users"></i> مدیریت کاربران</a></li>
                 <li><a asp-area="Admin" asp-controller="Home" asp-action="Requests" class="@((ViewContext.RouteData.Values["action"]?.ToString()=="Requests") ? "active" : "")"><i class="fas fa-chalkboard-user"></i> درخواست‌های تدریس</a></li>
                 <li><a href="/"><i class="fas fa-arrow-right-from-bracket"></i> بازگشت به سایت</a></li>
             </ul>
