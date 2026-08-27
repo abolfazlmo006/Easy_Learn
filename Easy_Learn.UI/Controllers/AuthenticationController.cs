@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using Easy_Learn.UI.Contracts;
 using Humanizer;
 using Microsoft.AspNetCore.Authentication;
@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Routing;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using System.Security.Policy;
 using System.Text.Encodings.Web;
 
 namespace Easy_Learn.UI.Controllers
@@ -85,6 +86,11 @@ namespace Easy_Learn.UI.Controllers
         [ValidateAntiForgeryToken]
         public async Task<ActionResult> Register(RegisterVM vM)
         {
+            if (!ModelState.IsValid)
+            {
+                return View(vM);
+            }
+
             var map = _mapper.Map<RegisterDto>(vM);
             var apiresponse = await _client.RegisterAsync(map);
 
@@ -147,7 +153,14 @@ namespace Easy_Learn.UI.Controllers
                 return View();
             }
 
+
             var response = await _client.ForgotPasswordAsync(email);
+            var url = Url.Action("ResetPassword", "Authentication", new { Email = email , token = response.Data }, Request.Scheme);
+
+            var htmlEnail = $"<a class='btn btn-info' href='{url}'>بازنشانی رمز عبور<a/>";
+
+            await _messageSender.SendEmailAsync(email, "بازنشانی رمز عبور", htmlEnail, true);
+
             ViewBag.Message = response.Message;
             ViewBag.Success = response.SuccessFul;
             return View();
@@ -155,9 +168,14 @@ namespace Easy_Learn.UI.Controllers
 
         [HttpGet]
         [AllowAnonymous]
-        public IActionResult ResetPassword()
+        public IActionResult ResetPassword(string Email, string token)
         {
-            return View();
+            var vM = new ResetPasswordVM()
+            {
+                Email = Email,
+                Token = token
+            };
+            return View(vM);
         }
 
         [HttpPost]
@@ -170,6 +188,7 @@ namespace Easy_Learn.UI.Controllers
 
             var map = _mapper.Map<ResetPasswordDto>(vM);
             var response = await _client.ResetPasswordAsync(map);
+            ViewBag.Errors = response.Errors;
             ViewBag.Message = response.Message;
             ViewBag.Success = response.SuccessFul;
 

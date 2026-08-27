@@ -16,7 +16,9 @@ namespace Easy_Learn.UI
             CreateMap<DateTimeOffset, DateTime>().ConvertUsing(dto => dto.UtcDateTime);
 
             CreateMap<LoginDto, LoginVM>().ReverseMap();
-            CreateMap<RegisterDto, RegisterVM>().ReverseMap();
+            CreateMap<RegisterDto, RegisterVM>()
+                .ForMember(d => d.Confirm_Password, opt => opt.Ignore()) // فقط برای اعتبارسنجی UI است، به API ارسال نمی‌شود
+                .ReverseMap();
             CreateMap<ConfirmEmailDto, ConfirmEmailVM>().ReverseMap();
             CreateMap<ResetPasswordDto, ResetPasswordVM>().ReverseMap();
             CreateMap<GetOrderListDto, GetOrderListVM>().ReverseMap();

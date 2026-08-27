@@ -31,6 +31,7 @@ builder.Services.AddHttpClient<IClient, Client>(
 
 builder.Services.AddSingleton<ILocalStorageService, LocalStorageService>();
 builder.Services.AddSingleton<IMessageSender, MessageSender>();
+builder.Services.AddScoped<Easy_Learn.UI.Services.INotificationBadgeService, Easy_Learn.UI.Services.NotificationBadgeService>();
 
 
 builder.Services.AddAutoMapper(Assembly.GetExecutingAssembly());

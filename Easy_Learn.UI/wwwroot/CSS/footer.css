@@ -1,45 +1,114 @@
 /* ============================================
-   Modern Footer Styles - Easy Learn
+   Footer Styles - Easy Learn  (v2 - dual theme)
+   LIGHT: bright airy surface that blends with the
+          light site background (#f3f4f6 / indigo tints)
+   DARK : deep indigo-night (see dark-mode.css)
+   Brand palette: #4f46e5 / #6366f1 / #818cf8
    ============================================ */
 
 .site-footer {
-    background: #1e293b;
-    color: #cbd5e1;
-    margin-top: 5rem;
     direction: rtl;
+    margin-top: 5rem;
+    color: #475069;
+    /* Light theme: airy indigo-tinted surface melting into the page */
+    background:
+        radial-gradient(800px 300px at 90% 0%, rgba(99, 102, 241, 0.07) 0%, transparent 60%),
+        radial-gradient(700px 280px at 5% 100%, rgba(129, 140, 248, 0.06) 0%, transparent 55%),
+        linear-gradient(180deg, #eef0fa 0%, #f4f5fb 60%, #f3f4f6 100%);
+    border-top: 1px solid rgba(79, 70, 229, 0.10);
 }
 
-.footer-main {
-    padding: 4rem 0 2rem;
+/* ---------- CTA band ---------- */
+.footer-cta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    margin-top: -2.75rem;              /* floats over the end of the page content */
+    position: relative;
+    z-index: 2;
+    padding: 1.75rem 2rem;
+    border-radius: 20px;
+    background:
+        radial-gradient(420px 160px at 85% 0%, rgba(255, 255, 255, 0.16) 0%, transparent 55%),
+        linear-gradient(120deg, #4f46e5 0%, #6366f1 55%, #818cf8 100%);
+    box-shadow: 0 18px 44px rgba(79, 70, 229, 0.32);
+}
+
+.footer-cta-text h3 {
+    font-family: "Vazir", "Yekan Bakh FaNum Heavy", "Tahoma", sans-serif;
+    font-weight: 700;
+    font-size: 1.25rem;
+    color: #ffffff;
+    margin: 0 0 0.35rem;
+}
+
+.footer-cta-text p {
+    font-family: "Vazir", "Yekan Bakh FaNum", "Tahoma", sans-serif;
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.82);
+    margin: 0;
+}
+
+.footer-cta-btn {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.8rem 1.6rem;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #4f46e5;
+    font-family: "Vazir", "Yekan Bakh FaNum", "Tahoma", sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.25s ease;
+}
+
+.footer-cta-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 26px rgba(16, 14, 29, 0.28);
+    color: #4338ca;
+}
+
+.footer-cta-btn svg {
+    transition: transform 0.2s ease;
+}
+
+.footer-cta-btn:hover svg {
+    transform: translateX(-3px);
 }
 
 .footer-grid {
     display: grid;
     grid-template-columns: 1.5fr 1fr 1fr 1.2fr;
     gap: 2.5rem;
+    padding: 3.25rem 0 2rem;
 }
 
+/* ---------- Brand column ---------- */
 .footer-brand {
-    margin-bottom: 1.5rem;
+    margin-bottom: 1.25rem;
 }
 
 .footer-logo {
     width: 160px;
     height: auto;
     margin-bottom: 1.25rem;
-    filter: brightness(0) invert(1);
-    opacity: 0.9;
 }
 
 .footer-description {
-    font-family: "Yekan Bakh FaNum", "vazir", sans-serif;
+    font-family: "Vazir", "Yekan Bakh FaNum", "Tahoma", sans-serif;
     font-size: 0.9rem;
-    line-height: 1.8;
-    color: #94a3b8;
+    line-height: 1.9;
+    color: #64748b;
     margin-bottom: 1.5rem;
     max-width: 320px;
 }
 
+/* ---------- Social icons ---------- */
 .footer-social {
     display: flex;
     gap: 0.75rem;
@@ -51,19 +120,20 @@
     justify-content: center;
     width: 40px;
     height: 40px;
-    border-radius: 10px;
-    background: rgba(255,255,255,0.06);
-    color: #94a3b8;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #64748b;
+    border: 1px solid rgba(79, 70, 229, 0.14);
+    box-shadow: 0 2px 8px rgba(30, 27, 75, 0.06);
     transition: all 0.3s ease;
-    border: 1px solid rgba(255,255,255,0.04);
 }
 
 .footer-social-link:hover {
-    background: #3b82f6;
+    background: #6366f1;
     color: #fff;
     transform: translateY(-3px);
-    box-shadow: 0 6px 16px rgba(59,130,246,0.25);
-    border-color: #3b82f6;
+    box-shadow: 0 8px 20px rgba(99, 102, 241, 0.35);
+    border-color: #818cf8;
 }
 
 .footer-social-link svg {
@@ -71,11 +141,12 @@
     height: 18px;
 }
 
+/* ---------- Column headings ---------- */
 .footer-heading {
-    font-family: "Yekan Bakh FaNum Heavy", "vazir", sans-serif;
-    font-weight: 400;
-    font-size: 1.1rem;
-    color: #fff;
+    font-family: "Vazir", "Yekan Bakh FaNum Heavy", "Tahoma", sans-serif;
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: #1e293b;
     margin-bottom: 1.5rem;
     position: relative;
     padding-bottom: 0.75rem;
@@ -86,12 +157,13 @@
     position: absolute;
     bottom: 0;
     right: 0;
-    width: 32px;
+    width: 34px;
     height: 3px;
-    background: #3b82f6;
-    border-radius: 2px;
+    background: linear-gradient(90deg, #818cf8, #4f46e5);
+    border-radius: 3px;
 }
 
+/* ---------- Quick links ---------- */
 .footer-links {
     display: flex;
     flex-direction: column;
@@ -102,9 +174,9 @@
 }
 
 .footer-links li a {
-    font-family: "Yekan Bakh FaNum", "vazir", sans-serif;
+    font-family: "Vazir", "Yekan Bakh FaNum", "Tahoma", sans-serif;
     font-size: 0.9rem;
-    color: #94a3b8;
+    color: #64748b;
     text-decoration: none;
     transition: all 0.25s ease;
     display: inline-flex;
@@ -113,7 +185,7 @@
 }
 
 .footer-links li a:hover {
-    color: #60a5fa;
+    color: #4f46e5;
     padding-right: 4px;
 }
 
@@ -122,7 +194,7 @@
     display: inline-block;
     width: 4px;
     height: 4px;
-    background: #3b82f6;
+    background: #6366f1;
     border-radius: 50%;
     opacity: 0;
     transition: all 0.25s ease;
@@ -132,6 +204,7 @@
     opacity: 1;
 }
 
+/* ---------- Contact info ---------- */
 .footer-contact-item {
     display: flex;
     align-items: flex-start;
@@ -141,14 +214,15 @@
 
 .footer-contact-icon {
     flex-shrink: 0;
-    width: 36px;
-    height: 36px;
+    width: 38px;
+    height: 38px;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 8px;
-    background: rgba(59,130,246,0.1);
-    color: #60a5fa;
+    border-radius: 10px;
+    background: rgba(99, 102, 241, 0.10);
+    border: 1px solid rgba(99, 102, 241, 0.16);
+    color: #4f46e5;
 }
 
 .footer-contact-icon svg {
@@ -157,20 +231,20 @@
 }
 
 .footer-contact-text {
-    font-family: "Yekan Bakh FaNum", "vazir", sans-serif;
+    font-family: "Vazir", "Yekan Bakh FaNum", "Tahoma", sans-serif;
     font-size: 0.88rem;
-    color: #94a3b8;
+    color: #64748b;
     line-height: 1.7;
 }
 
 .footer-contact-text strong {
-    color: #e2e8f0;
+    color: #334155;
     display: block;
     margin-bottom: 2px;
     font-weight: 600;
 }
 
-/* Trust badges */
+/* ---------- Trust badges ---------- */
 .footer-trust-col {
     text-align: center;
 }
@@ -186,28 +260,30 @@
     align-items: center;
     gap: 0.75rem;
     padding: 0.75rem 1rem;
-    background: rgba(255,255,255,0.04);
-    border-radius: 10px;
-    border: 1px solid rgba(255,255,255,0.06);
-    font-family: "Yekan Bakh FaNum", "vazir", sans-serif;
+    background: #ffffff;
+    border-radius: 12px;
+    border: 1px solid rgba(79, 70, 229, 0.10);
+    box-shadow: 0 2px 8px rgba(30, 27, 75, 0.05);
+    font-family: "Vazir", "Yekan Bakh FaNum", "Tahoma", sans-serif;
     font-size: 0.9rem;
-    color: #cbd5e1;
+    color: #475569;
     transition: all 0.2s ease;
 }
 
 .trust-badge:hover {
-    background: rgba(255,255,255,0.08);
-    border-color: rgba(59,130,246,0.3);
+    border-color: rgba(99, 102, 241, 0.35);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(79, 70, 229, 0.12);
 }
 
 .trust-badge svg {
     flex-shrink: 0;
-    color: #3b82f6;
+    color: #6366f1;
 }
 
-/* Bottom bar */
+/* ---------- Bottom bar ---------- */
 .footer-bottom {
-    border-top: 1px solid rgba(255,255,255,0.06);
+    border-top: 1px solid rgba(79, 70, 229, 0.10);
     padding: 1.5rem 0;
 }
 
@@ -218,9 +294,9 @@
 }
 
 .footer-copyright {
-    font-family: "Yekan Bakh FaNum", "vazir", sans-serif;
+    font-family: "Vazir", "Yekan Bakh FaNum", "Tahoma", sans-serif;
     font-size: 0.85rem;
-    color: #64748b;
+    color: #7c86a5;
 }
 
 .footer-bottom-links {
@@ -229,19 +305,26 @@
 }
 
 .footer-bottom-links a {
-    font-family: "Yekan Bakh FaNum", "vazir", sans-serif;
+    font-family: "Vazir", "Yekan Bakh FaNum", "Tahoma", sans-serif;
     font-size: 0.85rem;
-    color: #64748b;
+    color: #7c86a5;
     text-decoration: none;
     transition: color 0.2s ease;
 }
 
 .footer-bottom-links a:hover {
-    color: #94a3b8;
+    color: #4f46e5;
 }
 
-/* Responsive */
+/* ============================================
+   Responsive
+   ============================================ */
 @media (max-width: 991px) {
+    .footer-cta {
+        margin-top: -2rem;
+        padding: 1.5rem 1.75rem;
+    }
+
     .footer-grid {
         grid-template-columns: 1fr 1fr;
         gap: 2rem;
@@ -257,13 +340,22 @@
 }
 
 @media (max-width: 575px) {
-    .footer-main {
-        padding: 2.5rem 0 1.5rem;
+    .site-footer {
+        margin-top: 3.5rem;
+    }
+
+    .footer-cta {
+        margin-top: -1.5rem;
+        padding: 1.5rem 1.25rem;
+        border-radius: 16px;
+        text-align: center;
+        justify-content: center;
     }
 
     .footer-grid {
         grid-template-columns: 1fr;
-        gap: 2rem;
+        gap: 2.25rem;
+        padding: 2.5rem 0 1.5rem;
     }
 
     .footer-bottom-content {

@@ -48,10 +48,11 @@ if (logoutForm) {
 
 
 function shakeBell() {
-    const bellIcon = document.querySelector('.not');
+    // The bell icon lives inside .header-bell in _Header.cshtml
+    const bellIcon = document.querySelector('.header-bell svg');
+    if (!bellIcon) return; // element not on this page — do nothing
 
     bellIcon.classList.add('shake');
-
     setTimeout(() => {
         bellIcon.classList.remove('shake');
     }, 500);

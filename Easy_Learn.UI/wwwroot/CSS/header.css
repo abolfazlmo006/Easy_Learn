@@ -205,6 +205,41 @@
    Responsive
    ============================================ */
 
+/* Notification bell badge */
+.header-bell-badge {
+    position: absolute;
+    top: -4px;
+    left: -4px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #6366f1, #4f46e5);
+    color: #fff;
+    font-family: "Vazir", "Yekan Bakh FaNum", sans-serif;
+    font-size: 0.68rem;
+    font-weight: 700;
+    line-height: 18px;
+    text-align: center;
+    box-shadow: 0 0 0 2px #ffffff; /* ring matching light header */
+    animation: bellBadgePulse 2.4s ease-in-out infinite;
+}
+
+.dark-mode .header-bell-badge {
+    box-shadow: 0 0 0 2px #141c2b; /* ring matching dark header */
+}
+
+@keyframes bellBadgePulse {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.12); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .header-bell-badge {
+        animation: none;
+    }
+}
+
 @media (max-width: 991px) {
     .site-header .navbar-collapse {
         background: #ffffff;
@@ -234,13 +269,43 @@
     }
 }
 
+@media (max-width: 575px) {
+    .site-header .navbar-collapse {
+        padding: 0.75rem;
+    }
+
+    .nav-center-links .nav-link {
+        padding: 0.5rem 0.5rem;
+        font-size: 0.9rem;
+    }
+
+    .header-auth {
+        flex-wrap: wrap;
+        gap: 0.4rem;
+    }
+
+    .btn-header {
+        padding: 0.4rem 0.85rem;
+        font-size: 0.85rem;
+    }
+}
+
 @media (max-width: 374px) {
     .btn-header {
-        padding: 0.4rem 0.75rem;
-        font-size: 0.8rem;
+        padding: 0.35rem 0.6rem;
+        font-size: 0.78rem;
     }
 
     .header-logo {
-        height: 32px;
+        height: 30px;
+    }
+
+    .header-user-name {
+        display: none;
+    }
+
+    .header-bell {
+        width: 36px;
+        height: 36px;
     }
 }

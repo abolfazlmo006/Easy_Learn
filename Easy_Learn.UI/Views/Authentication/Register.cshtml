@@ -26,18 +26,22 @@
         /* ---- Auth Page Base ---- */
         .auth-page {
             min-height: 100vh;
+            min-height: 100svh;
             display: flex;
-            align-items: center;
             justify-content: center;
-            background: var(--body-bg);
+            /* Vertical centering comes from margin:auto on the card */
+            /* Decorative glows live in background layers (never create
+               overflow, so long pages like Register can scroll freely) */
+            background:
+                radial-gradient(circle 600px at 88% -12%, rgba(79, 70, 229, 0.06) 0%, transparent 70%),
+                radial-gradient(circle 500px at 6% 108%, rgba(99, 102, 241, 0.04) 0%, transparent 70%),
+                var(--body-bg);
             padding: 24px;
-            font-family: "Yekan Bakh FaNum", "Vazir", "Tahoma", sans-serif;
+            font-family: "Vazir", "Yekan Bakh FaNum", "Tahoma", sans-serif;
             direction: rtl;
-            position: relative;
-            overflow: hidden;
         }
 
-        .auth-page::before {
+/*         .auth-page::before {
             content: "";
             position: absolute;
             top: -40%;
@@ -47,9 +51,9 @@
             border-radius: 50%;
             background: radial-gradient(circle, rgba(79, 70, 229, 0.06) 0%, transparent 70%);
             pointer-events: none;
-        }
+        } */
 
-        .auth-page::after {
+/*         .auth-page::after {
             content: "";
             position: absolute;
             bottom: -30%;
@@ -59,7 +63,7 @@
             border-radius: 50%;
             background: radial-gradient(circle, rgba(99, 102, 241, 0.04) 0%, transparent 70%);
             pointer-events: none;
-        }
+        } */
 
         /* ---- Card ---- */
         .auth-card {
@@ -69,6 +73,7 @@
             border: 1px solid var(--border-color);
             width: 100%;
             max-width: 440px;
+            margin: auto;
             overflow: hidden;
             position: relative;
             z-index: 1;
@@ -77,7 +82,7 @@
 
         /* ---- Card Header ---- */
         .auth-card-header {
-            background: linear-gradient(135deg, var(--primary) 0%, #6366f1 100%);
+                background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
             padding: 36px 32px 44px;
             text-align: center;
             position: relative;
@@ -114,7 +119,7 @@
             font-size: 1.4rem;
             font-weight: 700;
             margin: 0;
-            font-family: "Yekan Bakh FaNum Heavy", "Vazir", sans-serif;
+            font-family: "Vazir", "Yekan Bakh FaNum Heavy", "Tahoma", sans-serif;
         }
 
         .auth-card-header p {
@@ -149,7 +154,7 @@
             border: 1.5px solid var(--border-color);
             border-radius: var(--radius);
             font-family: inherit;
-            font-size: 0.95rem;
+            font-size: 16px; /* >=16px prevents iOS focus zoom */
             color: var(--text-main);
             background: var(--body-bg);
             transition: var(--transition);
@@ -191,12 +196,12 @@
         }
 
         .password-wrapper .form-control {
-            padding-left: 48px;
+            padding-left: 52px;
         }
 
         .password-toggle {
             position: absolute;
-            left: 14px;
+            left: 6px;
             top: 50%;
             transform: translateY(-50%);
             background: none;
@@ -204,7 +209,11 @@
             color: var(--text-muted);
             cursor: pointer;
             font-size: 1rem;
-            padding: 4px;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             transition: var(--transition);
         }
 
@@ -218,7 +227,7 @@
             padding: 14px;
             border: none;
             border-radius: var(--radius);
-            background: linear-gradient(135deg, var(--primary) 0%, #6366f1 100%);
+                background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
             color: #ffffff;
             font-family: inherit;
             font-size: 1rem;
@@ -302,6 +311,78 @@
             margin: 0;
         }
 
+        /* ---- Back to Home ---- */
+        .auth-back-home {
+            position: absolute;
+            top: 20px;
+            right: 24px;
+            z-index: 2;
+            width: 42px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 50%;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+        }
+
+        .auth-back-home:hover {
+            color: var(--primary);
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        /* ---- Password Strength & Match ---- */
+        .password-strength {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .strength-bars {
+            display: flex;
+            gap: 4px;
+            flex: 1;
+        }
+
+        .strength-bar {
+            height: 5px;
+            flex: 1;
+            border-radius: 3px;
+            background: var(--border-color);
+            transition: background-color 0.25s ease;
+        }
+
+        .strength-bar.active-1 { background: #ef4444; }
+        .strength-bar.active-2 { background: #f59e0b; }
+        .strength-bar.active-3 { background: #22c55e; }
+
+        .strength-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            min-width: 60px;
+            text-align: left;
+        }
+
+        .match-hint {
+            display: none;
+            align-items: center;
+            gap: 6px;
+            margin-top: 8px;
+            font-size: 0.8rem;
+            color: var(--success);
+        }
+
+        .match-hint.show {
+            display: inline-flex;
+        }
+
         /* ---- Responsive ---- */
         @@media (max-width: 576px) {
             .auth-page {
@@ -315,6 +396,7 @@
                 box-shadow: none;
                 border: none;
                 min-height: 100vh;
+                min-height: 100svh;
                 display: flex;
                 flex-direction: column;
             }
@@ -335,19 +417,61 @@
                 flex-direction: column;
             }
 
+
+        /* Stack the 2-column row a bit earlier than 576px */
+        @@media (max-width: 768px) {
             .auth-form-row {
                 grid-template-columns: 1fr;
                 gap: 0;
             }
+        }
 
-            .auth-footer {
-                padding: 18px 24px;
-                margin-top: auto;
+        /* Short screens in landscape: compact header so the form stays usable */
+        @@media (max-height: 520px) and (orientation: landscape) {
+            .auth-page {
+                align-items: flex-start;
+                padding: 12px;
+            }
+
+            .auth-card {
+                max-width: 560px;
+                border-radius: var(--radius-lg);
+                box-shadow: var(--shadow-lg);
+                border: 1px solid var(--border-color);
+                min-height: 0;
+            }
+
+            .auth-card-header {
+                padding: 18px 24px 30px;
+                border-radius: 0;
+            }
+
+            .auth-logo {
+                width: 48px;
+                height: 48px;
+                font-size: 22px;
+                margin-bottom: 10px;
+                border-radius: 14px;
+            }
+
+            .auth-card-body {
+                padding: 20px 24px;
             }
         }
     </style>
 </head>
 <body class="auth-page">
+    <a asp-controller="Home" asp-action="Index" class="auth-back-home" aria-label="بازگشت به صفحه اصلی"><i class="fas fa-house"></i></a>
+    <script>
+        // Apply dark mode immediately to prevent flash of light theme
+        (function () {
+            var saved = localStorage.getItem('darkMode');
+            if (saved === 'true' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark-mode');
+                document.body.classList.add('dark-mode');
+            }
+        })();
+    </script>
     <div class="auth-card">
         <div class="auth-card-header">
             <div class="auth-logo">
@@ -374,7 +498,7 @@
                     <p>@ViewBag.Message</p>
                 </div>
             }
-            <form asp-action="Register" method="post" class="auth-form" autocomplete="off">
+            <form asp-action="Register" method="post" class="auth-form">
                 <div asp-validation-summary="ModelOnly" class="text-danger" style="margin-bottom:12px;"></div>
                 <div class="form-group">
                     <label asp-for="Full_Name">نام کامل</label>
@@ -383,18 +507,18 @@
                 </div>
                 <div class="form-group">
                     <label asp-for="Email">ایمیل</label>
-                    <input asp-for="Email" placeholder="example@email.com" class="form-control" autocomplete="email" dir="ltr" style="text-align:left;">
+                    <input asp-for="Email" placeholder="example@email.com" class="form-control" autocomplete="email" inputmode="email" autocapitalize="none" dir="ltr" style="text-align:left;">
                     <span asp-validation-for="Email" class="text-danger"></span>
                 </div>
                 <div class="auth-form-row">
                     <div class="form-group">
                         <label asp-for="UserName">نام کاربری</label>
-                        <input asp-for="UserName" placeholder="نام کاربری منحصربه‌فرد" class="form-control" autocomplete="username">
+                        <input asp-for="UserName" placeholder="نام کاربری منحصربه‌فرد" class="form-control" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
                         <span asp-validation-for="UserName" class="text-danger"></span>
                     </div>
                     <div class="form-group">
                         <label asp-for="Age">سن</label>
-                        <input asp-for="Age" placeholder="سن خود را وارد کنید" class="form-control" autocomplete="off" style="direction:ltr;text-align:center;">
+                        <input asp-for="Age" placeholder="سن خود را وارد کنید" class="form-control" autocomplete="off" inputmode="numeric" style="direction:ltr;text-align:center;">
                         <span asp-validation-for="Age" class="text-danger"></span>
                     </div>
                 </div>
@@ -402,11 +526,30 @@
                     <label asp-for="Password">رمز عبور</label>
                     <div class="password-wrapper">
                         <input asp-for="Password" type="password" placeholder="حداقل ۶ کاراکتر" class="form-control" id="register-password" autocomplete="new-password">
-                        <button type="button" class="password-toggle" onclick="togglePassword('register-password', this)">
+                        <button type="button" class="password-toggle" onclick="togglePassword('register-password', this)" aria-label="نمایش یا مخفی کردن رمز عبور">
                             <i class="fas fa-eye"></i>
                         </button>
                     </div>
+                    <div class="password-strength" aria-hidden="true">
+                        <div class="strength-bars">
+                            <span class="strength-bar" id="bar-1"></span>
+                            <span class="strength-bar" id="bar-2"></span>
+                            <span class="strength-bar" id="bar-3"></span>
+                        </div>
+                        <span class="strength-label" id="strength-label">&nbsp;</span>
+                    </div>
                     <span asp-validation-for="Password" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="Confirm_Password">تکرار رمز عبور</label>
+                    <div class="password-wrapper">
+                        <input asp-for="Confirm_Password" type="password" placeholder="رمز عبور را دوباره وارد کنید" class="form-control" id="confirm-password" autocomplete="new-password">
+                        <button type="button" class="password-toggle" onclick="togglePassword('confirm-password', this)" aria-label="نمایش یا مخفی کردن تکرار رمز عبور">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    <span asp-validation-for="Confirm_Password" class="text-danger"></span>
+                    <span class="match-hint" id="match-hint"><i class="fas fa-circle-check"></i> رمزها یکسان هستند</span>
                 </div>
                 <button type="submit" class="auth-btn">
                     <i class="fas fa-user-plus"></i>
@@ -421,6 +564,51 @@
     </div>
 
     <script>
+        // ---- Password strength meter ----
+        (function () {
+            var pwd = document.getElementById('register-password');
+            var bars = [
+                document.getElementById('bar-1'),
+                document.getElementById('bar-2'),
+                document.getElementById('bar-3')
+            ];
+            var label = document.getElementById('strength-label');
+            if (!pwd) return;
+
+            function score(v) {
+                var s = 0;
+                if (v.length >= 6) s++;
+                if (v.length >= 10 && /[A-Za-z]/.test(v) && /\d/.test(v)) s++;
+                if (/[^A-Za-z0-9]/.test(v) || (v.length >= 12 && /[A-Z]/.test(v) && /[a-z]/.test(v) && /\d/.test(v))) s++;
+                return s;
+            }
+
+            var labels = ['', 'ضعیف', 'متوسط', 'قوی'];
+            pwd.addEventListener('input', function () {
+                var v = pwd.value;
+                var s = v ? score(v) : 0;
+                for (var i = 0; i < 3; i++) {
+                    bars[i].className = 'strength-bar' + (i < s ? ' active-' + s : '');
+                }
+                label.textContent = s ? labels[s] : '\u00a0';
+            });
+        })();
+
+        // ---- Confirm password match indicator (live, before submit) ----
+        (function () {
+            var pwd = document.getElementById('register-password');
+            var confirm = document.getElementById('confirm-password');
+            var hint = document.getElementById('match-hint');
+            if (!pwd || !confirm || !hint) return;
+
+            function check() {
+                hint.classList.toggle('show', confirm.value.length > 0 && confirm.value === pwd.value);
+            }
+            pwd.addEventListener('input', check);
+            confirm.addEventListener('input', check);
+        })();
+    </script>
+    <script>
         function togglePassword(inputId, btn) {
             const input = document.getElementById(inputId);
             const icon = btn.querySelector('i');
@@ -434,16 +622,6 @@
                 icon.classList.add('fa-eye');
             }
         }
-    </script>
-    <script>
-        // Apply dark mode immediately
-        (function () {
-            var saved = localStorage.getItem('darkMode');
-            if (saved === 'true' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-                document.documentElement.classList.add('dark-mode');
-                document.body.classList.add('dark-mode');
-            }
-        })();
     </script>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>

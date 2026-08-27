@@ -1,11 +1,15 @@
-﻿@{
+@{
     var metaDescription = ViewData["MetaDescription"] as string ?? "ایزی لرن، پلتفرم آموزش آنلاین برنامه‌نویسی با بیش از ۵۰ دوره و ۲۰۰۰ دانشجو. آموزش پایتون، جاوااسکریپت، React و سایر زبان‌ها با پشتیبانی ۲۴ ساعته و ضمانت بازگشت وجه.";
-    var canonicalUrl = ViewData["CanonicalUrl"] as string ?? $"{Context.Request.Scheme}://{Context.Request.Host}{Context.Request.Path}";    var ogImage = ViewData["OgImage"] as string ?? $"{Context.Request.Scheme}://{Context.Request.Host}/Images/easy-learn.png";    var ogType = ViewData["OgType"] as string ?? "website";}
+    var canonicalUrl = ViewData["CanonicalUrl"] as string ?? $"{Context.Request.Scheme}://{Context.Request.Host}{Context.Request.Path}";
+    var ogImage = ViewData["OgImage"] as string ?? $"{Context.Request.Scheme}://{Context.Request.Host}/Images/easy-learn.png";
+    var ogType = ViewData["OgType"] as string ?? "website";
+}
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#4f46e5" />
     <title>@ViewData["Title"] | ایزی لرن</title>
     <meta name="description" content="@metaDescription" />
     <meta name="robots" content="index, follow" />

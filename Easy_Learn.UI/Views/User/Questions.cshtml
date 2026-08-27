@@ -90,7 +90,7 @@
                             <span class="uds-answer-user-name">@item.Full_Name</span>
                             <span class="uds-answer-user-date"><i class="fas fa-calendar"></i> @item.CreatedTime</span>
                         </div>
-                        <div class="uds-answer-text">@item.Description</div>
+                        <div class="uds-answer-text">@Html.Raw(item.Description)</div>
                     </div>
                 }
             }

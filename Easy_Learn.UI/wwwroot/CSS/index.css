@@ -113,7 +113,7 @@
 
 .home-stats-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     gap: 1.5rem;
 }
 
@@ -236,7 +236,7 @@
 }
 
 .home-teach-content {
-    text-align: center;
+    text-align: right;
 }
 
 .home-teach-title {
@@ -318,7 +318,7 @@
     }
 
     .home-stats-grid {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(3, 1fr);
     }
 
     .home-teach-grid {
@@ -329,6 +329,7 @@
 
     .home-teach-content {
         order: 1;
+        text-align: center;
     }
 
     .home-teach-image {
@@ -422,7 +423,12 @@
     }
 
     .home-stats-grid {
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+
+    .home-stat-item {
+        padding: 1.25rem;
     }
 
     .section-header-text h2 {
@@ -433,4 +439,16 @@
         font-size: 1.5rem;
     }
 
-    .home-tea
+    .home-teach-desc {
+        font-size: 0.95rem;
+    }
+
+    .home-teach-btn {
+        padding: 0.7rem 1.4rem;
+        font-size: 0.95rem;
+    }
+
+    .home-teach-image img {
+        max-height: 220px;
+    }
+}

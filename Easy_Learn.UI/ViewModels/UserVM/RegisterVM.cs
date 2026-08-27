@@ -1,4 +1,4 @@
-﻿namespace Easy_Learn.UI.ViewModels.UserVM
+namespace Easy_Learn.UI.ViewModels.UserVM
 {
     public class RegisterVM
     {
@@ -14,5 +14,10 @@
         [Required(ErrorMessage = "این فیلد الزامی است")]
         [DataType(DataType.Password)]
         public string Password { get; set; }
+
+        [Required(ErrorMessage = "این فیلد الزامی است")]
+        [DataType(DataType.Password)]
+        [Compare("Password", ErrorMessage = "رمز عبور و تکرار آن یکسان نیستند")]
+        public string Confirm_Password { get; set; }
     }
 }

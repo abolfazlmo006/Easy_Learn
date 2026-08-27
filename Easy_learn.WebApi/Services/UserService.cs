@@ -84,7 +84,7 @@ namespace Easy_learn.WebApi.Services
                 response.Data = resetPasswordToken;
 
                 // Test Email Send
-                await _messageSender.SendEmailAsync(user.Email, "فراموشی کلمه عبور", resetPasswordToken);
+                // await _messageSender.SendEmailAsync(user.Email, "فراموشی کلمه عبور", resetPasswordToken);
             }
 
             response.Message = "اگر ایمیل وارد شده درست باشد لینک فراموشی کلمه عبور برای شما فرستاده خواهد شد";
@@ -207,16 +207,22 @@ namespace Easy_learn.WebApi.Services
         {
             var response = new Response();
             var user = await _userManager.FindByEmailAsync(dto.Email);
+            if (user == null)
+            {
+                response.Message = "کاربری با این مشخصات یافت نشد";
+                response.SuccessFul = false;
+                return response;
+            }
             var result = await _userManager.ResetPasswordAsync(user, dto.Token, dto.Password);
             if (!result.Succeeded)
             {
                 response.errors = result.Errors.Select(result => result.Description).ToList();
-                response.Message = "عملیات تغییر رمز عبور با شکست مواجه شد";
+                response.Message = "عملیات بازنشانی رمز عبور با شکست مواجه شد";
                 response.SuccessFul = false;
                 return response;
             }
 
-            response.Message = "عملیات تغییر رمز عبور با موفقیت انجام شد";
+            response.Message = "عملیات بازنشانی رمز عبور با موفقیت انجام شد";
             response.SuccessFul = true;
             return response;
         }

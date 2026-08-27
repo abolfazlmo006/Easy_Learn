@@ -118,3 +118,413 @@ span {
     margin: 0;
     text-align: center;
 }
+
+/* ============================================
+   Auth Shared Classes (ForgotPassword, ResetPassword, etc.)
+   Used on pages that share the main _Layout
+   ============================================ */
+.auth-container {
+    min-height: calc(100vh - 200px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    direction: rtl;
+}
+
+.auth-container .auth-card {
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+    border: 1px solid #e5e7eb;
+    width: 100%;
+    max-width: 460px;
+    overflow: hidden;
+}
+
+.auth-container .auth-header {
+    padding: 2rem 2rem 0;
+    text-align: center;
+}
+
+.auth-container .auth-header h2 {
+    font-family: "Yekan Bakh FaNum Heavy", "Yekan Bakh FaNum", sans-serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #1e3a5f;
+    margin: 0 0 0.5rem;
+}
+
+.auth-container .auth-subtitle {
+    font-family: "Yekan Bakh FaNum", "Vazir", sans-serif;
+    font-size: 0.9rem;
+    color: #64748b;
+    margin: 0;
+    line-height: 1.7;
+}
+
+.auth-container .auth-form {
+    padding: 1.5rem 2rem;
+}
+
+.auth-container .auth-form .form-group {
+    margin-bottom: 1.25rem;
+    text-align: right;
+}
+
+.auth-container .auth-form label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-family: "Yekan Bakh FaNum", "Vazir", sans-serif;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #334155;
+}
+
+.auth-container .auth-form .form-control {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    font-family: "Yekan Bakh FaNum", "Vazir", sans-serif;
+    font-size: 0.95rem;
+    color: #334155;
+    background: #f8fafc;
+    transition: all 0.25s ease;
+    outline: none;
+}
+
+.auth-container .auth-form .form-control:focus {
+    border-color: #3b82f6;
+    background: #ffffff;
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+}
+
+.auth-container .auth-form .form-control::placeholder {
+    color: #94a3b8;
+}
+
+.form-btn-submit {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    color: #ffffff;
+    font-family: "Yekan Bakh FaNum", "Vazir", sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.form-btn-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(59, 130, 246, 0.35);
+}
+
+.form-btn-submit:active {
+    transform: translateY(0);
+}
+
+.auth-container .auth-footer {
+    text-align: center;
+    padding: 1.25rem 2rem;
+    background: #f8fafc;
+    border-top: 1px solid #f1f5f9;
+    font-size: 0.9rem;
+    color: #64748b;
+}
+
+.auth-container .auth-footer a {
+    color: #3b82f6;
+    font-weight: 700;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.auth-container .auth-footer a:hover {
+    color: #2563eb;
+    text-decoration: underline;
+}
+
+.auth-container .alert {
+    margin: 1.5rem 2rem 0;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-family: "Yekan Bakh FaNum", "Vazir", sans-serif;
+    font-size: 0.9rem;
+}
+
+.auth-container .alert-success {
+    background: #dcfce7;
+    border: 1px solid #bbf7d0;
+    color: #166534;
+}
+
+.auth-container .alert-danger {
+    background: #fee2e2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+}
+
+.auth-container .text-danger {
+    color: #ef4444;
+    font-size: 0.8rem;
+    margin-top: 6px;
+    display: block;
+}
+
+/* ============================================
+   Dark Mode fixes for shared auth pages
+   (ForgotPassword / ResetPassword / ResponseRegister)
+   ============================================ */
+.dark-mode .auth-container .auth-card {
+    background: #1a2235;
+    border-color: #253040;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.4);
+}
+
+.dark-mode .auth-container .auth-header h2 {
+    color: #f0f2f5;
+}
+
+.dark-mode .auth-container .auth-subtitle {
+    color: #8892a4;
+}
+
+.dark-mode .auth-container .auth-form label {
+    color: #c0c8d8;
+}
+
+.dark-mode .auth-container .auth-form .form-control {
+    background: #131b2e;
+    border-color: #253040;
+    color: #e0e4eb;
+}
+
+.dark-mode .auth-container .auth-form .form-control:focus {
+    border-color: #818cf8;
+    background: #131b2e;
+    box-shadow: 0 0 0 4px rgba(129, 140, 248, 0.15);
+}
+
+.dark-mode .auth-container .auth-footer {
+    background: #131b2e;
+    border-top-color: #253040;
+    color: #8892a4;
+}
+
+.dark-mode .auth-container .auth-footer a {
+    color: #a5b4fc;
+}
+
+.dark-mode .auth-container .text-danger {
+    color: #fb7185;
+}
+
+.dark-mode .auth-container .alert-success {
+    background: rgba(34, 197, 94, 0.12);
+    border-color: rgba(34, 197, 94, 0.3);
+    color: #4ade80;
+}
+
+.dark-mode .auth-container .alert-danger {
+    background: rgba(239, 68, 68, 0.12);
+    border-color: rgba(239, 68, 68, 0.3);
+    color: #fb7185;
+}
+
+/* Inputs on touch devices: keep >=16px so iOS does not zoom on focus */
+@media (max-width: 576px) {
+    .auth-container .auth-form .form-control {
+        font-size: 16px;
+    }
+}
+
+/* Responsive: Auth Container */
+@media (max-width: 576px) {
+    .auth-container {
+        padding: 1rem 0.75rem;
+        min-height: auto;
+    }
+
+    .auth-container .auth-card {
+        border-radius: 12px;
+    }
+
+    .auth-container .auth-header {
+        padding: 1.5rem 1.25rem 0;
+    }
+
+    .auth-container .auth-header h2 {
+        font-size: 1.15rem;
+    }
+
+    .auth-container .auth-form {
+        padding: 1.25rem 1.25rem;
+    }
+
+    .auth-container .auth-footer {
+        padding: 1rem 1.25rem;
+    }
+
+    .auth-container .alert {
+        margin: 1rem 1.25rem 0;
+    }
+}
+/* Success message page (ResponseRegister) */
+.auth-success-card {
+    max-width: 600px;
+}
+
+.auth-success-body {
+    padding: 2.5rem 2rem;
+    text-align: center;
+}
+
+.auth-success-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    margin: 0 auto 1.5rem;
+}
+
+.auth-success-title {
+    font-family: "Vazir", "Yekan Bakh FaNum", sans-serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--dark);
+    margin-bottom: 0.75rem;
+}
+
+.auth-success-text {
+    font-family: "Vazir", "Yekan Bakh FaNum", sans-serif;
+    color: var(--text-muted);
+    font-size: 1rem;
+    line-height: 1.8;
+}
+
+.auth-success-btn {
+    margin-top: 1.5rem;
+    width: auto;
+    display: inline-flex;
+    padding-left: 2rem;
+    padding-right: 2rem;
+}
+
+.dark-mode .auth-success-icon {
+    background: linear-gradient(135deg, #4ade80, #22c55e);
+}
+
+.dark-mode .auth-success-title {
+    color: #f0f2f5;
+}
+
+/* ============================================
+   Error Page (Shared/Error.cshtml)
+   ============================================ */
+.error-shell {
+    min-height: calc(100vh - 200px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 1rem;
+}
+
+.error-card {
+    text-align: center;
+    max-width: 480px;
+    background: var(--card-bg, #fff);
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: 20px;
+    box-shadow: var(--shadow-lg, 0 10px 15px rgba(0,0,0,.1));
+    padding: 3rem 2rem;
+}
+
+.error-code {
+    font-family: "Vazir", "Yekan Bakh FaNum Heavy", sans-serif;
+    font-size: 4.5rem;
+    font-weight: 800;
+    line-height: 1;
+    background: linear-gradient(135deg, #6366f1, #4f46e5);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 1rem;
+}
+
+.error-title {
+    font-family: "Vazir", "Yekan Bakh FaNum", sans-serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--text-main, #334155);
+    margin-bottom: .75rem;
+}
+
+.error-text {
+    font-family: "Vazir", "Yekan Bakh FaNum", sans-serif;
+    color: var(--text-muted, #64748b);
+    line-height: 1.9;
+    margin-bottom: 1.5rem;
+}
+
+.error-request-id {
+    font-family: "Vazir", monospace;
+    font-size: .8rem;
+    color: var(--text-muted, #64748b);
+    background: var(--light, #f8fafc);
+    border-radius: 8px;
+    padding: .5rem .75rem;
+    display: inline-block;
+    margin-bottom: 1.5rem;
+}
+
+.error-actions {
+    display: flex;
+    gap: .75rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.error-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .7rem 1.4rem;
+    border-radius: 10px;
+    font-family: "Vazir", "Yekan Bakh FaNum", sans-serif;
+    font-size: .92rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all .25s ease;
+}
+
+.error-btn-primary {
+    background: linear-gradient(135deg, #6366f1, #4f46e5);
+    color: #fff;
+}
+
+.error-btn-primary:hover { color: #fff; transform: translateY(-2px); }
+
+.error-btn-ghost {
+    background: transparent;
+    color: var(--primary, #4f46e5);
+    border: 1.5px solid var(--primary, #4f46e5);
+}
+
+.error-btn-ghost:hover { background: rgba(99,102,241,.08); color: var(--primary-dark, #4338ca); }
+
+.dark-mode .error-card {
+    box-shadow: 0 12px 24px rgba(0,0,0,.4);
+}
