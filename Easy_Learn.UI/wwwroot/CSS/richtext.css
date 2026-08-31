@@ -1,0 +1,269 @@
+/*
+ * richtext.css — استایل محتوای غنی (Rich Text) تولیدی CKEditor
+ * ---------------------------------------------------------------
+ * نسخه ۲: با selector های واقعی نوشته شده (نه :where) چون :where
+ * specificity صفر دارد و reset.css (که margin/font-size/list-style
+ * را سراسری صفر می‌کند) روی آن غلبه می‌کرد و هیچ قاعده‌ای اعمال نمی‌شد.
+ *
+ * ظرف‌های پوشش‌داده‌شده:
+ *   .ck-rich           ← خروجی JS پیش‌نمایش
+ *   .ck-preview-body   ← پنل پیش‌نمایش
+ *   .comment-body / .reply-body          ← کامنت و پاسخ (Details)
+ *   .qd-question-desc / .qd-answer-body ← سوال و پاسخ (Questions)
+ *   .detail-text        ← توضیحات دوره (Details)
+ *   .uds-richtext       ← نوتیفیکیشن‌ها
+ *   .uds-answer-text    ← پاسخ‌ها در پنل کاربری
+ *
+ * رنگ‌ها با پالت برند (ایندیگو #4f46e5 / #6366f1) هماهنگ‌اند.
+ */
+
+/* ===== پایه ظرف ===== */
+.ck-rich,
+.ck-preview-body,
+.comment-body,
+.reply-body,
+.qd-answer-body,
+.qd-question-desc,
+.detail-text,
+.uds-richtext,
+.uds-answer-text {
+    direction: rtl;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+/* ===== تیترها ===== */
+.ck-rich h1, .ck-rich h2, .ck-rich h3, .ck-rich h4, .ck-rich h5, .ck-rich h6,
+.ck-preview-body h1, .ck-preview-body h2, .ck-preview-body h3, .ck-preview-body h4, .ck-preview-body h5, .ck-preview-body h6,
+.comment-body h1, .comment-body h2, .comment-body h3, .comment-body h4, .comment-body h5, .comment-body h6,
+.reply-body h1, .reply-body h2, .reply-body h3, .reply-body h4, .reply-body h5, .reply-body h6,
+.qd-answer-body h1, .qd-answer-body h2, .qd-answer-body h3, .qd-answer-body h4, .qd-answer-body h5, .qd-answer-body h6,
+.qd-question-desc h1, .qd-question-desc h2, .qd-question-desc h3, .qd-question-desc h4, .qd-question-desc h5, .qd-question-desc h6,
+.detail-text h1, .detail-text h2, .detail-text h3, .detail-text h4, .detail-text h5, .detail-text h6,
+.uds-richtext h1, .uds-richtext h2, .uds-richtext h3, .uds-richtext h4, .uds-richtext h5, .uds-richtext h6,
+.uds-answer-text h1, .uds-answer-text h2, .uds-answer-text h3, .uds-answer-text h4, .uds-answer-text h5, .uds-answer-text h6 {
+    font-weight: 700;
+    line-height: 1.5;
+    margin: 1.1em 0 0.45em;
+    color: inherit;
+}
+
+.ck-rich h1, .ck-preview-body h1, .comment-body h1, .reply-body h1, .qd-answer-body h1, .qd-question-desc h1, .detail-text h1, .uds-richtext h1, .uds-answer-text h1 { font-size: 1.35em; }
+.ck-rich h2, .ck-preview-body h2, .comment-body h2, .reply-body h2, .qd-answer-body h2, .qd-question-desc h2, .detail-text h2, .uds-richtext h2, .uds-answer-text h2 { font-size: 1.2em; }
+.ck-rich h3, .ck-preview-body h3, .comment-body h3, .reply-body h3, .qd-answer-body h3, .qd-question-desc h3, .detail-text h3, .uds-richtext h3, .uds-answer-text h3 { font-size: 1.08em; }
+.ck-rich h4, .ck-rich h5, .ck-rich h6,
+.ck-preview-body h4, .ck-preview-body h5, .ck-preview-body h6,
+.comment-body h4, .comment-body h5, .comment-body h6,
+.reply-body h4, .reply-body h5, .reply-body h6,
+.qd-answer-body h4, .qd-answer-body h5, .qd-answer-body h6,
+.qd-question-desc h4, .qd-question-desc h5, .qd-question-desc h6,
+.detail-text h4, .detail-text h5, .detail-text h6,
+.uds-richtext h4, .uds-richtext h5, .uds-richtext h6,
+.uds-answer-text h4, .uds-answer-text h5, .uds-answer-text h6 { font-size: 1em; }
+
+/* ===== پاراگراف ===== */
+.ck-rich p, .ck-preview-body p, .comment-body p, .reply-body p, .qd-answer-body p, .qd-question-desc p, .detail-text p, .uds-richtext p, .uds-answer-text p {
+    margin: 0.55em 0;
+}
+
+/* ===== لیست‌ها ===== */
+.ck-rich ul, .ck-rich ol,
+.ck-preview-body ul, .ck-preview-body ol,
+.comment-body ul, .comment-body ol,
+.reply-body ul, .reply-body ol,
+.qd-answer-body ul, .qd-answer-body ol,
+.qd-question-desc ul, .qd-question-desc ol,
+.detail-text ul, .detail-text ol,
+.uds-richtext ul, .uds-richtext ol,
+.uds-answer-text ul, .uds-answer-text ol {
+    margin: 0.55em 0;
+    padding-right: 1.6rem;
+    padding-left: 0;
+}
+
+.ck-rich ul, .ck-preview-body ul, .comment-body ul, .reply-body ul, .qd-answer-body ul, .qd-question-desc ul, .detail-text ul, .uds-richtext ul, .uds-answer-text ul {
+    list-style: disc;
+}
+
+.ck-rich ol, .ck-preview-body ol, .comment-body ol, .reply-body ol, .qd-answer-body ol, .qd-question-desc ol, .detail-text ol, .uds-richtext ol, .uds-answer-text ol {
+    list-style: decimal;
+}
+
+.ck-rich li, .ck-preview-body li, .comment-body li, .reply-body li, .qd-answer-body li, .qd-question-desc li, .detail-text li, .uds-richtext li, .uds-answer-text li {
+    margin: 0.25em 0;
+}
+
+.ck-rich li > ul, .ck-rich li > ol,
+.ck-preview-body li > ul, .ck-preview-body li > ol,
+.comment-body li > ul, .comment-body li > ol,
+.reply-body li > ul, .reply-body li > ol,
+.qd-answer-body li > ul, .qd-answer-body li > ol,
+.qd-question-desc li > ul, .qd-question-desc li > ol,
+.detail-text li > ul, .detail-text li > ol,
+.uds-richtext li > ul, .uds-richtext li > ol,
+.uds-answer-text li > ul, .uds-answer-text li > ol {
+    margin: 0.25em 0;
+}
+
+/* ===== نقل‌قول (ایندیگو برند) ===== */
+.ck-rich blockquote, .ck-preview-body blockquote, .comment-body blockquote, .reply-body blockquote, .qd-answer-body blockquote, .qd-question-desc blockquote, .detail-text blockquote, .uds-richtext blockquote, .uds-answer-text blockquote {
+    margin: 0.8em 0;
+    padding: 0.6em 1rem;
+    border-right: 4px solid #6366f1;
+    background: #eef2ff;
+    border-radius: 0 8px 8px 0;
+    color: #3730a3;
+    font-style: normal;
+}
+
+/* ===== کد ===== */
+.ck-rich code, .ck-preview-body code, .comment-body code, .reply-body code, .qd-answer-body code, .qd-question-desc code, .detail-text code, .uds-richtext code, .uds-answer-text code {
+    font-family: 'Cascadia Code', Consolas, Monaco, monospace;
+    font-size: 0.9em;
+    background: #eef2ff;
+    border: 1px solid #c7d2fe;
+    border-radius: 6px;
+    padding: 0.1em 0.4em;
+    color: #4338ca;
+    direction: ltr;
+    unicode-bidi: embed;
+}
+
+.ck-rich pre, .ck-preview-body pre, .comment-body pre, .reply-body pre, .qd-answer-body pre, .qd-question-desc pre, .detail-text pre, .uds-richtext pre, .uds-answer-text pre {
+    direction: ltr;
+    text-align: left;
+    background: #1e1b4b;
+    color: #e0e7ff;
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    margin: 0.8em 0;
+    overflow-x: auto;
+    line-height: 1.7;
+}
+
+.ck-rich pre code, .ck-preview-body pre code, .comment-body pre code, .reply-body pre code, .qd-answer-body pre code, .qd-question-desc pre code, .detail-text pre code, .uds-richtext pre code, .uds-answer-text pre code {
+    background: transparent;
+    border: none;
+    padding: 0;
+    color: inherit;
+    font-size: 0.9em;
+}
+
+/* ===== لینک، تصویر، جدول ===== */
+.ck-rich a, .ck-preview-body a, .comment-body a, .reply-body a, .qd-answer-body a, .qd-question-desc a, .detail-text a, .uds-richtext a, .uds-answer-text a {
+    color: #4f46e5;
+}
+
+.ck-rich a:hover, .ck-preview-body a:hover, .comment-body a:hover, .reply-body a:hover, .qd-answer-body a:hover, .qd-question-desc a:hover, .detail-text a:hover, .uds-richtext a:hover, .uds-answer-text a:hover {
+    text-decoration: underline;
+}
+
+.ck-rich img, .ck-preview-body img, .comment-body img, .reply-body img, .qd-answer-body img, .qd-question-desc img, .detail-text img, .uds-richtext img, .uds-answer-text img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 10px;
+    margin: 0.5em 0;
+}
+
+.ck-rich figure, .ck-preview-body figure, .comment-body figure, .reply-body figure, .qd-answer-body figure, .qd-question-desc figure, .detail-text figure, .uds-richtext figure, .uds-answer-text figure {
+    margin: 0.8em 0;
+}
+
+.ck-rich figcaption, .ck-preview-body figcaption, .comment-body figcaption, .reply-body figcaption, .qd-answer-body figcaption, .qd-question-desc figcaption, .detail-text figcaption, .uds-richtext figcaption, .uds-answer-text figcaption {
+    text-align: center;
+    font-size: 0.85em;
+    color: #6b7280;
+    margin-top: 0.4em;
+}
+
+.ck-rich table, .ck-preview-body table, .comment-body table, .reply-body table, .qd-answer-body table, .qd-question-desc table, .detail-text table, .uds-richtext table, .uds-answer-text table {
+    width: 100%;
+    max-width: 100%;
+    border-collapse: collapse;
+    margin: 0.8em 0;
+    font-size: 0.95em;
+}
+
+.ck-rich th, .ck-rich td,
+.ck-preview-body th, .ck-preview-body td,
+.comment-body th, .comment-body td,
+.reply-body th, .reply-body td,
+.qd-answer-body th, .qd-answer-body td,
+.qd-question-desc th, .qd-question-desc td,
+.detail-text th, .detail-text td,
+.uds-richtext th, .uds-richtext td,
+.uds-answer-text th, .uds-answer-text td {
+    border: 1px solid #e5e7eb;
+    padding: 0.5rem 0.75rem;
+    text-align: right;
+}
+
+.ck-rich th, .ck-preview-body th, .comment-body th, .reply-body th, .qd-answer-body th, .qd-question-desc th, .detail-text th, .uds-richtext th, .uds-answer-text th {
+    background: #eef2ff;
+    font-weight: 700;
+    color: #3730a3;
+}
+
+.ck-rich hr, .ck-preview-body hr, .comment-body hr, .reply-body hr, .qd-answer-body hr, .qd-question-desc hr, .detail-text hr, .uds-richtext hr, .uds-answer-text hr {
+    border: none;
+    border-top: 1px solid #e5e7eb;
+    margin: 1.2em 0;
+}
+
+/* ===== فاصله‌های اول و آخر ظرف تمیز باشند ===== */
+.ck-rich > :first-child, .ck-preview-body > :first-child, .comment-body > :first-child, .reply-body > :first-child, .qd-answer-body > :first-child, .qd-question-desc > :first-child, .detail-text > :first-child, .uds-richtext > :first-child, .uds-answer-text > :first-child {
+    margin-top: 0;
+}
+
+.ck-rich > :last-child, .ck-preview-body > :last-child, .comment-body > :last-child, .reply-body > :last-child, .qd-answer-body > :last-child, .qd-answer-body > :last-child, .qd-question-desc > :last-child, .detail-text > :last-child, .uds-richtext > :last-child, .uds-answer-text > :last-child {
+    margin-bottom: 0;
+}
+
+/* ============================================
+   Dark Mode
+   ============================================ */
+.dark-mode .ck-rich blockquote, .dark-mode .ck-preview-body blockquote, .dark-mode .comment-body blockquote, .dark-mode .reply-body blockquote, .dark-mode .qd-answer-body blockquote, .dark-mode .qd-question-desc blockquote, .dark-mode .detail-text blockquote, .dark-mode .uds-richtext blockquote, .dark-mode .uds-answer-text blockquote {
+    background: rgba(99, 102, 241, 0.12);
+    color: #c7d2fe;
+    border-right-color: #818cf8;
+}
+
+.dark-mode .ck-rich code, .dark-mode .ck-preview-body code, .dark-mode .comment-body code, .dark-mode .reply-body code, .dark-mode .qd-answer-body code, .dark-mode .qd-question-desc code, .dark-mode .detail-text code, .dark-mode .uds-richtext code, .dark-mode .uds-answer-text code {
+    background: #1a2235;
+    border-color: #253040;
+    color: #a5b4fc;
+}
+
+.dark-mode .ck-rich pre, .dark-mode .ck-preview-body pre, .dark-mode .comment-body pre, .dark-mode .reply-body pre, .dark-mode .qd-answer-body pre, .dark-mode .qd-question-desc pre, .dark-mode .detail-text pre, .dark-mode .uds-richtext pre, .dark-mode .uds-answer-text pre {
+    background: #0b1120;
+    color: #cbd5e1;
+}
+
+.dark-mode .ck-rich a, .dark-mode .ck-preview-body a, .dark-mode .comment-body a, .dark-mode .reply-body a, .dark-mode .qd-answer-body a, .dark-mode .qd-question-desc a, .dark-mode .detail-text a, .dark-mode .uds-richtext a, .dark-mode .uds-answer-text a {
+    color: #a5b4fc;
+}
+
+.dark-mode .ck-rich th, .dark-mode .ck-rich td,
+.dark-mode .ck-preview-body th, .dark-mode .ck-preview-body td,
+.dark-mode .comment-body th, .dark-mode .comment-body td,
+.dark-mode .reply-body th, .dark-mode .reply-body td,
+.dark-mode .qd-answer-body th, .dark-mode .qd-answer-body td,
+.dark-mode .qd-question-desc th, .dark-mode .qd-question-desc td,
+.dark-mode .detail-text th, .dark-mode .detail-text td,
+.dark-mode .uds-richtext th, .dark-mode .uds-richtext td,
+.dark-mode .uds-answer-text th, .dark-mode .uds-answer-text td {
+    border-color: #253040;
+}
+
+.dark-mode .ck-rich th, .dark-mode .ck-preview-body th, .dark-mode .comment-body th, .dark-mode .reply-body th, .dark-mode .qd-answer-body th, .dark-mode .qd-question-desc th, .dark-mode .detail-text th, .dark-mode .uds-richtext th, .dark-mode .uds-answer-text th {
+    background: rgba(99, 102, 241, 0.1);
+    color: #c7d2fe;
+}
+
+.dark-mode .ck-rich figcaption, .dark-mode .ck-preview-body figcaption, .dark-mode .comment-body figcaption, .dark-mode .reply-body figcaption, .dark-mode .qd-answer-body figcaption, .dark-mode .qd-question-desc figcaption, .dark-mode .detail-text figcaption, .dark-mode .uds-richtext figcaption, .dark-mode .uds-answer-text figcaption {
+    color: #8892a4;
+}
+
+.dark-mode .ck-rich hr, .dark-mode .ck-preview-body hr, .dark-mode .comment-body hr, .dark-mode .reply-body hr, .dark-mode .qd-answer-body hr, .dark-mode .qd-question-desc hr, .dark-mode .detail-text hr, .dark-mode .uds-richtext hr, .dark-mode .uds-answer-text hr {
+    border-top-color: #253040;
+}

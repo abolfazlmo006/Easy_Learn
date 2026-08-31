@@ -841,6 +841,21 @@ html.dark-mode {
     color: #6a7488;
 }
 
+.dark-mode .ck-preview-toggle {
+    background: #1a2235;
+    border-color: #3a4558;
+    color: #a5b4fc;
+}
+
+.dark-mode .ck-preview-toggle:hover {
+    background: #202a42;
+    border-color: #6366f1;
+}
+
+.dark-mode .ck-preview-toggle.open {
+    background: #202a42;
+}
+
 /* === Bootstrap Overrides === */
 .dark-mode .card {
     background: #1a2235;

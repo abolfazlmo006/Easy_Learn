@@ -353,6 +353,16 @@
                                 <div class="reply-form-actions" style="margin-top:1rem;">
                                     <button onclick="create(event,'@User.FindFirstValue(ClaimTypes.NameIdentifier)',@Model.Id)" class="btn-comment btn-comment-primary">ارسال</button>
                                 </div>
+
+                                <div class="ck-preview-panel" id="comment-create-preview">
+                                    <div class="ck-preview-header">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M10.5 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z"/><path d="M0 8s3-5.5 8-5.5S16 8 16 8s-3 5.5-8 5.5S0 8 0 8zm8 3.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/></svg>
+                                        پیش‌نمایش نظر
+                                    </div>
+                                    <div class="ck-preview-body" id="comment-create-preview-content">
+                                        <p class="ck-preview-placeholder">نظر شما اینجا نمایش داده می‌شود...</p>
+                                    </div>
+                                </div>
                             </div>
 
                             <div id="EditForm" class="comment-form-card" style="display:none;">
@@ -364,6 +374,16 @@
                                 <div class="reply-form-actions" style="margin-top:1rem;">
                                     <button onclick="update(event,'@User.FindFirstValue(ClaimTypes.NameIdentifier)')" class="btn-comment btn-comment-primary">ثبت</button>
                                     <button type="button" onclick="cancelEdit(event)" class="btn-comment btn-comment-secondary">انصراف</button>
+                                </div>
+
+                                <div class="ck-preview-panel" id="comment-edit-preview">
+                                    <div class="ck-preview-header">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M10.5 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z"/><path d="M0 8s3-5.5 8-5.5S16 8 16 8s-3 5.5-8 5.5S0 8 0 8zm8 3.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/></svg>
+                                        پیش‌نمایش ویرایش
+                                    </div>
+                                    <div class="ck-preview-body" id="comment-edit-preview-content">
+                                        <p class="ck-preview-placeholder">نظر ویرایش‌شده اینجا نمایش داده می‌شود...</p>
+                                    </div>
                                 </div>
                             </div>
                         }
@@ -472,6 +492,7 @@
 @section Scripts {
     <script src="https://cdn.ckeditor.com/ckeditor5/41.0.0/classic/ckeditor.js"></script>
     <script src="https://cdn.ckeditor.com/ckeditor5/41.0.0/classic/translations/fa.js"></script>
+    <script src="~/js/ckeditor-preview.js"></script>
     <script src="~/js/signalr/dist/browser/signalr.min.js"></script>
     <script type="text/javascript" src="~/js/Details.js"></script>
     <script>
@@ -482,7 +503,10 @@
                     language: 'fa',
                     toolbar: ['heading', '|', 'bold', 'italic', 'link', 'bulletedList', 'numberedList', 'blockQuote', '|', 'undo', 'redo']
                 })
-                .then(editor => { createEditor = editor; })
+                .then(editor => {
+                    createEditor = editor;
+                    initCkePreview(editor, 'comment-create-preview-content', 'نظر شما اینجا نمایش داده می‌شود...');
+                })
                 .catch(error => { console.error(error); });
 
             ClassicEditor
@@ -490,7 +514,10 @@
                     language: 'fa',
                     toolbar: ['heading', '|', 'bold', 'italic', 'link', 'bulletedList', 'numberedList', 'blockQuote', '|', 'undo', 'redo']
                 })
-                .then(editor => { updateEditor = editor; })
+                .then(editor => {
+                    updateEditor = editor;
+                    initCkePreview(editor, 'comment-edit-preview-content', 'نظر ویرایش‌شده اینجا نمایش داده می‌شود...');
+                })
                 .catch(error => { console.error(error); });
         });
     </script>

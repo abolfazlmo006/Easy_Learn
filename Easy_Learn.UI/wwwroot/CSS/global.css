@@ -119,6 +119,38 @@ span {
     text-align: center;
 }
 
+/* دکمه‌ی باز/بسته کردن پیش‌نمایش (پیش‌نمایش اختیاری) */
+.ck-preview-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: 0.6rem;
+    padding: 0.45rem 1rem;
+    background: #fff;
+    border: 1px dashed #c7d2fe;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'Vazir', 'Yekan Bakh FaNum', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #4f46e5;
+    transition: all 0.2s ease;
+}
+
+.ck-preview-toggle:hover {
+    background: #eef2ff;
+    border-color: #818cf8;
+}
+
+.ck-preview-toggle.open {
+    background: #eef2ff;
+    border-style: solid;
+}
+
+.ck-preview-toggle svg {
+    flex-shrink: 0;
+}
+
 /* ============================================
    Auth Shared Classes (ForgotPassword, ResetPassword, etc.)
    Used on pages that share the main _Layout

@@ -9,6 +9,7 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Security.Policy;
 using System.Text.Encodings.Web;
+using Easy_Learn.UI.Services;
 
 namespace Easy_Learn.UI.Controllers
 {
@@ -108,9 +109,9 @@ namespace Easy_Learn.UI.Controllers
             }
             var url = Url.Action("ConfirmEmail", "Authentication", new { userName = vM.UserName, token = apiresponse.Data }, Request.Scheme);
 
-            var htmlEnail = $"<a class='btn btn-info' href='{url}'>تایید ایمیل<a/>";
+            var htmlEmail = EmailTemplates.ConfirmEmail(vM.Full_Name, url);
 
-            await _messageSender.SendEmailAsync(vM.Email, "تایید ایمیل", htmlEnail,true);
+            await _messageSender.SendEmailAsync(vM.Email, "تایید ایمیل EasyLearn", htmlEmail, true);
 
             return View("ResponseRegister");
         }
@@ -155,11 +156,17 @@ namespace Easy_Learn.UI.Controllers
 
 
             var response = await _client.ForgotPasswordAsync(email);
-            var url = Url.Action("ResetPassword", "Authentication", new { Email = email , token = response.Data }, Request.Scheme);
 
-            var htmlEnail = $"<a class='btn btn-info' href='{url}'>بازنشانی رمز عبور<a/>";
+            // اگر کاربر با این ایمیل وجود نداشت، API برای امنیت SuccessFul=true و پیام عمومی برمی‌گرداند
+            // اما توکن (Data) نمی‌فرستد؛ در این حالت ارسال ایمیل بی‌معنی است.
+            if (response.SuccessFul && response.Data != null)
+            {
+                var url = Url.Action("ResetPassword", "Authentication", new { Email = email, token = response.Data }, Request.Scheme);
 
-            await _messageSender.SendEmailAsync(email, "بازنشانی رمز عبور", htmlEnail, true);
+                var htmlEmail = EmailTemplates.ResetPassword(url);
+
+                await _messageSender.SendEmailAsync(email, "بازنشانی رمز عبور EasyLearn", htmlEmail, true);
+            }
 
             ViewBag.Message = response.Message;
             ViewBag.Success = response.SuccessFul;
