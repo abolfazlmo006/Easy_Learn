@@ -1,5 +1,6 @@
 ﻿using Easy_learn.WebApi.DTOs.Category;
 using Easy_learn.WebApi.DTOs.Category.Validators;
+using Serilog;
 
 namespace Easy_learn.WebApi.Services
 {
@@ -8,6 +9,7 @@ namespace Easy_learn.WebApi.Services
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
         private readonly IMessageSender _messageSender;
+        private readonly Serilog.ILogger _logger = Log.ForContext<CategoryService>();
         public CategoryService(IUnitOfWork unitOfWork, IMapper mapper, IMessageSender messageSender)
         {
             _unitOfWork = unitOfWork;
@@ -35,6 +37,9 @@ namespace Easy_learn.WebApi.Services
             }
             catch (Exception e)
             {
+                // جزئیات خطا برای دیباگ — پیام عمومی برای کاربر
+                _logger.Error(e, "CategoryService.Add failed for {Title}", dto?.Title);
+                response.errors = new List<string> { e.Message };
                 response.Message = "عملیات افزودن دسته بندی با شکست مواجه شد";
                 response.SuccessFul = false;
                 return response;
@@ -85,6 +90,8 @@ namespace Easy_learn.WebApi.Services
             }
             catch (Exception e)
             {
+                _logger.Error(e, "CategoryService.Update failed for {Id}", Id);
+                response.errors = new List<string> { e.Message };
                 response.Message = "عملیات ویرایش دسته بندی با شکست مواجه شد";
                 response.SuccessFul = false;
                 return response;

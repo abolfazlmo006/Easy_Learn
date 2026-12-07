@@ -1,16 +1,227 @@
+@model List<Easy_Learn.UI.ViewModels.UserVM.GetUserVM>
 @{
     ViewData["Title"] = "مدیریت کاربران";
+    var currentSearch = ViewBag.Search as string ?? "";
+    var currentRole = ViewBag.Role as string ?? "";
+    var currentStatus = ViewBag.Status as string ?? "";
+
+    // پارامترهای ثابت برای لینک‌های pagination
+    ViewData["RouteValues"] = new Dictionary<string, string>
+    {
+        ["pageSize"] = (ViewBag.PageSize ?? 10).ToString(),
+        ["search"] = currentSearch,
+        ["role"] = currentRole,
+        ["status"] = currentStatus
+    };
+
+    var roleOptions = new (string Val, string Label, string Icon, string Cls)[] {
+        ("all", "همه", "fa-layer-group", null),
+        ("Admin", "مدیر", "fa-shield-halved", "pill-danger"),
+        ("Teacher", "مدرس", "fa-chalkboard-user", "pill-warning"),
+        ("User", "کاربر", "fa-user", "pill-info")
+    };
+    var statusOptions = new (string Val, string Label)[] {
+        ("all", "همه"),
+        ("confirmed", "تایید شده"),
+        ("unconfirmed", "تایید نشده")
+    };
 }
 
 <div class="page-card">
     <div class="page-card-header">
         <span class="page-card-title"><i class="fas fa-users" style="color:var(--primary);margin-left:8px;"></i> مدیریت کاربران</span>
+        <span class="badge badge-primary" id="user-count-badge">@ViewBag.TotalCount کاربر</span>
     </div>
     <div class="page-card-body">
-        <div class="text-center py-5">
-            <i class="fas fa-tools" style="font-size:3rem;color:var(--gray-400);margin-bottom:16px;display:block;"></i>
-            <h5 style="color:var(--gray-500);">مدیریت کاربران به زودی اضافه خواهد شد</h5>
-            <p style="color:var(--gray-400);margin-top:8px;">برای مدیریت کاربران نیاز به اضافه شدن endpoint مربوطه در API است.</p>
-        </div>
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success">@TempData["Success"]</div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger">@TempData["Error"]</div>
+        }
+        @if (ViewBag.Error != null)
+        {
+            <div class="alert alert-danger">@ViewBag.Error</div>
+        }
+
+        <!-- ===== نوار فیلتر (همان سبک گزارش عملیات) ===== -->
+        <form method="get" asp-area="Admin" asp-controller="User" asp-action="Index"
+              id="user-filter-form" class="audit-filterbar" autocomplete="off">
+
+            <div class="audit-search-wrap">
+                <i class="fas fa-search audit-search-icon"></i>
+                <input type="text" name="search" id="user-search" value="@currentSearch"
+                       placeholder="جستجو در نام، نام کاربری و ایمیل..."
+                       class="form-control form-control-sm audit-search-input" />
+            </div>
+
+            <span class="audit-filter-sep"></span>
+
+            <div class="audit-pills" role="group" aria-label="نقش">
+                @foreach (var r in roleOptions)
+                {
+                    <label class="audit-pill @(currentRole == r.Val || (string.IsNullOrEmpty(currentRole) && r.Val == "all") ? "active" : "") @(r.Cls ?? "")">
+                        <input type="radio" name="role" value="@r.Val" checked="@(currentRole == r.Val || (string.IsNullOrEmpty(currentRole) && r.Val == "all"))" hidden />
+                        <i class="fas @r.Icon"></i> @r.Label
+                    </label>
+                }
+            </div>
+
+            <span class="audit-filter-sep"></span>
+
+            <div class="audit-time-pills" role="group" aria-label="وضعیت ایمیل">
+                @foreach (var s in statusOptions)
+                {
+                    <label class="audit-pill audit-pill-sm @(currentStatus == s.Val || (string.IsNullOrEmpty(currentStatus) && s.Val == "all") ? "active" : "")">
+                        <input type="radio" name="status" value="@s.Val" checked="@(currentStatus == s.Val || (string.IsNullOrEmpty(currentStatus) && s.Val == "all"))" hidden />
+                        @s.Label
+                    </label>
+                }
+            </div>
+
+            @if (!string.IsNullOrEmpty(currentSearch) || (!string.IsNullOrEmpty(currentRole) && currentRole != "all") || (!string.IsNullOrEmpty(currentStatus) && currentStatus != "all"))
+            {
+                <a asp-area="Admin" asp-controller="User" asp-action="Index"
+                   class="audit-clear-btn" title="حذف همه فیلترها">
+                    <i class="fas fa-rotate-left"></i>
+                </a>
+            }
+
+            <span class="audit-loading" id="user-loading" hidden><i class="fas fa-circle-notch fa-spin"></i></span>
+        </form>
+
+        <!-- ===== جدول ===== -->
+        @if (Model != null && Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>نام و نام خانوادگی</th>
+                            <th>نام کاربری</th>
+                            <th>ایمیل</th>
+                            <th>سن</th>
+                            <th>نقش</th>
+                            <th style="text-align:center;">تایید ایمیل</th>
+                            <th style="text-align:center;">عملیات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            var i = (ViewBag.Page - 1) * ViewBag.PageSize + 1;
+                            var currentUserName = User.Identity.Name;
+                        }
+                        @foreach (var item in Model)
+                        {
+                            var isSelf = item.UserName == currentUserName;
+                            var isAdmin = item.MainRole == "Admin";
+
+                            <tr class="@(isAdmin ? "user-admin-row" : "")">
+                                <td data-label="#">@i</td>
+                                <td data-label="نام"><b>@item.Full_Name @(isSelf ? "(شما)" : "")</b></td>
+                                <td data-label="نام کاربری" style="direction:ltr;text-align:right;">@item.UserName</td>
+                                <td data-label="ایمیل" style="direction:ltr;text-align:right;">@item.Email</td>
+                                <td data-label="سن">@item.Age</td>
+                                <td data-label="نقش">
+                                    <span class="badge @(isAdmin ? "badge-danger" : item.MainRole == "Teacher" ? "badge-warning" : "badge-info")"
+                                          title="نقش‌ها: @item.AllRoles">
+                                        @(isAdmin ? "مدیر" : item.MainRole == "Teacher" ? "مدرس" : "کاربر")
+                                    </span>
+                                </td>
+                                <td data-label="تایید ایمیل" style="text-align:center;">
+                                    @if (item.EmailConfirmed)
+                                    {
+                                        <span class="badge badge-success"><i class="fas fa-check"></i> تایید شده</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-secondary" style="background:var(--border-color);color:var(--text-main);">تایید نشده</span>
+                                    }
+                                </td>
+                                <td data-label="عملیات" style="text-align:center;">
+                                    @if (!isSelf)
+                                    {
+                                        <form asp-action="ToggleConfirm" method="post" style="display:inline;">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@item.Id" />
+                                            <button type="submit" class="btn-action @(item.EmailConfirmed ? "btn-action-delete" : "btn-action-verify")"
+                                                    title="@(item.EmailConfirmed ? "لغو تایید ایمیل" : "تایید ایمیل")"
+                                                    onclick="return confirm('آیا از تغییر وضعیت تایید ایمیل کاربر @item.UserName مطمئن هستید؟')">
+                                                <i class="fas @(item.EmailConfirmed ? "fa-envelope-open" : "fa-envelope")"></i>
+                                            </button>
+                                        </form>
+
+                                        @if (!isAdmin)
+                                        {
+                                            <form asp-action="Delete" method="post" style="display:inline;">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@item.Id" />
+                                                <button type="submit" class="btn-action btn-action-delete" title="حذف کاربر"
+                                                        onclick="return confirm('آیا از حذف کامل کاربر @item.UserName مطمئن هستید؟ این عملیات قابل بازگشت نیست!')">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span style="color:var(--text-muted);font-size:0.8rem;">—</span>
+                                    }
+                                </td>
+                            </tr>
+                            i++;
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <partial name="_Pagination" model="null" />
+        }
+        else
+        {
+            <div class="empty-state">
+                <div class="empty-state-icon"><i class="fas fa-users"></i></div>
+                <div class="empty-state-title">کاربری با این فیلترها پیدا نشد</div>
+                <div class="empty-state-desc">فیلترها را تغییر بده یا پاک کن</div>
+            </div>
+        }
     </div>
 </div>
+
+@section Scripts {
+<script>
+    // اعمال فوری فیلترها (مثل گزارش عملیات)
+    (function () {
+        var form = document.getElementById('user-filter-form');
+        if (!form) return;
+
+        var loading = document.getElementById('user-loading');
+        var debounceTimer = null;
+
+        function submitNow() {
+            if (loading) loading.hidden = false;
+            form.submit();
+        }
+
+        function submitDebounced() {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(submitNow, 400);
+        }
+
+        form.querySelectorAll('input[type=radio]').forEach(function (r) {
+            r.addEventListener('change', submitNow);
+        });
+
+        var search = document.getElementById('user-search');
+        if (search) search.addEventListener('input', submitDebounced);
+
+        form.addEventListener('submit', function () {
+            if (loading) loading.hidden = false;
+        });
+    })();
+</script>
+}

@@ -101,6 +101,16 @@ namespace Easy_learn.WebApi.Services
             return courses;
         }
 
+        /// <summary>
+        /// دوره‌ها با فیلتر پیشرفته + صفحه‌بندی — پاس‌ثرو به Repository.
+        /// </summary>
+        public async Task<(List<CourseListDto> Items, int Total)> GetFiltered(
+            int page, int pageSize, string search, int? categoryId,
+            string level, string priceType, string sort)
+        {
+            return await _unitOfWork.Course.GetFiltered(page, pageSize, search, categoryId, level, priceType, sort);
+        }
+
         public async Task<List<CourseListDto>> GetByTeacher(string UserName)
         {
             var teacherid = await _unitOfWork.User.GetWithIncludeId(UserName, "Teacher");
@@ -140,7 +150,7 @@ namespace Easy_learn.WebApi.Services
             course.Description = dto.Description;
             course.Image = dto.Image;
             course.IsFree = dto.IsFree;
-            course.IsSuccess = false;
+            course.IsSuccess = true;
             course.Name = dto.Name;
 
             await _unitOfWork.Course.Update(course);

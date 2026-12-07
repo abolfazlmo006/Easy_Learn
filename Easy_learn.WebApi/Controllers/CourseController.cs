@@ -25,6 +25,30 @@ namespace Easy_learn.WebApi.Controllers
             return Ok(courses);
         }
 
+        /// <summary>
+        /// دوره‌ها با فیلتر پیشرفته + صفحه‌بندی — عمومی (برای صفحه‌ی دوره‌های سایت)
+        /// </summary>
+        [HttpGet("Filtered")]
+        public async Task<ActionResult<PagedDto<CourseListDto>>> GetFiltered(
+            [FromQuery] int page = 1,
+            [FromQuery] int pageSize = 8,
+            [FromQuery] string search = null,
+            [FromQuery] int? categoryId = null,
+            [FromQuery] string level = null,
+            [FromQuery] string priceType = null,
+            [FromQuery] string sort = null)
+        {
+            var (items, total) = await _courseSerivce.GetFiltered(page, pageSize, search, categoryId, level, priceType, sort);
+
+            return Ok(new PagedDto<CourseListDto>
+            {
+                Items = items,
+                Page = page,
+                PageSize = pageSize,
+                TotalCount = total
+            });
+        }
+
         // GET api/<CourseController>/5
         [HttpGet("{id}")]
         public async Task<ActionResult<CourseDetailDto>> Get(int id)

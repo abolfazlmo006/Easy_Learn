@@ -1,9 +1,12 @@
-﻿namespace Easy_learn.WebApi.Services
+﻿using Serilog;
+
+namespace Easy_learn.WebApi.Services
 {
     public class OrderDetailService : IOrderDetailService
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly UserManager<UserEntity> _userManager;
+        private readonly Serilog.ILogger _logger = Log.ForContext<OrderDetailService>();
 
         public OrderDetailService(IUnitOfWork unitOfWork, UserManager<UserEntity> userManager)
         {
@@ -30,15 +33,19 @@
                             Finaly = false
                         });
                     }
-                    foreach (var item in order.OrderDetails)
+                    if (order.OrderDetails != null)
                     {
-                        if (item.CourseId == course.Id)
+                        foreach (var item in order.OrderDetails)
                         {
-                            response.Message = "این دوره در سبد خرید شما وجود دارد!!";
-                            response.SuccessFul = false;
-                            return response;
+                            if (item.CourseId == course.Id)
+                            {
+                                response.Message = "این دوره در سبد خرید شما وجود دارد!!";
+                                response.SuccessFul = false;
+                                return response;
+                            }
                         }
                     }
+                    
                     var orderdetail = await _unitOfWork.OrderDetail.Add(new OrderDetailEntity()
                     {
                         Course = course,
@@ -51,10 +58,11 @@
                 }
                 catch (Exception x)
                 {
+                    _logger.Error(x, "OrderDetailService.Add failed — CourseId={CourseId}, User={UserName}", CourseId, UserName);
                     response.errors = new List<string>()
-                {
-                    x.Message
-                };
+                    {
+                        x.Message
+                    };
 
                     response.Message = "عملیات با شکست مواجه شد";
                     response.SuccessFul = false;

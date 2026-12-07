@@ -18,13 +18,15 @@ namespace Easy_learn.WebApi.Services
         private readonly IConfiguration _configuration;
         private readonly IMessageSender _messageSender;
         private readonly IUnitOfWork _unitOfWork;
-        public UserService(UserManager<UserEntity> userManager, IMapper mapper, IConfiguration configuration, IMessageSender messageSender, IUnitOfWork unitOfWork)
+        private readonly IAuditService _auditService;
+        public UserService(UserManager<UserEntity> userManager, IMapper mapper, IConfiguration configuration, IMessageSender messageSender, IUnitOfWork unitOfWork, IAuditService auditService)
         {
             _userManager = userManager;
             _mapper = mapper;
             _configuration = configuration;
             _messageSender = messageSender;
             _unitOfWork = unitOfWork;
+            _auditService = auditService;
         }
 
         public async Task<Response> ChangePassword(ChangePasswordDto dto , string userName)
@@ -37,11 +39,13 @@ namespace Easy_learn.WebApi.Services
                 response.errors = result.Errors.Select(e => e.Description).ToList();
                 response.Message = "عملیات تغییر رمز عبور با شکست مواجه شد";
                 response.SuccessFul = false;
+                await _auditService.LogAsync(userName, "ChangePassword-Failed", string.Join(" | ", response.errors));
                 return response;
             }
 
             response.Message = "عملیات تغییر رمز عبور با موفقیت انجام شد";
             response.SuccessFul = true;
+            await _auditService.LogAsync(userName, "ChangePassword", "رمز عبور با موفقیت تغییر کرد");
             return response;
         }
 
@@ -80,8 +84,10 @@ namespace Easy_learn.WebApi.Services
             }else
             {
                 var resetPasswordToken = await _userManager.GeneratePasswordResetTokenAsync(user);
-                
+
                 response.Data = resetPasswordToken;
+
+                await _auditService.LogAsync(user.UserName, "ForgotPassword", $"درخواست لینک بازیابی رمز: {Email}");
 
                 // Test Email Send
                 // await _messageSender.SendEmailAsync(user.Email, "فراموشی کلمه عبور", resetPasswordToken);
@@ -124,6 +130,7 @@ namespace Easy_learn.WebApi.Services
                 var response = new LoginResponse();
                 response.Message = "اطلاعات اشتباه است";
                 response.SuccessFul = false;
+                await _auditService.LogAsync(dto.UserName, "Login-Failed", "نام کاربری یا رمز عبور اشتباه بود");
                 return response;
             }
 
@@ -132,6 +139,7 @@ namespace Easy_learn.WebApi.Services
                 var response = new LoginResponse();
                 response.Message = "لطفاً ایمیل خود را تایید کنید";
                 response.SuccessFul = false;
+                await _auditService.LogAsync(dto.UserName, "Login-Failed", "ایمیل تایید نشده بود");
                 return response;
             }
 
@@ -159,6 +167,8 @@ namespace Easy_learn.WebApi.Services
                 signingCredentials: new SigningCredentials(key, SecurityAlgorithms.HmacSha256)
                 );
 
+            await _auditService.LogAsync(user.UserName, "Login", "ورود موفق به حساب کاربری");
+
             return new LoginResponse
             {
                 Message = "ورود با موفقیت انجام شد",
@@ -185,6 +195,7 @@ namespace Easy_learn.WebApi.Services
                 response.errors = result.Errors.Select(e => e.Description).ToList();
                 response.Message = "ثبت نام با خطا مواجه شد";
                 response.SuccessFul = false;
+                await _auditService.LogAsync(dto.UserName, "Register-Failed", string.Join(" | ", response.errors));
                 return response;
             }
 
@@ -199,6 +210,7 @@ namespace Easy_learn.WebApi.Services
             response.Data = emailConfirmationToken;
             response.Message = "کاربر با موفقیت ثبت شد و لینک تایید ایمیل برای شما ارسال شد";
             response.SuccessFul = true;
+            await _auditService.LogAsync(userEntity.UserName, "Register", $"ثبت‌نام جدید: {dto.Email}");
             return response;
 
         }
@@ -219,11 +231,13 @@ namespace Easy_learn.WebApi.Services
                 response.errors = result.Errors.Select(result => result.Description).ToList();
                 response.Message = "عملیات بازنشانی رمز عبور با شکست مواجه شد";
                 response.SuccessFul = false;
+                await _auditService.LogAsync(user.UserName, "ResetPassword-Failed", string.Join(" | ", response.errors));
                 return response;
             }
 
             response.Message = "عملیات بازنشانی رمز عبور با موفقیت انجام شد";
             response.SuccessFul = true;
+            await _auditService.LogAsync(user.UserName, "ResetPassword", "رمز عبور با لینک بازیابی بازنشانی شد");
             return response;
         }
 

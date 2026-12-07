@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using System.Net.Http.Headers;
 using System.Security.Claims;
+using Easy_Learn.UI.Services;
 
 namespace Easy_Learn.UI.Controllers
 {
@@ -8,11 +9,13 @@ namespace Easy_Learn.UI.Controllers
     {
         private readonly IClient _client;
         private readonly IMapper _mapper;
+        private readonly IUiErrorReporter _errorReporter;
 
-        public QuestionsController(IMapper mapper, IClient client)
+        public QuestionsController(IMapper mapper, IClient client, IUiErrorReporter errorReporter)
         {
             _mapper = mapper;
             _client = client;
+            _errorReporter = errorReporter;
         }
 
         [Route("Question/{Id:int}")]
@@ -66,9 +69,9 @@ namespace Easy_Learn.UI.Controllers
             {
                 await _client.QuestionCourseDELETEAsync(Id);
             }
-            catch
+            catch (Exception ex)
             {
-                
+                _errorReporter.Report(ex, "حذف سوال", $"QuestionId={Id}");
             }
             if (courseId != null)
             {

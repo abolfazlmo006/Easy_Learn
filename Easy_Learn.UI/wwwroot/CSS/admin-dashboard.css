@@ -884,3 +884,295 @@
     border-radius: var(--radius);
   }
 }
+
+/* ============================================
+   Audit / Error Report
+   ============================================ */
+.audit-details-pre {
+    direction: ltr;
+    text-align: left;
+    background: #0f172a;
+    color: #e2e8f0;
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    font-family: 'Cascadia Code', Consolas, Monaco, monospace;
+    font-size: 0.85rem;
+    line-height: 1.7;
+    overflow-x: auto;
+    max-height: 480px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin: 0;
+}
+
+.audit-error-row {
+    background: rgba(239, 68, 68, 0.04);
+}
+
+.audit-error-row td:first-child {
+    border-right: 3px solid var(--danger);
+}
+
+/* ============================================
+   Audit Filter Bar (pill-style, like admin demos)
+   ============================================ */
+.audit-filterbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.9rem 1.1rem;
+    background: var(--surface-2, #f8fafc);
+    border: 1px solid var(--border-color, #e5e7eb);
+    border-radius: var(--radius, 12px);
+    margin-bottom: 0.9rem;
+}
+
+.audit-filter-sep {
+    width: 1px;
+    height: 26px;
+    background: var(--border-color, #e5e7eb);
+    flex-shrink: 0;
+}
+
+/* --- سرچ --- */
+.audit-search-wrap {
+    position: relative;
+    flex: 1 1 220px;
+    min-width: 200px;
+}
+
+.audit-search-icon {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted, #9ca3af);
+    font-size: 0.85rem;
+    pointer-events: none;
+}
+
+.audit-search-input {
+    padding-right: 2.2rem !important;
+    border-radius: 999px !important;
+    height: 38px;
+}
+
+/* --- پیل‌ها --- */
+.audit-pills,
+.audit-time-pills {
+    display: flex;
+    gap: 0.35rem;
+    flex-wrap: wrap;
+}
+
+.audit-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.42rem 0.95rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-color, #e5e7eb);
+    background: #fff;
+    color: var(--text-muted, #6b7280);
+    font-family: 'Vazir', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.18s ease;
+    white-space: nowrap;
+}
+
+.audit-pill:hover {
+    border-color: #a5b4fc;
+    color: #4f46e5;
+}
+
+.audit-pill-sm {
+    padding: 0.3rem 0.75rem;
+    font-size: 0.78rem;
+}
+
+/* حالت فعال هر پیل بر اساس نوعش رنگ برند میگیرد */
+.audit-pill.active {
+    background: #4f46e5;
+    border-color: #4f46e5;
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(79, 70, 229, 0.35);
+}
+
+.audit-pill.pill-danger.active { background: var(--danger, #ef4444); border-color: var(--danger, #ef4444); box-shadow: 0 2px 8px rgba(239, 68, 68, 0.35); }
+.audit-pill.pill-warning.active { background: var(--warning, #f59e0b); border-color: var(--warning, #f59e0b); box-shadow: 0 2px 8px rgba(245, 158, 11, 0.35); }
+.audit-pill.pill-success.active { background: var(--success, #22c55e); border-color: var(--success, #22c55e); box-shadow: 0 2px 8px rgba(34, 197, 94, 0.35); }
+.audit-pill.pill-info.active { background: var(--info, #3b82f6); border-color: var(--info, #3b82f6); box-shadow: 0 2px 8px rgba(59, 130, 246, 0.35); }
+
+/* --- اینپوت کاربر --- */
+.audit-user-wrap { position: relative; }
+
+.audit-input-icon {
+    position: absolute;
+    right: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted, #9ca3af);
+    font-size: 0.8rem;
+    pointer-events: none;
+}
+
+.audit-mini-input {
+    padding-right: 2rem !important;
+    border-radius: 999px !important;
+    height: 34px;
+    min-width: 130px;
+}
+
+/* --- دکمه پاک‌سازی --- */
+.audit-clear-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px dashed var(--danger, #ef4444);
+    color: var(--danger, #ef4444);
+    background: #fff;
+    transition: all 0.18s ease;
+    text-decoration: none;
+    flex-shrink: 0;
+}
+
+.audit-clear-btn:hover {
+    background: var(--danger, #ef4444);
+    color: #fff;
+}
+
+/* --- لودینگ --- */
+.audit-loading {
+    color: #4f46e5;
+    font-size: 1rem;
+}
+
+/* --- چیپس فیلتر فعال --- */
+.audit-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: 1rem;
+}
+
+.audit-chips-label {
+    font-family: 'Vazir', sans-serif;
+    font-size: 0.8rem;
+    color: var(--text-muted, #6b7280);
+}
+
+.audit-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.8rem;
+    background: #eef2ff;
+    border: 1px solid #c7d2fe;
+    border-radius: 999px;
+    color: #4f46e5;
+    font-family: 'Vazir', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.18s ease;
+}
+
+.audit-chip:hover {
+    background: #e0e7ff;
+}
+
+.audit-chip-x {
+    font-size: 0.75rem;
+    opacity: 0.6;
+}
+
+.audit-chip:hover .audit-chip-x {
+    opacity: 1;
+    color: var(--danger, #ef4444);
+}
+
+/* ردیف حساب مدیر اصلی */
+.user-admin-row {
+    background: rgba(79, 70, 229, 0.04);
+}
+
+/* ============================================
+   Pagination (beautiful, RTL)
+   ============================================ */
+.ux-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    margin-top: 1.4rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--border-color, #e5e7eb);
+}
+
+.ux-page-info {
+    font-family: 'Vazir', sans-serif;
+    font-size: 0.82rem;
+    color: var(--text-muted, #6b7280);
+}
+
+.ux-page-btns {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    flex-wrap: wrap;
+}
+
+.ux-page-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 0.55rem;
+    border-radius: 10px;
+    border: 1px solid var(--border-color, #e5e7eb);
+    background: var(--card-bg, #fff);
+    color: var(--text-main, #374151);
+    font-family: 'Vazir', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.18s ease;
+}
+
+.ux-page-btn:hover {
+    border-color: var(--primary, #4f46e5);
+    color: var(--primary, #4f46e5);
+    transform: translateY(-1px);
+}
+
+.ux-page-btn.active {
+    background: var(--primary, #4f46e5);
+    border-color: var(--primary, #4f46e5);
+    color: #fff;
+    box-shadow: 0 3px 10px rgba(79, 70, 229, 0.35);
+    pointer-events: none;
+}
+
+.ux-page-dots {
+    color: var(--text-muted, #9ca3af);
+    padding: 0 0.25rem;
+}
+
+/* mobile */
+@media (max-width: 575px) {
+    .ux-pagination {
+        flex-direction: column;
+        align-items: center;
+    }
+}

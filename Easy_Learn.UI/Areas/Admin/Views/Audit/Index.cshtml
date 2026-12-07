@@ -1,0 +1,281 @@
+@model List<Easy_Learn.UI.ViewModels.AuditLogVM>
+@{
+    ViewData["Title"] = "گزارش عملیات";
+    var limit = ViewBag.Limit ?? 200;
+    var count = Model?.Count ?? 0;
+    var errorCount = Model?.Count(x => x.IsError) ?? 0;
+
+    // scope مشترک برای فرم و چیپس‌ها — بیرون از block ها تعریف می‌شوند
+    var currentType = ViewBag.Type as string ?? "";
+    var currentRange = ViewBag.Range != null ? (int)ViewBag.Range : 0;
+    var currentUser = ViewBag.User as string ?? "";
+    var currentQ = ViewBag.Q as string ?? "";
+
+    var typeOptions = new (string Val, string Label, string Icon, string Cls)[] {
+        ("", "همه", "fa-layer-group", null),
+        ("errors", "خطاها", "fa-bug", "pill-danger"),
+        ("failed", "ناموفق", "fa-ban", "pill-warning"),
+        ("login", "ورود", "fa-right-to-bracket", "pill-success"),
+        ("register", "ثبت‌نام", "fa-user-plus", "pill-info"),
+        ("password", "رمز", "fa-key", "pill-indigo")
+    };
+    var rangeOptions = new (int Val, string Label)[] {
+        (0, "همه"), (1, "امروز"), (7, "۷روز"), (30, "۳۰روز")
+    };
+
+    string BadgeClass(string action) => action switch
+    {
+        "Login" => "badge-success",
+        "Register" => "badge-info",
+        "ChangePassword" or "ResetPassword" => "badge-warning",
+        "ForgotPassword" => "badge-primary",
+        _ when action.StartsWith("Error[") => "badge-danger",
+        _ when action.Contains("Failed") => "badge-danger",
+        _ => "badge-primary"
+    };
+
+    string ActionLabel(string action) => action switch
+    {
+        "Login" => "ورود",
+        "Register" => "ثبت‌نام",
+        "ChangePassword" => "تغییر رمز",
+        "ResetPassword" => "بازنشانی رمز",
+        "ForgotPassword" => "فراموشی رمز",
+        "Error[API]" => "خطای سرور",
+        "Error[UI]" => "خطای صفحه",
+        _ when action.EndsWith("-Failed") => ActionLabel(action.Replace("-Failed", "")) + " - ناموفق",
+        _ => action
+    };
+}
+
+<div class="page-card">
+    <div class="page-card-header">
+        <span class="page-card-title">
+            <i class="fas fa-clipboard-list" style="color:var(--primary);margin-left:8px;"></i>
+            گزارش عملیات و خطاها
+        </span>
+        <div style="display:flex;gap:0.5rem;align-items:center;">
+            @if (errorCount > 0)
+            {
+                <a asp-area="Admin" asp-controller="Audit" asp-action="Index" asp-route-type="errors"
+                   class="badge badge-danger" style="text-decoration:none;" title="نمایش فقط خطاها">
+                    <i class="fas fa-bug"></i> @errorCount خطا
+                </a>
+            }
+            <span class="badge badge-success" id="audit-count-badge">@ViewBag.TotalCount رکورد</span>
+        </div>
+    </div>
+    <div class="page-card-body">
+
+        <!-- ===== نوار فیلتر پیل‌مانند ===== -->
+        <form method="get" asp-area="Admin" asp-controller="Audit" asp-action="Index"
+              id="audit-filter-form" class="audit-filterbar" autocomplete="off">
+
+            <!-- سرچ با آیکن -->
+            <div class="audit-search-wrap">
+                <i class="fas fa-search audit-search-icon"></i>
+                <input type="text" name="q" id="audit-q" value="@ViewBag.Q"
+                       placeholder="جستجو در توضیحات و جزییات خطا..."
+                       class="form-control form-control-sm audit-search-input" />
+            </div>
+
+            <span class="audit-filter-sep"></span>
+
+            <!-- نوع عملیات: پیل‌های انتخابی -->
+            <div class="audit-pills" role="group" aria-label="نوع عملیات">
+                @foreach (var t in typeOptions)
+                {
+                    <label class="audit-pill @(currentType == t.Val ? "active" : "") @(t.Cls ?? "")">
+                        <input type="radio" name="type" value="@t.Val" checked="@(currentType == t.Val)" hidden />
+                        <i class="fas @t.Icon"></i> @t.Label
+                    </label>
+                }
+            </div>
+
+            <span class="audit-filter-sep"></span>
+
+            <!-- بازه زمانی -->
+            <div class="audit-time-pills" role="group" aria-label="بازه زمانی">
+                @foreach (var r in rangeOptions)
+                {
+                    <label class="audit-pill audit-pill-sm @(currentRange == r.Val ? "active" : "")">
+                        <input type="radio" name="range" value="@r.Val" checked="@(currentRange == r.Val)" hidden />
+                        @r.Label
+                    </label>
+                }
+            </div>
+
+            <!-- کاربر -->
+            <div class="audit-user-wrap">
+                <i class="fas fa-user audit-input-icon"></i>
+                <input type="text" name="user" id="audit-user" value="@ViewBag.User"
+                       placeholder="کاربر..." class="form-control form-control-sm audit-mini-input" />
+            </div>
+
+            <!-- دکمه پاک‌سازی (فقط وقتی فیلتری فعاله) -->
+            @if (!string.IsNullOrEmpty(currentType) || currentRange > 0 || !string.IsNullOrEmpty(ViewBag.User as string) || !string.IsNullOrEmpty(ViewBag.Q as string))
+            {
+                <a asp-area="Admin" asp-controller="Audit" asp-action="Index"
+                   class="audit-clear-btn" title="حذف همه فیلترها">
+                    <i class="fas fa-rotate-left"></i>
+                </a>
+            }
+
+            <!-- spinner -->
+            <span class="audit-loading" id="audit-loading" hidden><i class="fas fa-circle-notch fa-spin"></i></span>
+        </form>
+
+        <!-- ===== چیپس فیلتر فعال ===== -->
+        @{
+            // پارامترهای ثابت برای pagination
+            ViewData["RouteValues"] = new Dictionary<string, string>
+            {
+                ["pageSize"] = (ViewBag.PageSize ?? 20).ToString(),
+                ["type"] = currentType,
+                ["user"] = ViewBag.User as string ?? "",
+                ["range"] = currentRange.ToString(),
+                ["q"] = ViewBag.Q as string ?? ""
+            };
+
+            var activeChips = new List<(string Label, string Icon, string Url)>();
+            if (!string.IsNullOrEmpty(currentType))
+            {
+                var lbl = typeOptions.FirstOrDefault(x => x.Val == currentType).Label;
+                activeChips.Add((lbl, "fa-tag", Url.Action("Index", "Audit", new { area = "Admin", type = "", user = ViewBag.User, range = currentRange, q = ViewBag.Q })));
+            }
+            if (currentRange > 0)
+            {
+                var lbl2 = rangeOptions.FirstOrDefault(x => x.Val == currentRange).Label;
+                activeChips.Add((lbl2, "fa-clock", Url.Action("Index", "Audit", new { area = "Admin", type = currentType, user = ViewBag.User, range = 0, q = ViewBag.Q })));
+            }
+            if (!string.IsNullOrEmpty(ViewBag.User as string))
+            {
+                activeChips.Add((ViewBag.User as string, "fa-user", Url.Action("Index", "Audit", new { area = "Admin", type = currentType, user = "", range = currentRange, q = ViewBag.Q })));
+            }
+            if (!string.IsNullOrEmpty(ViewBag.Q as string))
+            {
+                activeChips.Add((ViewBag.Q as string, "fa-magnifying-glass", Url.Action("Index", "Audit", new { area = "Admin", type = currentType, user = ViewBag.User, range = currentRange, q = "" })));
+            }
+        }
+        @if (activeChips.Any())
+        {
+            <div class="audit-chips">
+                <span class="audit-chips-label">فیلترهای فعال:</span>
+                @foreach (var chip in activeChips)
+                {
+                    <a href="@chip.Url" class="audit-chip">
+                        <i class="fas @chip.Icon"></i> @chip.Label <i class="fas fa-xmark audit-chip-x"></i>
+                    </a>
+                }
+            </div>
+        }
+
+        @if (ViewBag.Error != null)
+        {
+            <div class="alert alert-danger">@ViewBag.Error</div>
+        }
+
+        <!-- ===== جدول ===== -->
+        <div id="audit-table-zone">
+        @if (Model != null && Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>کاربر</th>
+                            <th>عملیات</th>
+                            <th>توضیحات</th>
+                            <th>IP</th>
+                            <th>زمان (ایران)</th>
+                            <th style="text-align:center;">جزییات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr class="@(item.IsError ? "audit-error-row" : "")">
+                                <td data-label="#">@item.Id</td>
+                                <td data-label="کاربر"><b>@item.UserName</b></td>
+                                <td data-label="عملیات">
+                                    <span class="badge @BadgeClass(item.Action)">@ActionLabel(item.Action)</span>
+                                </td>
+                                <td data-label="توضیحات" style="max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                                    @item.Description
+                                </td>
+                                <td data-label="IP" style="direction:ltr;">@(item.IpAddress ?? "—")</td>
+                                <td data-label="زمان">@item.IranTime.ToString("MM/dd HH:mm:ss")</td>
+                                <td data-label="جزییات" style="text-align:center;">
+                                    @if (item.IsError)
+                                    {
+                                        <a asp-area="Admin" asp-controller="Audit" asp-action="Details" asp-route-id="@item.Id"
+                                           class="btn-action btn-action-view" title="مشاهده جزییات خطا">
+                                            <i class="fas fa-search"></i>
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <span style="color:var(--text-muted);">—</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <partial name="_Pagination" model="null" />
+        }
+        else
+        {
+            <div class="empty-state">
+                <div class="empty-state-icon"><i class="fas fa-clipboard-list"></i></div>
+                <div class="empty-state-title">رکوردی با این فیلترها پیدا نشد</div>
+                <div class="empty-state-desc">فیلترها را تغییر بده یا پاک کن</div>
+            </div>
+        }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    // ===== اعمال فوری فیلترها (server-side + تجربه‌ی فوری مثل دموها) =====
+    (function () {
+        var form = document.getElementById('audit-filter-form');
+        if (!form) return;
+
+        var loading = document.getElementById('audit-loading');
+        var debounceTimer = null;
+
+        function submitNow() {
+            if (loading) loading.hidden = false;
+            form.submit(); // ناوبری کامل — state در URL حفظ می‌شود
+        }
+
+        // debounced submit (۴۰۰ms مثل Metronic)
+        function submitDebounced() {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(submitNow, 400);
+        }
+
+        // ۱) تغییر select/پیل‌ها → فوری
+        form.querySelectorAll('input[type=radio]').forEach(function (r) {
+            r.addEventListener('change', submitNow);
+        });
+
+        // ۲) تایپ در سرچ و کاربر → debounce
+        ['audit-q', 'audit-user'].forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el) el.addEventListener('input', submitDebounced);
+        });
+
+        // ۳) جلوگیری از submit دستی با Enter دوباره (همان debounce می‌ماند)
+        form.addEventListener('submit', function (e) {
+            if (debounceTimer) { clearTimeout(debounceTimer); debounceTimer = null; }
+            if (loading) loading.hidden = false;
+        });
+    })();
+</script>
+}

@@ -151,6 +151,71 @@ namespace Easy_learn.WebApi.Services.Repositories
             return list;
         }
 
+        /// <summary>
+        /// دوره‌های تاییدشده با فیلتر پیشرفته و صفحه‌بندی — همه‌ی شرط‌ها سمت SQL اجرا می‌شوند.
+        /// </summary>
+        public async Task<(List<CourseListDto> Items, int Total)> GetFiltered(
+            int page, int pageSize, string search, int? categoryId,
+            string level, string priceType, string sort)
+        {
+            if (page < 1) page = 1;
+            if (pageSize < 1) pageSize = 8;
+            if (pageSize > 24) pageSize = 24;
+
+            var query = _context.Courses
+                .AsNoTracking()
+                .Where(c => c.IsSuccess);
+
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                search = search.Trim();
+                query = query.Where(c => c.Name.Contains(search) || c.Short_Description.Contains(search));
+            }
+
+            if (categoryId.HasValue && categoryId.Value > 0)
+                query = query.Where(c => c.CategoryId == categoryId.Value);
+
+            if (!string.IsNullOrWhiteSpace(level))
+                query = query.Where(c => c.Level_Course == level);
+
+            if (priceType == "free")
+                query = query.Where(c => c.IsFree);
+            else if (priceType == "paid")
+                query = query.Where(c => !c.IsFree);
+
+            var total = await query.CountAsync();
+
+            // مرتب‌سازی
+            query = sort switch
+            {
+                "cheap" => query.OrderBy(c => c.Price),
+                "expensive" => query.OrderByDescending(c => c.Price),
+                "newest" => query.OrderByDescending(c => c.CreateTime),
+                "duration" => query.OrderByDescending(c => c.Length),
+                _ => query.OrderBy(c => c.Id) // پیش‌فرض
+            };
+
+            var items = await query
+                .Select(c => new CourseListDto
+                {
+                    Id = c.Id,
+                    Name = c.Name,
+                    Short_Description = c.Short_Description,
+                    Status = c.Status,
+                    IsFree = c.IsFree,
+                    Length_Course = c.Length,
+                    Price = c.Price,
+                    Teacher_Name = c.Teacher.User.Full_Name,
+                    IsSuccess = c.IsSuccess,
+                    Image = c.Image
+                })
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
+            return (items, total);
+        }
+
         public async Task Verify(int CourseId)
         {
             var course = await GetById(CourseId);

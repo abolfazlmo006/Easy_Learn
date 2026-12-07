@@ -12,15 +12,15 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Easy_learn.WebApi.Migrations
 {
     [DbContext(typeof(Easy_LearnDbContext))]
-    [Migration("20241017102851_init-db")]
-    partial class initdb
+    [Migration("20261030191545_Initial")]
+    partial class Initial
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "7.0.17")
+                .HasAnnotation("ProductVersion", "10.0.14")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -54,6 +54,42 @@ namespace Easy_learn.WebApi.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("AnswerQuestions");
+                });
+
+            modelBuilder.Entity("Easy_Learn.Data.Entities.AuditLogEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("DateTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Details")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("IpAddress")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UserName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("AuditLogs");
                 });
 
             modelBuilder.Entity("Easy_Learn.Data.Entities.CategoryEntity", b =>
@@ -115,6 +151,70 @@ namespace Easy_learn.WebApi.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("Comments");
+                });
+
+            modelBuilder.Entity("Easy_Learn.Data.Entities.CommentReactionEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CommentId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreateTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsLike")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CommentId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("CommentReactions");
+                });
+
+            modelBuilder.Entity("Easy_Learn.Data.Entities.CommentReplyEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CommentId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreateTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ModifilyTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CommentId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("CommentReplies");
                 });
 
             modelBuilder.Entity("Easy_Learn.Data.Entities.CourseEntity", b =>
@@ -493,16 +593,16 @@ namespace Easy_learn.WebApi.Migrations
                             Id = "18149c73-0fa1-4a70-bafe-cacc563aa858",
                             AccessFailedCount = 0,
                             Age = 18,
-                            ConcurrencyStamp = "598a7a11-486d-4c16-b0dd-b94f8d393a98",
+                            ConcurrencyStamp = "89b90e73-ff6b-4918-b687-30b296e0f35e",
                             Email = "abolfazlmohamadi690@gmail.com",
                             EmailConfirmed = true,
                             Full_Name = "Abolfazl mohamadi",
                             LockoutEnabled = false,
                             NormalizedEmail = "ABOLFAZLMOHAMADI690@GMAIL.COM",
                             NormalizedUserName = "@ABOLFAZLADMIN",
-                            PasswordHash = "AQAAAAIAAYagAAAAEKjLr5+xa4I7qdN6394r44rpHhAhtBj+yhYOpjQiqWGwho1SNuE0lWOQC+ULiXdPcQ==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEMBVywOhhNxvCrHcvgXWh/2Hae/0UwxJI9UrL2QbNkTFIzKiybO6aqC/8Fo+hBPhRw==",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "1067c2cb-90e5-4d43-a24a-81d4477df0e9",
+                            SecurityStamp = "995a8cbe-cf51-4c6d-90ed-a3ba7da54147",
                             TwoFactorEnabled = false,
                             UserName = "@AbolfazlAdmin"
                         });
@@ -567,18 +667,21 @@ namespace Easy_learn.WebApi.Migrations
                         new
                         {
                             Id = "a9bd493c-5cf6-4001-bc7a-26344444ba4d",
+                            ConcurrencyStamp = "6baf83a3-a23d-4bf9-8c22-c1ccd3603f34",
                             Name = "User",
                             NormalizedName = "USER"
                         },
                         new
                         {
                             Id = "f9a5f5ac-92a0-41bb-8344-01f12b7f4626",
+                            ConcurrencyStamp = "b11d5405-a5d8-491a-942c-abf5e0d47bc8",
                             Name = "Admin",
                             NormalizedName = "ADMIN"
                         },
                         new
                         {
                             Id = "fe85e993-821b-47c7-807f-1ff608fe3c9b",
+                            ConcurrencyStamp = "17c02e87-f0b6-4dc9-9b32-8de95fdfe58d",
                             Name = "Teacher",
                             NormalizedName = "TEACHER"
                         });
@@ -741,6 +844,44 @@ namespace Easy_learn.WebApi.Migrations
                         .IsRequired();
 
                     b.Navigation("Course");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Easy_Learn.Data.Entities.CommentReactionEntity", b =>
+                {
+                    b.HasOne("Easy_Learn.Data.Entities.CommentEntity", "Comment")
+                        .WithMany()
+                        .HasForeignKey("CommentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Easy_Learn.Data.Entities.UserEntity", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Comment");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Easy_Learn.Data.Entities.CommentReplyEntity", b =>
+                {
+                    b.HasOne("Easy_Learn.Data.Entities.CommentEntity", "Comment")
+                        .WithMany()
+                        .HasForeignKey("CommentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Easy_Learn.Data.Entities.UserEntity", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Comment");
 
                     b.Navigation("User");
                 });

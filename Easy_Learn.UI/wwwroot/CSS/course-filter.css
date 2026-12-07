@@ -1,0 +1,435 @@
+/* ============================================
+   Course Index — Sidebar Filters (public site)
+   cfx- = Course Filtered indeX
+   ============================================ */
+.cfx-page {
+    margin-top: 70px;
+    margin-bottom: 48px;
+}
+
+/* --- هدر --- */
+.cfx-hero {
+    padding: 28px 0 20px;
+}
+
+.cfx-title {
+    font-family: "Yekan Bakh FaNum Heavy", "Yekan Bakh FaNum", vazir, sans-serif;
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: #1e1b4b;
+    margin: 0 0 6px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.cfx-title i {
+    color: #4f46e5;
+    font-size: 1.3rem;
+}
+
+.cfx-subtitle {
+    font-family: "Yekan Bakh FaNum", vazir, sans-serif;
+    font-size: 0.92rem;
+    color: #64748b;
+    margin: 0;
+}
+
+/* --- چیدمان دو ستونه --- */
+.cfx-layout {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 24px;
+    align-items: start;
+}
+
+/* --- سایدبار --- */
+.cfx-sidebar {
+    position: sticky;
+    top: 84px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    padding: 18px 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+
+.cfx-box {
+    padding: 14px 0;
+    border-bottom: 1px dashed #e5e7eb;
+}
+
+.cfx-box:first-child { padding-top: 2px; }
+.cfx-box:last-of-type { border-bottom: none; padding-bottom: 8px; }
+
+.cfx-box-title {
+    font-family: "Yekan Bakh FaNum", vazir, sans-serif;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #334155;
+    margin: 0 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.cfx-box-title i {
+    color: #4f46e5;
+    font-size: 0.82rem;
+    width: 16px;
+    text-align: center;
+}
+
+/* --- سرچ --- */
+.cfx-search-wrap {
+    position: relative;
+}
+
+.cfx-search-input {
+    width: 100%;
+    padding: 9px 38px 9px 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    font-family: "Yekan Bakh FaNum", vazir, sans-serif;
+    font-size: 0.85rem;
+    color: #1f2937;
+    background: #f8fafc;
+    transition: all 0.2s ease;
+}
+
+.cfx-search-input:focus {
+    outline: none;
+    border-color: #6366f1;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+}
+
+.cfx-search-btn {
+    position: absolute;
+    left: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 28px;
+    height: 28px;
+    border: none;
+    border-radius: 8px;
+    background: #eef2ff;
+    color: #4f46e5;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.cfx-search-btn:hover {
+    background: #4f46e5;
+    color: #fff;
+}
+
+/* --- رادیوهای فیلتر --- */
+.cfx-radios {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.cfx-radio {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 7px 10px;
+    border-radius: 9px;
+    font-family: "Yekan Bakh FaNum", vazir, sans-serif;
+    font-size: 0.85rem;
+    color: #475569;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.cfx-radio:hover {
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+.cfx-radio.active {
+    background: #eef2ff;
+    color: #4338ca;
+    font-weight: 700;
+}
+
+.cfx-radio-dot {
+    width: 16px;
+    height: 16px;
+    border: 2px solid #cbd5e1;
+    border-radius: 50%;
+    flex-shrink: 0;
+    position: relative;
+    transition: border-color 0.15s ease;
+}
+
+.cfx-radio.active .cfx-radio-dot {
+    border-color: #4f46e5;
+}
+
+.cfx-radio.active .cfx-radio-dot::after {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    border-radius: 50%;
+    background: #4f46e5;
+}
+
+/* --- سلکت مرتب‌سازی --- */
+.cfx-select {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    font-family: "Yekan Bakh FaNum", vazir, sans-serif;
+    font-size: 0.85rem;
+    color: #1f2937;
+    background: #f8fafc;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.cfx-select:focus {
+    outline: none;
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+}
+
+/* --- دکمه پاک‌سازی --- */
+.cfx-clear-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    margin-top: 14px;
+    padding: 9px;
+    border: 1px dashed #fca5a5;
+    border-radius: 10px;
+    color: #ef4444;
+    font-family: "Yekan Bakh FaNum", vazir, sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.cfx-clear-btn:hover {
+    background: #ef4444;
+    border-color: #ef4444;
+    color: #fff;
+}
+
+/* --- تولبار محتوا --- */
+.cfx-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.cfx-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.cfx-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    background: #eef2ff;
+    border: 1px solid #c7d2fe;
+    border-radius: 999px;
+    font-family: "Yekan Bakh FaNum", vazir, sans-serif;
+    font-size: 0.78rem;
+    color: #4338ca;
+}
+
+.cfx-chip b { font-weight: 800; }
+
+.cfx-chip-x {
+    color: #818cf8;
+    text-decoration: none;
+    display: inline-flex;
+    transition: color 0.15s ease;
+}
+
+.cfx-chip-x:hover { color: #ef4444; }
+
+/* --- مرتب‌سازی سریع --- */
+.cfx-quicksort {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+    font-family: "Yekan Bakh FaNum", vazir, sans-serif;
+    font-size: 0.8rem;
+    color: #94a3b8;
+}
+
+.cfx-quicksort-btn {
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1px solid #e5e7eb;
+    background: #fff;
+    color: #64748b;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.18s ease;
+}
+
+.cfx-quicksort-btn:hover {
+    border-color: #a5b4fc;
+    color: #4f46e5;
+}
+
+.cfx-quicksort-btn.active {
+    background: #4f46e5;
+    border-color: #4f46e5;
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(79, 70, 229, 0.3);
+}
+
+/* --- گرید کارت‌ها --- */
+.cfx-grid {
+    row-gap: 20px;
+}
+
+/* --- صفحه‌بندی --- */
+.cfx-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 30px;
+}
+
+.cfx-page-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 38px;
+    height: 38px;
+    padding: 0 10px;
+    border-radius: 11px;
+    border: 1px solid #e5e7eb;
+    background: #fff;
+    color: #334155;
+    font-family: "Yekan Bakh FaNum", vazir, sans-serif;
+    font-size: 0.88rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.18s ease;
+}
+
+.cfx-page-btn:hover {
+    border-color: #6366f1;
+    color: #4f46e5;
+    transform: translateY(-2px);
+}
+
+.cfx-page-btn.active {
+    background: linear-gradient(135deg, #4f46e5, #6366f1);
+    border-color: #4f46e5;
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35);
+    pointer-events: none;
+}
+
+.cfx-page-dots {
+    color: #94a3b8;
+    padding: 0 3px;
+}
+
+/* --- حالت خالی --- */
+.cfx-empty {
+    text-align: center;
+    padding: 70px 20px;
+    background: #fff;
+    border: 1px dashed #e5e7eb;
+    border-radius: 16px;
+}
+
+.cfx-empty-icon {
+    font-size: 3rem;
+    color: #c7d2fe;
+    margin-bottom: 14px;
+}
+
+.cfx-empty-title {
+    font-family: "Yekan Bakh FaNum Heavy", vazir, sans-serif;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #334155;
+    margin-bottom: 6px;
+}
+
+.cfx-empty-desc {
+    font-family: "Yekan Bakh FaNum", vazir, sans-serif;
+    font-size: 0.88rem;
+    color: #94a3b8;
+    margin-bottom: 18px;
+}
+
+.cfx-empty-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 22px;
+    background: linear-gradient(135deg, #4f46e5, #6366f1);
+    border-radius: 10px;
+    color: #fff;
+    font-family: "Yekan Bakh FaNum", vazir, sans-serif;
+    font-size: 0.88rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.cfx-empty-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(79, 70, 229, 0.35);
+    color: #fff;
+}
+
+/* ============================================
+   Responsive
+   ============================================ */
+@media (max-width: 991px) {
+    .cfx-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .cfx-sidebar {
+        position: static;
+    }
+
+    /* سایدبار افقی در تبلت */
+    .cfx-sidebar form {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0 16px;
+    }
+
+    .cfx-box { border-bottom: none; padding: 8px 0; }
+    .cfx-radios { flex-direction: row; flex-wrap: wrap; gap: 4px; }
+    .cfx-radio { padding: 6px 10px; }
+}
+
+@media (max-width: 575px) {
+    .cfx-page { margin-top: 56px; }
+    .cfx-title { font-size: 1.25rem; }
+    .cfx-sidebar form { grid-template-columns: 1fr; }
+    .cfx-toolbar { flex-direction: column; align-items: stretch; }
+    .cfx-quicksort { justify-content: flex-start; }
+}

@@ -1,4 +1,5 @@
 ﻿using Easy_learn.WebApi.DTOs.Order_OrderDetail_Dto;
+using Serilog;
 
 namespace Easy_learn.WebApi.Services
 {
@@ -6,6 +7,7 @@ namespace Easy_learn.WebApi.Services
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICourseService _courseService;
+        private readonly Serilog.ILogger _logger = Log.ForContext<OrderService>();
 
         public OrderService(IUnitOfWork unitOfWork, ICourseService courseService)
         {
@@ -27,6 +29,8 @@ namespace Easy_learn.WebApi.Services
             }
             catch (Exception x)
             {
+                // خرید مهم‌ترین عملیات است — خطای کامل ثبت می‌شود
+                _logger.Error(x, "OrderService.Buy failed for {UserName}", UserName);
                 response.errors = new List<string>()
                 {
                     x.Message

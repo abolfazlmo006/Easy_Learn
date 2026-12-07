@@ -4,9 +4,14 @@ using Easy_Learn.UI.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Routing;
+using Serilog;
 using System.Reflection;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// === Serilog: لاگ فنی (کنسول + فایل روزانه) — تنظیمات در appsettings.json بخش Serilog ===
+builder.Host.UseSerilog((context, configuration) =>
+    configuration.ReadFrom.Configuration(context.Configuration));
 
 // Add services to the container.
 builder.Services.Configure<CookiePolicyOptions>(options =>
@@ -26,15 +31,22 @@ var ad = new Uri(builder.Configuration.GetSection("BaseAddress").Value);
 builder.Services.AddSignalR();
 
 builder.Services.AddHttpClient<IClient, Client>(
-    c => c.BaseAddress = ad
-    );
+    c =>
+    {
+        c.BaseAddress = ad;
+        // بدون این تنظیم، HttpClient تا ۱۰۰ ثانیه منتظر می‌ماند و کاربر حس می‌کند «هیچی برنمی‌گردد»
+        c.Timeout = TimeSpan.FromSeconds(30);
+    });
 
 builder.Services.AddSingleton<ILocalStorageService, LocalStorageService>();
 builder.Services.AddSingleton<IMessageSender, MessageSender>();
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddSingleton<Easy_Learn.UI.Services.IUiErrorReporter, Easy_Learn.UI.Services.UiErrorReporter>();
 builder.Services.AddScoped<Easy_Learn.UI.Services.INotificationBadgeService, Easy_Learn.UI.Services.NotificationBadgeService>();
+builder.Services.AddScoped<Easy_Learn.UI.Services.IAuditApiClient, Easy_Learn.UI.Services.AuditApiClient>();
 
 
-builder.Services.AddAutoMapper(Assembly.GetExecutingAssembly());
+builder.Services.AddAutoMapper(cfg => { }, Assembly.GetExecutingAssembly());
 
 builder.Services.AddControllersWithViews();
 
@@ -53,6 +65,10 @@ if (!app.Environment.IsDevelopment())
 app.UseCookiePolicy();
 app.UseHttpsRedirection();
 app.UseStaticFiles();
+app.UseSerilogRequestLogging(); // لاگ هر درخواست HTTP با مدت‌زمان پاسخ
+
+// گزارش هر Exception دست‌نخورده به API (AuditLog) و سپس ریدایرکت به صفحه خطا
+app.UseMiddleware<Easy_Learn.UI.Middleware.UiErrorReportingMiddleware>();
 
 app.UseRouting();
 

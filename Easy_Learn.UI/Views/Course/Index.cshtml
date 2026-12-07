@@ -1,18 +1,286 @@
-﻿@model List<CourseListVM>
+﻿@model Easy_Learn.UI.Models.CourseIndexPageVM
 @{
-    ViewData["Title"] = "دوره‌های آموزشی برنامه‌نویسی";
-    ViewData["MetaDescription"] = "لیست دوره‌های آموزشی برنامه‌نویسی ایزی لرن. آموزش پایتون، جاوااسکریپت، React، ASP.NET و سایر فناوری‌ها با اساتید مجرب.";
+    ViewData["MetaDescription"] = "لیست دوره‌های آموزشی برنامه‌نویسی ایزی لرن با فیلتر پیشرفته: جستجو، دسته‌بندی، سطح، قیمت و مرتب‌سازی.";
+    var currentCategory = Model.CategoryId ?? 0;
+    var currentLevel = Model.Level ?? "";
+    var currentPrice = Model.PriceType ?? "";
+    var currentSort = Model.Sort ?? "";
+
+    // مقادیر سطح دوره — مطابق مقادیری که هنگام ساخت دوره انتخاب می‌شوند
+    var levelOptions = new[] { "مقدماتی", "متوسط", "پیشرفته" };
+    var sortOptions = new (string Val, string Label, string Icon)[] {
+        ("", "پیش‌فرض", "fa-sort"),
+        ("newest", "جدیدترین", "fa-clock"),
+        ("cheap", "ارزان‌ترین", "fa-arrow-down-wide-short"),
+        ("expensive", "گران‌ترین", "fa-arrow-up-wide-short"),
+        ("duration", "طولانی‌ترین", "fa-hourglass-half")
+    };
 }
 
-@section css{
-    <link href="~/css/course.css" rel="stylesheet" />
+@section css {
+    <link href="~/CSS/course.css" rel="stylesheet" />
+    <link href="~/CSS/course-filter.css" rel="stylesheet" />
 }
-<div class="container-lg">
-    <h1 class="vazir mb-3">دوره‌های آموزشی برنامه‌نویسی</h1>
-    <div class="row mt-5">
-        @foreach (var course in Model)
-        {
-            <partial name="_CoursePartial" model="course"></partial>
-        }
+
+<div class="container-lg cfx-page">
+
+    <!-- ===== هدر صفحه ===== -->
+    <div class="cfx-hero">
+        <h1 class="cfx-title">
+            <i class="fas fa-graduation-cap"></i>
+            @(currentCategory > 0 ? $"دوره‌های {Model.Categories.FirstOrDefault(c => c.Id == currentCategory)?.Title}" : "دوره‌های آموزشی")
+        </h1>
+        <p class="cfx-subtitle">
+            @Model.TotalCount دوره برای شما پیدا شد — با فیلترهای کنار صفحه دقیقاً همان چیزی را پیدا کنید که می‌خواهید
+        </p>
+    </div>
+
+    <div class="cfx-layout">
+
+        <!-- ===== سایدبار فیلتر ===== -->
+        <aside class="cfx-sidebar">
+            <form method="get" asp-controller="Course" asp-action="Index" id="course-filter-form" autocomplete="off">
+
+                <input type="hidden" name="page" value="1" />
+                <input type="hidden" name="pageSize" value="@Model.PageSize" />
+
+                <!-- جستجو -->
+                <div class="cfx-box">
+                    <h3 class="cfx-box-title"><i class="fas fa-magnifying-glass"></i> جستجو</h3>
+                    <div class="cfx-search-wrap">
+                        <input type="text" name="search" id="cfx-search" value="@Model.Search"
+                               placeholder="نام دوره یا توضیحات..." class="cfx-search-input" />
+                        <button type="submit" class="cfx-search-btn" aria-label="جستجو">
+                            <i class="fas fa-magnifying-glass"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- دسته‌بندی -->
+                <div class="cfx-box">
+                    <h3 class="cfx-box-title"><i class="fas fa-tags"></i> دسته‌بندی</h3>
+                    <div class="cfx-radios">
+                        <label class="cfx-radio @(currentCategory == 0 ? "active" : "")">
+                            <input type="radio" name="categoryId" value="0" checked="@(currentCategory == 0)" hidden />
+                            <span class="cfx-radio-dot"></span> همه دسته‌ها
+                        </label>
+                        @foreach (var cat in Model.Categories)
+                        {
+                            <label class="cfx-radio @(currentCategory == cat.Id ? "active" : "")">
+                                <input type="radio" name="categoryId" value="@cat.Id" checked="@(currentCategory == cat.Id)" hidden />
+                                <span class="cfx-radio-dot"></span> @cat.Title
+                            </label>
+                        }
+                    </div>
+                </div>
+
+                <!-- سطح دوره -->
+                <div class="cfx-box">
+                    <h3 class="cfx-box-title"><i class="fas fa-signal"></i> سطح دوره</h3>
+                    <div class="cfx-radios">
+                        <label class="cfx-radio @(string.IsNullOrEmpty(currentLevel) ? "active" : "")">
+                            <input type="radio" name="level" value="" checked="@string.IsNullOrEmpty(currentLevel)" hidden />
+                            <span class="cfx-radio-dot"></span> همه سطوح
+                        </label>
+                        @foreach (var lv in levelOptions)
+                        {
+                            <label class="cfx-radio @(currentLevel == lv ? "active" : "")">
+                                <input type="radio" name="level" value="@lv" checked="@(currentLevel == lv)" hidden />
+                                <span class="cfx-radio-dot"></span> @lv
+                            </label>
+                        }
+                    </div>
+                </div>
+
+                <!-- قیمت -->
+                <div class="cfx-box">
+                    <h3 class="cfx-box-title"><i class="fas fa-coins"></i> نوع دوره</h3>
+                    <div class="cfx-radios">
+                        <label class="cfx-radio @(string.IsNullOrEmpty(currentPrice) ? "active" : "")">
+                            <input type="radio" name="priceType" value="" checked="@string.IsNullOrEmpty(currentPrice)" hidden />
+                            <span class="cfx-radio-dot"></span> همه
+                        </label>
+                        <label class="cfx-radio @(currentPrice == "free" ? "active" : "")">
+                            <input type="radio" name="priceType" value="free" checked="@(currentPrice == "free")" hidden />
+                            <span class="cfx-radio-dot"></span> رایگان 🎁
+                        </label>
+                        <label class="cfx-radio @(currentPrice == "paid" ? "active" : "")">
+                            <input type="radio" name="priceType" value="paid" checked="@(currentPrice == "paid")" hidden />
+                            <span class="cfx-radio-dot"></span> نقدی
+                        </label>
+                    </div>
+                </div>
+
+                <!-- مرتب‌سازی -->
+                <div class="cfx-box">
+                    <h3 class="cfx-box-title"><i class="fas fa-arrow-down-short-wide"></i> مرتب‌سازی</h3>
+                    <select name="sort" class="cfx-select" id="cfx-sort">
+                        @foreach (var s in sortOptions)
+                        {
+                            <option value="@s.Val" selected="@(currentSort == s.Val)">@s.Label</option>
+                        }
+                    </select>
+                </div>
+
+                @if (Model.HasAnyFilter)
+                {
+                    <a asp-controller="Course" asp-action="Index" class="cfx-clear-btn">
+                        <i class="fas fa-rotate-left"></i> حذف همه فیلترها
+                    </a>
+                }
+            </form>
+        </aside>
+
+        <!-- ===== لیست دوره‌ها ===== -->
+        <div class="cfx-content">
+
+            <!-- نوار مرتب‌سازی سریع -->
+            <div class="cfx-toolbar">
+                <div class="cfx-chips">
+                    @if (!string.IsNullOrEmpty(Model.Search))
+                    {
+                        <span class="cfx-chip">جستجو: <b>@Model.Search</b> <a asp-controller="Course" asp-action="Index" class="cfx-chip-x"><i class="fas fa-xmark"></i></a></span>
+                    }
+                    @if (currentCategory > 0)
+                    {
+                        <span class="cfx-chip">@Model.Categories.FirstOrDefault(c => c.Id == currentCategory)?.Title <a asp-controller="Course" asp-action="Index" class="cfx-chip-x"><i class="fas fa-xmark"></i></a></span>
+                    }
+                    @if (!string.IsNullOrEmpty(currentLevel))
+                    {
+                        <span class="cfx-chip">سطح: <b>@currentLevel</b> <a asp-controller="Course" asp-action="Index" class="cfx-chip-x"><i class="fas fa-xmark"></i></a></span>
+                    }
+                    @if (currentPrice == "free")
+                    {
+                        <span class="cfx-chip">فقط رایگان <a asp-controller="Course" asp-action="Index" class="cfx-chip-x"><i class="fas fa-xmark"></i></a></span>
+                    }
+                    else if (currentPrice == "paid")
+                    {
+                        <span class="cfx-chip">فقط نقدی <a asp-controller="Course" asp-action="Index" class="cfx-chip-x"><i class="fas fa-xmark"></i></a></span>
+                    }
+                </div>
+
+                <div class="cfx-quicksort">
+                    <span>مرتب‌سازی:</span>
+                    @foreach (var s in sortOptions)
+                    {
+                        <a asp-controller="Course" asp-action="Index"
+                           asp-route-page="1"
+                           asp-route-pageSize="@Model.PageSize"
+                           asp-route-search="@Model.Search"
+                           asp-route-categoryId="@(currentCategory > 0 ? currentCategory : null)"
+                           asp-route-level="@(string.IsNullOrEmpty(currentLevel) ? null : currentLevel)"
+                           asp-route-priceType="@(string.IsNullOrEmpty(currentPrice) ? null : currentPrice)"
+                           asp-route-sort="@(s.Val == "" ? null : s.Val)"
+                           class="cfx-quicksort-btn @(currentSort == s.Val ? "active" : "")">
+                            <i class="fas @s.Icon"></i> @s.Label
+                        </a>
+                    }
+                </div>
+            </div>
+
+            <!-- کارت‌ها -->
+            @if (Model.Courses.Any())
+            {
+                <div class="row cfx-grid">
+                    @foreach (var course in Model.Courses)
+                    {
+                        <partial name="_CoursePartial" model="course"></partial>
+                    }
+                </div>
+
+                <!-- صفحه‌بندی -->
+                Func<int, string> pageUrl = p =>
+                {
+                    var qs = new List<string> { $"page={p}", $"pageSize={Model.PageSize}" };
+                    if (!string.IsNullOrEmpty(Model.Search)) qs.Add($"search={Uri.EscapeDataString(Model.Search)}");
+                    if (currentCategory > 0) qs.Add($"categoryId={currentCategory}");
+                    if (!string.IsNullOrEmpty(currentLevel)) qs.Add($"level={Uri.EscapeDataString(currentLevel)}");
+                    if (!string.IsNullOrEmpty(currentPrice)) qs.Add($"priceType={Uri.EscapeDataString(currentPrice)}");
+                    if (!string.IsNullOrEmpty(currentSort)) qs.Add($"sort={Uri.EscapeDataString(currentSort)}");
+                    return "?" + string.Join("&", qs);
+                };
+
+                var start = Math.Max(1, Model.Page - 2);
+                var end = Math.Min(Model.TotalPages, Model.Page + 2);
+
+                @if (Model.TotalPages > 1)
+                {
+                    <nav class="cfx-pagination" aria-label="صفحه‌بندی دوره‌ها">
+                        @if (Model.HasPrevious)
+                        {
+                            <a href="@pageUrl(Model.Page - 1)" class="cfx-page-btn" title="قبلی"><i class="fas fa-chevron-right"></i></a>
+                        }
+
+                        @if (start > 1)
+                        {
+                            <a href="@pageUrl(1)" class="cfx-page-btn">۱</a>
+                            if (start > 2)
+                            {
+                                <span class="cfx-page-dots">…</span>
+                            }
+                        }
+
+                        @for (var p = start; p <= end; p++)
+                        {
+                            <a href="@pageUrl(p)" class="cfx-page-btn @(p == Model.Page ? "active" : "")">@p</a>
+                        }
+
+                        @if (end < Model.TotalPages)
+                        {
+                            if (end < Model.TotalPages - 1)
+                            {
+                                <span class="cfx-page-dots">…</span>
+                            }
+                            <a href="@pageUrl(Model.TotalPages)" class="cfx-page-btn">@Model.TotalPages</a>
+                        }
+
+                        @if (Model.HasNext)
+                        {
+                            <a href="@pageUrl(Model.Page + 1)" class="cfx-page-btn" title="بعدی"><i class="fas fa-chevron-left"></i></a>
+                        }
+                    </nav>
+                }
+            }
+            else
+            {
+                <div class="cfx-empty">
+                    <div class="cfx-empty-icon"><i class="fas fa-ghost"></i></div>
+                    <div class="cfx-empty-title">دوره‌ای با این فیلترها پیدا نشد</div>
+                    <div class="cfx-empty-desc">فیلترها را تغییر بده یا همه را پاک کن — دوره‌های جدید همیشه در راه‌اند!</div>
+                    <a asp-controller="Course" asp-action="Index" class="cfx-empty-btn">
+                        <i class="fas fa-rotate-left"></i> نمایش همه دوره‌ها
+                    </a>
+                </div>
+            }
+        </div>
     </div>
 </div>
+
+@section Scripts {
+<script>
+    // فیلترها فوری اعمال می‌شوند — رادیوها و select بدون دکمه
+    (function () {
+        var form = document.getElementById('course-filter-form');
+        if (!form) return;
+
+        function submitNow() { form.submit(); }
+
+        form.querySelectorAll('input[type=radio]').forEach(function (r) {
+            r.addEventListener('change', submitNow);
+        });
+
+        var sort = document.getElementById('cfx-sort');
+        if (sort) sort.addEventListener('change', submitNow);
+
+        // سرچ با debounce
+        var search = document.getElementById('cfx-search');
+        var timer = null;
+        if (search) {
+            search.addEventListener('input', function () {
+                clearTimeout(timer);
+                timer = setTimeout(submitNow, 500);
+            });
+        }
+    })();
+</script>
+}

@@ -1,0 +1,339 @@
+# Easy_Learn
+
+<div dir="rtl">
+
+پلتفرم آموزش آنلاین (LMS) ساخته‌شده با **ASP.NET Core**، **Entity Framework Core** و **SQL Server**. راه‌حل با معماری سه‌لایه پیاده‌سازی شده است: لایه‌ی داده، یک REST API و یک رابط کاربری MVC با ظاهر فارسی و راست‌به‌چپ (RTL).
+
+> 🇬🇧 The English version of this document is available in [README.md](README.md).
+
+---
+
+## امکانات
+
+### فروشگاه و دانشجو
+- کاتالوگ دوره‌ها با فیلتر، صفحه‌بندی، دسته‌بندی و پیش‌نیازها
+- صفحه‌ی جزئیات دوره با تصویر کاور، سطح، مدت، قیمت / رایگان بودن و ویدئوها
+- دیدگاه‌های دوره با پاسخ، لایک / دیس‌لایک و امکان دیدگاه خصوصی
+- پرسش و پاسخ برای هر دوره
+- علاقه‌مندی‌ها (لیست دلخواه)
+- سبد خرید، پرداخت و تاریخچه‌ی سفارش‌ها
+- اعلان‌های درون‌برنامه‌ای با نشانگر اعلان خوانده‌نشده
+- بخش حساب کاربری: پروفایل، تغییر رمز، دیدگاه‌ها، پرسش‌ها و اعلان‌ها
+
+### مدرس
+- درخواست مدرس شدن (تأیید توسط ادمین)
+- داشبورد مدرس برای ساخت و ویرایش دوره
+- ساخت، ویرایش و حذف ویدئوهای دوره
+
+### مدیر (ناحیه‌ی `/Admin`)
+- مدیریت دوره‌ها (از جمله تأیید آن‌ها)، ویدئوها، دسته‌بندی‌ها، دیدگاه‌ها و کاربران
+- مشاهده‌ی گزارش ممیزی (Audit): عملیات کاربران، خطاهای مدیریت‌نشده‌ی API/UI، فیلتر و صفحه‌بندی
+
+### حساب و امنیت
+- ثبت‌نام با تأیید ایمیل، ورود، فراموشی / بازیابی رمز عبور
+- نقش‌های ASP.NET Core Identity: `User`، `Admin`، `Teacher`
+- احراز هویت JWT در API و احراز هویت کوکی در UI
+- پیام‌های خطای Identity به فارسی
+- ثبت ممیزی عملیات مهم و لاگ استثناها
+
+### موارد تکمیلی
+- دیدگاه‌ها، پاسخ‌ها و سبد خرید بلادرنگ با SignalR
+- حالت تاریک، رابط کاربری واکنش‌گرا (Responsive) با فونت وزیر و Bootstrap RTL
+- سئو: تگ‌های meta و Open Graph، آدرس canonical، JSON-LD و `sitemap.xml` پویا
+- لاگ ساختاریافته با Serilog (کنسول + فایل‌های چرخشی)
+
+---
+
+## معماری
+
+```
+مرورگر
+  │
+  ├─ Easy_Learn.UI  (ASP.NET Core MVC، احراز هویت کوکی، Hubهای SignalR)
+  │        │  HttpClient تایپ‌شده‌ی ساخته‌شده با NSwag (JWT Bearer)
+  │        ▼
+  ├─ Easy_learn.WebApi  (کنترلرها → سرویس‌ها → UnitOfWork / ریپازیتوری‌ها)
+  │        │
+  │        ▼
+  └─ Easy_Learn.Data  (DbContext و موجودیت‌های EF Core)
+           │
+           ▼
+        SQL Server
+```
+
+| پروژه | نقش |
+|---|---|
+| `Easy_Learn.Data` | موجودیت‌ها و `Easy_LearnDbContext` (Identity + مدل دامنه) |
+| `Easy_learn.WebApi` | REST API: کنترلرها، DTOها، اعتبارسنج‌ها، سرویس‌ها، ریپازیتوری‌ها، مهاجرت‌ها |
+| `Easy_Learn.UI` | رابط کاربری MVC: کنترلرها، Viewهای Razor، ViewModelها، کلاینت تایپ‌شده‌ی API، Hubها |
+| `PersianTranslation` | `IdentityErrorDescriber` فارسی برای پیام‌های Identity |
+
+تنها API با پایگاه داده ارتباط دارد. UI هرگز به SQL Server دسترسی ندارد و از طریق کلاینت تولیدشده توسط NSwag با API کار می‌کند.
+
+---
+
+## تکنولوژی‌ها
+
+| حوزه | تکنولوژی |
+|---|---|
+| Runtime | .NET 10 (`net10.0`) |
+| وب | ASP.NET Core MVC + کنترلرهای Web API |
+| داده | Entity Framework Core 10، SQL Server |
+| Identity | ASP.NET Core Identity (`UserEntity : IdentityUser`) |
+| احراز هویت | JWT Bearer (API) · احراز هویت کوکی (UI) |
+| مپینگ | AutoMapper 16 |
+| اعتبارسنجی | FluentValidation 12 (اعتبارسنج DTOها) |
+| بلادرنگ | SignalR (`CommentHub`، `AnswersHub`، `CartHub`) |
+| مستندات API | Swagger / Swashbuckle |
+| کلاینت API | NSwag (`easylearn.nswag` → `Services/Base/ServiceClient.cs`) |
+| لاگ‌گیری | Serilog (کنسول + فایل چرخشی) |
+| ایمیل | SMTP (`System.Net.Mail`) |
+| دارایی‌های فرانت‌اند | Bootstrap 5 RTL، فونت وزیر، CKEditor 5، SignalR JS با LibMan |
+
+---
+
+## ساختار مخزن
+
+```
+Easy_Learn/
+├── Easy_Learn.Data/
+│   ├── Easy_LearnDbContext.cs
+│   └── Entities/                  # ۱۹ موجودیت دامنه
+├── Easy_learn.WebApi/
+│   ├── Controllers/               # ۱۵ کنترلر API
+│   ├── Contracts/                 # اینترفیس ریپازیتوری و سرویس
+│   ├── DTOs/                      # DTOهای ورودی/خروجی + FluentValidation
+│   ├── Mapping Profile/           # پروفایل AutoMapper
+│   ├── Middleware/                # AuditExceptionMiddleware
+│   ├── Migrations/                # مهاجرت‌های EF Core
+│   ├── Services/                  # سرویس‌های کسب‌وکار، ریپازیتوری‌ها، UnitOfWork
+│   └── Program.cs                 # DI، Identity، JWT، Swagger، CORS، Serilog
+├── Easy_Learn.UI/
+│   ├── Areas/Admin/               # ناحیه‌ی مدیریت (کنترلر + View)
+│   ├── Controllers/               # کنترلرهای عمومی، دانشجو و مدرس
+│   ├── Hubs/                      # Hubهای SignalR
+│   ├── Middleware/                # UiErrorReportingMiddleware
+│   ├── Services/Base/             # کلاینت NSwag + ابزارهای کمکی
+│   ├── ViewModels/                # ViewModel هر قابلیت
+│   ├── Views/                     # Viewهای Razor (در مجموع ۶۲ View با بخش مدیریت)
+│   ├── wwwroot/                   # CSS، JS، نسخه‌ی CKEditor، فونت، تصاویر
+│   └── Program.cs                 # احراز هویت کوکی، HttpClient، Hubها، sitemap
+├── PersianTranslation/
+│   └── PersianIdentityErrorDescriber.cs
+├── easylearn.nswag                # تنظیمات تولید کلاینت NSwag
+├── Directory.Build.props
+├── dotnet-tools.json              # ابزار محلی dotnet-ef
+└── Easy_Learn.sln
+```
+
+---
+
+## مدل دامنه (سطح بالا)
+
+| موجودیت | کاربرد |
+|---|---|
+| `UserEntity` | کاربر Identity + فیلدهای پروفایل (نام کامل، سن، پروفایل مدرس، ثبت‌نام‌ها، سفارش‌ها…) |
+| `TeacherEntity` | پروفایل مدرس متصل یک‌به‌یک به کاربر؛ مالک دوره‌ها |
+| `CourseEntity` | دوره: توضیحات، قیمت، سطح، وضعیت، تصویر، مدت، وضعیت رایگان/تأیید، دسته‌بندی، مدرس |
+| `CategoryEntity` | دسته‌بندی دوره‌ها |
+| `VideoEntity` | ویدئوهای دوره (آدرس، عنوان، وضعیت تأیید) |
+| `PrerequisiteEntity` | پیش‌نیازهای دوره |
+| `CourseEntityUserEntity` | ثبت‌نام (چند‌به‌چند کاربر ↔ دوره) |
+| `CommentEntity`، `CommentReplyEntity`، `CommentReactionEntity` | دیدگاه، پاسخ، لایک/دیس‌لایک |
+| `QuestionCourseEntity`، `AnswerQuestionEntity` | پرسش و پاسخ دوره |
+| `FavoriteEntity` | علاقه‌مندی‌ها (کلید ترکیبی) |
+| `OrderEntity`، `OrderDetailEntity` | سبد/سفارش و اقلام آن |
+| `NotificationEntity` | اعلان هر کاربر |
+| `RequestForTeacherEntity` | درخواست مدرس شدن |
+| `AuditLogEntity` | گزارش ممیزی (عملیات، خطاها، IP، جزئیات) |
+
+تمام کلیدهای خارجی از `DeleteBehavior.NoAction` استفاده می‌کنند.
+
+---
+
+## احراز هویت و مجوزدهی
+
+1. UI اطلاعات ورود را به `POST /api/Authentication/Login` می‌فرستد.
+2. API آن را با ASP.NET Core Identity بررسی کرده و یک JWT برمی‌گرداند.
+3. UI Claimهای توکن را می‌خواند و کاربر را با یک کوکی وارد می‌کند (خود JWT خام در Claim `NameIdentifier` نگه داشته می‌شود).
+4. برای فراخوانی API، UI هدر `Authorization: Bearer <jwt>` را روی `HttpClient` کلاینت تایپ‌شده تنظیم می‌کند.
+
+بررسی نقش‌ها در هر دو لایه اعمال می‌شود:
+- کنترلرهای API از `[Authorize(Roles = "Admin" | "Teacher" | "User")]` استفاده می‌کنند
+- کنترلرهای UI از `[Authorize]` و ناحیه‌ی مدیریت از نقش `Admin` و کنترلر مدرس از نقش `Teacher` استفاده می‌کنند
+
+نقش‌ها و یک حساب seed‌شده در `Easy_LearnDbContext.OnModelCreating` تعریف شده‌اند. **اطلاعات ورود حساب seed‌شده را قبل از هر استقرار واقعی تغییر دهید.**
+
+---
+
+## قواعد API
+
+- آدرس پایه (محیط توسعه): `https://localhost:7297` · رابط Swagger در `/swagger`
+- کنترلرها زیر مسیر `/api/<Controller>` در دسترس هستند
+- عملیات تغییردهنده یک پاسخ `Response` برمی‌گردانند:
+
+```json
+{
+  "successFul": true,
+  "message": "…",
+  "errors": null,
+  "data": "…"
+}
+```
+
+- endpointهای صفحه‌بندی‌شده `PagedDto<T>` برمی‌گردانند (`items`، `page`، `pageSize`، `totalCount`، `totalPages`، `hasPrevious`، `hasNext`)
+- DTOها با FluentValidation اعتبارسنجی می‌شوند
+- endpointهای محافظت‌شده به توکن JWT نیاز دارند
+
+کنترلرهای اصلی: `Authentication`، `User`، `UserManagement`، `Course`، `Category`، `Video`، `Comment`، `QuestionCourse`، `AnswerQuestion`، `Favorite`، `Order`، `OrderDetail`، `Notification`، `Teacher`، `Audit`.
+
+---
+
+## قابلیت‌های بلادرنگ
+
+Hubهای SignalR در UI میزبانی می‌شوند:
+
+| Hub | مسیر | کاربرد |
+|---|---|---|
+| `CommentHub` | `/commentHub` | ایجاد/ویرایش/حذف دیدگاه، پاسخ و واکنش |
+| `AnswersHub` | `/answersHub` | ایجاد/حذف پاسخ |
+| `CartHub` | `/cartHub` | افزودن دوره به سبد خرید |
+
+متدهای Hub توکن JWT را دریافت می‌کنند و به‌جای کاربر API را فراخوانی می‌کنند.
+
+---
+
+## لاگ‌گیری و ممیزی
+
+- **Serilog** در کنسول و فایل‌های چرخشی می‌نویسد (`Logs/api-log-*.txt`، `Logs/ui-log-*.txt`).
+- `AuditExceptionMiddleware` (API) استثناهای مدیریت‌نشده را در گزارش ممیزی ثبت می‌کند.
+- `UiErrorReportingMiddleware` (UI) خطاهای مدیریت‌نشده‌ی UI را به API گزارش داده و صفحه‌ی خطا را نمایش می‌دهد.
+- `AuditService` عملیات کاربران و خطاها را در `AuditLogs` ذخیره می‌کند که در ناحیه‌ی مدیریت قابل مشاهده است.
+
+---
+
+## راه‌اندازی
+
+### پیش‌نیازها
+- [.NET SDK 10](https://dotnet.microsoft.com/)
+- SQL Server (Express، Developer یا LocalDB)
+- اختیاری: یک حساب SMTP برای تأیید ایمیل و بازیابی رمز
+
+### ۱. دریافت و بازیابی
+```bash
+git clone https://github.com/abolfazlmo006/Easy_Learn.git
+cd Easy_Learn
+dotnet tool restore
+dotnet restore
+```
+
+### ۲. تنظیم API
+فایل `Easy_learn.WebApi/appsettings.Development.json` را ویرایش کنید:
+
+```json
+{
+  "ConnectionStrings": {
+    "DefaultConnection": "Server=.;Database=Easy_Learn;Trusted_Connection=True;TrustServerCertificate=True;"
+  },
+  "JWT": {
+    "ValidAudience": "https://localhost:7224",
+    "ValidIssuer": "https://localhost:7297",
+    "Secret": "<یک کلید تصادفی طولانی>"
+  }
+}
+```
+
+در صورت نیاز به قابلیت‌های ایمیل، بخش `EmailSetting` (`Host`، `Port`، `Email`، `Email_Complete`، `Password`) را هم تنظیم کنید.
+
+### ۳. تنظیم UI
+فایل `Easy_Learn.UI/appsettings.Development.json` را ویرایش کنید:
+
+```json
+{
+  "BaseAddress": "https://localhost:7297"
+}
+```
+
+مقدار `BaseAddress` باید با آدرس API یکسان باشد.
+
+### ۴. ساخت / به‌روزرسانی پایگاه داده
+مهاجرت‌ها در پروژه‌ی API قرار دارند و `Easy_Learn.Data` را هدف می‌گیرند:
+
+```bash
+dotnet ef database update --project Easy_Learn.Data --startup-project Easy_learn.WebApi
+```
+
+### ۵. اجرای هر دو پروژه
+```bash
+# ترمینال ۱ – API
+dotnet run --project Easy_learn.WebApi
+
+# ترمینال ۲ – UI
+dotnet run --project Easy_Learn.UI
+```
+
+| پروژه | HTTPS | HTTP |
+|---|---|---|
+| `Easy_learn.WebApi` | `https://localhost:7297` | `http://localhost:5144` |
+| `Easy_Learn.UI` | `https://localhost:7224` | `http://localhost:5126` |
+
+(پورت‌های بالا از `launchSettings.json` هر پروژه گرفته شده‌اند.)
+
+---
+
+## مرجع تنظیمات
+
+| کلید | پروژه | معنا |
+|---|---|---|
+| `ConnectionStrings:DefaultConnection` | API | رشته‌ی اتصال SQL Server |
+| `JWT:Secret` | API | کلید امضای متقارن |
+| `JWT:ValidIssuer` / `JWT:ValidAudience` | API | اعتبارسنجی issuer/audience توکن |
+| `EmailSetting:Host` / `Port` / `Email` / `Email_Complete` / `Password` | API و UI | تنظیمات SMTP |
+| `BaseAddress` | UI | آدرس پایه‌ی API برای کلاینت تایپ‌شده |
+| `Serilog:*` | API و UI | سطح لاگ، مقصد و مسیر فایل‌ها |
+
+> مقادیر حساس در `appsettings*.json` فقط برای توسعه‌ی محلی هستند. برای استقرار واقعی از user-secrets یا متغیرهای محیطی استفاده کنید و هرگز آن‌ها را commit نکنید.
+
+---
+
+## تولید مجدد کلاینت API
+
+کلاینت تایپ‌شده‌ی UI (`Easy_Learn.UI/Services/Base/ServiceClient.cs` و `IClient.cs`) با NSwag از روی مستند Swagger مربوط به API ساخته می‌شود:
+
+```bash
+# در حالی که API در حال اجراست
+dotnet tool restore
+dotnet nswag run easylearn.nswag
+```
+
+تنظیمات در فایل `easylearn.nswag` است (ورودی: `https://localhost:7297/swagger/v1/swagger.json`).
+
+---
+
+## امنیت
+
+این مخزن عمومی است؛ نکات زیر را رعایت کنید:
+
+- هرگز مقادیر حساس واقعی (رشته‌ی اتصال دارای اطلاعات ورود، `JWT:Secret`، رمز SMTP) را commit نکنید. از user-secrets یا متغیرهای محیطی استفاده کنید.
+- اگر یک مقدار حساس قبلاً commit شده است، آن را تغییر دهید (rotate). حذف فایل در commit بعدی، آن را از تاریخچه‌ی Git حذف **نمی‌کند**.
+- اطلاعات ورود حساب seed‌شده و هش رمز seed‌شده را قبل از استقرار تغییر دهید.
+- سیاست CORS مربوط به API را در محیط عملیاتی به مبدأهای مشخص محدود کنید.
+- همیشه از HTTPS استفاده کنید و بسته‌های NuGet را به‌روز نگه دارید.
+
+---
+
+## نکات و محدودیت‌ها
+
+- هنوز پروژه‌ی تست خودکار وجود ندارد و بررسی به‌صورت دستی انجام می‌شود.
+- سیاست CORS در API فعلاً هر مبدأیی را می‌پذیرد؛ برای محیط عملیاتی آن را محدود کنید.
+- تنها مهاجرت اولیه با نام `20261030191545_Initial` وجود دارد؛ پس از تغییر مدل، مهاجرت جدید بسازید.
+- `Directory.Build.props` مقدار `AllowMissingPrunePackageData` را برای دور زدن مشکل داده‌ی pruning در SDK 10 تنظیم می‌کند.
+- README قبلی به ASP.NET Core 7 اشاره می‌کرد؛ در حالی که راه‌حل اکنون **.NET 10** را هدف می‌گیرد.
+
+---
+
+## توسعه‌دهنده
+
+**ابوالفضل محمدی** · [GitHub](https://github.com/abolfazlmo006)
+
+</div>

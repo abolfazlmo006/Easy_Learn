@@ -1,16 +1,27 @@
 global using Easy_learn.WebApi.Services;
+using Easy_learn.WebApi.Filters;
+using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
 using PersianTranslation;
 using System.Reflection;
 using System.Text;
 
+using Serilog;
+
 var builder = WebApplication.CreateBuilder(args);
+
+// === Serilog: لاگ فنی (کنسول + فایل روزانه) — تنظیمات در appsettings.json بخش Serilog ===
+builder.Host.UseSerilog((context, configuration) =>
+    configuration.ReadFrom.Configuration(context.Configuration));
 
 // Add services to the container.
 
-builder.Services.AddControllers();
+builder.Services.AddControllers(options => options.Filters.Add<ValidationFilter>());
+
+// ثبت خودکار همه‌ی Validatorهای FluentValidation در اسمبلی API
+builder.Services.AddValidatorsFromAssembly(typeof(Program).Assembly);
 
 builder.Services.AddDbContextPool<Easy_LearnDbContext>(options=>
 {
@@ -44,7 +55,7 @@ builder.Services.AddIdentity<UserEntity, IdentityRole>(options =>
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 
-builder.Services.AddAutoMapper(Assembly.GetExecutingAssembly());
+builder.Services.AddAutoMapper(cfg => { }, Assembly.GetExecutingAssembly());
 
 builder.Services.AddScoped<ICourseService, CourseService>();
 builder.Services.AddScoped<ITeacherService, TeacherService>();
@@ -60,6 +71,8 @@ builder.Services.AddScoped<IQuestionCourseService, QuestionCourseService>();
 builder.Services.AddScoped<IAnswerQuestionService, AnswerQuestionService>();
 builder.Services.AddScoped<IFavoriteService, FavoriteService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
+builder.Services.AddScoped<IAuditService, AuditService>();
+builder.Services.AddScoped<IUserManagementService, UserManagementService>();
 
 
 builder.Services.AddSwaggerGen(options =>
@@ -72,16 +85,10 @@ builder.Services.AddSwaggerGen(options =>
         Type = SecuritySchemeType.ApiKey
     });
 
-    var scheme = new OpenApiSecurityScheme
+    options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
     {
-        Reference = new OpenApiReference
-        {
-            Type = ReferenceType.SecurityScheme,
-            Id = "Bearer"
-        }
-    };
-
-    options.AddSecurityRequirement(new OpenApiSecurityRequirement { { scheme, Array.Empty<string>() } });
+        [new OpenApiSecuritySchemeReference("Bearer", document)] = []
+    });
 });
 
 var secret = builder.Configuration["JWT:Secret"] ?? throw new InvalidOperationException("Secret not configured");
@@ -126,6 +133,9 @@ app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseCors("CorsPolicy");
+// ثبت هر Exception دست‌نخورده به‌عنوان AuditLog — قبل از MapControllers
+app.UseMiddleware<Easy_learn.WebApi.Middleware.AuditExceptionMiddleware>();
+app.UseSerilogRequestLogging(); // لاگ هر درخواست HTTP با مدت‌زمان پاسخ
 app.MapControllers();
 
 app.Run();

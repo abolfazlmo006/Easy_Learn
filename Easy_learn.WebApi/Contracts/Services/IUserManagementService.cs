@@ -1,0 +1,13 @@
+﻿using Easy_learn.WebApi.DTOs.UserDto;
+using Easy_learn.WebApi.Services.Base;
+
+namespace Easy_learn.WebApi.Contracts.Services
+{
+    public interface IUserManagementService
+    {
+        /// <summary>کاربران با فیلتر و صفحه‌بندی</summary>
+        Task<PagedDto<GetUserDto>> GetPaged(int page, int pageSize, string search, string role, string status);
+        Task<Response> ToggleEmailConfirm(string userId, string adminUserName);
+        Task<Response> Delete(string userId, string adminUserName);
+    }
+}

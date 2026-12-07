@@ -1,0 +1,7 @@
+<Project>
+  <!-- دورزدن خطای NETSDK1226 در SDK 10.0.114 (Prune Package data not found) —
+       بدون این فلگ بعضی بیلدها بی‌صدا از بیلد قبلی استفاده می‌کنند یا کلاً fail می‌شوند -->
+  <PropertyGroup>
+    <AllowMissingPrunePackageData>true</AllowMissingPrunePackageData>
+  </PropertyGroup>
+</Project>

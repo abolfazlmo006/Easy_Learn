@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using System.Net.Http.Headers;
 using System.Security.Claims;
+using Easy_Learn.UI.Services;
 
 namespace Easy_Learn.UI.Controllers
 {
@@ -9,10 +10,12 @@ namespace Easy_Learn.UI.Controllers
     {
         private readonly IClient _client;
         private readonly IMapper _mapper;
-        public FavoriteController(IClient client, IMapper mapper)
+        private readonly IUiErrorReporter _errorReporter;
+        public FavoriteController(IClient client, IMapper mapper, IUiErrorReporter errorReporter)
         {
             _client = client;
             _mapper = mapper;
+            _errorReporter = errorReporter;
         }
 
         public async Task<ActionResult> Index()
@@ -40,7 +43,11 @@ namespace Easy_Learn.UI.Controllers
                             IsFree = course.IsFree
                         });
                     }
-                    catch { /* skip invalid course ids */ }
+                    catch (Exception ex)
+                    {
+                        // دوره‌ی نامعتبر/حذف‌شده — رکورد را رد می‌کنیم ولی ثبت می‌کنیم
+                        _errorReporter.Report(ex, "خواندن لیست علاقه‌مندی‌ها", $"CourseId={courseId}");
+                    }
                 }
             }
 
@@ -58,7 +65,10 @@ namespace Easy_Learn.UI.Controllers
             {
                 await _client.FavoritePOSTAsync(courseId);
             }
-            catch { /* ignore errors */ }
+            catch (Exception ex)
+            {
+                _errorReporter.Report(ex, "افزودن/حذف علاقه‌مندی", $"CourseId={courseId}");
+            }
 
             return RedirectToAction("Details", "Home", new { id = courseId });
         }

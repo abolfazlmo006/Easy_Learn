@@ -13,6 +13,7 @@ namespace Easy_learn.WebApi.Mapping_Profile
         public AutoMapperProfile()
         {
             CreateMap<RegisterDto, UserEntity>().ReverseMap();
+            CreateMap<UserEntity, GetUserDto>();
             CreateMap<CreateCourseDto, CourseEntity>().ReverseMap();
             CreateMap<UpdateCourseDto, CourseEntity>().ReverseMap();
             CreateMap<RequestForTeacherEntity, RequestForTeacherDto>().ReverseMap();

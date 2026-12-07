@@ -1,0 +1,62 @@
+@model Easy_Learn.UI.ViewModels.AuditLogVM
+@{
+    ViewData["Title"] = "جزییات خطا";
+}
+
+<div class="page-card">
+    <div class="page-card-header">
+        <span class="page-card-title">
+            <i class="fas fa-bug" style="color:var(--danger);margin-left:8px;"></i>
+            جزییات رکورد # @Model.Id
+        </span>
+        <a asp-area="Admin" asp-controller="Audit" asp-action="Index" class="badge badge-primary" style="text-decoration:none;">
+            <i class="fas fa-arrow-right"></i> بازگشت به گزارش
+        </a>
+    </div>
+    <div class="page-card-body">
+        <table class="data-table" style="margin-bottom:1rem;">
+            <tbody>
+                <tr>
+                    <td style="width:140px;"><b>کاربر</b></td>
+                    <td>@Model.UserName</td>
+                </tr>
+                <tr>
+                    <td><b>نوع</b></td>
+                    <td><span class="badge badge-danger">@Model.Action</span></td>
+                </tr>
+                <tr>
+                    <td><b>خلاصه</b></td>
+                    <td>@Model.Description</td>
+                </tr>
+                <tr>
+                    <td><b>IP</b></td>
+                    <td style="direction:ltr;">@(Model.IpAddress ?? "—")</td>
+                </tr>
+                <tr>
+                    <td><b>زمان (ایران)</b></td>
+                    <td>@Model.IranTime.ToString("yyyy/MM/dd HH:mm:ss")</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h4 style="margin:1.2rem 0 0.6rem;color:var(--text-main);">جزییات فنی</h4>
+        <pre class="audit-details-pre">@Model.Details</pre>
+
+        <button type="button" class="btn btn-secondary btn-sm" style="margin-top:0.8rem;" onclick="copyDetails(this)">
+            <i class="fas fa-copy"></i> کپی جزییات
+        </button>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function copyDetails(btn) {
+            var text = document.querySelector('.audit-details-pre').textContent;
+            navigator.clipboard.writeText(text).then(function () {
+                var old = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-check"></i> کپی شد';
+                setTimeout(function () { btn.innerHTML = old; }, 2000);
+            });
+        }
+    </script>
+}

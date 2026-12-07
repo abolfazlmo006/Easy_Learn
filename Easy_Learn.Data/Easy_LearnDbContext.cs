@@ -29,11 +29,11 @@ namespace Easy_Learn.Data
         public DbSet<NotificationEntity> Notifications { get; set; }
         public DbSet<CommentReplyEntity> CommentReplies { get; set; }
         public DbSet<CommentReactionEntity> CommentReactions { get; set; }
+        public DbSet<AuditLogEntity> AuditLogs { get; set; }
 
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
-            var hasher = new PasswordHasher<UserEntity>();
 
             foreach (var relationship in builder.Model.GetEntityTypes().SelectMany(e => e.GetForeignKeys()))
             {
@@ -54,8 +54,12 @@ namespace Easy_Learn.Data
             });
             builder.Entity<TeacherEntity>().HasData(new TeacherEntity() { UserId = "18149c73-0fa1-4a70-bafe-cacc563aa858" ,Id = 1
             });
+            // نکته: hasher=new PasswordHasher<UserEntity>() در هر ماشین هش متفاوت تولید
+            // می‌کند (عملگر HashPassword از Environment.MachineName به‌عنوان salt استفاده
+            // می‌کند) و باعث می‌شود هر Migration جدید رمز ادمین را overwrite کند!
+            // بنابراین از یک هش از پیش‌ساخته‌ی ثابت استفاده می‌کنیم (رمز: Abolfazl@123).
             builder.Entity<UserEntity>()
-                .HasData( new UserEntity()
+                .HasData(new UserEntity()
                 {
                     Id = "18149c73-0fa1-4a70-bafe-cacc563aa858",
                     Age = 18,
@@ -65,7 +69,12 @@ namespace Easy_Learn.Data
                     Email = "abolfazlmohamadi690@gmail.com",
                     NormalizedEmail = "ABOLFAZLMOHAMADI690@GMAIL.COM",
                     EmailConfirmed = true,
-                    PasswordHash = hasher.HashPassword(null, "Abolfazl@123")
+                    PasswordHash = "AQAAAAIAAYagAAAAEMBVywOhhNxvCrHcvgXWh/2Hae/0UwxJI9UrL2QbNkTFIzKiybO6aqC/8Fo+hBPhRw==",
+                    // مقادیر ثابت — دقیقاً همان‌هایی که در seed اولیه و دیتابیس واقعی هستند؛
+                    // اگر pin نشوند Identity هر بار مقدار random تولید می‌کند و Migrationها
+                    // بی‌جهت این ستون‌ها را Update می‌کنند.
+                    SecurityStamp = "995a8cbe-cf51-4c6d-90ed-a3ba7da54147",
+                    ConcurrencyStamp = "89b90e73-ff6b-4918-b687-30b296e0f35e"
                 });
 
             builder.Entity<IdentityRole>().HasData(

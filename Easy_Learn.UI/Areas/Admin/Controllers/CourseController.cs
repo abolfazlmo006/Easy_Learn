@@ -1,3 +1,4 @@
+using Easy_Learn.UI.Services;
 using Easy_Learn.UI.ViewModels.CourseVM;
 using Microsoft.AspNetCore.Mvc;
 using System.Net.Http.Headers;
@@ -11,10 +12,12 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
     {
         private readonly IClient _client;
         private readonly IMapper _mapper;
-        public CourseController(IClient client, IMapper mapper)
+        private readonly IUiErrorReporter _errorReporter;
+        public CourseController(IClient client, IMapper mapper, IUiErrorReporter errorReporter)
         {
             _client = client;
             _mapper = mapper;
+            _errorReporter = errorReporter;
         }
 
         public async Task<ActionResult> Create()
@@ -74,8 +77,9 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
                     return View(vM);
                 }
             }
-            catch
+            catch (Exception ex)
             {
+                _errorReporter.Report(ex, "ایجاد دوره توسط ادمین", $"Course={vM?.Name}");
                 ViewBag.category = categorymap;
                 return View(vM);
             }

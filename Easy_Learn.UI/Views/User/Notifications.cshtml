@@ -4,6 +4,31 @@
     Layout = "~/Views/Shared/_LayoutUser.cshtml";
 }
 
+@functions {
+    /// <summary>آیکن و رنگ حباب بر اساس موضوع اعلان</summary>
+    static (string Icon, string Cls) NotifIcon(string title)
+    {
+        title = title ?? "";
+        if (title.Contains("تایید") || title.Contains("ثبت‌نام") || title.Contains("خوش")) return ("fa-user-check", "unx-ic-success");
+        if (title.Contains("نظر") || title.Contains("کامنت") || title.Contains("پاسخ")) return ("fa-comment-dots", "unx-ic-info");
+        if (title.Contains("خرید") || title.Contains("دوره") || title.Contains("دانلود")) return ("fa-graduation-cap", "unx-ic-primary");
+        if (title.Contains("تخفیف") || title.Contains("جشن") || title.Contains("ویژه")) return ("fa-gift", "unx-ic-warning");
+        return ("fa-bell", "unx-ic-primary");
+    }
+
+    /// <summary>زمان نسبی خوانا</summary>
+    static string Relative(DateTimeOffset dt)
+    {
+        var diff = DateTimeOffset.Now - dt;
+        if (diff.TotalMinutes < 1) return "همین حالا";
+        if (diff.TotalMinutes < 60) return $"{(int)diff.TotalMinutes} دقیقه پیش";
+        if (diff.TotalHours < 24) return $"{(int)diff.TotalHours} ساعت پیش";
+        if (diff.TotalDays < 7) return $"{(int)diff.TotalDays} روز پیش";
+        if (diff.TotalDays < 30) return $"{(int)(diff.TotalDays / 7)} هفته پیش";
+        return dt.ToString("yyyy/MM/dd");
+    }
+}
+
 <div class="uds-page-card">
     <div class="uds-page-card-header">
         <div class="uds-page-card-title">
@@ -27,14 +52,42 @@
     <div class="uds-page-card-body uds-nopad">
         @if (Model != null && Model.Any())
         {
-            @foreach (var item in Model)
-            {
-                <div class="uds-notification-item">
-                    <div class="uds-notification-title">@item.Title</div>
-                    <div class="uds-notification-message uds-richtext">@Html.Raw(item.Message)</div>
-                    <div class="uds-notification-date"><i class="fas fa-calendar"></i> @item.DateTime</div>
-                </div>
-            }
+            <div class="unx-timeline">
+                @foreach (var item in Model)
+                {
+                    var (icon, iconCls) = NotifIcon(item.Title);
+                    var isNew = (DateTimeOffset.Now - item.DateTime).TotalHours <= 48;
+                    var isLong = !string.IsNullOrEmpty(item.Message) && item.Message.Length > 400;
+
+                    <article class="unx-item @(isNew ? "unx-new" : "")">
+                        <div class="unx-rail">
+                            <div class="unx-dot @iconCls"><i class="fas @icon"></i></div>
+                            <span class="unx-line"></span>
+                        </div>
+                        <div class="unx-card">
+                            <header class="unx-head">
+                                <h3 class="unx-title">
+                                    @item.Title
+                                    @if (isNew)
+                                    {
+                                        <span class="unx-new-badge">جدید</span>
+                                    }
+                                </h3>
+                                <time class="unx-time" title="@item.DateTime.ToString("yyyy/MM/dd - HH:mm")">
+                                    <i class="fas fa-clock"></i>@Relative(item.DateTime)
+                                </time>
+                            </header>
+                            <div class="unx-msg uds-richtext @(isLong ? "unx-clamped" : "")">@Html.Raw(item.Message)</div>
+                            @if (isLong)
+                            {
+                                <button type="button" class="unx-more">
+                                    <span>نمایش بیشتر</span> <i class="fas fa-chevron-down"></i>
+                                </button>
+                            }
+                        </div>
+                    </article>
+                }
+            </div>
         }
         else
         {
@@ -46,3 +99,17 @@
         }
     </div>
 </div>
+
+<script>
+    // «نمایش بیشتر / کمتر» برای متن‌های بلند — بدون کتابخانه
+    document.addEventListener('click', function (e) {
+        var btn = e.target.closest('.unx-more');
+        if (!btn) return;
+        var msg = btn.parentElement.querySelector('.unx-msg');
+        if (!msg) return;
+        var expanded = msg.classList.toggle('unx-clamped') === false;
+        btn.innerHTML = expanded
+            ? '<span>نمایش کمتر</span> <i class="fas fa-chevron-up"></i>'
+            : '<span>نمایش بیشتر</span> <i class="fas fa-chevron-down"></i>';
+    });
+</script>

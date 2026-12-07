@@ -48,6 +48,7 @@ namespace Easy_Learn.UI
             CreateMap<CreateAnswerQuestionDto, CreateAnswerQuestionVM>().ReverseMap();
             CreateMap<UpdateAnswerQuestionDto, UpdateAnswerQuestionVM>().ReverseMap();
             CreateMap<ProfileUserVM,ProfileUserDto>().ReverseMap();
+            CreateMap<GetUserDto, GetUserVM>();
         }
     }
 }

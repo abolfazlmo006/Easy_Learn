@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using System.Net.Http.Headers;
 using System.Security.Claims;
+using Easy_Learn.UI.Services;
 
 namespace Easy_Learn.UI.Controllers
 {
@@ -9,10 +10,12 @@ namespace Easy_Learn.UI.Controllers
     {
         private readonly IClient _client;
         private readonly IMapper _mapper;
-        public TeacherController(IClient client, IMapper mapper)
+        private readonly IUiErrorReporter _errorReporter;
+        public TeacherController(IClient client, IMapper mapper, IUiErrorReporter errorReporter)
         {
             _client = client;
             _mapper = mapper;
+            _errorReporter = errorReporter;
         }
 
         public async Task<ActionResult> Index()
@@ -91,8 +94,9 @@ namespace Easy_Learn.UI.Controllers
                 }
 
             }
-            catch
+            catch (Exception ex)
             {
+                _errorReporter.Report(ex, "ایجاد دوره توسط مدرس", $"Course={vM?.Name}");
                 ViewBag.category = categorymap;
                 return View("Create", vM);
             }
@@ -210,8 +214,9 @@ namespace Easy_Learn.UI.Controllers
                     return View(vM);
                 }
             }
-            catch
+            catch (Exception ex)
             {
+                _errorReporter.Report(ex, "ویرایش ویدیو (بدون فایل) توسط مدرس", $"VideoId={Id}");
                 return View(vM);
             }
         }
@@ -272,8 +277,9 @@ namespace Easy_Learn.UI.Controllers
                 }
 
             }
-            catch
+            catch (Exception ex)
             {
+                _errorReporter.Report(ex, "ویرایش ویدیو توسط مدرس", $"VideoId={Id}");
                 return View(vM);
             }
 
@@ -404,8 +410,9 @@ namespace Easy_Learn.UI.Controllers
                 }
 
             }
-            catch
+            catch (Exception ex)
             {
+                _errorReporter.Report(ex, "ویرایش دوره توسط مدرس", $"CourseId={Id}, Course={vM?.Name}");
                 ViewBag.category = categorymap;
                 return View(vM);
             }

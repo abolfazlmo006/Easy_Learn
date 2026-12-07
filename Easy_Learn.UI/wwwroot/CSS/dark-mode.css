@@ -2184,3 +2184,183 @@ body {
 /* Tab pill counter: light black overlay reads too faint
    on dark chip backgrounds, switch to a light overlay. */
 .dark-mode .uds-tabs-nav .uds-tab-btn .uds-tab-count { background: rgba(255, 255, 255, 0.14); }
+
+/* === Audit / Error Report === */
+.dark-mode .audit-details-pre {
+    background: #0b1120;
+    color: #cbd5e1;
+    border: 1px solid #253040;
+}
+
+.dark-mode .audit-error-row {
+    background: rgba(239, 68, 68, 0.08);
+}
+
+/* === Audit Filter Bar (dark) === */
+.dark-mode .audit-filterbar {
+    background: #131b2e;
+    border-color: #253040;
+}
+
+.dark-mode .audit-filter-sep {
+    background: #253040;
+}
+
+.dark-mode .audit-search-icon,
+.dark-mode .audit-input-icon {
+    color: #6a7488;
+}
+
+.dark-mode .audit-search-input,
+.dark-mode .audit-mini-input {
+    background: #1a2235 !important;
+    border-color: #253040 !important;
+    color: #e0e4eb !important;
+}
+
+.dark-mode .audit-search-input::placeholder,
+.dark-mode .audit-mini-input::placeholder {
+    color: #6a7488;
+}
+
+.dark-mode .audit-pill {
+    background: #1a2235;
+    border-color: #253040;
+    color: #8892a4;
+}
+
+.dark-mode .audit-pill:hover {
+    border-color: #6366f1;
+    color: #a5b4fc;
+}
+
+.dark-mode .audit-pill.active {
+    color: #fff;
+}
+
+.dark-mode .audit-clear-btn {
+    background: #1a2235;
+}
+
+.dark-mode .audit-clear-btn:hover {
+    background: var(--danger, #ef4444);
+    color: #fff;
+}
+
+.dark-mode .audit-chip {
+    background: rgba(99, 102, 241, 0.15);
+    border-color: rgba(99, 102, 241, 0.35);
+    color: #a5b4fc;
+}
+
+.dark-mode .audit-chip:hover {
+    background: rgba(99, 102, 241, 0.25);
+}
+
+/* === Pagination (dark) === */
+.dark-mode .ux-page-info {
+    color: #8892a4;
+}
+
+.dark-mode .ux-page-btn {
+    background: #1a2235;
+    border-color: #253040;
+    color: #c0c8d8;
+}
+
+.dark-mode .ux-page-btn:hover {
+    border-color: #6366f1;
+    color: #a5b4fc;
+}
+
+.dark-mode .ux-page-btn.active {
+    background: var(--primary, #4f46e5);
+    border-color: var(--primary, #4f46e5);
+    color: #fff;
+}
+
+/* === Course Filter Page (dark) === */
+.dark-mode .cfx-title { color: #f0f2f5; }
+.dark-mode .cfx-title i { color: #818cf8; }
+.dark-mode .cfx-subtitle { color: #8892a4; }
+
+.dark-mode .cfx-sidebar {
+    background: #1a2235;
+    border-color: #253040;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+.dark-mode .cfx-box { border-bottom-color: #253040; }
+.dark-mode .cfx-box-title { color: #c0c8d8; }
+.dark-mode .cfx-box-title i { color: #818cf8; }
+
+.dark-mode .cfx-search-input,
+.dark-mode .cfx-select {
+    background: #131b2e;
+    border-color: #253040;
+    color: #e0e4eb;
+}
+
+.dark-mode .cfx-search-input:focus,
+.dark-mode .cfx-select:focus {
+    border-color: #6366f1;
+    background: #131b2e;
+}
+
+.dark-mode .cfx-search-btn {
+    background: rgba(99, 102, 241, 0.2);
+    color: #a5b4fc;
+}
+
+.dark-mode .cfx-search-btn:hover { background: #6366f1; color: #fff; }
+
+.dark-mode .cfx-radio { color: #8892a4; }
+.dark-mode .cfx-radio:hover { background: rgba(99, 102, 241, 0.08); color: #c7d2fe; }
+.dark-mode .cfx-radio.active { background: rgba(99, 102, 241, 0.15); color: #a5b4fc; }
+.dark-mode .cfx-radio-dot { border-color: #3a4558; }
+.dark-mode .cfx-radio.active .cfx-radio-dot { border-color: #818cf8; }
+.dark-mode .cfx-radio.active .cfx-radio-dot::after { background: #818cf8; }
+
+.dark-mode .cfx-clear-btn { border-color: rgba(239, 68, 68, 0.4); color: #f87171; }
+.dark-mode .cfx-clear-btn:hover { background: #ef4444; color: #fff; }
+
+.dark-mode .cfx-chip {
+    background: rgba(99, 102, 241, 0.15);
+    border-color: rgba(99, 102, 241, 0.3);
+    color: #a5b4fc;
+}
+.dark-mode .cfx-chip-x { color: #818cf8; }
+
+.dark-mode .cfx-quicksort { color: #6a7488; }
+.dark-mode .cfx-quicksort-btn {
+    background: #1a2235;
+    border-color: #253040;
+    color: #8892a4;
+}
+.dark-mode .cfx-quicksort-btn:hover { border-color: #6366f1; color: #a5b4fc; }
+.dark-mode .cfx-quicksort-btn.active {
+    background: #4f46e5;
+    border-color: #4f46e5;
+    color: #fff;
+}
+
+.dark-mode .cfx-page-btn {
+    background: #1a2235;
+    border-color: #253040;
+    color: #c0c8d8;
+}
+.dark-mode .cfx-page-btn:hover { border-color: #6366f1; color: #a5b4fc; }
+.dark-mode .cfx-page-btn.active {
+    background: linear-gradient(135deg, #4f46e5, #6366f1);
+    border-color: #4f46e5;
+    color: #fff;
+}
+.dark-mode .cfx-page-dots { color: #6a7488; }
+
+.dark-mode .cfx-empty {
+    background: #1a2235;
+    border-color: #253040;
+}
+.dark-mode .cfx-empty-icon { color: #4338ca; }
+.dark-mode .cfx-empty-title { color: #e0e4eb; }
+.dark-mode .cfx-empty-desc { color: #6a7488; }

@@ -1,0 +1,73 @@
+@functions {
+    // تبدیل اعداد به فارسی — بدون وابستگی
+    static string ToPersian(int n) => n.ToString().Replace("0", "۰").Replace("1", "۱").Replace("2", "۲")
+        .Replace("3", "۳").Replace("4", "۴").Replace("5", "۵").Replace("6", "۶")
+        .Replace("7", "۷").Replace("8", "۸").Replace("9", "۹");
+}
+
+@{
+    // قرارداد: هر ویو این پارشال را صدا می‌زند و این متغیرها را از قبل ست کرده:
+    // ViewBag.Page, ViewBag.TotalPages, ViewBag.HasPrevious, ViewBag.HasNext
+    // و ViewData["RouteValues"] = دیکشنری فیلترهای فعلی
+    var routeValues = ViewData["RouteValues"] as Dictionary<string, string> ?? new Dictionary<string, string>();
+    int currentPage = ViewBag.Page ?? 1;
+    int totalPages = ViewBag.TotalPages ?? 1;
+
+    string UrlFor(int p)
+    {
+        var dict = new Dictionary<string, string>(routeValues) { ["page"] = p.ToString() };
+        var qs = string.Join("&", dict.Where(kv => !string.IsNullOrEmpty(kv.Value)).Select(kv => $"{kv.Key}={Uri.EscapeDataString(kv.Value)}"));
+        return $"?{qs}";
+    }
+
+    // پنجره‌ی صفحات: دور صفحه‌ی فعلی + اول و آخر
+    var pages = new List<int>();
+    var start = Math.Max(1, currentPage - 2);
+    var end = Math.Min(totalPages, currentPage + 2);
+    for (var p = start; p <= end; p++) pages.Add(p);
+}
+
+@if (totalPages > 1)
+{
+    <nav class="ux-pagination" aria-label="صفحه‌بندی">
+        <span class="ux-page-info">صفحه @ToPersian(currentPage) از @ToPersian(totalPages)</span>
+        <div class="ux-page-btns">
+            @if (ViewBag.HasPrevious == true)
+            {
+                <a href="@UrlFor(currentPage - 1)" class="ux-page-btn" title="قبلی">
+                    <i class="fas fa-chevron-right"></i>
+                </a>
+            }
+
+            @if (start > 1)
+            {
+                <a href="@UrlFor(1)" class="ux-page-btn">۱</a>
+                if (start > 2)
+                {
+                    <span class="ux-page-dots">…</span>
+                }
+            }
+
+            @foreach (var p in pages)
+            {
+                <a href="@UrlFor(p)" class="ux-page-btn @(p == currentPage ? "active" : "")">@ToPersian(p)</a>
+            }
+
+            @if (end < totalPages)
+            {
+                if (end < totalPages - 1)
+                {
+                    <span class="ux-page-dots">…</span>
+                }
+                <a href="@UrlFor(totalPages)" class="ux-page-btn">@ToPersian(totalPages)</a>
+            }
+
+            @if (ViewBag.HasNext == true)
+            {
+                <a href="@UrlFor(currentPage + 1)" class="ux-page-btn" title="بعدی">
+                    <i class="fas fa-chevron-left"></i>
+                </a>
+            }
+        </div>
+    </nav>
+}

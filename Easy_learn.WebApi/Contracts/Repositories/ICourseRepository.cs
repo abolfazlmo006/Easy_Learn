@@ -12,6 +12,10 @@ namespace Easy_learn.WebApi.Contracts.Repositories
         Task<List<CourseListDto>> GetCourseByUser(string UserId);
         Task<List<CourseListDto>> GetCourseByTeacher(int TeacherId);
         Task<List<CourseListDto>> GetCourseByCategory(int CategoryId);
+        /// <summary>دوره‌ها با فیلتر پیشرفته + صفحه‌بندی (فقط دوره‌های تاییدشده)</summary>
+        Task<(List<CourseListDto> Items, int Total)> GetFiltered(
+            int page, int pageSize, string search, int? categoryId,
+            string level, string priceType, string sort);
 
     }
 }

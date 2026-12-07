@@ -1,0 +1,92 @@
+using Easy_learn.WebApi.Services;
+using System.Diagnostics;
+using System.Text;
+
+namespace Easy_learn.WebApi.Middleware
+{
+    /// <summary>
+    /// ثبت هر Exception دست‌نخورده به‌عنوان AuditLog با جزییات درخواست به‌صورت
+    /// دستور curl قابل کپی — تا ادمین بتواند خطا را دقیقاً بازتولید کند.
+    /// </summary>
+    public class AuditExceptionMiddleware
+    {
+        private readonly RequestDelegate _next;
+        private readonly ILogger<AuditExceptionMiddleware> _logger;
+
+        public AuditExceptionMiddleware(RequestDelegate next, ILogger<AuditExceptionMiddleware> logger)
+        {
+            _next = next;
+            _logger = logger;
+        }
+
+        public async Task InvokeAsync(HttpContext context, IAuditService auditService)
+        {
+            try
+            {
+                await _next(context);
+            }
+            catch (Exception ex)
+            {
+                try
+                {
+                    var request = context.Request;
+
+                    var url = $"{request.Scheme}://{request.Host}{request.Path}{request.QueryString}";
+
+                    // بازسازی درخواست به‌صورت curl
+                    var sb = new StringBuilder();
+                    sb.Append("curl -k -X ").Append(request.Method).Append(" '").Append(url).Append('\'');
+
+                    foreach (var h in request.Headers)
+                    {
+                        // هدرهای حساس را لاگ نمی‌کنیم
+                        if (h.Key.Equals("Authorization", StringComparison.OrdinalIgnoreCase) ||
+                            h.Key.Equals("Cookie", StringComparison.OrdinalIgnoreCase))
+                        {
+                            sb.Append(" \\\n  -H '").Append(h.Key).Append(": <redacted>'");
+                            continue;
+                        }
+                        sb.Append(" \\\n  -H '").Append(h.Key).Append(": ").Append(h.Value).Append('\'');
+                    }
+
+                    if (request.ContentLength > 0 || request.Method == "POST" || request.Method == "PUT")
+                    {
+                        request.EnableBuffering();
+                        var body = await new StreamReader(request.Body, Encoding.UTF8,
+                            detectEncodingFromByteOrderMarks: false, leaveOpen: true).ReadToEndAsync();
+                        request.Body.Position = 0; // برای middleware های بعدی
+
+                        if (!string.IsNullOrWhiteSpace(body))
+                        {
+                            var escaped = body.Replace("'", "'\\''");
+                            sb.Append(" \\\n  -d '").Append(escaped).Append('\'');
+                        }
+                    }
+
+                    var details =
+                        "=== Request (curl) ===\n" + sb.ToString() +
+                        "\n\n=== Exception ===\n" + ex.GetType().Name + ": " + ex.Message +
+                        "\n\n=== StackTrace ===\n" + ex.StackTrace;
+
+                    await auditService.LogErrorAsync(
+                        source: "API",
+                        description: $"{request.Method} {request.Path} → 500: {ex.Message}",
+                        details: details,
+                        userName: context.User?.Identity?.Name ?? "Anonymous",
+                        ipAddress: context.Connection.RemoteIpAddress?.ToString());
+
+                    _logger.LogError(ex, "Unhandled exception on {Method} {Path}", request.Method, request.Path);
+                }
+                catch
+                {
+                    // لاگ‌گیری هرگز نباید پاسخ خطا را بشکند
+                }
+
+                context.Response.StatusCode = 500;
+                context.Response.ContentType = "application/json";
+                await context.Response.WriteAsync(
+                    "{\"successFul\":false,\"message\":\"خطای غیرمنتظره در سرور رخ داد\",\"errors\":null}");
+            }
+        }
+    }
+}

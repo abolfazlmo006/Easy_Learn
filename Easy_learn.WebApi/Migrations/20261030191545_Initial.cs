@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Easy_learn.WebApi.Migrations
 {
     /// <inheritdoc />
-    public partial class initdb : Migration
+    public partial class Initial : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -52,6 +52,24 @@ namespace Easy_learn.WebApi.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_AspNetUsers", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "AuditLogs",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    UserName = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Action = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    IpAddress = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    DateTime = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    Details = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_AuditLogs", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -458,6 +476,59 @@ namespace Easy_learn.WebApi.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "CommentReactions",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    UserId = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CommentId = table.Column<int>(type: "int", nullable: false),
+                    IsLike = table.Column<bool>(type: "bit", nullable: false),
+                    CreateTime = table.Column<DateTime>(type: "datetime2", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_CommentReactions", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_CommentReactions_AspNetUsers_UserId",
+                        column: x => x.UserId,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_CommentReactions_Comments_CommentId",
+                        column: x => x.CommentId,
+                        principalTable: "Comments",
+                        principalColumn: "Id");
+                });
+
+            migrationBuilder.CreateTable(
+                name: "CommentReplies",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Title = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    CreateTime = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    ModifilyTime = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    CommentId = table.Column<int>(type: "int", nullable: false),
+                    UserId = table.Column<string>(type: "nvarchar(450)", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_CommentReplies", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_CommentReplies_AspNetUsers_UserId",
+                        column: x => x.UserId,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_CommentReplies_Comments_CommentId",
+                        column: x => x.CommentId,
+                        principalTable: "Comments",
+                        principalColumn: "Id");
+                });
+
+            migrationBuilder.CreateTable(
                 name: "AnswerQuestions",
                 columns: table => new
                 {
@@ -488,15 +559,15 @@ namespace Easy_learn.WebApi.Migrations
                 columns: new[] { "Id", "ConcurrencyStamp", "Name", "NormalizedName" },
                 values: new object[,]
                 {
-                    { "a9bd493c-5cf6-4001-bc7a-26344444ba4d", null, "User", "USER" },
-                    { "f9a5f5ac-92a0-41bb-8344-01f12b7f4626", null, "Admin", "ADMIN" },
-                    { "fe85e993-821b-47c7-807f-1ff608fe3c9b", null, "Teacher", "TEACHER" }
+                    { "a9bd493c-5cf6-4001-bc7a-26344444ba4d", "6baf83a3-a23d-4bf9-8c22-c1ccd3603f34", "User", "USER" },
+                    { "f9a5f5ac-92a0-41bb-8344-01f12b7f4626", "b11d5405-a5d8-491a-942c-abf5e0d47bc8", "Admin", "ADMIN" },
+                    { "fe85e993-821b-47c7-807f-1ff608fe3c9b", "17c02e87-f0b6-4dc9-9b32-8de95fdfe58d", "Teacher", "TEACHER" }
                 });
 
             migrationBuilder.InsertData(
                 table: "AspNetUsers",
                 columns: new[] { "Id", "AccessFailedCount", "Age", "ConcurrencyStamp", "Email", "EmailConfirmed", "Full_Name", "LockoutEnabled", "LockoutEnd", "NormalizedEmail", "NormalizedUserName", "PasswordHash", "PhoneNumber", "PhoneNumberConfirmed", "SecurityStamp", "TwoFactorEnabled", "UserName" },
-                values: new object[] { "18149c73-0fa1-4a70-bafe-cacc563aa858", 0, 18, "598a7a11-486d-4c16-b0dd-b94f8d393a98", "abolfazlmohamadi690@gmail.com", true, "Abolfazl mohamadi", false, null, "ABOLFAZLMOHAMADI690@GMAIL.COM", "@ABOLFAZLADMIN", "AQAAAAIAAYagAAAAEKjLr5+xa4I7qdN6394r44rpHhAhtBj+yhYOpjQiqWGwho1SNuE0lWOQC+ULiXdPcQ==", null, false, "1067c2cb-90e5-4d43-a24a-81d4477df0e9", false, "@AbolfazlAdmin" });
+                values: new object[] { "18149c73-0fa1-4a70-bafe-cacc563aa858", 0, 18, "89b90e73-ff6b-4918-b687-30b296e0f35e", "abolfazlmohamadi690@gmail.com", true, "Abolfazl mohamadi", false, null, "ABOLFAZLMOHAMADI690@GMAIL.COM", "@ABOLFAZLADMIN", "AQAAAAIAAYagAAAAEMBVywOhhNxvCrHcvgXWh/2Hae/0UwxJI9UrL2QbNkTFIzKiybO6aqC/8Fo+hBPhRw==", null, false, "995a8cbe-cf51-4c6d-90ed-a3ba7da54147", false, "@AbolfazlAdmin" });
 
             migrationBuilder.InsertData(
                 table: "AspNetUserRoles",
@@ -561,6 +632,26 @@ namespace Easy_learn.WebApi.Migrations
                 column: "NormalizedUserName",
                 unique: true,
                 filter: "[NormalizedUserName] IS NOT NULL");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_CommentReactions_CommentId",
+                table: "CommentReactions",
+                column: "CommentId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_CommentReactions_UserId",
+                table: "CommentReactions",
+                column: "UserId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_CommentReplies_CommentId",
+                table: "CommentReplies",
+                column: "CommentId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_CommentReplies_UserId",
+                table: "CommentReplies",
+                column: "UserId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Comments_CourseId",
@@ -667,7 +758,13 @@ namespace Easy_learn.WebApi.Migrations
                 name: "AspNetUserTokens");
 
             migrationBuilder.DropTable(
-                name: "Comments");
+                name: "AuditLogs");
+
+            migrationBuilder.DropTable(
+                name: "CommentReactions");
+
+            migrationBuilder.DropTable(
+                name: "CommentReplies");
 
             migrationBuilder.DropTable(
                 name: "CourseEntityUserEntities");
@@ -695,6 +792,9 @@ namespace Easy_learn.WebApi.Migrations
 
             migrationBuilder.DropTable(
                 name: "AspNetRoles");
+
+            migrationBuilder.DropTable(
+                name: "Comments");
 
             migrationBuilder.DropTable(
                 name: "Orders");

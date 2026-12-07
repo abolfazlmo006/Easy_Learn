@@ -17,7 +17,7 @@ namespace Easy_learn.WebApi.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "7.0.17")
+                .HasAnnotation("ProductVersion", "10.0.14")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -51,6 +51,42 @@ namespace Easy_learn.WebApi.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("AnswerQuestions");
+                });
+
+            modelBuilder.Entity("Easy_Learn.Data.Entities.AuditLogEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("DateTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Details")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("IpAddress")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UserName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("AuditLogs");
                 });
 
             modelBuilder.Entity("Easy_Learn.Data.Entities.CategoryEntity", b =>
@@ -561,7 +597,7 @@ namespace Easy_learn.WebApi.Migrations
                             LockoutEnabled = false,
                             NormalizedEmail = "ABOLFAZLMOHAMADI690@GMAIL.COM",
                             NormalizedUserName = "@ABOLFAZLADMIN",
-                            PasswordHash = "AQAAAAIAAYagAAAAEFi25ZhNGGW4c3io9qlQHZ8Vy23+wNeau769Oiyy0cHGgKzRMsn/1p4CpnE2LvjJwQ==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEMBVywOhhNxvCrHcvgXWh/2Hae/0UwxJI9UrL2QbNkTFIzKiybO6aqC/8Fo+hBPhRw==",
                             PhoneNumberConfirmed = false,
                             SecurityStamp = "995a8cbe-cf51-4c6d-90ed-a3ba7da54147",
                             TwoFactorEnabled = false,
@@ -628,18 +664,21 @@ namespace Easy_learn.WebApi.Migrations
                         new
                         {
                             Id = "a9bd493c-5cf6-4001-bc7a-26344444ba4d",
+                            ConcurrencyStamp = "6baf83a3-a23d-4bf9-8c22-c1ccd3603f34",
                             Name = "User",
                             NormalizedName = "USER"
                         },
                         new
                         {
                             Id = "f9a5f5ac-92a0-41bb-8344-01f12b7f4626",
+                            ConcurrencyStamp = "b11d5405-a5d8-491a-942c-abf5e0d47bc8",
                             Name = "Admin",
                             NormalizedName = "ADMIN"
                         },
                         new
                         {
                             Id = "fe85e993-821b-47c7-807f-1ff608fe3c9b",
+                            ConcurrencyStamp = "17c02e87-f0b6-4dc9-9b32-8de95fdfe58d",
                             Name = "Teacher",
                             NormalizedName = "TEACHER"
                         });

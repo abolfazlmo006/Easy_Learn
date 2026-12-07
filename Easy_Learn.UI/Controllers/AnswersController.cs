@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using System.Net.Http.Headers;
 using System.Security.Claims;
+using Easy_Learn.UI.Services;
 
 namespace Easy_Learn.UI.Controllers
 {
@@ -9,11 +10,13 @@ namespace Easy_Learn.UI.Controllers
     {
         private readonly IMapper _mapper;
         private readonly IClient _client;
+        private readonly IUiErrorReporter _errorReporter;
 
-        public AnswersController(IClient client, IMapper mapper)
+        public AnswersController(IClient client, IMapper mapper, IUiErrorReporter errorReporter)
         {
             _client = client;
             _mapper = mapper;
+            _errorReporter = errorReporter;
         }
 
         [HttpPost("answer/create/{Id:int}")]
@@ -50,9 +53,9 @@ namespace Easy_Learn.UI.Controllers
             {
                 var apiresponse = await _client.AnswerQuestionDELETEAsync(Id);
             }
-            catch
+            catch (Exception ex)
             {
-
+                _errorReporter.Report(ex, "حذف پاسخ", $"AnswerId={Id}");
             }
             if (questionId != null)
             {
