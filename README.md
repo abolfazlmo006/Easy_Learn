@@ -308,18 +308,6 @@ Configuration lives in `easylearn.nswag` (input: `https://localhost:7297/swagger
 
 ---
 
-## Security
-
-This repository is public. Keep the following in mind:
-
-- Never commit real secrets (connection strings with credentials, `JWT:Secret`, SMTP passwords). Use user-secrets or environment variables.
-- If a secret was ever committed, rotate it. Removing a file in a later commit does **not** remove it from Git history.
-- Change the seeded account credentials and the seeded password hash before deployment.
-- Restrict the API CORS policy to known origins in production.
-- Always serve over HTTPS and keep NuGet packages up to date.
-
----
-
 ## Notes & limitations
 
 - There is no automated test project yet; verification is manual.

@@ -368,3 +368,5 @@ FodyWeavers.xsd
 /Easy_Learn.UI/liara.json
 /nul
 /Easy_Learn.UI/wwwroot/Images/course
+.idea/
+.run/
