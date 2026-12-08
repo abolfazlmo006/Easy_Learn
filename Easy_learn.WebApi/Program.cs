@@ -144,3 +144,6 @@ app.UseSerilogRequestLogging(); // لاگ هر درخواست HTTP با مدت�
 app.MapControllers();
 
 app.Run();
+
+// Required by WebApplicationFactory<Program> in the integration test project.
+public partial class Program { }
