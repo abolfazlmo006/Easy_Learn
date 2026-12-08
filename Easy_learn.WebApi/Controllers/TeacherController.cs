@@ -41,6 +41,23 @@ namespace Easy_learn.WebApi.Controllers
             return NoContent();
         }
 
+        [HttpPost("RejectRequestForTeacher/{RequestForTeacher_Id}")]
+        [Authorize(Roles = "Admin")]
+        public async Task<ActionResult<Response>> RejectRequestForTeacher(int RequestForTeacher_Id, [FromQuery] string reason)
+        {
+            if (string.IsNullOrWhiteSpace(reason) || reason.Trim().Length < 5)
+            {
+                return BadRequest(new Response
+                {
+                    SuccessFul = false,
+                    Message = "دلیل رد باید حداقل ۵ نویسه باشد"
+                });
+            }
+
+            var result = await _service.RejectRequestForTeacher(RequestForTeacher_Id, reason.Trim());
+            return Ok(result);
+        }
+
         [HttpGet("GetRequestForTeacher")]
         [Authorize(Roles = "Admin")]
         public async Task<ActionResult<List<GetRequestForTeacherDto>>> GetRequestForTeacher()

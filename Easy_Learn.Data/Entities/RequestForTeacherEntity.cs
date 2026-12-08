@@ -11,5 +11,9 @@
         public UserEntity User { get; set; }
         public DateTime CreatedTime { get; set; }
 
+        /// <summary>Pending | Approved | Rejected</summary>
+        public string Status { get; set; } = "Pending";
+        public string RejectReason { get; set; }
+        public DateTime? VerifiedTime { get; set; }
     }
 }

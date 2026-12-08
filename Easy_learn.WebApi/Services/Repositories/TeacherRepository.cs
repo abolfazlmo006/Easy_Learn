@@ -18,14 +18,22 @@ namespace Easy_learn.WebApi.Services.Repositories
 
         public async Task<List<GetRequestForTeacherDto>> GetRequestForTeacher()
         {
-            var entity = await _context.RequestForTeachers.Select(r => new GetRequestForTeacherDto
-            {
-                Id = r.Id,
-                Address_Resumes = r.Address_Resumes,
-                Descrption = r.Descrption,
-                Email = r.Email,
-                Mobile = r.Mobile
-            }).AsNoTrackingWithIdentityResolution().ToListAsync();
+            var entity = await _context.RequestForTeachers
+                .AsNoTracking()
+                .OrderByDescending(r => r.CreatedTime)
+                .Select(r => new GetRequestForTeacherDto
+                {
+                    Id = r.Id,
+                    Address_Resumes = r.Address_Resumes,
+                    Descrption = r.Descrption,
+                    Email = r.Email,
+                    Mobile = r.Mobile,
+                    Status = r.Status,
+                    RejectReason = r.RejectReason,
+                    CreatedTime = r.CreatedTime,
+                    FullName = r.User.Full_Name,
+                    UserName = r.User.UserName
+                }).ToListAsync();
 
             return entity;
         }
@@ -39,18 +47,41 @@ namespace Easy_learn.WebApi.Services.Repositories
         public async Task<string> VerifyRequestForTeacher(int RequestForTeacher_Id)
         {
             var re = await _context.RequestForTeachers.FindAsync(RequestForTeacher_Id);
+            if (re == null)
+            {
+                return null;
+            }
 
             var UserId = re.UserId;
 
-            await Add(new TeacherEntity()
+            // تایید دوباره نباید پروفایل مدرس تکراری بسازد
+            var hasTeacherProfile = await _context.Teachers.AnyAsync(t => t.UserId == UserId);
+            if (!hasTeacherProfile)
             {
-                UserId = UserId,
-            });
-            
-            
-            _context.RequestForTeachers.Remove(re);
+                _context.Teachers.Add(new TeacherEntity { UserId = UserId });
+            }
+
+            re.Status = "Approved";
+            re.RejectReason = null;
+            re.VerifiedTime = DateTime.UtcNow;
+
             await _context.SaveChangesAsync();
             return UserId;
+        }
+
+        public async Task<bool> RejectRequestForTeacher(int RequestForTeacher_Id, string reason)
+        {
+            var re = await _context.RequestForTeachers.FindAsync(RequestForTeacher_Id);
+            if (re == null || re.Status == "Approved")
+            {
+                return false;
+            }
+
+            re.Status = "Rejected";
+            re.RejectReason = reason;
+            re.VerifiedTime = DateTime.UtcNow;
+            await _context.SaveChangesAsync();
+            return true;
         }
     }
 }

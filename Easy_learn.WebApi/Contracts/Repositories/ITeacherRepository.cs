@@ -8,6 +8,7 @@ namespace Easy_learn.WebApi.Contracts.Repositories
         Task Delete(int Id);
         Task RequestForTeacher(RequestForTeacherEntity entity);
         Task<string> VerifyRequestForTeacher(int RequestForTeacher_Id);
+        Task<bool> RejectRequestForTeacher(int RequestForTeacher_Id, string reason);
         Task<List<GetRequestForTeacherDto>> GetRequestForTeacher();
     }
 }

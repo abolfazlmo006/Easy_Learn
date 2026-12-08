@@ -58,11 +58,32 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
             return View(map);   
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<ActionResult> VerifyRequestTeacher(int Id)
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                 new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
             await _client.VerifyRequestForTeacherAsync(Id);
+            TempData["Success"] = "درخواست تدریس تایید شد";
+            return RedirectToAction("Requests");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<ActionResult> RejectRequestTeacher(int Id, string reason)
+        {
+            _client.HttpClient.DefaultRequestHeaders.Authorization =
+                new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+
+            if (string.IsNullOrWhiteSpace(reason) || reason.Trim().Length < 5)
+            {
+                TempData["Error"] = "دلیل رد باید حداقل ۵ نویسه باشد";
+                return RedirectToAction("Requests");
+            }
+
+            var response = await _client.RejectRequestForTeacherAsync(Id, reason.Trim());
+            TempData[response.SuccessFul ? "Success" : "Error"] = response.Message;
             return RedirectToAction("Requests");
         }
 

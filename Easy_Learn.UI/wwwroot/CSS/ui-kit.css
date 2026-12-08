@@ -2731,3 +2731,241 @@ html {
     background: var(--ui-primary);
     color: #062a26;
 }
+
+/* ---------- Teacher requests ---------- */
+.rp-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.rp-card {
+    position: relative;
+    overflow: hidden;
+    padding: 18px 20px;
+    background: var(--ui-surface);
+    border: 1.5px solid var(--ui-border-strong);
+    border-radius: var(--ui-radius);
+    box-shadow: 3px 3px 0 rgba(20, 33, 61, 0.1);
+    transition: transform var(--ui-transition), box-shadow var(--ui-transition);
+}
+
+.rp-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    width: 4px;
+    background: var(--ui-accent);
+}
+
+.rp-card.is-approved::before {
+    background: var(--ui-success);
+}
+
+.rp-card.is-rejected::before {
+    background: var(--ui-danger);
+}
+
+.rp-card:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 var(--ui-accent-soft);
+}
+
+.rp-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+}
+
+.rp-avatar {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--ui-primary);
+    color: #fff;
+    font-weight: 800;
+    box-shadow: 2px 2px 0 var(--ui-accent);
+}
+
+.rp-who {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.rp-name {
+    font-weight: 800;
+    color: var(--ui-text);
+}
+
+.rp-user {
+    font-size: 0.74rem;
+    color: var(--ui-text-muted);
+    direction: ltr;
+    text-align: right;
+}
+
+.rp-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-inline-start: auto;
+    padding: 4px 10px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    border-radius: var(--ui-radius-sm);
+    border: 1px solid var(--ui-border);
+    background: var(--ui-surface-2);
+    color: var(--ui-text-muted);
+}
+
+.rp-status-ok {
+    background: rgba(21, 128, 61, 0.1);
+    color: var(--ui-success);
+    border-color: rgba(21, 128, 61, 0.25);
+}
+
+.rp-status-no {
+    background: rgba(185, 28, 28, 0.1);
+    color: var(--ui-danger);
+    border-color: rgba(185, 28, 28, 0.25);
+}
+
+.rp-status-wait {
+    background: var(--ui-accent-soft);
+    color: var(--ui-warning);
+    border-color: rgba(232, 163, 23, 0.35);
+}
+
+.rp-date {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.74rem;
+    color: var(--ui-text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.rp-desc {
+    margin: 0 0 12px;
+    font-size: 0.88rem;
+    line-height: 1.9;
+    color: var(--ui-text);
+}
+
+.rp-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 12px;
+    font-size: 0.78rem;
+    color: var(--ui-text-muted);
+}
+
+.rp-meta span,
+.rp-resume {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.rp-resume {
+    color: var(--ui-primary);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.rp-resume:hover {
+    color: var(--ui-primary-dark);
+}
+
+.rp-actions {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding-top: 12px;
+    border-top: 1px dashed var(--ui-border);
+}
+
+.rp-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 14px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    border-radius: var(--ui-radius-sm);
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: background-color var(--ui-transition), transform var(--ui-transition), box-shadow var(--ui-transition), color var(--ui-transition);
+}
+
+.rp-btn-approve {
+    background: var(--ui-success);
+    color: #fff;
+    box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.2);
+}
+
+.rp-btn-approve:hover {
+    background: #166534;
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.25);
+}
+
+.rp-btn-reject {
+    background: transparent;
+    color: var(--ui-danger);
+    border-color: rgba(185, 28, 28, 0.35);
+}
+
+.rp-btn-reject:hover {
+    background: rgba(185, 28, 28, 0.08);
+}
+
+.rp-reject summary {
+    list-style: none;
+}
+
+.rp-reject summary::-webkit-details-marker {
+    display: none;
+}
+
+.rp-reject-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+}
+
+.rp-reject-form .form-control {
+    max-width: 320px;
+}
+
+.rp-note {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    font-size: 0.8rem;
+    border-radius: var(--ui-radius-sm);
+}
+
+.rp-note-ok {
+    background: rgba(21, 128, 61, 0.08);
+    color: var(--ui-success);
+}
+
+.rp-note-no {
+    background: rgba(185, 28, 28, 0.08);
+    color: var(--ui-danger);
+}

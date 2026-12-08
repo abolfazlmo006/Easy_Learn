@@ -53,8 +53,32 @@ namespace Easy_learn.WebApi.Services
         public async Task VerifyRequestForTeacher(int RequestForTeacher_Id)
         {
             var result = await _unitOfWork.Teacher.VerifyRequestForTeacher(RequestForTeacher_Id);
+            if (result == null)
+            {
+                return;
+            }
+
             var user = await _userManager.FindByIdAsync(result);
-            await _userManager.AddToRoleAsync(user, "Teacher");
+            if (user != null && !await _userManager.IsInRoleAsync(user, "Teacher"))
+            {
+                await _userManager.AddToRoleAsync(user, "Teacher");
+            }
+        }
+
+        public async Task<Response> RejectRequestForTeacher(int RequestForTeacher_Id, string reason)
+        {
+            var response = new Response();
+            var result = await _unitOfWork.Teacher.RejectRequestForTeacher(RequestForTeacher_Id, reason);
+            if (!result)
+            {
+                response.Message = "درخواست یافت نشد یا قبلاً تایید شده است";
+                response.SuccessFul = false;
+                return response;
+            }
+
+            response.Message = "درخواست تدریس رد شد";
+            response.SuccessFul = true;
+            return response;
         }
     }
 }

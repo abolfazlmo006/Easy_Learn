@@ -1,54 +1,125 @@
 @model IEnumerable<Easy_Learn.UI.ViewModels.TeacherVM.GetRequestForTeacherVM>
 @{
     ViewData["Title"] = "درخواست‌های تدریس";
+    var items = Model?.ToList() ?? new List<Easy_Learn.UI.ViewModels.TeacherVM.GetRequestForTeacherVM>();
+    var pending = items.Count(x => x.IsPending);
+    var approved = items.Count(x => x.IsApproved);
+    var rejected = items.Count(x => x.Status == "Rejected");
 }
 
-<div class="page-card">
-    <div class="page-card-header">
-        <span class="page-card-title"><i class="fas fa-chalkboard-user" style="color:var(--primary);margin-left:8px;"></i> لیست درخواست‌های تدریس</span>
-        <span class="badge badge-primary">@(Model?.Count() ?? 0) درخواست</span>
-    </div>
-    <div class="page-card-body">
-        @if (Model != null && Model.Any())
-        {
-            <div class="table-responsive">
-                <table class="data-table">
-                    <thead>
-                        <tr>
-                            <th>توضیحات</th>
-                            <th>موبایل</th>
-                            <th>ایمیل</th>
-                            <th>رزومه</th>
-                            <th style="text-align:center;">عملیات</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var item in Model)
+<div class="ad-dash">
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="ad-alert ad-alert-success"><i class="fas fa-circle-check"></i> @TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="ad-alert"><i class="fas fa-triangle-exclamation"></i> @TempData["Error"]</div>
+    }
+
+    <!-- Hero -->
+    <section class="ad-hero ad-hero-sm">
+        <div class="ad-kicker">
+            <span class="ad-kicker-dot"></span>
+            <span>مدیریت کاربران</span>
+            <span class="ad-kicker-sep">/</span>
+            <span class="ad-kicker-date">درخواست‌های تدریس</span>
+        </div>
+        <div class="ad-hero-main">
+            <h1 class="ad-hero-title">درخواست‌های تدریس</h1>
+            <p class="ad-hero-sub">درخواست‌های مدرس شدن را بررسی، تایید یا با دلیل رد کنید.</p>
+        </div>
+        <div class="ad-hero-rail">
+            <div class="ad-rail-item">
+                <span class="ad-rail-num">@items.Count</span>
+                <span class="ad-rail-label">کل درخواست‌ها</span>
+            </div>
+            <div class="ad-rail-item">
+                <span class="ad-rail-num">@pending</span>
+                <span class="ad-rail-label">در انتظار</span>
+            </div>
+            <div class="ad-rail-item">
+                <span class="ad-rail-num">@approved</span>
+                <span class="ad-rail-label">تایید شده</span>
+            </div>
+            <div class="ad-rail-item">
+                <span class="ad-rail-num">@rejected</span>
+                <span class="ad-rail-label">رد شده</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- List -->
+    @if (items.Any())
+    {
+        <div class="rp-list">
+            @foreach (var item in items)
+            {
+                <article class="rp-card @(item.IsApproved ? "is-approved" : item.Status == "Rejected" ? "is-rejected" : "is-pending")">
+                    <header class="rp-head">
+                        <span class="rp-avatar">@item.Initial</span>
+                        <div class="rp-who">
+                            <span class="rp-name">@item.FullName</span>
+                            <span class="rp-user">@item.UserName</span>
+                        </div>
+                        <span class="rp-status @(item.IsApproved ? "rp-status-ok" : item.Status == "Rejected" ? "rp-status-no" : "rp-status-wait")">
+                            <i class="fas @(item.IsApproved ? "fa-circle-check" : item.Status == "Rejected" ? "fa-circle-xmark" : "fa-clock")"></i>
+                            @item.StatusLabel
+                        </span>
+                        <span class="rp-date"><i class="fas fa-calendar"></i> @item.CreatedTime.ToString("yyyy/MM/dd")</span>
+                    </header>
+
+                    <p class="rp-desc">@item.Descrption</p>
+
+                    <div class="rp-meta">
+                        <span><i class="fas fa-mobile-screen"></i> @item.Mobile</span>
+                        <span><i class="fas fa-envelope"></i> @item.Email</span>
+                        @if (item.Address_Resumes != null)
                         {
-                            <tr>
-                                <td data-label="توضیحات">@item.Descrption</td>
-                                <td data-label="موبایل">@item.Mobile</td>
-                                <td data-label="ایمیل">@item.Email</td>
-                                <td data-label="رزومه"><a href="@item.Address_Resumes" class="header-btn header-btn-outline" style="padding:6px 12px;font-size:0.8rem;"><i class="fas fa-file-pdf"></i> دریافت</a></td>
-                                <td data-label="عملیات" style="text-align:center;">
-                                    <div class="d-flex align-center justify-between gap-2" style="justify-content:center;">
-                                        <a asp-action="VerifyRequestTeacher" asp-route-Id="@item.Id" class="btn-action btn-action-verify" title="تایید درخواست"><i class="fas fa-check"></i></a>
-                                        <a href="#" class="btn-action btn-action-delete" title="حذف درخواست" onclick="if(confirm('آیا از حذف این درخواست مطمئن هستید؟'))alert('قابلیت حذف به زودی اضافه خواهد شد.');return false;"><i class="fas fa-trash"></i></a>
-                                    </div>
-                                </td>
-                            </tr>
+                            <a href="@item.Address_Resumes" target="_blank" rel="noopener" class="rp-resume"><i class="fas fa-file-pdf"></i> مشاهده رزومه</a>
                         }
-                    </tbody>
-                </table>
-            </div>
-        }
-        else
-        {
-            <div class="empty-state">
-                <div class="empty-state-icon"><i class="fas fa-inbox"></i></div>
-                <div class="empty-state-title">هیچ درخواستی یافت نشد</div>
-                <div class="empty-state-desc">در حال حاضر درخواست تدریسی در سیستم ثبت نشده است.</div>
-            </div>
-        }
-    </div>
+                    </div>
+
+                    @if (item.IsApproved)
+                    {
+                        <div class="rp-note rp-note-ok"><i class="fas fa-circle-check"></i> این درخواست تایید شده و کاربر به نقش مدرس دسترسی دارد.</div>
+                    }
+                    else if (item.Status == "Rejected")
+                    {
+                        <div class="rp-note rp-note-no"><i class="fas fa-circle-xmark"></i> دلیل رد: @item.RejectReason</div>
+                    }
+                    else
+                    {
+                        <div class="rp-actions">
+                            <form asp-action="VerifyRequestTeacher" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="Id" value="@item.Id" />
+                                <button type="submit" class="rp-btn rp-btn-approve" onclick="return confirm('درخواست @item.UserName تایید شود؟')">
+                                    <i class="fas fa-check"></i> تایید درخواست
+                                </button>
+                            </form>
+
+                            <details class="rp-reject">
+                                <summary class="rp-btn rp-btn-reject"><i class="fas fa-xmark"></i> رد درخواست</summary>
+                                <form asp-action="RejectRequestTeacher" method="post" class="rp-reject-form">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="Id" value="@item.Id" />
+                                    <input type="text" name="reason" class="form-control form-control-sm" minlength="5" required
+                                           placeholder="دلیل رد (حداقل ۵ نویسه)..." />
+                                    <button type="submit" class="rp-btn rp-btn-reject"><i class="fas fa-paper-plane"></i> ثبت</button>
+                                </form>
+                            </details>
+                        </div>
+                    }
+                </article>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="ad-sheet">
+            <div class="ad-empty"><i class="fas fa-inbox"></i> هیچ درخواست تدریسی ثبت نشده است</div>
+        </div>
+    }
 </div>

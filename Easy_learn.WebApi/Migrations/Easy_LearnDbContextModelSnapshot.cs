@@ -474,9 +474,20 @@ namespace Easy_learn.WebApi.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("RejectReason")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("UserId")
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime?>("VerifiedTime")
+                        .HasColumnType("datetime2");
 
                     b.HasKey("Id");
 
@@ -664,21 +675,21 @@ namespace Easy_learn.WebApi.Migrations
                         new
                         {
                             Id = "a9bd493c-5cf6-4001-bc7a-26344444ba4d",
-                            ConcurrencyStamp = "6baf83a3-a23d-4bf9-8c22-c1ccd3603f34",
+                            ConcurrencyStamp = "11111111-1111-1111-1111-111111111111",
                             Name = "User",
                             NormalizedName = "USER"
                         },
                         new
                         {
                             Id = "f9a5f5ac-92a0-41bb-8344-01f12b7f4626",
-                            ConcurrencyStamp = "b11d5405-a5d8-491a-942c-abf5e0d47bc8",
+                            ConcurrencyStamp = "22222222-2222-2222-2222-222222222222",
                             Name = "Admin",
                             NormalizedName = "ADMIN"
                         },
                         new
                         {
                             Id = "fe85e993-821b-47c7-807f-1ff608fe3c9b",
-                            ConcurrencyStamp = "17c02e87-f0b6-4dc9-9b32-8de95fdfe58d",
+                            ConcurrencyStamp = "33333333-3333-3333-3333-333333333333",
                             Name = "Teacher",
                             NormalizedName = "TEACHER"
                         });

@@ -82,18 +82,21 @@ namespace Easy_Learn.Data
                 {
                     Id = "a9bd493c-5cf6-4001-bc7a-26344444ba4d",
                     Name = "User",
-                    NormalizedName = "USER"
+                    NormalizedName = "USER",
+                    ConcurrencyStamp = "11111111-1111-1111-1111-111111111111"
                 }, new IdentityRole()
                 {
                     Id = "f9a5f5ac-92a0-41bb-8344-01f12b7f4626",
                     Name = "Admin",
-                    NormalizedName = "ADMIN"
+                    NormalizedName = "ADMIN",
+                    ConcurrencyStamp = "22222222-2222-2222-2222-222222222222"
                 },
                 new IdentityRole()
                 {
                     Id = "fe85e993-821b-47c7-807f-1ff608fe3c9b",
                     Name = "Teacher",
-                    NormalizedName = "TEACHER"
+                    NormalizedName = "TEACHER",
+                    ConcurrencyStamp = "33333333-3333-3333-3333-333333333333"
                 });
 
             builder.Entity<IdentityUserRole<string>>().HasData(
