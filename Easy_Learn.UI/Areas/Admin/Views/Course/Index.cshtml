@@ -1,0 +1,166 @@
+@model List<Easy_Learn.UI.ViewModels.AdminVM.AdminCourseListVM>
+@{
+    ViewData["Title"] = "مدیریت دوره‌ها";
+    var currentSearch = ViewBag.Search as string ?? "";
+    var currentStatus = ViewBag.Status as string ?? "";
+    var statusOptions = new (string Val, string Label)[]
+    {
+        ("", "همه"),
+        ("pending", "در انتظار"),
+        ("approved", "تاییدشده"),
+        ("rejected", "ردشده")
+    };
+}
+
+<div class="ad-dash">
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="ad-alert ad-alert-success"><i class="fas fa-circle-check"></i> @TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="ad-alert"><i class="fas fa-triangle-exclamation"></i> @TempData["Error"]</div>
+    }
+    @if (ViewBag.Error != null)
+    {
+        <div class="ad-alert"><i class="fas fa-triangle-exclamation"></i> @ViewBag.Error</div>
+    }
+
+    <section class="ad-sheet">
+        <header class="ad-sheet-head">
+            <h2 class="ad-sheet-title"><span class="ad-mark"></span> دوره‌ها</h2>
+            <div class="ad-head-actions">
+                <span class="ad-sheet-meta">@(ViewBag.TotalCount ?? 0) دوره</span>
+                <a asp-action="Create" class="header-btn header-btn-primary"><i class="fas fa-plus"></i> دوره جدید</a>
+            </div>
+        </header>
+
+        <div class="ad-sheet-body">
+
+            <!-- Filters -->
+            <form method="get" asp-area="Admin" asp-controller="Course" asp-action="Index" class="ad-filter" autocomplete="off">
+                <div class="ad-filter-field ad-filter-search">
+                    <i class="fas fa-search"></i>
+                    <input type="text" name="search" value="@currentSearch" class="form-control form-control-sm"
+                           placeholder="جستجو در نام دوره یا مدرس..." />
+                </div>
+
+                <div class="ad-filter-field">
+                    <label class="ad-filter-label">وضعیت</label>
+                    <select name="status" class="form-select form-select-sm">
+                        @foreach (var s in statusOptions)
+                        {
+                            <option value="@s.Val" selected="@(currentStatus == s.Val)">@s.Label</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="ad-filter-actions">
+                    <button type="submit" class="ad-hero-btn ad-hero-btn-ink"><i class="fas fa-filter"></i> اعمال</button>
+                    @if (!string.IsNullOrEmpty(currentSearch) || !string.IsNullOrEmpty(currentStatus))
+                    {
+                        <a asp-action="Index" class="ad-hero-btn"><i class="fas fa-rotate-left"></i> پاک کردن</a>
+                    }
+                </div>
+            </form>
+
+            <!-- Table -->
+            @if (Model != null && Model.Any())
+            {
+                <div class="ad-table-wrap">
+                    <table class="ad-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>دوره</th>
+                                <th>مدرس</th>
+                                <th>قیمت</th>
+                                <th>دانشجو / ویدئو</th>
+                                <th>وضعیت</th>
+                                <th>تاریخ</th>
+                                <th>عملیات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{
+                                var i = (ViewBag.Page - 1) * ViewBag.PageSize + 1;
+                            }
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td class="ad-mono">@i</td>
+                                    <td>
+                                        <div class="ad-course-cell">
+                                            <span class="ad-course-thumb">
+                                                <i class="fas fa-graduation-cap"></i>
+                                                <img src="~/Images/course/@item.Image" alt="@item.Name" onerror="this.style.display='none'">
+                                            </span>
+                                            <span>
+                                                <span class="ad-cell-main">@item.Name</span>
+                                                <span class="ad-sub">@item.CategoryName</span>
+                                            </span>
+                                        </div>
+                                    </td>
+                                    <td>@item.TeacherName</td>
+                                    <td class="ad-mono">@(item.IsFree ? "رایگان" : $"{item.Price:N0}")</td>
+                                    <td class="ad-mono">@item.StudentCount / @item.VideoCount</td>
+                                    <td>
+                                        @if (item.IsSuccess)
+                                        {
+                                            <span class="ad-pill ad-pill-success">تاییدشده</span>
+                                        }
+                                        else if (item.IsRejected)
+                                        {
+                                            <span class="ad-pill ad-pill-danger">ردشده</span>
+                                            <span class="ad-reject-reason" title="@item.RejectReason">@item.RejectReason</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="ad-pill">در انتظار</span>
+                                        }
+                                    </td>
+                                    <td class="ad-mono">@item.CreateTime.ToString("yyyy/MM/dd")</td>
+                                    <td>
+                                        <div class="ad-row-actions">
+                                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn-action btn-action-edit" title="ویرایش دوره"><i class="fas fa-pen"></i></a>
+
+                                            @if (!item.IsSuccess)
+                                            {
+                                                <form asp-action="VerifyCourse" method="post" class="ad-inline-form">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="id" value="@item.Id" />
+                                                    <button type="submit" class="btn-action btn-action-verify" title="تایید دوره"><i class="fas fa-check"></i></button>
+                                                </form>
+
+                                                <details class="ad-inline-details">
+                                                    <summary class="btn-action btn-action-delete" title="رد دوره"><i class="fas fa-ban"></i></summary>
+                                                    <form asp-action="Reject" method="post" class="ad-reject-form">
+                                                        @Html.AntiForgeryToken()
+                                                        <input type="hidden" name="id" value="@item.Id" />
+                                                        <input type="text" name="reason" class="form-control form-control-sm" minlength="5" required placeholder="دلیل رد..." />
+                                                        <button type="submit" class="btn-action btn-action-delete" title="ثبت رد"><i class="fas fa-paper-plane"></i></button>
+                                                    </form>
+                                                </details>
+                                            }
+
+                                            <a asp-action="Delete" asp-route-Id="@item.Id" class="btn-action btn-action-delete" title="حذف دوره"
+                                               onclick="return confirm('حذف دوره @item.Name قطعی است. مطمئن هستید؟')"><i class="fas fa-trash"></i></a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                i++;
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <partial name="_Pagination" model="null" />
+            }
+            else
+            {
+                <div class="ad-empty"><i class="fas fa-graduation-cap"></i> دوره‌ای با این فیلترها پیدا نشد</div>
+            }
+        </div>
+    </section>
+</div>

@@ -24,6 +24,7 @@ namespace Easy_Learn.Data.Entities
         public List<PrerequisiteEntity>? Prerequisites { get; set; }
         public List<CommentEntity>? Comments { get; set; }
         public bool IsSuccess { get; set; } = false;
+        public string RejectReason { get; set; }
         public bool IsFree { get; set; }
         public int Length { get; set; }
         public string Image { get; set; }

@@ -35,9 +35,11 @@
                 <li><a asp-area="Admin" asp-controller="Home" asp-action="Index" class="@(isActive("Home", "Index") ? "active" : "")"><i class="fas fa-gauge-high"></i> داشبورد</a></li>
 
                 <li class="sidebar-nav-label">محتوا</li>
+                <li><a asp-area="Admin" asp-controller="Course" asp-action="Index" class="@(isActive("Course", null) ? "active" : "")"><i class="fas fa-graduation-cap"></i> دوره‌ها</a></li>
                 <li><a asp-area="Admin" asp-controller="Video" asp-action="Index" class="@(isActive("Video", null) ? "active" : "")"><i class="fas fa-video"></i> ویدیوها</a></li>
                 <li><a asp-area="Admin" asp-controller="Category" asp-action="Index" class="@(isActive("Category", null) ? "active" : "")"><i class="fas fa-tags"></i> دسته‌بندی‌ها</a></li>
                 <li><a asp-area="Admin" asp-controller="Comment" asp-action="Index" class="@(isActive("Comment", null) ? "active" : "")"><i class="fas fa-comments"></i> نظرات</a></li>
+                <li><a asp-area="Admin" asp-controller="Question" asp-action="Index" class="@(isActive("Question", null) ? "active" : "")"><i class="fas fa-circle-question"></i> پرسش و پاسخ</a></li>
 
                 <li class="sidebar-nav-label">کاربران</li>
                 <li><a asp-area="Admin" asp-controller="User" asp-action="Index" class="@(isActive("User", null) ? "active" : "")"><i class="fas fa-users"></i> کاربران</a></li>

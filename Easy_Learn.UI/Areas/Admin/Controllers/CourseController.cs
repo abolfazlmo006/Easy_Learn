@@ -1,4 +1,5 @@
 using Easy_Learn.UI.Services;
+using Easy_Learn.UI.ViewModels.AdminVM;
 using Easy_Learn.UI.ViewModels.CourseVM;
 using Microsoft.AspNetCore.Mvc;
 using System.Net.Http.Headers;
@@ -18,6 +19,81 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
             _client = client;
             _mapper = mapper;
             _errorReporter = errorReporter;
+        }
+
+        public async Task<ActionResult> Index(int page = 1, int pageSize = 10, string search = null, string status = null)
+        {
+            _client.HttpClient.DefaultRequestHeaders.Authorization =
+                new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+
+            PagedVM<AdminCourseListVM> paged;
+            try
+            {
+                paged = await _client.AdminCoursesAsync(page, pageSize, search, status);
+            }
+            catch (Exception ex)
+            {
+                _errorReporter.Report(ex, "مدیریت دوره‌ها — دریافت لیست", $"page={page}, search={search}");
+                paged = new PagedVM<AdminCourseListVM>();
+                ViewBag.Error = "دریافت لیست دوره‌ها از سرور با خطا مواجه شد";
+            }
+
+            ViewBag.Page = paged.Page;
+            ViewBag.PageSize = paged.PageSize;
+            ViewBag.TotalCount = paged.TotalCount;
+            ViewBag.TotalPages = paged.TotalPages;
+            ViewBag.HasPrevious = paged.HasPrevious;
+            ViewBag.HasNext = paged.HasNext;
+            ViewBag.Search = search ?? "";
+            ViewBag.Status = status ?? "";
+
+            ViewData["RouteValues"] = new Dictionary<string, string>
+            {
+                ["pageSize"] = pageSize.ToString(),
+                ["search"] = search ?? "",
+                ["status"] = status ?? ""
+            };
+
+            return View(paged.Items ?? new List<AdminCourseListVM>());
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<ActionResult> VerifyCourse(int id)
+        {
+            _client.HttpClient.DefaultRequestHeaders.Authorization =
+                new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+
+            await _client.VerifyPOSTAsync(id);
+            TempData["Success"] = "دوره تایید شد";
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<ActionResult> Reject(int id, string reason)
+        {
+            _client.HttpClient.DefaultRequestHeaders.Authorization =
+                new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+
+            if (string.IsNullOrWhiteSpace(reason) || reason.Trim().Length < 5)
+            {
+                TempData["Error"] = "دلیل رد باید حداقل ۵ نویسه باشد";
+                return RedirectToAction(nameof(Index));
+            }
+
+            try
+            {
+                var response = await _client.AdminRejectCourseAsync(id, reason.Trim());
+                TempData[response.SuccessFul ? "Success" : "Error"] = response.Message;
+            }
+            catch (Exception ex)
+            {
+                _errorReporter.Report(ex, "رد دوره توسط ادمین", $"id={id}");
+                TempData["Error"] = "رد دوره با خطا مواجه شد";
+            }
+
+            return RedirectToAction(nameof(Index));
         }
 
         public async Task<ActionResult> Create()

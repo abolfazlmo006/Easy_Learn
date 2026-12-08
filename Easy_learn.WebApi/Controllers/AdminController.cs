@@ -13,17 +13,23 @@ namespace Easy_learn.WebApi.Controllers
     {
         private readonly IAdminDashboardService _dashboardService;
         private readonly IAdminOrderService _orderService;
+        private readonly IAdminCourseService _courseService;
+        private readonly IAdminQuestionService _questionService;
         private readonly INotificationService _notificationService;
         private readonly IAuditService _auditService;
 
         public AdminController(
             IAdminDashboardService dashboardService,
             IAdminOrderService orderService,
+            IAdminCourseService courseService,
+            IAdminQuestionService questionService,
             INotificationService notificationService,
             IAuditService auditService)
         {
             _dashboardService = dashboardService;
             _orderService = orderService;
+            _courseService = courseService;
+            _questionService = questionService;
             _notificationService = notificationService;
             _auditService = auditService;
         }
@@ -48,8 +54,57 @@ namespace Easy_learn.WebApi.Controllers
             return Ok(result);
         }
 
-        /// <summary>Order report exported as CSV with the same filters</summary>
-        [HttpGet("Orders/Export")]
+        /// <summary>Courses with moderation filters</summary>
+        [HttpGet("Courses")]
+        public async Task<ActionResult<PagedDto<AdminCourseListDto>>> Courses(
+            [FromQuery] int page = 1,
+            [FromQuery] int pageSize = 10,
+            [FromQuery] string search = null,
+            [FromQuery] string status = null)
+        {
+            return Ok(await _courseService.GetPaged(page, pageSize, search, status));
+        }
+
+        /// <summary>Reject a course with a reason</summary>        [HttpPost("Course/{id:int}/Reject")]
+        public async Task<ActionResult<Response>> RejectCourse(int id, [FromQuery] string reason)
+        {
+            if (string.IsNullOrWhiteSpace(reason) || reason.Trim().Length < 5)
+            {
+                return BadRequest(new Response
+                {
+                    SuccessFul = false,
+                    Message = "دلیل رد باید حداقل ۵ نویسه باشد"
+                });
+            }
+
+            return Ok(await _courseService.Reject(id, reason.Trim(), User.Identity.Name));
+        }
+
+        /// <summary>Questions with paging and search</summary>
+        [HttpGet("Questions")]
+        public async Task<ActionResult<PagedDto<AdminQuestionListDto>>> Questions(
+            [FromQuery] int page = 1,
+            [FromQuery] int pageSize = 10,
+            [FromQuery] string search = null)
+        {
+            return Ok(await _questionService.GetPaged(page, pageSize, search));
+        }
+
+        /// <summary>Delete a question and all of its answers</summary>
+        [HttpDelete("Question/{id:int}")]
+        public async Task<ActionResult<Response>> DeleteQuestion(int id)
+        {
+            return Ok(await _questionService.DeleteQuestion(id, User.Identity.Name));
+        }
+
+        /// <summary>Delete a single answer</summary>
+        [HttpDelete("Answer/{id:int}")]
+        public async Task<ActionResult<Response>> DeleteAnswer(int id)
+        {
+            return Ok(await _questionService.DeleteAnswer(id, User.Identity.Name));
+        }
+
+        /// <summary>Order report exported as CSV with the same filters</summary>        [HttpGet("Orders/Export")]
         public async Task<ActionResult> ExportOrders(
             [FromQuery] string search = null,
             [FromQuery] string status = null,

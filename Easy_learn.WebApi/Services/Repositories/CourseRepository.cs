@@ -221,6 +221,7 @@ namespace Easy_learn.WebApi.Services.Repositories
             var course = await GetById(CourseId);
 
             course.IsSuccess = true;
+            course.RejectReason = null;
 
             await _context.SaveChangesAsync();
         }

@@ -1,0 +1,122 @@
+@model Easy_Learn.UI.ViewModels.AdminVM.AdminQuestionDetailVM
+@{
+    ViewData["Title"] = "جزئیات پرسش";
+}
+
+<div class="ad-dash">
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="ad-alert ad-alert-success"><i class="fas fa-circle-check"></i> @TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="ad-alert"><i class="fas fa-triangle-exclamation"></i> @TempData["Error"]</div>
+    }
+
+    <section class="ad-hero ad-hero-sm">
+        <div class="ad-kicker">
+            <span class="ad-kicker-dot"></span>
+            <span>پرسش و پاسخ</span>
+            <span class="ad-kicker-sep">/</span>
+            <span class="ad-kicker-date">#@Model.Id</span>
+        </div>
+        <div class="ad-hero-main">
+            <h1 class="ad-hero-title">@Model.Title</h1>
+            <p class="ad-hero-sub">@Model.Full_Name · @Model.UserName · @Model.CreatedTime.ToString("yyyy/MM/dd")</p>
+        </div>
+        <div class="ad-hero-actions">
+            <a asp-action="Index" class="ad-hero-btn"><i class="fas fa-arrow-right"></i> بازگشت</a>
+            <form asp-action="DeleteQuestion" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.Id" />
+                <button type="submit" class="ad-hero-btn ad-btn-danger"
+                        onclick="return confirm('حذف پرسش و همه‌ی پاسخ‌های آن قطعی است. مطمئن هستید؟')">
+                    <i class="fas fa-trash"></i> حذف پرسش
+                </button>
+            </form>
+        </div>
+        <div class="ad-hero-rail">
+            <div class="ad-rail-item">
+                <span class="ad-rail-num">@(Model.AnswerQuestions?.Count ?? 0)</span>
+                <span class="ad-rail-label">پاسخ</span>
+            </div>
+            <div class="ad-rail-item">
+                <span class="ad-rail-num">@Model.Full_Name</span>
+                <span class="ad-rail-label">پرسش‌کننده</span>
+            </div>
+            <div class="ad-rail-item">
+                <span class="ad-rail-num">@Model.CreatedTime.ToString("yyyy/MM/dd")</span>
+                <span class="ad-rail-label">تاریخ ثبت</span>
+            </div>
+        </div>
+    </section>
+
+    <div class="ad-grid ad-grid-detail">
+        <div class="ad-main">
+            <!-- Question body -->
+            <section class="ad-sheet">
+                <header class="ad-sheet-head">
+                    <h2 class="ad-sheet-title"><span class="ad-mark"></span> متن پرسش</h2>
+                </header>
+                <div class="ad-sheet-body">
+                    <div class="ad-rich-text">@Model.Description</div>
+                </div>
+            </section>
+
+            <!-- Answers -->
+            <section class="ad-sheet">
+                <header class="ad-sheet-head">
+                    <h2 class="ad-sheet-title"><span class="ad-mark"></span> پاسخ‌ها</h2>
+                    <span class="ad-sheet-meta">@(Model.AnswerQuestions?.Count ?? 0) پاسخ</span>
+                </header>
+
+                @if (Model.AnswerQuestions != null && Model.AnswerQuestions.Any())
+                {
+                    <div class="ad-answers">
+                        @foreach (var answer in Model.AnswerQuestions)
+                        {
+                            <div class="ad-answer">
+                                <div class="ad-answer-head">
+                                    <span class="ad-person-avatar">@(string.IsNullOrWhiteSpace(answer.Full_Name) ? "؟" : answer.Full_Name.Trim().Substring(0, 1))</span>
+                                    <span class="ad-answer-who">
+                                        <span class="ad-cell-main">@answer.Full_Name</span>
+                                        <span class="ad-sub">@answer.UserName · @answer.CreatedTime.ToString("yyyy/MM/dd HH:mm")</span>
+                                    </span>
+                                    <form asp-action="DeleteAnswer" method="post" class="ad-inline-form">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@answer.Id" />
+                                        <input type="hidden" name="questionId" value="@Model.Id" />
+                                        <button type="submit" class="btn-action btn-action-delete" title="حذف پاسخ"
+                                                onclick="return confirm('حذف این پاسخ قطعی است. مطمئن هستید؟')"><i class="fas fa-trash"></i></button>
+                                    </form>
+                                </div>
+                                <div class="ad-rich-text">@answer.Description</div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="ad-empty"><i class="fas fa-reply"></i> هنوز پاسخی ثبت نشده است</div>
+                }
+            </section>
+        </div>
+
+        <aside class="ad-side">
+            <section class="ad-sheet">
+                <header class="ad-sheet-head">
+                    <h2 class="ad-sheet-title"><span class="ad-mark"></span> مشخصات</h2>
+                </header>
+                <div class="ad-profile">
+                    <dl class="ad-facts">
+                        <div class="ad-fact"><dt>نام</dt><dd>@Model.Full_Name</dd></div>
+                        <div class="ad-fact"><dt>نام کاربری</dt><dd>@Model.UserName</dd></div>
+                        <div class="ad-fact"><dt>تاریخ ثبت</dt><dd class="ad-mono">@Model.CreatedTime.ToString("yyyy/MM/dd HH:mm")</dd></div>
+                        <div class="ad-fact"><dt>تعداد پاسخ</dt><dd>@(Model.AnswerQuestions?.Count ?? 0)</dd></div>
+                    </dl>
+                </div>
+            </section>
+        </aside>
+    </div>
+</div>

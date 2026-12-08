@@ -256,6 +256,10 @@ namespace Easy_learn.WebApi.Migrations
                     b.Property<int>("Price")
                         .HasColumnType("int");
 
+                    b.Property<string>("RejectReason")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Short_Description")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");

@@ -3177,3 +3177,97 @@ html {
     margin: 0 4px;
     color: var(--ui-text-faint);
 }
+
+/* ---------- Admin row actions ---------- */
+.ad-head-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.ad-row-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.ad-inline-form {
+    display: inline;
+    margin: 0;
+}
+
+.ad-inline-details {
+    display: inline-block;
+    position: relative;
+}
+
+.ad-inline-details summary {
+    list-style: none;
+    cursor: pointer;
+}
+
+.ad-inline-details summary::-webkit-details-marker {
+    display: none;
+}
+
+.ad-reject-form {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.ad-reject-form .form-control {
+    max-width: 220px;
+}
+
+.ad-reject-reason {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    max-width: 260px;
+    margin-top: 4px;
+    font-size: 0.72rem;
+    white-space: normal;
+    color: var(--ui-danger);
+}
+
+/* ---------- Admin Q&A ---------- */
+.ad-rich-text {
+    font-size: 0.88rem;
+    line-height: 2;
+    color: var(--ui-text);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.ad-answers {
+    padding: 8px 20px 18px;
+}
+
+.ad-answer {
+    padding: 16px 0;
+    border-bottom: 1px dashed var(--ui-border);
+}
+
+.ad-answer:last-child {
+    border-bottom: none;
+}
+
+.ad-answer-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.ad-answer-who {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+}
