@@ -19,13 +19,10 @@ public class WebApiSmokeTests : IClassFixture<WebApplicationFactory<Program>>
     [Fact]
     public async Task AppStarts()
     {
-        // /swagger/index.html proves the host started and the Swagger UI is wired up.
-        // /swagger/v1/swagger.json currently returns 500 because AdminController.RejectCourse
-        // has no effective HTTP verb (its [HttpPost] sits inside an XML doc comment) - a
-        // pre-existing production issue outside this task's scope.
-        var response = await _client.GetAsync("/swagger/index.html");
+        // The Swagger document must be generated: proves the host started and every
+        // controller action is unambiguous for Swagger/OpenAPI.
+        var response = await _client.GetAsync("/swagger/v1/swagger.json");
 
-        // Any non-5xx (200, 307, 404...) means the host started and routed the request.
-        ((int)response.StatusCode).Should().BeLessThan(500);
+        response.StatusCode.Should().Be(System.Net.HttpStatusCode.OK);
     }
 }

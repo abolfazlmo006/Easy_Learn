@@ -65,7 +65,8 @@ namespace Easy_learn.WebApi.Controllers
             return Ok(await _courseService.GetPaged(page, pageSize, search, status));
         }
 
-        /// <summary>Reject a course with a reason</summary>        [HttpPost("Course/{id:int}/Reject")]
+        /// <summary>Reject a course with a reason</summary>
+        [HttpPost("Course/{id:int}/Reject")]
         public async Task<ActionResult<Response>> RejectCourse(int id, [FromQuery] string reason)
         {
             if (string.IsNullOrWhiteSpace(reason) || reason.Trim().Length < 5)
@@ -104,7 +105,8 @@ namespace Easy_learn.WebApi.Controllers
             return Ok(await _questionService.DeleteAnswer(id, User.Identity.Name));
         }
 
-        /// <summary>Order report exported as CSV with the same filters</summary>        [HttpGet("Orders/Export")]
+        /// <summary>Order report exported as CSV with the same filters</summary>
+        [HttpGet("Orders/Export")]
         public async Task<ActionResult> ExportOrders(
             [FromQuery] string search = null,
             [FromQuery] string status = null,
