@@ -55,9 +55,28 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
             return View(paged.Items ?? new List<AuditLogVM>());
         }
 
-        // GET: Admin/Audit/Details/5 - full details of an error (stack trace / curl)
-        public async Task<ActionResult> Details(long id)
+        // GET: Admin/Audit/Export - filtered logs as CSV
+        public async Task<ActionResult> Export(string type = null, string user = null, int range = 0, string q = null)
         {
+            var jwt = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            try
+            {
+                var csv = await _auditApiClient.ExportLogsAsync(jwt, type, user, range, q);
+                // BOM so Excel renders Persian text correctly
+                var bytes = System.Text.Encoding.UTF8.GetBytes("\uFEFF" + csv);
+                return File(bytes, "text/csv", $"audit-{DateTime.Now:yyyyMMdd-HHmm}.csv");
+            }
+            catch (Exception ex)
+            {
+                _errorReporter.Report(ex, "گزارش عملیات — خروجی CSV", $"type={type}, range={range}");
+                TempData["Error"] = "تولید خروجی CSV با خطا مواجه شد";
+                return RedirectToAction(nameof(Index), new { type, user, range, q });
+            }
+        }
+
+        // GET: Admin/Audit/Details/5 - full details of an error (stack trace / curl)
+        public async Task<ActionResult> Details(long id)        {
             var jwt = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
             AuditLogVM log;

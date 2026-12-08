@@ -59,6 +59,63 @@ namespace Easy_Learn.UI.Controllers
                 return RedirectToAction(nameof(Manage));
             }
         }
+
+        public async Task<ActionResult> Questions()
+        {
+            _client.HttpClient.DefaultRequestHeaders.Authorization =
+                   new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+
+            var items = new List<TeacherQuestionVM>();
+            try
+            {
+                items = await _client.TeacherQuestionsAsync();
+            }
+            catch (Exception ex)
+            {
+                _errorReporter.Report(ex, "پرسش‌های دوره‌های مدرس", "دریافت لیست");
+                ViewBag.Error = "دریافت پرسش‌ها از سرور با خطا مواجه شد";
+            }
+
+            return View(items);
+        }
+
+        public async Task<ActionResult> Comments()
+        {
+            _client.HttpClient.DefaultRequestHeaders.Authorization =
+                   new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+
+            var items = new List<TeacherCommentVM>();
+            try
+            {
+                items = await _client.TeacherCommentsAsync();
+            }
+            catch (Exception ex)
+            {
+                _errorReporter.Report(ex, "دیدگاه‌های دوره‌های مدرس", "دریافت لیست");
+                ViewBag.Error = "دریافت دیدگاه‌ها از سرور با خطا مواجه شد";
+            }
+
+            return View(items);
+        }
+
+        public async Task<ActionResult> Sales()
+        {
+            _client.HttpClient.DefaultRequestHeaders.Authorization =
+                   new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+
+            var sales = new TeacherSalesVM();
+            try
+            {
+                sales = await _client.TeacherSalesAsync();
+            }
+            catch (Exception ex)
+            {
+                _errorReporter.Report(ex, "درآمد و فروش مدرس", "دریافت گزارش");
+                ViewBag.Error = "دریافت گزارش فروش از سرور با خطا مواجه شد";
+            }
+
+            return View(sales);
+        }
         public async Task<ActionResult> CreateCourse()
         {
 

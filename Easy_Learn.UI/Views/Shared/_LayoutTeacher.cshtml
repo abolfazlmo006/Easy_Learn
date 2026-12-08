@@ -27,7 +27,10 @@
             <ul class="sidebar-nav">
                 <li><a asp-controller="Teacher" asp-action="Index" class="@((ViewContext.RouteData.Values["action"]?.ToString()=="Index") ? "active" : "")"><i class="fas fa-gauge-high"></i> داشبورد</a></li>
                 <li><a asp-controller="Teacher" asp-action="CreateCourse" class="@((ViewContext.RouteData.Values["action"]?.ToString()=="CreateCourse") ? "active" : "")"><i class="fas fa-plus-circle"></i> ایجاد دوره</a></li>
-                <li><a asp-controller="Teacher" asp-action="Manage" class="@((ViewContext.RouteData.Values["action"]?.ToString()=="Manage" || ViewContext.RouteData.Values["action"]?.ToString()=="ManageCourse" || ViewContext.RouteData.Values["action"]?.ToString()=="EditCourse") ? "active" : "")"><i class="fas fa-list-check"></i> مدیریت دوره‌ها</a></li>
+                <li><a asp-controller="Teacher" asp-action="Manage" class="@((ViewContext.RouteData.Values["action"]?.ToString()=="Manage" || ViewContext.RouteData.Values["action"]?.ToString()=="ManageCourse" || ViewContext.RouteData.Values["action"]?.ToString()=="EditCourse" || ViewContext.RouteData.Values["action"]?.ToString()=="CourseDetail") ? "active" : "")"><i class="fas fa-list-check"></i> مدیریت دوره‌ها</a></li>
+                <li><a asp-controller="Teacher" asp-action="Questions" class="@((ViewContext.RouteData.Values["action"]?.ToString()=="Questions") ? "active" : "")"><i class="fas fa-circle-question"></i> پرسش‌های دوره‌ها</a></li>
+                <li><a asp-controller="Teacher" asp-action="Comments" class="@((ViewContext.RouteData.Values["action"]?.ToString()=="Comments") ? "active" : "")"><i class="fas fa-comments"></i> دیدگاه‌های دوره‌ها</a></li>
+                <li><a asp-controller="Teacher" asp-action="Sales" class="@((ViewContext.RouteData.Values["action"]?.ToString()=="Sales") ? "active" : "")"><i class="fas fa-coins"></i> درآمد و فروش</a></li>
                 <li><a href="/"><i class="fas fa-arrow-right-from-bracket"></i> بازگشت به سایت</a></li>
             </ul>
             <div class="sidebar-footer">EasyLearn Teacher v1.0</div>

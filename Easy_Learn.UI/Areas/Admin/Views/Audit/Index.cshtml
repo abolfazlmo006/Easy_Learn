@@ -121,6 +121,14 @@
                 </a>
             }
 
+            <!-- CSV export with the current filters -->
+            <a asp-area="Admin" asp-controller="Audit" asp-action="Export"
+               asp-route-type="@currentType" asp-route-user="@ViewBag.User"
+               asp-route-range="@currentRange" asp-route-q="@ViewBag.Q"
+               class="audit-clear-btn" title="خروجی CSV">
+                <i class="fas fa-file-csv"></i>
+            </a>
+
             <!-- spinner -->
             <span class="audit-loading" id="audit-loading" hidden><i class="fas fa-circle-notch fa-spin"></i></span>
         </form>

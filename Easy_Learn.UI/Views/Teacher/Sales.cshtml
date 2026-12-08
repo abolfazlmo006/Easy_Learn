@@ -1,0 +1,93 @@
+@model Easy_Learn.UI.ViewModels.TeacherVM.TeacherSalesVM
+@{
+    ViewData["Title"] = "درآمد و فروش";
+    Layout = "~/Views/Shared/_LayoutTeacher.cshtml";
+}
+
+<div class="ad-dash">
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="ad-alert"><i class="fas fa-triangle-exclamation"></i> @ViewBag.Error</div>
+    }
+
+    <section class="ad-hero ad-hero-sm">
+        <div class="ad-kicker">
+            <span class="ad-kicker-dot"></span>
+            <span>پنل مدرس</span>
+            <span class="ad-kicker-sep">/</span>
+            <span class="ad-kicker-date">@DateTime.Now.ToString("yyyy/MM/dd")</span>
+        </div>
+        <div class="ad-hero-main">
+            <h1 class="ad-hero-title">درآمد و فروش</h1>
+            <p class="ad-hero-sub">فروش دوره‌های شما و درآمد تجمیعی.</p>
+        </div>
+        <div class="ad-hero-actions">
+            <a asp-action="Index" class="ad-hero-btn"><i class="fas fa-arrow-right"></i> داشبورد</a>
+        </div>
+        <div class="ad-hero-rail">
+            <div class="ad-rail-item">
+                <span class="ad-rail-num">@Model.TotalRevenue.ToString("N0")</span>
+                <span class="ad-rail-label">تومان درآمد</span>
+            </div>
+            <div class="ad-rail-item">
+                <span class="ad-rail-num">@Model.SaleCount</span>
+                <span class="ad-rail-label">فروش موفق</span>
+            </div>
+            <div class="ad-rail-item">
+                <span class="ad-rail-num">@Model.Items.Select(x => x.CourseId).Distinct().Count()</span>
+                <span class="ad-rail-label">دوره‌ی فروخته‌شده</span>
+            </div>
+            <div class="ad-rail-item">
+                <span class="ad-rail-num">@Model.Items.Select(x => x.StudentName).Distinct().Count()</span>
+                <span class="ad-rail-label">خریدار</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="ad-sheet">
+        <header class="ad-sheet-head">
+            <h2 class="ad-sheet-title"><span class="ad-mark"></span> آخرین فروش‌ها</h2>
+            <span class="ad-sheet-meta">@Model.Items.Count مورد (حداکثر ۱۰۰)</span>
+        </header>
+
+        @if (Model.Items.Any())
+        {
+            <div class="ad-table-wrap">
+                <table class="ad-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>سفارش</th>
+                            <th>دوره</th>
+                            <th>خریدار</th>
+                            <th>مبلغ (تومان)</th>
+                            <th>تاریخ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            var i = 1;
+                        }
+                        @foreach (var item in Model.Items)
+                        {
+                            <tr>
+                                <td class="ad-mono">@i</td>
+                                <td class="ad-mono">#@item.OrderId</td>
+                                <td><a asp-action="CourseDetail" asp-route-id="@item.CourseId" class="ad-row-link">@item.CourseName</a></td>
+                                <td>@item.StudentName</td>
+                                <td class="ad-mono">@item.Price.ToString("N0")</td>
+                                <td class="ad-mono">@(item.BuyTime?.ToString("yyyy/MM/dd") ?? "—")</td>
+                            </tr>
+                            i++;
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="ad-empty"><i class="fas fa-coins"></i> هنوز فروشی ثبت نشده است</div>
+        }
+    </section>
+</div>

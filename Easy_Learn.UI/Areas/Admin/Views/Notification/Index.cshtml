@@ -1,0 +1,112 @@
+@model Easy_Learn.UI.ViewModels.AdminVM.BroadcastNotificationVM
+@{
+    ViewData["Title"] = "ارسال اعلان";
+}
+
+<div class="ad-dash">
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="ad-alert ad-alert-success"><i class="fas fa-circle-check"></i> @TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="ad-alert"><i class="fas fa-triangle-exclamation"></i> @TempData["Error"]</div>
+    }
+    @if (ViewBag.Error != null)
+    {
+        <div class="ad-alert"><i class="fas fa-triangle-exclamation"></i> @ViewBag.Error</div>
+    }
+
+    <section class="ad-hero ad-hero-sm">
+        <div class="ad-kicker">
+            <span class="ad-kicker-dot"></span>
+            <span>ارتباطات</span>
+            <span class="ad-kicker-sep">/</span>
+            <span class="ad-kicker-date">اعلان همگانی</span>
+        </div>
+        <div class="ad-hero-main">
+            <h1 class="ad-hero-title">ارسال اعلان</h1>
+            <p class="ad-hero-sub">یک پیام برای همه‌ی کاربران یا فقط یک نقش ارسال کنید.</p>
+        </div>
+        <div class="ad-hero-rail">
+            <div class="ad-rail-item">
+                <span class="ad-rail-num">همه</span>
+                <span class="ad-rail-label">همه کاربران</span>
+            </div>
+            <div class="ad-rail-item">
+                <span class="ad-rail-num">کاربر</span>
+                <span class="ad-rail-label">نقش User</span>
+            </div>
+            <div class="ad-rail-item">
+                <span class="ad-rail-num">مدرس</span>
+                <span class="ad-rail-label">نقش Teacher</span>
+            </div>
+            <div class="ad-rail-item">
+                <span class="ad-rail-num">مدیر</span>
+                <span class="ad-rail-label">نقش Admin</span>
+            </div>
+        </div>
+    </section>
+
+    <div class="ad-grid ad-grid-detail">
+        <div class="ad-main">
+            <section class="ad-sheet">
+                <header class="ad-sheet-head">
+                    <h2 class="ad-sheet-title"><span class="ad-mark"></span> متن اعلان</h2>
+                </header>
+                <div class="ad-sheet-body">
+                    <form asp-action="Send" method="post">
+                        @Html.AntiForgeryToken()
+                        <div asp-validation-summary="All" class="ad-alert"></div>
+
+                        <div class="ad-form">
+                            <div class="ad-form-group">
+                                <label for="Title">عنوان اعلان</label>
+                                <input id="Title" name="Title" value="@Model.Title" class="form-control" maxlength="120" required />
+                            </div>
+
+                            <div class="ad-form-group">
+                                <label for="Message">متن اعلان</label>
+                                <textarea id="Message" name="Message" rows="7" class="form-control" maxlength="1000" required>@Model.Message</textarea>
+                            </div>
+
+                            <div class="ad-form-group">
+                                <label for="Audience">مخاطبان</label>
+                                <select id="Audience" name="Audience" class="form-select">
+                                    <option value="all">همه‌ی کاربران</option>
+                                    <option value="User">فقط کاربران</option>
+                                    <option value="Teacher">فقط مدرسان</option>
+                                    <option value="Admin">فقط مدیران</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="ad-form-actions">
+                            <button type="submit" class="ad-hero-btn ad-hero-btn-ink"><i class="fas fa-paper-plane"></i> ارسال اعلان</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </div>
+
+        <aside class="ad-side">
+            <section class="ud-note">
+                <span class="ud-note-label">پیش‌نمایش اعلان</span>
+                <p class="ud-note-text">عنوان و متن اعلان پس از ارسال در زنگ اعلان کاربران نمایش داده می‌شود.</p>
+                <span class="ud-note-sign">EasyLearn</span>
+            </section>
+
+            <section class="ad-sheet">
+                <header class="ad-sheet-head">
+                    <h2 class="ad-sheet-title"><span class="ad-mark"></span> نکته‌ها</h2>
+                </header>
+                <div class="ad-sheet-body">
+                    <p class="ad-hint"><i class="fas fa-circle-info"></i> اعلان برای هر کاربر به‌صورت جداگانه ساخته می‌شود.</p>
+                    <p class="ad-hint"><i class="fas fa-shield-halved"></i> ارسال هر اعلان در گزارش عملیات ثبت می‌شود.</p>
+                    <p class="ad-hint"><i class="fas fa-clock"></i> زمان اعلان به وقت UTC ذخیره و در UI به وقت ایران نمایش داده می‌شود.</p>
+                </div>
+            </section>
+        </aside>
+    </div>
+</div>

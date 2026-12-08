@@ -1,6 +1,7 @@
 ﻿using Easy_Learn.Data.Entities;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
+using System.Text;
 
 namespace Easy_learn.WebApi.Services
 {
@@ -17,6 +18,8 @@ namespace Easy_learn.WebApi.Services
         Task<List<AuditLogEntity>> GetFilteredLogs(int limit, string type, string user, int rangeDays, string search);
         /// <summary>Paged report with the same filters</summary>
         Task<PagedDto<AuditLogEntity>> GetPagedLogs(int page, int pageSize, string type, string user, int rangeDays, string search);
+        /// <summary>Filtered report exported as CSV (details truncated for readability)</summary>
+        Task<string> ExportCsv(string type, string user, int rangeDays, string search);
         Task<AuditLogEntity> GetLogById(long id);
     }
 
@@ -147,6 +150,37 @@ namespace Easy_learn.WebApi.Services
 
         public async Task<List<AuditLogEntity>> GetFilteredLogs(int limit, string type, string user, int rangeDays, string search)
         {
+            return await BuildFilteredQuery(type, user, rangeDays, search)
+                .OrderByDescending(l => l.DateTime)
+                .Take(limit)
+                .ToListAsync();
+        }
+
+        public async Task<string> ExportCsv(string type, string user, int rangeDays, string search)
+        {
+            var rows = await BuildFilteredQuery(type, user, rangeDays, search)
+                .OrderByDescending(l => l.DateTime)
+                .Take(10000)
+                .ToListAsync();
+
+            var sb = new StringBuilder();
+            sb.AppendLine("Id,DateTimeUtc,UserName,Action,Description,IpAddress,Details");
+            foreach (var log in rows)
+            {
+                sb.Append(log.Id).Append(',')
+                  .Append(log.DateTime.ToString("yyyy-MM-dd HH:mm:ss")).Append(',')
+                  .Append(CsvField(log.UserName)).Append(',')
+                  .Append(CsvField(log.Action)).Append(',')
+                  .Append(CsvField(log.Description)).Append(',')
+                  .Append(CsvField(log.IpAddress)).Append(',')
+                  .AppendLine(CsvField(Truncate(log.Details, 300)));
+            }
+
+            return sb.ToString();
+        }
+
+        private IQueryable<AuditLogEntity> BuildFilteredQuery(string type, string user, int rangeDays, string search)
+        {
             var query = _context.AuditLogs.AsNoTracking();
 
             if (!string.IsNullOrWhiteSpace(type))
@@ -177,10 +211,32 @@ namespace Easy_learn.WebApi.Services
             if (!string.IsNullOrWhiteSpace(search))
                 query = query.Where(l => l.Description.Contains(search) || l.Details.Contains(search));
 
-            return await query
-                .OrderByDescending(l => l.DateTime)
-                .Take(limit)
-                .ToListAsync();
+            return query;
+        }
+
+        private static string CsvField(string value)
+        {
+            if (string.IsNullOrEmpty(value))
+            {
+                return "";
+            }
+
+            if (value.Contains(',') || value.Contains('"') || value.Contains('\n') || value.Contains('\r'))
+            {
+                return $"\"{value.Replace("\"", "\"\"")}\"";
+            }
+
+            return value;
+        }
+
+        private static string Truncate(string value, int max)
+        {
+            if (string.IsNullOrEmpty(value) || value.Length <= max)
+            {
+                return value ?? "";
+            }
+
+            return value.Substring(0, max) + "…";
         }
     }
 }

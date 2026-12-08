@@ -12,6 +12,7 @@ namespace Easy_Learn.UI.Services
     {
         Task<PagedVM<AuditLogVM>> GetLogsAsync(string jwt, int page, int pageSize, string type = null, string user = null, int range = 0, string q = null);
         Task<AuditLogVM> GetLogByIdAsync(string jwt, long id);
+        Task<string> ExportLogsAsync(string jwt, string type = null, string user = null, int range = 0, string q = null);
     }
 
     public class AuditApiClient : IAuditApiClient
@@ -47,6 +48,20 @@ namespace Easy_Learn.UI.Services
                 new AuthenticationHeaderValue("Bearer", jwt);
 
             return await _client.HttpClient.GetFromJsonAsync<AuditLogVM>($"api/Audit/Log/{id}");
+        }
+
+        public async Task<string> ExportLogsAsync(string jwt, string type = null, string user = null, int range = 0, string q = null)
+        {
+            _client.HttpClient.DefaultRequestHeaders.Authorization =
+                new AuthenticationHeaderValue("Bearer", jwt);
+
+            var qs = new List<string>();
+            if (!string.IsNullOrWhiteSpace(type)) qs.Add($"type={Uri.EscapeDataString(type)}");
+            if (!string.IsNullOrWhiteSpace(user)) qs.Add($"user={Uri.EscapeDataString(user)}");
+            if (range > 0) qs.Add($"range={range}");
+            if (!string.IsNullOrWhiteSpace(q)) qs.Add($"q={Uri.EscapeDataString(q)}");
+
+            return await _client.HttpClient.GetStringAsync($"api/Audit/Logs/Export?{string.Join("&", qs)}");
         }
     }
 }

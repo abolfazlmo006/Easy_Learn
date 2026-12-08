@@ -3152,3 +3152,28 @@ html {
     border: 1px solid var(--ui-border);
     background: #000;
 }
+
+.ad-row-link {
+    color: var(--ui-primary);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.ad-row-link:hover {
+    color: var(--ui-primary-dark);
+    text-decoration: underline;
+}
+
+.ad-cell-clamp {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    max-width: 360px;
+    white-space: normal;
+}
+
+.ad-sep {
+    margin: 0 4px;
+    color: var(--ui-text-faint);
+}

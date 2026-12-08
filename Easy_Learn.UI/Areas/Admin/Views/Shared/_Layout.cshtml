@@ -47,6 +47,7 @@
                 <li><a asp-area="Admin" asp-controller="Order" asp-action="Index" class="@(isActive("Order", null) ? "active" : "")"><i class="fas fa-receipt"></i> سفارش‌ها</a></li>
 
                 <li class="sidebar-nav-label">سیستم</li>
+                <li><a asp-area="Admin" asp-controller="Notification" asp-action="Index" class="@(isActive("Notification", null) ? "active" : "")"><i class="fas fa-bullhorn"></i> ارسال اعلان</a></li>
                 <li><a asp-area="Admin" asp-controller="Audit" asp-action="Index" class="@(isActive("Audit", null) ? "active" : "")"><i class="fas fa-clipboard-list"></i> گزارش عملیات</a></li>
                 <li><a href="/"><i class="fas fa-arrow-right-from-bracket"></i> بازگشت به سایت</a></li>
             </ul>

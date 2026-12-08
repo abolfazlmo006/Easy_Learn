@@ -41,6 +41,19 @@ namespace Easy_learn.WebApi.Controllers
             return Ok(log);
         }
 
+        /// <summary>Filtered audit logs exported as CSV - admin only</summary>
+        [Authorize(Roles = "Admin")]
+        [HttpGet("Logs/Export")]
+        public async Task<ActionResult> ExportLogs(
+            [FromQuery] string type = null,
+            [FromQuery] string user = null,
+            [FromQuery] int range = 0,
+            [FromQuery] string q = null)
+        {
+            var csv = await _auditService.ExportCsv(type, user, range, q);
+            return Content(csv, "text/csv; charset=utf-8");
+        }
+
         /// <summary>
         /// Unknown error report from the UI - public (no JWT) so errors from signed-out users are logged too
         /// </summary>

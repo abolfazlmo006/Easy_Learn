@@ -1,0 +1,112 @@
+@model List<Easy_Learn.UI.ViewModels.TeacherVM.TeacherQuestionVM>
+@{
+    ViewData["Title"] = "پرسش‌های دوره‌ها";
+    Layout = "~/Views/Shared/_LayoutTeacher.cshtml";
+    var unanswered = Model.Count(q => q.AnswerCount == 0);
+}
+
+<div class="ad-dash">
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="ad-alert"><i class="fas fa-triangle-exclamation"></i> @ViewBag.Error</div>
+    }
+
+    <section class="ad-hero ad-hero-sm">
+        <div class="ad-kicker">
+            <span class="ad-kicker-dot"></span>
+            <span>پنل مدرس</span>
+            <span class="ad-kicker-sep">/</span>
+            <span class="ad-kicker-date">@DateTime.Now.ToString("yyyy/MM/dd")</span>
+        </div>
+        <div class="ad-hero-main">
+            <h1 class="ad-hero-title">پرسش‌های دوره‌ها</h1>
+            <p class="ad-hero-sub">پرسش‌های دانشجوهای دوره‌های شما در یک جا.</p>
+        </div>
+        <div class="ad-hero-actions">
+            <a asp-action="Index" class="ad-hero-btn"><i class="fas fa-arrow-right"></i> داشبورد</a>
+        </div>
+        <div class="ad-hero-rail">
+            <div class="ad-rail-item">
+                <span class="ad-rail-num">@Model.Count</span>
+                <span class="ad-rail-label">کل پرسش‌ها</span>
+            </div>
+            <div class="ad-rail-item">
+                <span class="ad-rail-num">@unanswered</span>
+                <span class="ad-rail-label">بی‌پاسخ</span>
+            </div>
+            <div class="ad-rail-item">
+                <span class="ad-rail-num">@(Model.Count - unanswered)</span>
+                <span class="ad-rail-label">پاسخ‌داده‌شده</span>
+            </div>
+            <div class="ad-rail-item">
+                <span class="ad-rail-num">@Model.Select(q => q.CourseId).Distinct().Count()</span>
+                <span class="ad-rail-label">دوره‌ی درگیر</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="ad-sheet">
+        <header class="ad-sheet-head">
+            <h2 class="ad-sheet-title"><span class="ad-mark"></span> همه‌ی پرسش‌ها</h2>
+            <span class="ad-sheet-meta">@Model.Count مورد</span>
+        </header>
+
+        @if (Model.Any())
+        {
+            <div class="ad-table-wrap">
+                <table class="ad-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>عنوان</th>
+                            <th>دوره</th>
+                            <th>دانشجو</th>
+                            <th>تاریخ</th>
+                            <th>پاسخ‌ها</th>
+                            <th>عملیات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            var i = 1;
+                        }
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="ad-mono">@i</td>
+                                <td><span class="ad-cell-main">@item.Title</span></td>
+                                <td>
+                                    <a asp-action="CourseDetail" asp-route-id="@item.CourseId" class="ad-row-link">@item.CourseName</a>
+                                </td>
+                                <td>@item.StudentName</td>
+                                <td class="ad-mono">@item.CreatedTime.ToString("yyyy/MM/dd")</td>
+                                <td>
+                                    @if (item.AnswerCount == 0)
+                                    {
+                                        <span class="ad-pill">بی‌پاسخ</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="ad-pill ad-pill-success">@item.AnswerCount پاسخ</span>
+                                    }
+                                </td>
+                                <td>
+                                    <a asp-controller="Questions" asp-action="Index" asp-route-Id="@item.Id"
+                                       class="btn-action btn-action-view" title="مشاهده و پاسخ">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            i++;
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="ad-empty"><i class="fas fa-circle-question"></i> هنوز پرسشی برای دوره‌های شما ثبت نشده است</div>
+        }
+    </section>
+</div>

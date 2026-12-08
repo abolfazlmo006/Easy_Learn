@@ -41,6 +41,30 @@ namespace Easy_learn.WebApi.Controllers
             return Ok(result);
         }
 
+        /// <summary>Question inbox for the teacher's courses</summary>
+        [HttpGet("Questions")]
+        [Authorize(Roles = "Teacher")]
+        public async Task<ActionResult<List<TeacherQuestionDto>>> Questions()
+        {
+            return Ok(await _dashboardService.GetQuestionsAsync(User.Identity.Name));
+        }
+
+        /// <summary>Comments on the teacher's courses</summary>
+        [HttpGet("Comments")]
+        [Authorize(Roles = "Teacher")]
+        public async Task<ActionResult<List<TeacherCommentDto>>> Comments()
+        {
+            return Ok(await _dashboardService.GetCommentsAsync(User.Identity.Name));
+        }
+
+        /// <summary>Sales and revenue of the teacher's courses</summary>
+        [HttpGet("Sales")]
+        [Authorize(Roles = "Teacher")]
+        public async Task<ActionResult<TeacherSalesDto>> Sales()
+        {
+            return Ok(await _dashboardService.GetSalesAsync(User.Identity.Name));
+        }
+
         [HttpPost("RequestForTeacher")]
         [Authorize(Roles = "User")]
         public async Task<ActionResult> RequestForTeacher(RequestForTeacherDto dto)

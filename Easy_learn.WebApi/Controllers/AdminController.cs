@@ -1,5 +1,6 @@
 ﻿using Easy_learn.WebApi.Contracts.Services;
 using Easy_learn.WebApi.DTOs.AdminDto;
+using Easy_learn.WebApi.DTOs.NotificationDto;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -12,11 +13,19 @@ namespace Easy_learn.WebApi.Controllers
     {
         private readonly IAdminDashboardService _dashboardService;
         private readonly IAdminOrderService _orderService;
+        private readonly INotificationService _notificationService;
+        private readonly IAuditService _auditService;
 
-        public AdminController(IAdminDashboardService dashboardService, IAdminOrderService orderService)
+        public AdminController(
+            IAdminDashboardService dashboardService,
+            IAdminOrderService orderService,
+            INotificationService notificationService,
+            IAuditService auditService)
         {
             _dashboardService = dashboardService;
             _orderService = orderService;
+            _notificationService = notificationService;
+            _auditService = auditService;
         }
 
         [HttpGet("Dashboard")]
@@ -61,6 +70,26 @@ namespace Easy_learn.WebApi.Controllers
                 return NotFound();
             }
             return Ok(order);
+        }
+
+        /// <summary>Send a notification to all users or to one role</summary>
+        [HttpPost("Notification/Broadcast")]
+        public async Task<ActionResult<Response>> Broadcast([FromBody] BroadcastNotificationDto dto)
+        {
+            var count = await _notificationService.Broadcast(dto.Title, dto.Message, dto.Audience);
+
+            await _auditService.LogAsync(
+                User.Identity.Name,
+                "Notification-Broadcast",
+                $"audience={dto.Audience}, count={count}",
+                HttpContext.Connection.RemoteIpAddress?.ToString());
+
+            return Ok(new Response
+            {
+                SuccessFul = true,
+                Message = $"اعلان برای {count} کاربر ارسال شد",
+                Data = count.ToString()
+            });
         }
     }
 }

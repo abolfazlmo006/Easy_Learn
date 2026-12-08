@@ -122,5 +122,114 @@ namespace Easy_learn.WebApi.Services
 
             return course;
         }
+
+        public async Task<List<TeacherQuestionDto>> GetQuestionsAsync(string userName)
+        {
+            var courseIds = await GetCourseIdsAsync(userName);
+            if (!courseIds.Any())
+            {
+                return new List<TeacherQuestionDto>();
+            }
+
+            return await _context.QuestionsCourse
+                .AsNoTracking()
+                .Where(q => courseIds.Contains(q.CourseId))
+                .OrderByDescending(q => q.CreatedTime)
+                .Take(100)
+                .Select(q => new TeacherQuestionDto
+                {
+                    Id = q.Id,
+                    Title = q.Title,
+                    CourseId = q.CourseId,
+                    CourseName = q.Course.Name,
+                    StudentName = q.User.Full_Name,
+                    CreatedTime = q.CreatedTime,
+                    AnswerCount = q.AnswersQuestion.Count
+                })
+                .ToListAsync();
+        }
+
+        public async Task<List<TeacherCommentDto>> GetCommentsAsync(string userName)
+        {
+            var courseIds = await GetCourseIdsAsync(userName);
+            if (!courseIds.Any())
+            {
+                return new List<TeacherCommentDto>();
+            }
+
+            return await _context.Comments
+                .AsNoTracking()
+                .Where(c => courseIds.Contains(c.CourseId))
+                .OrderByDescending(c => c.CreateTime)
+                .Take(100)
+                .Select(c => new TeacherCommentDto
+                {
+                    Id = c.Id,
+                    Title = c.Title,
+                    CourseId = c.CourseId,
+                    CourseName = c.Course.Name,
+                    StudentName = c.User.Full_Name,
+                    CreateTime = c.CreateTime,
+                    IsSuccess = c.IsSuccess,
+                    LikeCount = _context.CommentReactions.Count(r => r.CommentId == c.Id && r.IsLike)
+                })
+                .ToListAsync();
+        }
+
+        public async Task<TeacherSalesDto> GetSalesAsync(string userName)
+        {
+            var dto = new TeacherSalesDto();
+            var courseIds = await GetCourseIdsAsync(userName);
+            if (!courseIds.Any())
+            {
+                return dto;
+            }
+
+            dto.TotalRevenue = await _context.OrderDetails
+                .Where(d => courseIds.Contains(d.CourseId) && d.Order.Finaly)
+                .Select(d => (long?)d.Course.Price)
+                .SumAsync() ?? 0;
+
+            dto.SaleCount = await _context.OrderDetails
+                .CountAsync(d => courseIds.Contains(d.CourseId) && d.Order.Finaly);
+
+            dto.Items = await _context.OrderDetails
+                .AsNoTracking()
+                .Where(d => courseIds.Contains(d.CourseId) && d.Order.Finaly)
+                .OrderByDescending(d => d.Order.BuyTime)
+                .Take(100)
+                .Select(d => new TeacherSaleDto
+                {
+                    OrderId = d.OrderId,
+                    CourseId = d.CourseId,
+                    CourseName = d.Course.Name,
+                    StudentName = d.Order.User.Full_Name,
+                    Price = d.Course.Price,
+                    BuyTime = d.Order.BuyTime
+                })
+                .ToListAsync();
+
+            return dto;
+        }
+
+        private async Task<List<int>> GetCourseIdsAsync(string userName)
+        {
+            var teacherId = await _context.Teachers
+                .AsNoTracking()
+                .Where(t => t.User.UserName == userName)
+                .Select(t => (int?)t.Id)
+                .FirstOrDefaultAsync();
+
+            if (teacherId == null)
+            {
+                return new List<int>();
+            }
+
+            return await _context.Courses
+                .AsNoTracking()
+                .Where(c => c.TeacherId == teacherId)
+                .Select(c => c.Id)
+                .ToListAsync();
+        }
     }
 }
