@@ -60,45 +60,99 @@ namespace Easy_Learn.UI.Controllers
             }
         }
 
-        public async Task<ActionResult> Questions()
+        public async Task<ActionResult> Questions(int page = 1, int pageSize = 10)
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                    new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
 
-            var items = new List<TeacherQuestionVM>();
+            PagedVM<TeacherQuestionVM> paged;
             try
             {
-                items = await _client.TeacherQuestionsAsync();
+                paged = await _client.TeacherQuestionsAsync(page, pageSize);
             }
             catch (Exception ex)
             {
                 _errorReporter.Report(ex, "پرسش‌های دوره‌های مدرس", "دریافت لیست");
                 ViewBag.Error = "دریافت پرسش‌ها از سرور با خطا مواجه شد";
+                paged = new PagedVM<TeacherQuestionVM>();
             }
 
-            return View(items);
+            SetPagination(paged.Page, paged.PageSize, paged.TotalCount);
+            return View(paged.Items ?? new List<TeacherQuestionVM>());
         }
 
-        public async Task<ActionResult> Comments()
+        public async Task<ActionResult> Answer(int id)
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                    new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
 
-            var items = new List<TeacherCommentVM>();
             try
             {
-                items = await _client.TeacherCommentsAsync();
+                var question = await _client.TeacherQuestionDetailAsync(id);
+                if (question == null)
+                {
+                    TempData["Error"] = "پرسش مورد نظر یافت نشد";
+                    return RedirectToAction(nameof(Questions));
+                }
+                return View(question);
+            }
+            catch (Exception ex)
+            {
+                _errorReporter.Report(ex, "پاسخ به پرسش — جزئیات", $"id={id}");
+                TempData["Error"] = "دریافت جزئیات پرسش با خطا مواجه شد";
+                return RedirectToAction(nameof(Questions));
+            }
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<ActionResult> Answer(int id, string description)
+        {
+            _client.HttpClient.DefaultRequestHeaders.Authorization =
+                   new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+
+            if (string.IsNullOrWhiteSpace(description) || description.Trim().Length < 5)
+            {
+                TempData["Error"] = "متن پاسخ باید حداقل ۵ نویسه باشد";
+                return RedirectToAction(nameof(Answer), new { id });
+            }
+
+            try
+            {
+                var response = await _client.TeacherAnswerAsync(id, description.Trim());
+                TempData[response.SuccessFul ? "Success" : "Error"] = response.Message;
+            }
+            catch (Exception ex)
+            {
+                _errorReporter.Report(ex, "ثبت پاسخ مدرس", $"questionId={id}");
+                TempData["Error"] = "ثبت پاسخ با خطا مواجه شد";
+            }
+
+            return RedirectToAction(nameof(Answer), new { id });
+        }
+
+        public async Task<ActionResult> Comments(int page = 1, int pageSize = 10)
+        {
+            _client.HttpClient.DefaultRequestHeaders.Authorization =
+                   new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+
+            PagedVM<TeacherCommentVM> paged;
+            try
+            {
+                paged = await _client.TeacherCommentsAsync(page, pageSize);
             }
             catch (Exception ex)
             {
                 _errorReporter.Report(ex, "دیدگاه‌های دوره‌های مدرس", "دریافت لیست");
                 ViewBag.Error = "دریافت دیدگاه‌ها از سرور با خطا مواجه شد";
+                paged = new PagedVM<TeacherCommentVM>();
             }
 
-            return View(items);
+            SetPagination(paged.Page, paged.PageSize, paged.TotalCount);
+            return View(paged.Items ?? new List<TeacherCommentVM>());
         }
 
-        public async Task<ActionResult> Sales()
+        public async Task<ActionResult> Sales(int page = 1, int pageSize = 10)
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                    new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
@@ -106,7 +160,7 @@ namespace Easy_Learn.UI.Controllers
             var sales = new TeacherSalesVM();
             try
             {
-                sales = await _client.TeacherSalesAsync();
+                sales = await _client.TeacherSalesAsync(page, pageSize);
             }
             catch (Exception ex)
             {
@@ -114,7 +168,24 @@ namespace Easy_Learn.UI.Controllers
                 ViewBag.Error = "دریافت گزارش فروش از سرور با خطا مواجه شد";
             }
 
+            SetPagination(sales.Page, sales.PageSize, sales.TotalItems);
             return View(sales);
+        }
+
+        private void SetPagination(int page, int pageSize, int totalCount)
+        {
+            var totalPages = pageSize > 0 ? (int)Math.Ceiling((double)totalCount / pageSize) : 0;
+            ViewBag.Page = page;
+            ViewBag.PageSize = pageSize;
+            ViewBag.TotalCount = totalCount;
+            ViewBag.TotalPages = totalPages;
+            ViewBag.HasPrevious = page > 1;
+            ViewBag.HasNext = page < totalPages;
+
+            ViewData["RouteValues"] = new Dictionary<string, string>
+            {
+                ["pageSize"] = pageSize.ToString()
+            };
         }
         public async Task<ActionResult> CreateCourse()
         {

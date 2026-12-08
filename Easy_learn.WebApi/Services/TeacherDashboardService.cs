@@ -123,19 +123,28 @@ namespace Easy_learn.WebApi.Services
             return course;
         }
 
-        public async Task<List<TeacherQuestionDto>> GetQuestionsAsync(string userName)
+        public async Task<PagedDto<TeacherQuestionDto>> GetQuestionsAsync(string userName, int page, int pageSize)
         {
+            if (page < 1) page = 1;
+            if (pageSize < 1) pageSize = 10;
+            if (pageSize > 100) pageSize = 100;
+
             var courseIds = await GetCourseIdsAsync(userName);
             if (!courseIds.Any())
             {
-                return new List<TeacherQuestionDto>();
+                return new PagedDto<TeacherQuestionDto>();
             }
 
-            return await _context.QuestionsCourse
+            var query = _context.QuestionsCourse
                 .AsNoTracking()
-                .Where(q => courseIds.Contains(q.CourseId))
+                .Where(q => courseIds.Contains(q.CourseId));
+
+            var total = await query.CountAsync();
+
+            var items = await query
                 .OrderByDescending(q => q.CreatedTime)
-                .Take(100)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
                 .Select(q => new TeacherQuestionDto
                 {
                     Id = q.Id,
@@ -147,21 +156,38 @@ namespace Easy_learn.WebApi.Services
                     AnswerCount = q.AnswersQuestion.Count
                 })
                 .ToListAsync();
+
+            return new PagedDto<TeacherQuestionDto>
+            {
+                Items = items,
+                Page = page,
+                PageSize = pageSize,
+                TotalCount = total
+            };
         }
 
-        public async Task<List<TeacherCommentDto>> GetCommentsAsync(string userName)
+        public async Task<PagedDto<TeacherCommentDto>> GetCommentsAsync(string userName, int page, int pageSize)
         {
+            if (page < 1) page = 1;
+            if (pageSize < 1) pageSize = 10;
+            if (pageSize > 100) pageSize = 100;
+
             var courseIds = await GetCourseIdsAsync(userName);
             if (!courseIds.Any())
             {
-                return new List<TeacherCommentDto>();
+                return new PagedDto<TeacherCommentDto>();
             }
 
-            return await _context.Comments
+            var query = _context.Comments
                 .AsNoTracking()
-                .Where(c => courseIds.Contains(c.CourseId))
+                .Where(c => courseIds.Contains(c.CourseId));
+
+            var total = await query.CountAsync();
+
+            var items = await query
                 .OrderByDescending(c => c.CreateTime)
-                .Take(100)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
                 .Select(c => new TeacherCommentDto
                 {
                     Id = c.Id,
@@ -174,11 +200,23 @@ namespace Easy_learn.WebApi.Services
                     LikeCount = _context.CommentReactions.Count(r => r.CommentId == c.Id && r.IsLike)
                 })
                 .ToListAsync();
+
+            return new PagedDto<TeacherCommentDto>
+            {
+                Items = items,
+                Page = page,
+                PageSize = pageSize,
+                TotalCount = total
+            };
         }
 
-        public async Task<TeacherSalesDto> GetSalesAsync(string userName)
+        public async Task<TeacherSalesDto> GetSalesAsync(string userName, int page, int pageSize)
         {
-            var dto = new TeacherSalesDto();
+            if (page < 1) page = 1;
+            if (pageSize < 1) pageSize = 10;
+            if (pageSize > 100) pageSize = 100;
+
+            var dto = new TeacherSalesDto { Page = page, PageSize = pageSize };
             var courseIds = await GetCourseIdsAsync(userName);
             if (!courseIds.Any())
             {
@@ -193,11 +231,14 @@ namespace Easy_learn.WebApi.Services
             dto.SaleCount = await _context.OrderDetails
                 .CountAsync(d => courseIds.Contains(d.CourseId) && d.Order.Finaly);
 
+            dto.TotalItems = dto.SaleCount;
+
             dto.Items = await _context.OrderDetails
                 .AsNoTracking()
                 .Where(d => courseIds.Contains(d.CourseId) && d.Order.Finaly)
                 .OrderByDescending(d => d.Order.BuyTime)
-                .Take(100)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
                 .Select(d => new TeacherSaleDto
                 {
                     OrderId = d.OrderId,

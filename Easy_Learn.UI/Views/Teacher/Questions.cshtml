@@ -96,6 +96,10 @@
                                        class="btn-action btn-action-view" title="مشاهده و پاسخ">
                                         <i class="fas fa-eye"></i>
                                     </a>
+                                    <a asp-action="Answer" asp-route-id="@item.Id"
+                                       class="btn-action btn-action-edit" title="پاسخ داخل پنل">
+                                        <i class="fas fa-reply"></i>
+                                    </a>
                                 </td>
                             </tr>
                             i++;
@@ -103,6 +107,7 @@
                     </tbody>
                 </table>
             </div>
+            <partial name="_Pagination" model="null" />
         }
         else
         {

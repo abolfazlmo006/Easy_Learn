@@ -34,6 +34,10 @@ namespace Easy_learn.WebApi.Controllers
         public async Task<ActionResult<GetQuestionCourseDetailDto>> Get(int Id)
         {
             var question = await _questionCourseService.GetQuestionDetail(Id);
+            if (question == null)
+            {
+                return NotFound();
+            }
             return Ok(question);
         }
 

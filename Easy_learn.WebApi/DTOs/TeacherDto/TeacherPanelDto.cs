@@ -27,6 +27,9 @@ namespace Easy_learn.WebApi.DTOs.TeacherDto
     {
         public long TotalRevenue { get; set; }
         public int SaleCount { get; set; }
+        public int Page { get; set; }
+        public int PageSize { get; set; }
+        public int TotalItems { get; set; }
         public List<TeacherSaleDto> Items { get; set; } = new();
     }
 

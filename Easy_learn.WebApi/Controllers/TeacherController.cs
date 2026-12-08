@@ -44,25 +44,28 @@ namespace Easy_learn.WebApi.Controllers
         /// <summary>Question inbox for the teacher's courses</summary>
         [HttpGet("Questions")]
         [Authorize(Roles = "Teacher")]
-        public async Task<ActionResult<List<TeacherQuestionDto>>> Questions()
+        public async Task<ActionResult<PagedDto<TeacherQuestionDto>>> Questions(
+            [FromQuery] int page = 1, [FromQuery] int pageSize = 10)
         {
-            return Ok(await _dashboardService.GetQuestionsAsync(User.Identity.Name));
+            return Ok(await _dashboardService.GetQuestionsAsync(User.Identity.Name, page, pageSize));
         }
 
         /// <summary>Comments on the teacher's courses</summary>
         [HttpGet("Comments")]
         [Authorize(Roles = "Teacher")]
-        public async Task<ActionResult<List<TeacherCommentDto>>> Comments()
+        public async Task<ActionResult<PagedDto<TeacherCommentDto>>> Comments(
+            [FromQuery] int page = 1, [FromQuery] int pageSize = 10)
         {
-            return Ok(await _dashboardService.GetCommentsAsync(User.Identity.Name));
+            return Ok(await _dashboardService.GetCommentsAsync(User.Identity.Name, page, pageSize));
         }
 
         /// <summary>Sales and revenue of the teacher's courses</summary>
         [HttpGet("Sales")]
         [Authorize(Roles = "Teacher")]
-        public async Task<ActionResult<TeacherSalesDto>> Sales()
+        public async Task<ActionResult<TeacherSalesDto>> Sales(
+            [FromQuery] int page = 1, [FromQuery] int pageSize = 10)
         {
-            return Ok(await _dashboardService.GetSalesAsync(User.Identity.Name));
+            return Ok(await _dashboardService.GetSalesAsync(User.Identity.Name, page, pageSize));
         }
 
         [HttpPost("RequestForTeacher")]

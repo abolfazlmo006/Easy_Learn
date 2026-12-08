@@ -61,9 +61,12 @@ namespace Easy_learn.WebApi.Services
         public async Task<GetQuestionCourseDetailDto> GetQuestionDetail(int QuestionId)
         {
             var question = await _unitOfWork.QuestionCourse.GetQuestionCourseDetail(QuestionId);
-            question.AnswerQuestions = await _unitOfWork.AnswerQuestion.GetForQuestion(question.Id);
-            var questionCourseEntity = await _unitOfWork.QuestionCourse.GetById(QuestionId);
+            if (question == null)
+            {
+                return null;
+            }
 
+            question.AnswerQuestions = await _unitOfWork.AnswerQuestion.GetForQuestion(question.Id);
             return question;
         }
 
