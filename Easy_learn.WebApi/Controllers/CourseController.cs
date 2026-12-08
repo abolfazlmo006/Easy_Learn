@@ -62,7 +62,7 @@ namespace Easy_learn.WebApi.Controllers
 
         // POST api/<CourseController>
         [HttpPost]
-        [Authorize(Roles = "Teacher")]
+        [Authorize(Roles = "Teacher,Admin")]
         public async Task<ActionResult<Response>> Post([FromBody] CreateCourseDto dto)
         {
             var result = await _courseSerivce.Add(dto, User.Identity.Name);
@@ -71,7 +71,7 @@ namespace Easy_learn.WebApi.Controllers
 
         // PUT api/<CourseController>/5
         [HttpPut("{id}")]
-        [Authorize(Roles = "Teacher")]
+        [Authorize(Roles = "Teacher,Admin")]
         public async Task<ActionResult<Response>> Put(int id, [FromBody] UpdateCourseDto dto)
         {
             var result = await _courseSerivce.Update(dto, id);

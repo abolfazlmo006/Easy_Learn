@@ -85,6 +85,123 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
             }
         }
 
+        public async Task<ActionResult> Edit(int id)
+        {
+            _client.HttpClient.DefaultRequestHeaders.Authorization =
+                new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+
+            try
+            {
+                var courses = await _client.GetByAdmin2Async();
+                var course = courses?.FirstOrDefault(c => c.Id == id);
+                if (course == null)
+                {
+                    TempData["Error"] = "دوره مورد نظر یافت نشد";
+                    return RedirectToAction("Index", "Home", new { area = "Admin" });
+                }
+
+                var category = await _client.GetAsync();
+                ViewBag.category = _mapper.Map<List<GetCategoryVM>>(category);
+                ViewBag.CourseId = id;
+
+                var vm = new UpdateCourseVM
+                {
+                    Name = course.Name,
+                    Short_Description = course.Short_Description,
+                    Description = course.Description,
+                    Price = course.Price,
+                    Status = course.Status,
+                    Level_Course = course.Level_Course,
+                    IsFree = course.IsFree,
+                    CategoryId = course.Category?.Id ?? 0,
+                    OldImage = course.Image,
+                    TodoItems = course.Prerequisites?.ToList() ?? new List<string>()
+                };
+
+                return View(vm);
+            }
+            catch (Exception ex)
+            {
+                _errorReporter.Report(ex, "ویرایش دوره توسط ادمین", $"id={id}");
+                TempData["Error"] = "دریافت اطلاعات دوره با خطا مواجه شد";
+                return RedirectToAction("Index", "Home", new { area = "Admin" });
+            }
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<ActionResult> Edit(int id, UpdateCourseVM vM)
+        {
+            var category = await _client.GetAsync();
+            var categorymap = _mapper.Map<List<GetCategoryVM>>(category);
+            ViewBag.category = categorymap;
+            ViewBag.CourseId = id;
+
+            if (!ModelState.IsValid)
+            {
+                return View(vM);
+            }
+
+            try
+            {
+                if (vM.Image != null)
+                {
+                    var ext = Path.GetExtension(vM.Image.FileName).ToLower();
+                    if (ext != ".png" && ext != ".jpeg" && ext != ".jpg")
+                    {
+                        ModelState.AddModelError("Image", "فرمت های قابل قبول (png,jpg,jpeg)");
+                        return View(vM);
+                    }
+                }
+
+                var map = _mapper.Map<UpdateCourseDto>(vM);
+                if (vM.Image == null)
+                {
+                    map.Image = vM.OldImage;
+                }
+                map.Prerequisite = vM.TodoItems;
+
+                _client.HttpClient.DefaultRequestHeaders.Authorization =
+                    new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+
+                var apiresponse = await _client.CoursePUTAsync(id, map);
+                if (apiresponse.SuccessFul)
+                {
+                    if (vM.Image != null)
+                    {
+                        map.Image = Path.GetFileName(vM.Image.FileName);
+                        var newPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "Images", "course", map.Image);
+                        using (var stream = new FileStream(newPath, FileMode.Create))
+                        {
+                            vM.Image.CopyTo(stream);
+                        }
+
+                        var oldPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "Images", "course", vM.OldImage ?? "");
+                        if (!string.IsNullOrEmpty(vM.OldImage) && System.IO.File.Exists(oldPath))
+                        {
+                            System.IO.File.Delete(oldPath);
+                        }
+                    }
+
+                    TempData["Success"] = "دوره با موفقیت ویرایش شد";
+                    return RedirectToAction("Index", "Home", new { area = "Admin" });
+                }
+
+                if (apiresponse.Errors != null)
+                    ViewBag.error = apiresponse.Errors;
+                else
+                    ViewBag.Message = apiresponse.Message;
+
+                return View(vM);
+            }
+            catch (Exception ex)
+            {
+                _errorReporter.Report(ex, "ویرایش دوره توسط ادمین", $"Course={vM?.Name}");
+                ViewBag.Message = "ویرایش دوره با خطا مواجه شد";
+                return View(vM);
+            }
+        }
+
         public async Task<ActionResult> Verify(int Id)
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =

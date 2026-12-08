@@ -221,6 +221,7 @@
                                                 <span class="badge badge-success">رایگان</span>
                                             }
                                             <div class="course-card-actions">
+                                                <a asp-area="Admin" asp-controller="Course" asp-action="Edit" asp-route-id="@item.Id" class="btn-action btn-action-edit" title="ویرایش دوره"><i class="fas fa-pen"></i></a>
                                                 @if (!item.IsSuccess)
                                                 {
                                                     <a asp-area="Admin" asp-controller="Course" asp-action="Verify" asp-route-Id="@item.Id" class="btn-action btn-action-verify" title="تایید دوره"><i class="fas fa-check"></i></a>

@@ -1,0 +1,121 @@
+@model Easy_Learn.UI.ViewModels.AdminVM.AdminOrderDetailVM
+@{
+    ViewData["Title"] = $"جزئیات سفارش #{Model.Id}";
+}
+
+<div class="ad-dash">
+
+    <section class="ad-hero ad-hero-sm">
+        <div class="ad-kicker">
+            <span class="ad-kicker-dot"></span>
+            <span>مدیریت سفارش‌ها</span>
+            <span class="ad-kicker-sep">/</span>
+            <span class="ad-kicker-date">سفارش #@Model.Id</span>
+        </div>
+        <div class="ad-hero-main">
+            <h1 class="ad-hero-title">@Model.FullName</h1>
+            <p class="ad-hero-sub">@Model.UserName · @Model.Email</p>
+        </div>
+        <div class="ad-hero-actions">
+            <a asp-action="Index" class="ad-hero-btn"><i class="fas fa-arrow-right"></i> بازگشت به لیست</a>
+        </div>
+        <div class="ad-hero-rail">
+            <div class="ad-rail-item">
+                <span class="ad-rail-num">@Model.TotalPrice.ToString("N0")</span>
+                <span class="ad-rail-label">تومان مبلغ کل</span>
+            </div>
+            <div class="ad-rail-item">
+                <span class="ad-rail-num">@Model.Items.Count</span>
+                <span class="ad-rail-label">قلم کالا</span>
+            </div>
+            <div class="ad-rail-item">
+                <span class="ad-rail-num">@(Model.Finaly ? "پرداخت‌شده" : "در انتظار")</span>
+                <span class="ad-rail-label">وضعیت</span>
+            </div>
+            <div class="ad-rail-item">
+                <span class="ad-rail-num">@(Model.BuyTime?.ToString("yyyy/MM/dd") ?? "—")</span>
+                <span class="ad-rail-label">تاریخ خرید</span>
+            </div>
+        </div>
+    </section>
+
+    <div class="ad-grid ad-grid-detail">
+
+        <div class="ad-main">
+            <section class="ad-sheet">
+                <header class="ad-sheet-head">
+                    <h2 class="ad-sheet-title"><span class="ad-mark"></span> اقلام سفارش</h2>
+                    <span class="ad-sheet-meta">@Model.Items.Count قلم</span>
+                </header>
+
+                @if (Model.Items.Any())
+                {
+                    <div class="ad-table-wrap">
+                        <table class="ad-table">
+                            <thead>
+                                <tr>
+                                    <th>دوره</th>
+                                    <th>مدرس</th>
+                                    <th>قیمت (تومان)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.Items)
+                                {
+                                    <tr>
+                                        <td>
+                                            <div class="ad-course-cell">
+                                                <span class="ad-course-thumb">
+                                                    <i class="fas fa-graduation-cap"></i>
+                                                    <img src="~/Images/course/@item.Image" alt="@item.CourseName" onerror="this.style.display='none'">
+                                                </span>
+                                                <span class="ad-cell-main">@item.CourseName</span>
+                                            </div>
+                                        </td>
+                                        <td>@item.TeacherName</td>
+                                        <td class="ad-mono">@item.Price.ToString("N0")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="ad-empty"><i class="fas fa-cart-shopping"></i> این سفارش قلمی ندارد</div>
+                }
+            </section>
+        </div>
+
+        <aside class="ad-side">
+            <section class="ad-sheet">
+                <header class="ad-sheet-head">
+                    <h2 class="ad-sheet-title"><span class="ad-mark"></span> مشخصات سفارش</h2>
+                </header>
+                <div class="ad-profile">
+                    <dl class="ad-facts">
+                        <div class="ad-fact"><dt>شناسه</dt><dd class="ad-mono">#@Model.Id</dd></div>
+                        <div class="ad-fact"><dt>نام کاربر</dt><dd>@Model.FullName</dd></div>
+                        <div class="ad-fact"><dt>نام کاربری</dt><dd>@Model.UserName</dd></div>
+                        <div class="ad-fact"><dt>ایمیل</dt><dd>@Model.Email</dd></div>
+                        <div class="ad-fact">
+                            <dt>وضعیت</dt>
+                            <dd>
+                                @if (Model.Finaly)
+                                {
+                                    <span class="ad-pill ad-pill-success">پرداخت‌شده</span>
+                                }
+                                else
+                                {
+                                    <span class="ad-pill">در انتظار</span>
+                                }
+                            </dd>
+                        </div>
+                        <div class="ad-fact"><dt>تاریخ خرید</dt><dd class="ad-mono">@(Model.BuyTime?.ToString("yyyy/MM/dd HH:mm") ?? "—")</dd></div>
+                        <div class="ad-fact"><dt>مبلغ کل</dt><dd class="ad-mono">@Model.TotalPrice.ToString("N0") تومان</dd></div>
+                    </dl>
+                </div>
+            </section>
+        </aside>
+    </div>
+</div>

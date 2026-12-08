@@ -2969,3 +2969,178 @@ html {
     background: rgba(185, 28, 28, 0.08);
     color: var(--ui-danger);
 }
+
+/* ---------- Admin order filters / cells ---------- */
+.ad-filter {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+    padding: 14px;
+    background: var(--ui-surface-2);
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius);
+}
+
+.ad-filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 140px;
+}
+
+.ad-filter-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--ui-text-muted);
+}
+
+.ad-filter-search {
+    position: relative;
+    flex: 1;
+    min-width: 220px;
+    justify-content: flex-end;
+}
+
+.ad-filter-search i {
+    position: absolute;
+    right: 12px;
+    bottom: 9px;
+    font-size: 0.8rem;
+    color: var(--ui-text-faint);
+    pointer-events: none;
+}
+
+.ad-filter-search .form-control {
+    padding-right: 32px;
+}
+
+.ad-filter-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.ad-cell-main {
+    display: block;
+    font-weight: 700;
+    color: var(--ui-text);
+}
+
+.ad-sub {
+    display: block;
+    margin-top: 2px;
+    font-size: 0.72rem;
+    color: var(--ui-text-muted);
+    direction: ltr;
+    text-align: right;
+}
+
+.ad-course-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.ad-course-thumb {
+    position: relative;
+    width: 42px;
+    height: 32px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    border-radius: var(--ui-radius-xs);
+    background: var(--ui-surface-2);
+    border: 1px solid var(--ui-border);
+    color: var(--ui-text-faint);
+}
+
+.ad-course-thumb img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* ---------- Admin forms ---------- */
+.ad-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.ad-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+    min-width: 0;
+}
+
+.ad-form-group > label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--ui-text-soft);
+}
+
+.ad-form-row {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.ad-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--ui-text);
+    cursor: pointer;
+}
+
+.ad-check input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--ui-primary);
+}
+
+.ad-cover {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    margin-bottom: 12px;
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius);
+    background: var(--ui-surface-2);
+    color: var(--ui-text-faint);
+    font-size: 1.6rem;
+}
+
+.ad-cover img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.ad-cover-label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--ui-text-muted);
+}
+
+.ad-prereq {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+}

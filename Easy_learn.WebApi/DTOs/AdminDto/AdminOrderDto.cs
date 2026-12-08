@@ -1,0 +1,34 @@
+namespace Easy_learn.WebApi.DTOs.AdminDto
+{
+    public class AdminOrderListDto
+    {
+        public int Id { get; set; }
+        public string UserName { get; set; }
+        public string FullName { get; set; }
+        public long TotalPrice { get; set; }
+        public DateTime? BuyTime { get; set; }
+        public bool Finaly { get; set; }
+        public int ItemCount { get; set; }
+    }
+
+    public class AdminOrderDetailDto
+    {
+        public int Id { get; set; }
+        public string UserName { get; set; }
+        public string FullName { get; set; }
+        public string Email { get; set; }
+        public long TotalPrice { get; set; }
+        public DateTime? BuyTime { get; set; }
+        public bool Finaly { get; set; }
+        public List<AdminOrderItemDto> Items { get; set; } = new();
+    }
+
+    public class AdminOrderItemDto
+    {
+        public int CourseId { get; set; }
+        public string CourseName { get; set; }
+        public string TeacherName { get; set; }
+        public int Price { get; set; }
+        public string Image { get; set; }
+    }
+}

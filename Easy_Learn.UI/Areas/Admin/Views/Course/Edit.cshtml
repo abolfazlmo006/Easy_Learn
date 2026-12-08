@@ -1,0 +1,159 @@
+@model Easy_Learn.UI.ViewModels.CourseVM.UpdateCourseVM
+@{
+    ViewData["Title"] = "ویرایش دوره";
+    var categories = ViewBag.category as List<Easy_Learn.UI.ViewModels.CategoryVM.GetCategoryVM> ?? new();
+}
+
+<div class="ad-dash">
+
+    @if (ViewBag.error != null)
+    {
+        <div class="ad-alert">
+            <i class="fas fa-triangle-exclamation"></i>
+            <div>
+                @foreach (var item in ViewBag.error)
+                {
+                    <div>@item</div>
+                }
+            </div>
+        </div>
+    }
+    @if (ViewBag.Message != null)
+    {
+        <div class="ad-alert"><i class="fas fa-triangle-exclamation"></i> @ViewBag.Message</div>
+    }
+
+    <section class="ad-hero ad-hero-sm">
+        <div class="ad-kicker">
+            <span class="ad-kicker-dot"></span>
+            <span>مدیریت دوره‌ها</span>
+            <span class="ad-kicker-sep">/</span>
+            <span class="ad-kicker-date">#@ViewBag.CourseId</span>
+        </div>
+        <div class="ad-hero-main">
+            <h1 class="ad-hero-title">ویرایش دوره</h1>
+            <p class="ad-hero-sub">اطلاعات دوره را اصلاح کنید؛ تغییرات پس از ذخیره اعمال می‌شوند.</p>
+        </div>
+        <div class="ad-hero-actions">
+            <a asp-controller="Home" asp-action="Index" class="ad-hero-btn"><i class="fas fa-arrow-right"></i> بازگشت</a>
+        </div>
+    </section>
+
+    <form asp-action="Edit" asp-route-id="@ViewBag.CourseId" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="OldImage" value="@Model.OldImage" />
+        @foreach (var p in Model.TodoItems ?? new List<string>())
+        {
+            <input type="hidden" name="TodoItems" value="@p" />
+        }
+
+        <div class="ad-grid ad-grid-detail">
+            <div class="ad-main">
+                <section class="ad-sheet">
+                    <header class="ad-sheet-head">
+                        <h2 class="ad-sheet-title"><span class="ad-mark"></span> اطلاعات دوره</h2>
+                        <span class="ad-sheet-meta">@Model.Status</span>
+                    </header>
+                    <div class="ad-sheet-body">
+                        <div asp-validation-summary="All" class="ad-alert"></div>
+
+                        <div class="ad-form">
+                            <div class="ad-form-group">
+                                <label for="Name">نام دوره</label>
+                                <input id="Name" name="Name" value="@Model.Name" class="form-control" maxlength="50" required />
+                            </div>
+
+                            <div class="ad-form-group">
+                                <label for="Short_Description">توضیح کوتاه</label>
+                                <input id="Short_Description" name="Short_Description" value="@Model.Short_Description" class="form-control" maxlength="400" required />
+                            </div>
+
+                            <div class="ad-form-group">
+                                <label for="Description">توضیحات کامل</label>
+                                <textarea id="Description" name="Description" class="form-control" rows="6" required>@Model.Description</textarea>
+                            </div>
+
+                            <div class="ad-form-row">
+                                <div class="ad-form-group">
+                                    <label for="Price">قیمت (تومان)</label>
+                                    <input id="Price" name="Price" type="number" value="@Model.Price" class="form-control" min="0" />
+                                </div>
+                                <div class="ad-form-group">
+                                    <label for="CategoryId">دسته‌بندی</label>
+                                    <select id="CategoryId" name="CategoryId" class="form-select" required>
+                                        <option value="">انتخاب دسته...</option>
+                                        @foreach (var c in categories)
+                                        {
+                                            <option value="@c.Id" selected="@(Model.CategoryId == c.Id)">@c.Title</option>
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="ad-form-row">
+                                <div class="ad-form-group">
+                                    <label for="Status">وضعیت</label>
+                                    <input id="Status" name="Status" value="@Model.Status" class="form-control" required />
+                                </div>
+                                <div class="ad-form-group">
+                                    <label for="Level_Course">سطح دوره</label>
+                                    <input id="Level_Course" name="Level_Course" value="@Model.Level_Course" class="form-control" required />
+                                </div>
+                            </div>
+
+                            <label class="ad-check">
+                                <input type="checkbox" name="IsFree" value="true" checked="@Model.IsFree" />
+                                <span>این دوره رایگان است</span>
+                            </label>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <aside class="ad-side">
+                <section class="ad-sheet">
+                    <header class="ad-sheet-head">
+                        <h2 class="ad-sheet-title"><span class="ad-mark"></span> تصویر دوره</h2>
+                    </header>
+                    <div class="ad-sheet-body">
+                        <div class="ad-cover">
+                            <i class="fas fa-image"></i>
+                            <img src="~/Images/course/@Model.OldImage" alt="تصویر دوره" onerror="this.style.display='none'" />
+                        </div>
+                        <label for="Image" class="ad-cover-label">تصویر جدید (اختیاری)</label>
+                        <input id="Image" name="Image" type="file" accept="image/*" class="form-control" />
+                        <p class="ad-hint"><i class="fas fa-circle-info"></i> اگر فایل جدیدی انتخاب نکنید، تصویر قبلی حفظ می‌شود.</p>
+                    </div>
+                </section>
+
+                <section class="ad-sheet">
+                    <header class="ad-sheet-head">
+                        <h2 class="ad-sheet-title"><span class="ad-mark"></span> پیش‌نیازها</h2>
+                        <span class="ad-sheet-meta">@((Model.TodoItems ?? new List<string>()).Count)</span>
+                    </header>
+                    <div class="ad-sheet-body">
+                        @if (Model.TodoItems != null && Model.TodoItems.Any())
+                        {
+                            <div class="ad-prereq">
+                                @foreach (var p in Model.TodoItems)
+                                {
+                                    <span class="ui-chip">@p</span>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <p class="ad-hint"><i class="fas fa-circle-info"></i> پیش‌نیازی ثبت نشده است.</p>
+                        }
+                        <p class="ad-hint"><i class="fas fa-lock"></i> ویرایش پیش‌نیازها فعلاً از این صفحه امکان‌پذیر نیست و مقدار قبلی حفظ می‌شود.</p>
+                    </div>
+                </section>
+
+                <div class="ad-form-actions">
+                    <a asp-controller="Home" asp-action="Index" class="ad-hero-btn">انصراف</a>
+                    <button type="submit" class="ad-hero-btn ad-hero-btn-ink"><i class="fas fa-floppy-disk"></i> ذخیره تغییرات</button>
+                </div>
+            </aside>
+        </div>
+    </form>
+</div>

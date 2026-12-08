@@ -1,0 +1,129 @@
+@model List<Easy_Learn.UI.ViewModels.AdminVM.AdminOrderListVM>
+@{
+    ViewData["Title"] = "مدیریت سفارش‌ها";
+    var currentSearch = ViewBag.Search as string ?? "";
+    var currentStatus = ViewBag.Status as string ?? "";
+    var currentFrom = ViewBag.FromDate as string ?? "";
+    var currentTo = ViewBag.ToDate as string ?? "";
+    var hasFilter = !string.IsNullOrEmpty(currentSearch) || !string.IsNullOrEmpty(currentStatus)
+                    || !string.IsNullOrEmpty(currentFrom) || !string.IsNullOrEmpty(currentTo);
+}
+
+<div class="ad-dash">
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="ad-alert ad-alert-success"><i class="fas fa-circle-check"></i> @TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="ad-alert"><i class="fas fa-triangle-exclamation"></i> @TempData["Error"]</div>
+    }
+    @if (ViewBag.Error != null)
+    {
+        <div class="ad-alert"><i class="fas fa-triangle-exclamation"></i> @ViewBag.Error</div>
+    }
+
+    <section class="ad-sheet">
+        <header class="ad-sheet-head">
+            <h2 class="ad-sheet-title"><span class="ad-mark"></span> سفارش‌ها</h2>
+            <span class="ad-sheet-meta">@(ViewBag.TotalCount ?? 0) سفارش</span>
+        </header>
+
+        <div class="ad-sheet-body">
+
+            <!-- Filters -->
+            <form method="get" asp-area="Admin" asp-controller="Order" asp-action="Index" class="ad-filter" autocomplete="off">
+                <div class="ad-filter-field ad-filter-search">
+                    <i class="fas fa-search"></i>
+                    <input type="text" name="search" value="@currentSearch" class="form-control form-control-sm"
+                           placeholder="جستجو در نام کاربر یا نام خانوادگی..." />
+                </div>
+
+                <div class="ad-filter-field">
+                    <label class="ad-filter-label">وضعیت</label>
+                    <select name="status" class="form-select form-select-sm">
+                        <option value="" selected="@(string.IsNullOrEmpty(currentStatus))">همه</option>
+                        <option value="paid" selected="@(currentStatus == "paid")">پرداخت‌شده</option>
+                        <option value="pending" selected="@(currentStatus == "pending")">در انتظار</option>
+                    </select>
+                </div>
+
+                <div class="ad-filter-field">
+                    <label class="ad-filter-label">از تاریخ</label>
+                    <input type="date" name="fromDate" value="@currentFrom" class="form-control form-control-sm" />
+                </div>
+
+                <div class="ad-filter-field">
+                    <label class="ad-filter-label">تا تاریخ</label>
+                    <input type="date" name="toDate" value="@currentTo" class="form-control form-control-sm" />
+                </div>
+
+                <div class="ad-filter-actions">
+                    <button type="submit" class="ad-hero-btn ad-hero-btn-ink"><i class="fas fa-filter"></i> اعمال</button>
+                    @if (hasFilter)
+                    {
+                        <a asp-area="Admin" asp-controller="Order" asp-action="Index" class="ad-hero-btn"><i class="fas fa-rotate-left"></i> پاک کردن</a>
+                    }
+                </div>
+            </form>
+
+            <!-- Table -->
+            @if (Model != null && Model.Any())
+            {
+                <div class="ad-table-wrap">
+                    <table class="ad-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>کاربر</th>
+                                <th>اقلام</th>
+                                <th>مبلغ (تومان)</th>
+                                <th>تاریخ</th>
+                                <th>وضعیت</th>
+                                <th>عملیات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td class="ad-mono">@item.Id</td>
+                                    <td>
+                                        <span class="ad-cell-main">@item.FullName</span>
+                                        <span class="ad-sub">@item.UserName</span>
+                                    </td>
+                                    <td class="ad-mono">@item.ItemCount</td>
+                                    <td class="ad-mono">@item.TotalPrice.ToString("N0")</td>
+                                    <td class="ad-mono">@(item.BuyTime?.ToString("yyyy/MM/dd") ?? "—")</td>
+                                    <td>
+                                        @if (item.Finaly)
+                                        {
+                                            <span class="ad-pill ad-pill-success">پرداخت‌شده</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="ad-pill">در انتظار</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <a asp-area="Admin" asp-controller="Order" asp-action="Details" asp-route-id="@item.Id"
+                                           class="btn-action btn-action-view" title="جزئیات سفارش">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <partial name="_Pagination" model="null" />
+            }
+            else
+            {
+                <div class="ad-empty"><i class="fas fa-receipt"></i> سفارشی با این فیلترها پیدا نشد</div>
+            }
+        </div>
+    </section>
+</div>
