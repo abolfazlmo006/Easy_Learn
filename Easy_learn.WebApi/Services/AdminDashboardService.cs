@@ -1,0 +1,100 @@
+using Easy_Learn.Data;
+using Easy_learn.WebApi.Contracts.Services;
+using Easy_learn.WebApi.DTOs.AdminDto;
+using Microsoft.EntityFrameworkCore;
+
+namespace Easy_learn.WebApi.Services
+{
+    /// <summary>
+    /// آمار داشبورد مدیریت با کوئری‌های تجمیعی روی DbContext.
+    /// </summary>
+    public class AdminDashboardService : IAdminDashboardService
+    {
+        private readonly Easy_LearnDbContext _context;
+
+        public AdminDashboardService(Easy_LearnDbContext context)
+        {
+            _context = context;
+        }
+
+        public async Task<AdminDashboardDto> GetDashboardAsync()
+        {
+            var today = DateTime.UtcNow.Date;
+            var start = today.AddDays(-6);
+
+            var dto = new AdminDashboardDto
+            {
+                UserCount = await _context.Users.CountAsync(),
+                TeacherCount = await _context.Teachers.CountAsync(),
+                AdminCount = await (
+                    from ur in _context.UserRoles
+                    join r in _context.Roles on ur.RoleId equals r.Id
+                    where r.Name == "Admin"
+                    select ur).CountAsync(),
+
+                CourseCount = await _context.Courses.CountAsync(),
+                PendingCourseCount = await _context.Courses.CountAsync(c => !c.IsSuccess),
+
+                VideoCount = await _context.Videos.CountAsync(),
+                PendingVideoCount = await _context.Videos.CountAsync(v => !v.IsSuccess),
+
+                CommentCount = await _context.Comments.CountAsync(),
+                PendingCommentCount = await _context.Comments.CountAsync(c => !c.IsSuccess),
+
+                OrderCount = await _context.Orders.CountAsync(),
+                PaidOrderCount = await _context.Orders.CountAsync(o => o.Finaly),
+                TotalRevenue = await _context.Orders
+                    .Where(o => o.Finaly)
+                    .Select(o => (long?)o.Total_Price)
+                    .SumAsync() ?? 0,
+
+                TeacherRequestCount = await _context.RequestForTeachers.CountAsync(),
+
+                RecentOrders = await _context.Orders
+                    .AsNoTracking()
+                    .OrderByDescending(o => o.Id)
+                    .Take(6)
+                    .Select(o => new AdminRecentOrderDto
+                    {
+                        Id = o.Id,
+                        UserName = o.User.UserName,
+                        TotalPrice = o.Total_Price,
+                        BuyTime = o.BuyTime,
+                        Finaly = o.Finaly
+                    })
+                    .ToListAsync(),
+
+                RecentUsers = await _context.Users
+                    .AsNoTracking()
+                    .OrderBy(u => u.UserName)
+                    .Take(6)
+                    .Select(u => new AdminRecentUserDto
+                    {
+                        Id = u.Id,
+                        FullName = u.Full_Name,
+                        UserName = u.UserName,
+                        Email = u.Email
+                    })
+                    .ToListAsync()
+            };
+
+            var sales = await _context.Orders
+                .AsNoTracking()
+                .Where(o => o.Finaly && o.BuyTime != null && o.BuyTime >= start)
+                .GroupBy(o => o.BuyTime!.Value.Date)
+                .Select(g => new { Date = g.Key, Amount = g.Sum(x => (long)x.Total_Price) })
+                .ToListAsync();
+
+            dto.SalesLast7Days = Enumerable.Range(0, 7)
+                .Select(i =>
+                {
+                    var date = start.AddDays(i);
+                    var amount = sales.FirstOrDefault(s => s.Date == date)?.Amount ?? 0;
+                    return new AdminSalesPointDto { Date = date, Amount = amount };
+                })
+                .ToList();
+
+            return dto;
+        }
+    }
+}

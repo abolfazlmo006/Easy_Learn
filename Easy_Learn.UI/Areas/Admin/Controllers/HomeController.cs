@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Easy_Learn.UI.ViewModels.AdminVM;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System.Net.Http.Headers;
 using System.Security.Claims;
@@ -22,9 +23,29 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                 new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
-            var apiresponse = await _client.GetByAdmin2Async();
-            var map = _mapper.Map<List<CourseDetailVM>>(apiresponse);
-            return View(map);
+
+            var dashboard = new AdminDashboardVM();
+            try
+            {
+                dashboard = await _client.AdminDashboardAsync();
+            }
+            catch (Exception)
+            {
+                ViewBag.Error = "دریافت آمار داشبورد از سرور با خطا مواجه شد";
+            }
+
+            var courses = new List<CourseDetailVM>();
+            try
+            {
+                var apiresponse = await _client.GetByAdmin2Async();
+                courses = _mapper.Map<List<CourseDetailVM>>(apiresponse);
+            }
+            catch (Exception)
+            {
+                ViewBag.CourseError = "دریافت لیست دوره‌ها از سرور با خطا مواجه شد";
+            }
+
+            return View(new AdminHomeVM { Dashboard = dashboard, Courses = courses });
         }
 
         public async Task<ActionResult> Requests()

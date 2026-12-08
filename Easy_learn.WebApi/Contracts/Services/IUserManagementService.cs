@@ -7,6 +7,9 @@ namespace Easy_learn.WebApi.Contracts.Services
     {
         /// <summary>کاربران با فیلتر و صفحه‌بندی</summary>
         Task<PagedDto<GetUserDto>> GetPaged(int page, int pageSize, string search, string role, string status);
+        Task<GetUserDetailDto> GetById(string userId);
+        Task<Response> UpdateRoles(UpdateUserRolesDto dto, string adminUserName);
+        Task<Response> ToggleLock(string userId, string adminUserName);
         Task<Response> ToggleEmailConfirm(string userId, string adminUserName);
         Task<Response> Delete(string userId, string adminUserName);
     }

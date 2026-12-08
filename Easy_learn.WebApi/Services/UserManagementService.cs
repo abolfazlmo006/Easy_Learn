@@ -89,6 +89,7 @@ namespace Easy_learn.WebApi.Services
                 Email = u.Email,
                 Age = u.Age,
                 EmailConfirmed = u.EmailConfirmed,
+                IsLocked = u.LockoutEnd.HasValue && u.LockoutEnd > DateTimeOffset.UtcNow,
                 // همه‌ی نقش‌ها — مهم‌ترین نقش جلو (Admin > Teacher > User)
                 Roles = roleMap
                     .Where(x => x.UserId == u.Id)
@@ -187,6 +188,176 @@ namespace Easy_learn.WebApi.Services
             response.Message = $"کاربر {user.UserName} با موفقیت حذف شد";
             response.SuccessFul = true;
             await _auditService.LogAsync(adminUserName, "User-Delete", response.Message);
+            return response;
+        }
+
+        private static readonly string[] AllowedRoles = { "User", "Teacher", "Admin" };
+
+        public async Task<GetUserDetailDto> GetById(string userId)
+        {
+            var user = await _userManager.FindByIdAsync(userId);
+            if (user == null)
+            {
+                return null;
+            }
+
+            var roles = await _userManager.GetRolesAsync(user);
+            return new GetUserDetailDto
+            {
+                Id = user.Id,
+                UserName = user.UserName,
+                Full_Name = user.Full_Name,
+                Email = user.Email,
+                Age = user.Age,
+                EmailConfirmed = user.EmailConfirmed,
+                IsLocked = user.LockoutEnd.HasValue && user.LockoutEnd > DateTimeOffset.UtcNow,
+                LockoutEnd = user.LockoutEnd,
+                Roles = roles
+                    .OrderByDescending(n => n == "Admin")
+                    .ThenByDescending(n => n == "Teacher")
+                    .ThenBy(n => n)
+                    .ToList()
+            };
+        }
+
+        public async Task<Response> UpdateRoles(UpdateUserRolesDto dto, string adminUserName)
+        {
+            var response = new Response();
+            var user = await _userManager.FindByIdAsync(dto.UserId);
+            if (user == null)
+            {
+                response.Message = "کاربری با این مشخصات یافت نشد";
+                response.SuccessFul = false;
+                return response;
+            }
+
+            if (user.UserName == adminUserName)
+            {
+                response.Message = "امکان تغییر نقش حساب خودتان وجود ندارد";
+                response.SuccessFul = false;
+                return response;
+            }
+
+            if (user.UserName == "@AbolfazlAdmin")
+            {
+                response.Message = "نقش حساب مدیر اصلی قابل تغییر نیست";
+                response.SuccessFul = false;
+                return response;
+            }
+
+            var requested = (dto.Roles ?? new List<string>())
+                .Where(r => AllowedRoles.Contains(r))
+                .Distinct()
+                .ToList();
+
+            // نقش User پایه‌ی دسترسی به بخش کاربری است
+            if (!requested.Contains("User"))
+            {
+                requested.Insert(0, "User");
+            }
+
+            var current = await _userManager.GetRolesAsync(user);
+            var toAdd = requested.Except(current).ToList();
+            var toRemove = current.Except(requested).ToList();
+
+            // حذف نقش مدرس فقط وقتی مجاز است که دوره‌ای نداشته باشد
+            if (toRemove.Contains("Teacher"))
+            {
+                var teacher = await _context.Teachers
+                    .Include(t => t.Courses)
+                    .FirstOrDefaultAsync(t => t.UserId == user.Id);
+                if (teacher?.Courses != null && teacher.Courses.Any())
+                {
+                    response.Message = "این کاربر دوره دارد؛ ابتدا دوره‌ها را منتقل یا حذف کنید";
+                    response.SuccessFul = false;
+                    return response;
+                }
+            }
+
+            // افزودن نقش مدرس نیازمند پروفایل Teacher است
+            if (toAdd.Contains("Teacher"))
+            {
+                var hasProfile = await _context.Teachers.AnyAsync(t => t.UserId == user.Id);
+                if (!hasProfile)
+                {
+                    _context.Teachers.Add(new TeacherEntity { UserId = user.Id });
+                    await _context.SaveChangesAsync();
+                }
+            }
+
+            if (toAdd.Any())
+            {
+                var addResult = await _userManager.AddToRolesAsync(user, toAdd);
+                if (!addResult.Succeeded)
+                {
+                    response.errors = addResult.Errors.Select(e => e.Description).ToList();
+                    response.Message = "افزودن نقش با شکست مواجه شد";
+                    response.SuccessFul = false;
+                    await _auditService.LogAsync(adminUserName, "User-RolesUpdate-Failed", $"{user.UserName}: {string.Join(" | ", response.errors)}");
+                    return response;
+                }
+            }
+
+            if (toRemove.Any())
+            {
+                var removeResult = await _userManager.RemoveFromRolesAsync(user, toRemove);
+                if (!removeResult.Succeeded)
+                {
+                    response.errors = removeResult.Errors.Select(e => e.Description).ToList();
+                    response.Message = "حذف نقش با شکست مواجه شد";
+                    response.SuccessFul = false;
+                    await _auditService.LogAsync(adminUserName, "User-RolesUpdate-Failed", $"{user.UserName}: {string.Join(" | ", response.errors)}");
+                    return response;
+                }
+            }
+
+            response.Message = $"نقش‌های کاربر {user.UserName} به‌روزرسانی شد";
+            response.SuccessFul = true;
+            await _auditService.LogAsync(adminUserName, "User-RolesUpdate", $"{user.UserName}: {string.Join(", ", requested)}");
+            return response;
+        }
+
+        public async Task<Response> ToggleLock(string userId, string adminUserName)
+        {
+            var response = new Response();
+            var user = await _userManager.FindByIdAsync(userId);
+            if (user == null)
+            {
+                response.Message = "کاربری با این مشخصات یافت نشد";
+                response.SuccessFul = false;
+                return response;
+            }
+
+            if (user.UserName == adminUserName)
+            {
+                response.Message = "امکان قفل‌کردن حساب خودتان وجود ندارد";
+                response.SuccessFul = false;
+                return response;
+            }
+
+            if (user.UserName == "@AbolfazlAdmin")
+            {
+                response.Message = "حساب مدیر اصلی قابل قفل‌کردن نیست";
+                response.SuccessFul = false;
+                return response;
+            }
+
+            var isLocked = user.LockoutEnd.HasValue && user.LockoutEnd > DateTimeOffset.UtcNow;
+            if (isLocked)
+            {
+                await _userManager.SetLockoutEndDateAsync(user, null);
+                response.Message = $"قفل حساب {user.UserName} باز شد";
+            }
+            else
+            {
+                user.LockoutEnabled = true;
+                await _userManager.UpdateAsync(user);
+                await _userManager.SetLockoutEndDateAsync(user, DateTimeOffset.UtcNow.AddYears(100));
+                response.Message = $"حساب {user.UserName} قفل شد";
+            }
+
+            response.SuccessFul = true;
+            await _auditService.LogAsync(adminUserName, "User-LockToggle", response.Message);
             return response;
         }
     }

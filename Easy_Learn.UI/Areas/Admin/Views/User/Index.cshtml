@@ -131,6 +131,10 @@
                                           title="نقش‌ها: @item.AllRoles">
                                         @(isAdmin ? "مدیر" : item.MainRole == "Teacher" ? "مدرس" : "کاربر")
                                     </span>
+                                    @if (item.IsLocked)
+                                    {
+                                        <span class="badge badge-danger" title="حساب کاربر قفل است"><i class="fas fa-lock"></i></span>
+                                    }
                                 </td>
                                 <td data-label="تایید ایمیل" style="text-align:center;">
                                     @if (item.EmailConfirmed)
@@ -143,6 +147,9 @@
                                     }
                                 </td>
                                 <td data-label="عملیات" style="text-align:center;">
+                                    <a asp-action="Details" asp-route-id="@item.Id" class="btn-action btn-action-view" title="جزئیات و نقش‌ها">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
                                     @if (!isSelf)
                                     {
                                         <form asp-action="ToggleConfirm" method="post" style="display:inline;">

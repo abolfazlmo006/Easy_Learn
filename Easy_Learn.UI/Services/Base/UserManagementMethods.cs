@@ -1,4 +1,5 @@
 using System.Net.Http.Json;
+using Easy_Learn.UI.ViewModels.UserVM;
 
 namespace Easy_Learn.UI.Services.Base
 {
@@ -16,6 +17,15 @@ namespace Easy_Learn.UI.Services.Base
         /// <returns>Success</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
         System.Threading.Tasks.Task<Response> UserManagementDELETEAsync(string userId);
+
+        /// <summary>جزئیات کاربر همراه نقش‌ها و وضعیت قفل</summary>
+        System.Threading.Tasks.Task<GetUserDetailVM> UserManagementGetByIdAsync(string userId);
+
+        /// <summary>جایگزینی نقش‌های کاربر</summary>
+        System.Threading.Tasks.Task<Response> UpdateUserRolesAsync(UpdateUserRolesVM dto);
+
+        /// <summary>قفل یا بازکردن حساب</summary>
+        System.Threading.Tasks.Task<Response> ToggleUserLockAsync(string userId);
     }
 
     public partial class Client : IClient
@@ -61,6 +71,39 @@ namespace Easy_Learn.UI.Services.Base
 
             var response = await _httpClient.DeleteAsync(
                 $"api/UserManagement/{Uri.EscapeDataString(userId)}");
+            response.EnsureSuccessStatusCode();
+
+            var json = await response.Content.ReadAsStringAsync();
+            return Newtonsoft.Json.JsonConvert.DeserializeObject<Response>(json, _settings.Value)
+                ?? new Response();
+        }
+
+        public virtual async System.Threading.Tasks.Task<GetUserDetailVM> UserManagementGetByIdAsync(string userId)
+        {
+            if (userId == null)
+                throw new System.ArgumentNullException("userId");
+
+            return await _httpClient.GetFromJsonAsync<GetUserDetailVM>(
+                $"api/UserManagement/{Uri.EscapeDataString(userId)}");
+        }
+
+        public virtual async System.Threading.Tasks.Task<Response> UpdateUserRolesAsync(UpdateUserRolesVM dto)
+        {
+            var response = await _httpClient.PutAsJsonAsync("api/UserManagement/Roles", dto);
+            response.EnsureSuccessStatusCode();
+
+            var json = await response.Content.ReadAsStringAsync();
+            return Newtonsoft.Json.JsonConvert.DeserializeObject<Response>(json, _settings.Value)
+                ?? new Response();
+        }
+
+        public virtual async System.Threading.Tasks.Task<Response> ToggleUserLockAsync(string userId)
+        {
+            if (userId == null)
+                throw new System.ArgumentNullException("userId");
+
+            var response = await _httpClient.PutAsync(
+                $"api/UserManagement/ToggleLock/{Uri.EscapeDataString(userId)}", content: null);
             response.EnsureSuccessStatusCode();
 
             var json = await response.Content.ReadAsStringAsync();

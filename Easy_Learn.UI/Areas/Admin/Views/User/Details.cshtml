@@ -1,0 +1,178 @@
+@model Easy_Learn.UI.ViewModels.UserVM.GetUserDetailVM
+
+@{
+    ViewData["Title"] = "جزئیات کاربر";
+    var isSelf = User.Identity?.Name == Model.UserName;
+    var roleOptions = new (string Val, string Label, string Icon, string Desc)[]
+    {
+        ("User", "کاربر", "fa-user", "دسترسی به بخش کاربری، سبد خرید و پرسش و پاسخ"),
+        ("Teacher", "مدرس", "fa-chalkboard-user", "ساخت و مدیریت دوره و ویدئو"),
+        ("Admin", "مدیر", "fa-shield-halved", "دسترسی کامل به پنل مدیریت")
+    };
+}
+
+<div class="ad-dash">
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="ad-alert ad-alert-success"><i class="fas fa-circle-check"></i> @TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="ad-alert"><i class="fas fa-triangle-exclamation"></i> @TempData["Error"]</div>
+    }
+
+    <!-- Hero -->
+    <section class="ad-hero ad-hero-sm">
+        <div class="ad-kicker">
+            <span class="ad-kicker-dot"></span>
+            <span>مدیریت کاربران</span>
+            <span class="ad-kicker-sep">/</span>
+            <span class="ad-kicker-date">@Model.UserName</span>
+        </div>
+        <div class="ad-hero-main">
+            <h1 class="ad-hero-title">@Model.Full_Name</h1>
+            <p class="ad-hero-sub">@Model.Email · @Model.Age سال</p>
+        </div>
+        <div class="ad-hero-actions">
+            <a asp-action="Index" class="ad-hero-btn"><i class="fas fa-arrow-right"></i> بازگشت به لیست</a>
+        </div>
+        <div class="ad-hero-rail">
+            <div class="ad-rail-item">
+                <span class="ad-rail-num">@Model.Roles.Count</span>
+                <span class="ad-rail-label">نقش فعال</span>
+            </div>
+            <div class="ad-rail-item">
+                <span class="ad-rail-num">@(Model.EmailConfirmed ? "✓" : "—")</span>
+                <span class="ad-rail-label">تایید ایمیل</span>
+            </div>
+            <div class="ad-rail-item">
+                <span class="ad-rail-num">@(Model.IsLocked ? "قفل" : "آزاد")</span>
+                <span class="ad-rail-label">وضعیت حساب</span>
+            </div>
+            <div class="ad-rail-item">
+                <span class="ad-rail-num">@(isSelf ? "شما" : "کاربر")</span>
+                <span class="ad-rail-label">حساب جاری</span>
+            </div>
+        </div>
+    </section>
+
+    <div class="ad-grid ad-grid-detail">
+
+        <div class="ad-main">
+            <!-- Roles -->
+            <section class="ad-sheet">
+                <header class="ad-sheet-head">
+                    <h2 class="ad-sheet-title"><span class="ad-mark"></span> نقش‌ها و دسترسی‌ها</h2>
+                    <span class="ad-sheet-meta">@string.Join("، ", Model.Roles)</span>
+                </header>
+                <div class="ad-sheet-body">
+                    <form asp-action="UpdateRoles" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@Model.Id" />
+
+                        <div class="ad-role-grid">
+                            @foreach (var role in roleOptions)
+                            {
+                                var isOn = Model.Roles.Contains(role.Val);
+                                var isBase = role.Val == "User";
+                                <label class="ad-role @(isOn ? "is-on" : "") @(isBase ? "is-base" : "")">
+                                    <input class="ad-role-check" type="checkbox" name="roles" value="@role.Val"
+                                           checked="@isOn" disabled="@isBase" />
+                                    <span class="ad-role-icon"><i class="fas @role.Icon"></i></span>
+                                    <span class="ad-role-main">
+                                        <span class="ad-role-name">@role.Label @(isBase ? "(پایه)" : "")</span>
+                                        <span class="ad-role-desc">@role.Desc</span>
+                                    </span>
+                                    <span class="ad-role-state"><i class="fas @(isOn ? "fa-circle-check" : "fa-circle")"></i></span>
+                                </label>
+                            }
+                        </div>
+
+                        <p class="ad-hint"><i class="fas fa-circle-info"></i> نقش «کاربر» پایه است و همیشه حفظ می‌شود. حذف نقش مدرس فقط وقتی ممکن است که دوره‌ای نداشته باشد.</p>
+
+                        <div class="ad-form-actions">
+                            <button type="submit" class="ad-hero-btn ad-hero-btn-ink"><i class="fas fa-floppy-disk"></i> ذخیره نقش‌ها</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </div>
+
+        <aside class="ad-side">
+            <!-- Profile -->
+            <section class="ad-sheet">
+                <header class="ad-sheet-head">
+                    <h2 class="ad-sheet-title"><span class="ad-mark"></span> مشخصات</h2>
+                </header>
+                <div class="ad-profile">
+                    <div class="ad-profile-top">
+                        <span class="ad-profile-avatar">@Model.Initial</span>
+                        <span class="ad-profile-main">
+                            <span class="ad-profile-name">@Model.Full_Name</span>
+                            <span class="ad-profile-user">@Model.UserName</span>
+                        </span>
+                    </div>
+                    <dl class="ad-facts">
+                        <div class="ad-fact"><dt>ایمیل</dt><dd>@Model.Email</dd></div>
+                        <div class="ad-fact"><dt>سن</dt><dd>@Model.Age</dd></div>
+                        <div class="ad-fact">
+                            <dt>تایید ایمیل</dt>
+                            <dd>
+                                @if (Model.EmailConfirmed)
+                                {
+                                    <span class="ad-pill ad-pill-success">تایید شده</span>
+                                }
+                                else
+                                {
+                                    <span class="ad-pill">تایید نشده</span>
+                                }
+                            </dd>
+                        </div>
+                        <div class="ad-fact">
+                            <dt>وضعیت حساب</dt>
+                            <dd>
+                                @if (Model.IsLocked)
+                                {
+                                    <span class="ad-pill ad-pill-danger">قفل</span>
+                                }
+                                else
+                                {
+                                    <span class="ad-pill ad-pill-success">فعال</span>
+                                }
+                            </dd>
+                        </div>
+                    </dl>
+                </div>
+            </section>
+
+            <!-- Lock -->
+            <section class="ad-sheet">
+                <header class="ad-sheet-head">
+                    <h2 class="ad-sheet-title"><span class="ad-mark"></span> کنترل حساب</h2>
+                </header>
+                <div class="ad-sheet-body">
+                    @if (isSelf)
+                    {
+                        <p class="ad-hint"><i class="fas fa-circle-info"></i> امکان قفل‌کردن حساب خودتان وجود ندارد.</p>
+                    }
+                    else
+                    {
+                        <p class="ad-hint">
+                            <i class="fas @(Model.IsLocked ? "fa-lock-open" : "fa-lock")"></i>
+                            @(Model.IsLocked ? "این حساب قفل است و کاربر نمی‌تواند وارد شود." : "با قفل‌کردن، ورود این کاربر مسدود می‌شود.")
+                        </p>
+                        <form asp-action="ToggleLock" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@Model.Id" />
+                            <button type="submit" class="ad-hero-btn @(Model.IsLocked ? "ad-hero-btn-ink" : "ad-btn-danger")">
+                                <i class="fas @(Model.IsLocked ? "fa-lock-open" : "fa-lock")"></i>
+                                @(Model.IsLocked ? "بازکردن قفل حساب" : "قفل‌کردن حساب")
+                            </button>
+                        </form>
+                    }
+                </div>
+            </section>
+        </aside>
+    </div>
+</div>

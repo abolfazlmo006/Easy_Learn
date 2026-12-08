@@ -1,92 +1,317 @@
-@model IEnumerable<Easy_Learn.UI.ViewModels.CourseVM.CourseDetailVM>
+@model Easy_Learn.UI.ViewModels.AdminVM.AdminHomeVM
 
 @{
     ViewData["Title"] = "داشبورد";
+    var d = Model.Dashboard;
+    var maxSale = d.SalesLast7Days.Count > 0 ? Math.Max(1, d.SalesLast7Days.Max(p => p.Amount)) : 1;
+    var pendingTotal = d.PendingCourseCount + d.PendingVideoCount + d.PendingCommentCount + d.TeacherRequestCount;
 }
 
-<!-- Stats Row -->
-<div class="stats-grid">
-    <div class="stat-card">
-        <div class="stat-icon blue"><i class="fas fa-book-open"></i></div>
-        <div class="stat-info">
-            <div class="stat-label">تعداد دوره‌ها</div>
-            <div class="stat-value">@(Model?.Count() ?? 0)</div>
-        </div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-icon green"><i class="fas fa-check-circle"></i></div>
-        <div class="stat-info">
-            <div class="stat-label">دوره‌های تایید شده</div>
-            <div class="stat-value">@(Model?.Count(c => c.IsSuccess) ?? 0)</div>
-        </div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-icon purple"><i class="fas fa-video"></i></div>
-        <div class="stat-info">
-            <div class="stat-label">ویدیوها</div>
-            <div class="stat-value">-</div>
-        </div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-icon orange"><i class="fas fa-users"></i></div>
-        <div class="stat-info">
-            <div class="stat-label">کاربران</div>
-            <div class="stat-value">-</div>
-        </div>
-    </div>
-</div>
+<div class="ad-dash">
 
-<!-- Courses Section -->
-<div class="page-card">
-    <div class="page-card-header">
-        <span class="page-card-title"><i class="fas fa-graduation-cap" style="color:var(--primary);margin-left:8px;"></i> لیست دوره‌ها</span>
-    </div>
-    <div class="page-card-body">
-        @if (Model != null && Model.Any())
-        {
-            <div class="course-grid">
-                @foreach (var item in Model)
-                {
-                    <div class="course-card">
-                        <div class="course-card-image" style="background-image: url('@(string.IsNullOrEmpty(item.Image) ? "/Images/9b04K1DH2DpNew697kBVLIJ9bdeIISvWAUSb3nW6.webp" : $"/Images/course/{item.Image}")');">
-                            <span class="badge badge-info course-badge">@(item.IsFree ? "رایگان" : "پولی")</span>
-                        </div>
-                        <div class="course-card-body">
-                            <div class="course-card-title">@item.Name</div>
-                            <div class="course-card-desc bug-txt">@item.Short_Description</div>
-                            <div class="course-card-footer">
-                                @if (!item.IsFree)
-                                {
-                                    <div class="course-card-price">
-                                        <img src="~/Images/TOMAN.svg" alt="تومان" style="width:18px;" />
-                                        @item.Price.ToString("n0")
-                                    </div>
-                                }
-                                else
-                                {
-                                    <span class="badge badge-success">رایگان</span>
-                                }
-                                <div class="course-card-actions">
-                                    @if (!item.IsSuccess)
-                                    {
-                                        <a asp-area="Admin" asp-controller="Course" asp-action="Verify" asp-route-Id="@item.Id" class="btn-action btn-action-verify" title="تایید دوره"><i class="fas fa-check"></i></a>
+    @if (ViewBag.Error != null)
+    {
+        <div class="ad-alert"><i class="fas fa-triangle-exclamation"></i> @ViewBag.Error</div>
+    }
 
-                                    }
-                                    <a asp-area="Admin" asp-controller="Course" asp-action="Delete" asp-route-Id="@item.Id" class="btn-action btn-action-delete" title="حذف دوره"><i class="fas fa-trash"></i></a>
-                                </div>
+    <!-- ===== Hero ===== -->
+    <section class="ad-hero">
+        <div class="ad-hero-main">
+            <div class="ad-kicker">
+                <span class="ad-kicker-dot"></span>
+                <span>پنل مدیریت</span>
+                <span class="ad-kicker-sep">/</span>
+                <span class="ad-kicker-date">@DateTime.Now.ToString("yyyy/MM/dd")</span>
+            </div>
+            <h1 class="ad-hero-title">نمای کلی ایزی‌لرن</h1>
+            <p class="ad-hero-sub">کاربران، محتوا، فروش و صف بررسی را از یک نگاه ببینید.</p>
+        </div>
+        <div class="ad-hero-actions">
+            <a asp-area="Admin" asp-controller="User" asp-action="Index" class="ad-hero-btn ad-hero-btn-ink"><i class="fas fa-users"></i> کاربران</a>
+            <a asp-area="Admin" asp-controller="Home" asp-action="Requests" class="ad-hero-btn"><i class="fas fa-chalkboard-user"></i> درخواست‌ها</a>
+        </div>
+        <div class="ad-hero-rail">
+            <div class="ad-rail-item">
+                <span class="ad-rail-num">@pendingTotal</span>
+                <span class="ad-rail-label">مورد در صف بررسی</span>
+            </div>
+            <div class="ad-rail-item">
+                <span class="ad-rail-num">@d.PaidOrderCount</span>
+                <span class="ad-rail-label">سفارش موفق</span>
+            </div>
+            <div class="ad-rail-item">
+                <span class="ad-rail-num">@d.TeacherCount</span>
+                <span class="ad-rail-label">مدرس فعال</span>
+            </div>
+            <div class="ad-rail-item">
+                <span class="ad-rail-num">@d.TotalRevenue.ToString("N0")</span>
+                <span class="ad-rail-label">تومان درآمد</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== KPIs ===== -->
+    <section class="ad-kpis" aria-label="آمار کلی">
+        <div class="ad-kpi ad-kpi-teal">
+            <span class="ad-kpi-icon"><i class="fas fa-users"></i></span>
+            <span class="ad-kpi-num">@d.UserCount</span>
+            <span class="ad-kpi-label">کاربر</span>
+        </div>
+        <div class="ad-kpi ad-kpi-saffron">
+            <span class="ad-kpi-icon"><i class="fas fa-chalkboard-user"></i></span>
+            <span class="ad-kpi-num">@d.TeacherCount</span>
+            <span class="ad-kpi-label">مدرس</span>
+        </div>
+        <div class="ad-kpi ad-kpi-rose">
+            <span class="ad-kpi-icon"><i class="fas fa-graduation-cap"></i></span>
+            <span class="ad-kpi-num">@d.CourseCount</span>
+            <span class="ad-kpi-label">دوره</span>
+            @if (d.PendingCourseCount > 0)
+            {
+                <span class="ad-kpi-badge">@d.PendingCourseCount در انتظار</span>
+            }
+        </div>
+        <div class="ad-kpi ad-kpi-blue">
+            <span class="ad-kpi-icon"><i class="fas fa-video"></i></span>
+            <span class="ad-kpi-num">@d.VideoCount</span>
+            <span class="ad-kpi-label">ویدئو</span>
+            @if (d.PendingVideoCount > 0)
+            {
+                <span class="ad-kpi-badge">@d.PendingVideoCount در انتظار</span>
+            }
+        </div>
+        <div class="ad-kpi ad-kpi-violet">
+            <span class="ad-kpi-icon"><i class="fas fa-comments"></i></span>
+            <span class="ad-kpi-num">@d.CommentCount</span>
+            <span class="ad-kpi-label">دیدگاه</span>
+            @if (d.PendingCommentCount > 0)
+            {
+                <span class="ad-kpi-badge">@d.PendingCommentCount در انتظار</span>
+            }
+        </div>
+        <div class="ad-kpi ad-kpi-green">
+            <span class="ad-kpi-icon"><i class="fas fa-receipt"></i></span>
+            <span class="ad-kpi-num">@d.OrderCount</span>
+            <span class="ad-kpi-label">سفارش</span>
+        </div>
+        <div class="ad-kpi ad-kpi-gold">
+            <span class="ad-kpi-icon"><i class="fas fa-coins"></i></span>
+            <span class="ad-kpi-num">@d.TotalRevenue.ToString("N0")</span>
+            <span class="ad-kpi-label">تومان درآمد</span>
+        </div>
+        <div class="ad-kpi ad-kpi-slate">
+            <span class="ad-kpi-icon"><i class="fas fa-user-clock"></i></span>
+            <span class="ad-kpi-num">@d.TeacherRequestCount</span>
+            <span class="ad-kpi-label">درخواست تدریس</span>
+        </div>
+    </section>
+
+    <!-- ===== Grid ===== -->
+    <div class="ad-grid">
+
+        <div class="ad-main">
+
+            <!-- Sales chart -->
+            <section class="ad-sheet">
+                <header class="ad-sheet-head">
+                    <h2 class="ad-sheet-title"><span class="ad-mark"></span> فروش ۷ روز اخیر</h2>
+                    <span class="ad-sheet-meta">@d.TotalRevenue.ToString("N0") تومان درآمد کل</span>
+                </header>
+                <div class="ad-chart" role="img" aria-label="نمودار فروش هفت روز اخیر">
+                    @foreach (var point in d.SalesLast7Days)
+                    {
+                        var height = point.Amount == 0 ? 4 : Math.Max(12, (int)(point.Amount * 100 / maxSale));
+                        <div class="ad-bar-item" title="@point.Amount.ToString("N0") تومان">
+                            <div class="ad-bar-track">
+                                <div class="ad-bar" style="height:@(height)%"></div>
                             </div>
+                            <span class="ad-bar-value">@(point.Amount > 0 ? point.Amount.ToString("N0") : "—")</span>
+                            <span class="ad-bar-label">@point.Date.ToString("MM/dd")</span>
                         </div>
+                    }
+                </div>
+            </section>
+
+            <!-- Recent orders -->
+            <section class="ad-sheet">
+                <header class="ad-sheet-head">
+                    <h2 class="ad-sheet-title"><span class="ad-mark"></span> آخرین سفارش‌ها</h2>
+                    <span class="ad-sheet-meta">@d.PaidOrderCount پرداخت‌شده از @d.OrderCount</span>
+                </header>
+                @if (d.RecentOrders.Any())
+                {
+                    <div class="ad-table-wrap">
+                        <table class="ad-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>کاربر</th>
+                                    <th>مبلغ</th>
+                                    <th>تاریخ</th>
+                                    <th>وضعیت</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var order in d.RecentOrders)
+                                {
+                                    <tr>
+                                        <td class="ad-mono">@order.Id</td>
+                                        <td>@order.UserName</td>
+                                        <td class="ad-mono">@order.TotalPrice.ToString("N0")</td>
+                                        <td class="ad-mono">@(order.BuyTime?.ToString("yyyy/MM/dd") ?? "—")</td>
+                                        <td>
+                                            @if (order.Finaly)
+                                            {
+                                                <span class="ad-pill ad-pill-success">پرداخت‌شده</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="ad-pill">در انتظار</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
                     </div>
                 }
-            </div>
-        }
-        else
-        {
-            <div class="empty-state">
-                <div class="empty-state-icon"><i class="fas fa-book-open"></i></div>
-                <div class="empty-state-title">هیچ دوره‌ای یافت نشد</div>
-                <div class="empty-state-desc">در حال حاضر دوره‌ای در سیستم ثبت نشده است.</div>
-            </div>
-        }
+                else
+                {
+                    <div class="ad-empty"><i class="fas fa-receipt"></i> هنوز سفارشی ثبت نشده است</div>
+                }
+            </section>
+
+            <!-- Courses -->
+            <section class="ad-sheet" id="courses">
+                <header class="ad-sheet-head">
+                    <h2 class="ad-sheet-title"><span class="ad-mark"></span> دوره‌ها</h2>
+                    <span class="ad-sheet-meta">@Model.Courses.Count دوره</span>
+                </header>
+                <div class="ad-sheet-body">
+                    @if (ViewBag.CourseError != null)
+                    {
+                        <div class="ad-alert"><i class="fas fa-triangle-exclamation"></i> @ViewBag.CourseError</div>
+                    }
+                    @if (Model.Courses.Any())
+                    {
+                        <div class="course-grid">
+                            @foreach (var item in Model.Courses)
+                            {
+                                <div class="course-card">
+                                    <div class="course-card-image" style="background-image: url('@(string.IsNullOrEmpty(item.Image) ? "/Images/9b04K1DH2DpNew697kBVLIJ9bdeIISvWAUSb3nW6.webp" : $"/Images/course/{item.Image}")');">
+                                        <span class="badge badge-info course-badge">@(item.IsFree ? "رایگان" : "پولی")</span>
+                                        @if (!item.IsSuccess)
+                                        {
+                                            <span class="ad-corner-badge">در انتظار تایید</span>
+                                        }
+                                    </div>
+                                    <div class="course-card-body">
+                                        <div class="course-card-title">@item.Name</div>
+                                        <div class="course-card-desc bug-txt">@item.Short_Description</div>
+                                        <div class="course-card-footer">
+                                            @if (!item.IsFree)
+                                            {
+                                                <div class="course-card-price">
+                                                    <img src="~/Images/TOMAN.svg" alt="تومان" style="width:18px;" />
+                                                    @item.Price.ToString("n0")
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge badge-success">رایگان</span>
+                                            }
+                                            <div class="course-card-actions">
+                                                @if (!item.IsSuccess)
+                                                {
+                                                    <a asp-area="Admin" asp-controller="Course" asp-action="Verify" asp-route-Id="@item.Id" class="btn-action btn-action-verify" title="تایید دوره"><i class="fas fa-check"></i></a>
+                                                }
+                                                <a asp-area="Admin" asp-controller="Course" asp-action="Delete" asp-route-Id="@item.Id" class="btn-action btn-action-delete" title="حذف دوره"><i class="fas fa-trash"></i></a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="ad-empty"><i class="fas fa-book-open"></i> هیچ دوره‌ای یافت نشد</div>
+                    }
+                </div>
+            </section>
+        </div>
+
+        <!-- Side -->
+        <aside class="ad-side">
+
+            <!-- Review queue -->
+            <section class="ad-sheet">
+                <header class="ad-sheet-head">
+                    <h2 class="ad-sheet-title"><span class="ad-mark"></span> صف بررسی</h2>
+                </header>
+                <div class="ad-queue">
+                    <a href="#courses" class="ad-queue-item">
+                        <span class="ad-queue-icon ad-queue-rose"><i class="fas fa-graduation-cap"></i></span>
+                        <span class="ad-queue-text"><span class="ad-queue-title">دوره‌های در انتظار</span><span class="ad-queue-desc">تایید یا رد دوره‌ها</span></span>
+                        <span class="ad-queue-count">@d.PendingCourseCount</span>
+                    </a>
+                    <a asp-area="Admin" asp-controller="Video" asp-action="Index" class="ad-queue-item">
+                        <span class="ad-queue-icon ad-queue-blue"><i class="fas fa-video"></i></span>
+                        <span class="ad-queue-text"><span class="ad-queue-title">ویدئوهای در انتظار</span><span class="ad-queue-desc">بررسی ویدئوهای جدید</span></span>
+                        <span class="ad-queue-count">@d.PendingVideoCount</span>
+                    </a>
+                    <a asp-area="Admin" asp-controller="Comment" asp-action="Index" class="ad-queue-item">
+                        <span class="ad-queue-icon ad-queue-violet"><i class="fas fa-comments"></i></span>
+                        <span class="ad-queue-text"><span class="ad-queue-title">دیدگاه‌های در انتظار</span><span class="ad-queue-desc">تایید یا حذف دیدگاه‌ها</span></span>
+                        <span class="ad-queue-count">@d.PendingCommentCount</span>
+                    </a>
+                    <a asp-area="Admin" asp-controller="Home" asp-action="Requests" class="ad-queue-item">
+                        <span class="ad-queue-icon ad-queue-saffron"><i class="fas fa-chalkboard-user"></i></span>
+                        <span class="ad-queue-text"><span class="ad-queue-title">درخواست‌های تدریس</span><span class="ad-queue-desc">تایید درخواست مدرسان</span></span>
+                        <span class="ad-queue-count">@d.TeacherRequestCount</span>
+                    </a>
+                </div>
+            </section>
+
+            <!-- Recent users -->
+            <section class="ad-sheet">
+                <header class="ad-sheet-head">
+                    <h2 class="ad-sheet-title"><span class="ad-mark"></span> کاربران</h2>
+                    <a asp-area="Admin" asp-controller="User" asp-action="Index" class="ad-sheet-link">همه <i class="fas fa-arrow-left"></i></a>
+                </header>
+                <div class="ad-people">
+                    @if (d.RecentUsers.Any())
+                    {
+                        @foreach (var user in d.RecentUsers)
+                        {
+                            var initial = string.IsNullOrWhiteSpace(user.FullName) ? "؟" : user.FullName.Trim().Substring(0, 1);
+                            <div class="ad-person">
+                                <span class="ad-person-avatar">@initial</span>
+                                <span class="ad-person-main">
+                                    <span class="ad-person-name">@user.FullName</span>
+                                    <span class="ad-person-meta">@user.UserName · @user.Email</span>
+                                </span>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="ad-empty"><i class="fas fa-users"></i> کاربری یافت نشد</div>
+                    }
+                </div>
+            </section>
+
+            <!-- Shortcuts -->
+            <section class="ad-sheet">
+                <header class="ad-sheet-head">
+                    <h2 class="ad-sheet-title"><span class="ad-mark"></span> دسترسی سریع</h2>
+                </header>
+                <nav class="ad-index">
+                    <a asp-area="Admin" asp-controller="Category" asp-action="Index" class="ad-index-item"><i class="fas fa-tags"></i> دسته‌بندی‌ها <i class="fas fa-arrow-left ad-index-arrow"></i></a>
+                    <a asp-area="Admin" asp-controller="Audit" asp-action="Index" class="ad-index-item"><i class="fas fa-clipboard-list"></i> گزارش عملیات <i class="fas fa-arrow-left ad-index-arrow"></i></a>
+                    <a href="/" class="ad-index-item"><i class="fas fa-globe"></i> بازگشت به سایت <i class="fas fa-arrow-left ad-index-arrow"></i></a>
+                </nav>
+            </section>
+        </aside>
     </div>
 </div>

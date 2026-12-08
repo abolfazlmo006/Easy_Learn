@@ -37,6 +37,34 @@ namespace Easy_learn.WebApi.Controllers
             return Ok(result);
         }
 
+        /// <summary>جزئیات یک کاربر همراه با نقش‌ها و وضعیت قفل</summary>
+        [HttpGet("{userId}")]
+        public async Task<ActionResult<GetUserDetailDto>> GetById(string userId)
+        {
+            var result = await _userManagementService.GetById(userId);
+            if (result == null)
+            {
+                return NotFound(new Response { Message = "کاربری با این مشخصات یافت نشد", SuccessFul = false });
+            }
+            return Ok(result);
+        }
+
+        /// <summary>جایگزینی نقش‌های کاربر (User/Teacher/Admin)</summary>
+        [HttpPut("Roles")]
+        public async Task<ActionResult<Response>> UpdateRoles([FromBody] UpdateUserRolesDto dto)
+        {
+            var result = await _userManagementService.UpdateRoles(dto, User.Identity.Name);
+            return Ok(result);
+        }
+
+        /// <summary>قفل یا بازکردن حساب کاربر</summary>
+        [HttpPut("ToggleLock/{userId}")]
+        public async Task<ActionResult<Response>> ToggleLock(string userId)
+        {
+            var result = await _userManagementService.ToggleLock(userId, User.Identity.Name);
+            return Ok(result);
+        }
+
         [HttpDelete("{userId}")]
         public async Task<ActionResult<Response>> Delete(string userId)
         {

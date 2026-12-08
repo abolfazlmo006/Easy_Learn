@@ -82,5 +82,59 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
             TempData[response.SuccessFul ? "Success" : "Error"] = response.Message;
             return RedirectToAction(nameof(Index));
         }
+
+        /// <summary>جزئیات کاربر: نقش‌ها، وضعیت قفل و ایمیل</summary>
+        public async Task<ActionResult> Details(string id)
+        {
+            _client.HttpClient.DefaultRequestHeaders.Authorization =
+                new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+
+            try
+            {
+                var user = await _client.UserManagementGetByIdAsync(id);
+                if (user == null)
+                {
+                    TempData["Error"] = "کاربری با این مشخصات یافت نشد";
+                    return RedirectToAction(nameof(Index));
+                }
+                return View(user);
+            }
+            catch (Exception ex)
+            {
+                _errorReporter.Report(ex, "مدیریت کاربران — جزئیات", $"id={id}");
+                TempData["Error"] = "دریافت جزئیات کاربر با خطا مواجه شد";
+                return RedirectToAction(nameof(Index));
+            }
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<ActionResult> UpdateRoles(string id, List<string> roles)
+        {
+            _client.HttpClient.DefaultRequestHeaders.Authorization =
+                new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+
+            var response = await _client.UpdateUserRolesAsync(new UpdateUserRolesVM
+            {
+                UserId = id,
+                Roles = roles ?? new List<string>()
+            });
+
+            TempData[response.SuccessFul ? "Success" : "Error"] = response.Message;
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<ActionResult> ToggleLock(string id)
+        {
+            _client.HttpClient.DefaultRequestHeaders.Authorization =
+                new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+
+            var response = await _client.ToggleUserLockAsync(id);
+
+            TempData[response.SuccessFul ? "Success" : "Error"] = response.Message;
+            return RedirectToAction(nameof(Details), new { id });
+        }
     }
 }
