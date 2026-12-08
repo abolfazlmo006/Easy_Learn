@@ -20,12 +20,23 @@ An online learning platform (LMS) built with **ASP.NET Core**, **Entity Framewor
 
 ### Teachers
 - Apply to become a teacher (request reviewed by admin)
-- Teacher dashboard to create and edit courses
-- Create, edit and delete course videos
+- Teacher dashboard with course, student, revenue and Q&A statistics
+- Course workspace: detail page with students, videos and per-course revenue
+- Question inbox: read, open and answer course questions from the panel
+- Comments and sales pages with server-side pagination
+- Create and edit courses; create, edit and delete course videos
 
 ### Administrators (`/Admin` area)
-- Manage courses (including approving them), videos, categories, comments and users
-- Audit log viewer: user actions, unhandled API/UI errors, filters and paging
+- Dashboard with KPIs (users, teachers, courses, videos, comments, orders, revenue, teacher requests), a 7-day sales chart and a review queue
+- Course moderation: status filters, approve, reject with a reason, edit and delete
+- Video management: approve, edit and delete
+- User management: search, role filters, role assignment (`User`/`Teacher`/`Admin`), account lock/unlock, email confirmation and delete
+- Order management with user/status/date filters, order details and CSV export
+- Question & answer moderation with a detail page and safe deletes
+- Comment moderation (approve/delete)
+- Teacher request review: approve or reject with a reason
+- Broadcast notifications to everyone or to a single role
+- Audit log viewer with filters and paging; CSV export
 
 ### Accounts & security
 - Registration with email confirmation, login, forgot / reset password
@@ -36,6 +47,7 @@ An online learning platform (LMS) built with **ASP.NET Core**, **Entity Framewor
 
 ### Extras
 - Real-time comments, answers and cart through SignalR
+- Editorial design system (`tokens.css`, `ui-kit.css`) with a Persian-inspired palette, shared components, dark mode and reduced-motion support
 - Dark mode, responsive Persian UI, Vazir font and Bootstrap RTL
 - SEO: meta/Open Graph tags, canonical URLs, JSON-LD and a dynamic `sitemap.xml`
 - Structured logging with Serilog (console + rolling files)
@@ -98,9 +110,10 @@ Easy_Learn/
 │   ├── Easy_LearnDbContext.cs
 │   └── Entities/                  # 19 domain entities
 ├── Easy_learn.WebApi/
-│   ├── Controllers/               # 15 API controllers
+│   ├── Controllers/               # API controllers
 │   ├── Contracts/                 # repository & service interfaces
 │   ├── DTOs/                      # request/response DTOs + FluentValidation
+│   ├── Filters/                   # global FluentValidation action filter
 │   ├── Mapping Profile/           # AutoMapper profile
 │   ├── Middleware/                # AuditExceptionMiddleware
 │   ├── Migrations/                # EF Core migrations
@@ -113,7 +126,7 @@ Easy_Learn/
 │   ├── Middleware/                # UiErrorReportingMiddleware
 │   ├── Services/Base/             # NSwag client + helpers
 │   ├── ViewModels/                # view models per feature
-│   ├── Views/                     # Razor views (62 views total with admin)
+│   ├── Views/                     # Razor views (storefront, user, teacher, admin)
 │   ├── wwwroot/                   # CSS, JS, CKEditor build, fonts, images
 │   └── Program.cs                 # cookie auth, HttpClient, hubs, sitemap
 ├── PersianTranslation/
@@ -180,10 +193,10 @@ Roles and a seeded account are defined in `Easy_LearnDbContext.OnModelCreating`.
 ```
 
 - Paginated endpoints return `PagedDto<T>` (`items`, `page`, `pageSize`, `totalCount`, `totalPages`, `hasPrevious`, `hasNext`)
-- DTOs are validated with FluentValidation
+- DTOs are validated with FluentValidation through a global action filter
 - Protected endpoints require a JWT bearer token
 
-Main controllers: `Authentication`, `User`, `UserManagement`, `Course`, `Category`, `Video`, `Comment`, `QuestionCourse`, `AnswerQuestion`, `Favorite`, `Order`, `OrderDetail`, `Notification`, `Teacher`, `Audit`.
+Main controllers: `Authentication`, `User`, `UserManagement`, `Admin`, `Course`, `Category`, `Video`, `Comment`, `QuestionCourse`, `AnswerQuestion`, `Favorite`, `Order`, `OrderDetail`, `Notification`, `Teacher`, `Audit`.
 
 ---
 
@@ -312,7 +325,7 @@ Configuration lives in `easylearn.nswag` (input: `https://localhost:7297/swagger
 
 - There is no automated test project yet; verification is manual.
 - The API's CORS policy currently allows any origin — restrict it for production.
-- The initial migration is `20261030191545_Initial`; add new migrations after model changes.
+- Migrations live in the API project (`Initial`, `TeacherRequestStatus`, `CourseRejectReason`); add new migrations after model changes.
 - `Directory.Build.props` sets `AllowMissingPrunePackageData` to work around a .NET 10 SDK pruning-data issue.
 - The previous README mentioned ASP.NET Core 7; the solution now targets **.NET 10**.
 

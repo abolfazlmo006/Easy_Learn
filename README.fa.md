@@ -22,12 +22,23 @@
 
 ### مدرس
 - درخواست مدرس شدن (تأیید توسط ادمین)
-- داشبورد مدرس برای ساخت و ویرایش دوره
-- ساخت، ویرایش و حذف ویدئوهای دوره
+- داشبورد مدرس با آمار دوره‌ها، دانشجوها، درآمد و پرسش و پاسخ
+- فضای کاری هر دوره: صفحه‌ی جزئیات با دانشجوها، ویدئوها و درآمد همان دوره
+- صندوق پرسش‌ها: مشاهده و پاسخ به پرسش‌های دوره‌ها از داخل پنل
+- صفحه‌های دیدگاه‌ها و فروش با صفحه‌بندی سروری
+- ساخت و ویرایش دوره؛ ساخت، ویرایش و حذف ویدئوهای دوره
 
 ### مدیر (ناحیه‌ی `/Admin`)
-- مدیریت دوره‌ها (از جمله تأیید آن‌ها)، ویدئوها، دسته‌بندی‌ها، دیدگاه‌ها و کاربران
-- مشاهده‌ی گزارش ممیزی (Audit): عملیات کاربران، خطاهای مدیریت‌نشده‌ی API/UI، فیلتر و صفحه‌بندی
+- داشبورد با شاخص‌های کلیدی (کاربر، مدرس، دوره، ویدئو، دیدگاه، سفارش، درآمد، درخواست تدریس)، نمودار فروش ۷ روز اخیر و صف بررسی
+- مدیریت دوره‌ها: فیلتر وضعیت، تایید، رد با دلیل، ویرایش و حذف
+- مدیریت ویدئوها: تایید، ویرایش و حذف
+- مدیریت کاربران: جستجو، فیلتر نقش، تخصیص نقش (`User`/`Teacher`/`Admin`)، قفل/بازکردن حساب، تایید ایمیل و حذف
+- مدیریت سفارش‌ها با فیلتر کاربر/وضعیت/تاریخ، جزئیات سفارش و خروجی CSV
+- مدیریت پرسش و پاسخ با صفحه‌ی جزئیات و حذف ایمن
+- مدیریت دیدگاه‌ها (تایید/حذف)
+- بررسی درخواست مدرس: تایید یا رد با دلیل
+- ارسال اعلان همگانی به همه یا یک نقش
+- مشاهده‌ی گزارش ممیزی با فیلتر و صفحه‌بندی؛ خروجی CSV
 
 ### حساب و امنیت
 - ثبت‌نام با تأیید ایمیل، ورود، فراموشی / بازیابی رمز عبور
@@ -38,6 +49,7 @@
 
 ### موارد تکمیلی
 - دیدگاه‌ها، پاسخ‌ها و سبد خرید بلادرنگ با SignalR
+- سیستم طراحی ادیتوریال (`tokens.css`، `ui-kit.css`) با پالت الهام‌گرفته از هنر ایرانی، کامپوننت‌های مشترک، دارک‌مود و پشتیبانی از `prefers-reduced-motion`
 - حالت تاریک، رابط کاربری واکنش‌گرا (Responsive) با فونت وزیر و Bootstrap RTL
 - سئو: تگ‌های meta و Open Graph، آدرس canonical، JSON-LD و `sitemap.xml` پویا
 - لاگ ساختاریافته با Serilog (کنسول + فایل‌های چرخشی)
@@ -100,9 +112,10 @@ Easy_Learn/
 │   ├── Easy_LearnDbContext.cs
 │   └── Entities/                  # ۱۹ موجودیت دامنه
 ├── Easy_learn.WebApi/
-│   ├── Controllers/               # ۱۵ کنترلر API
+│   ├── Controllers/               # کنترلرهای API
 │   ├── Contracts/                 # اینترفیس ریپازیتوری و سرویس
 │   ├── DTOs/                      # DTOهای ورودی/خروجی + FluentValidation
+│   ├── Filters/                   # فیلتر اکشن سراسری FluentValidation
 │   ├── Mapping Profile/           # پروفایل AutoMapper
 │   ├── Middleware/                # AuditExceptionMiddleware
 │   ├── Migrations/                # مهاجرت‌های EF Core
@@ -115,7 +128,7 @@ Easy_Learn/
 │   ├── Middleware/                # UiErrorReportingMiddleware
 │   ├── Services/Base/             # کلاینت NSwag + ابزارهای کمکی
 │   ├── ViewModels/                # ViewModel هر قابلیت
-│   ├── Views/                     # Viewهای Razor (در مجموع ۶۲ View با بخش مدیریت)
+│   ├── Views/                     # Viewهای Razor (فروشگاه، کاربر، مدرس و مدیریت)
 │   ├── wwwroot/                   # CSS، JS، نسخه‌ی CKEditor، فونت، تصاویر
 │   └── Program.cs                 # احراز هویت کوکی، HttpClient، Hubها، sitemap
 ├── PersianTranslation/
@@ -182,10 +195,10 @@ Easy_Learn/
 ```
 
 - endpointهای صفحه‌بندی‌شده `PagedDto<T>` برمی‌گردانند (`items`، `page`، `pageSize`، `totalCount`، `totalPages`، `hasPrevious`، `hasNext`)
-- DTOها با FluentValidation اعتبارسنجی می‌شوند
+- DTOها با FluentValidation از طریق یک فیلتر اکشن سراسری اعتبارسنجی می‌شوند
 - endpointهای محافظت‌شده به توکن JWT نیاز دارند
 
-کنترلرهای اصلی: `Authentication`، `User`، `UserManagement`، `Course`، `Category`، `Video`، `Comment`، `QuestionCourse`، `AnswerQuestion`، `Favorite`، `Order`، `OrderDetail`، `Notification`، `Teacher`، `Audit`.
+کنترلرهای اصلی: `Authentication`، `User`، `UserManagement`، `Admin`، `Course`، `Category`، `Video`، `Comment`، `QuestionCourse`، `AnswerQuestion`، `Favorite`، `Order`، `OrderDetail`، `Notification`، `Teacher`، `Audit`.
 
 ---
 
@@ -314,7 +327,7 @@ dotnet nswag run easylearn.nswag
 
 - هنوز پروژه‌ی تست خودکار وجود ندارد و بررسی به‌صورت دستی انجام می‌شود.
 - سیاست CORS در API فعلاً هر مبدأیی را می‌پذیرد؛ برای محیط عملیاتی آن را محدود کنید.
-- تنها مهاجرت اولیه با نام `20261030191545_Initial` وجود دارد؛ پس از تغییر مدل، مهاجرت جدید بسازید.
+- مهاجرت‌ها در پروژه‌ی API قرار دارند (`Initial`، `TeacherRequestStatus`، `CourseRejectReason`)؛ پس از تغییر مدل، مهاجرت جدید بسازید.
 - `Directory.Build.props` مقدار `AllowMissingPrunePackageData` را برای دور زدن مشکل داده‌ی pruning در SDK 10 تنظیم می‌کند.
 - README قبلی به ASP.NET Core 7 اشاره می‌کرد؛ در حالی که راه‌حل اکنون **.NET 10** را هدف می‌گیرد.
 
