@@ -6,7 +6,7 @@
     var currentPrice = Model.PriceType ?? "";
     var currentSort = Model.Sort ?? "";
 
-    // مقادیر سطح دوره — مطابق مقادیری که هنگام ساخت دوره انتخاب می‌شوند
+    // course level values - matching the values chosen when creating a course
     var levelOptions = new[] { "مقدماتی", "متوسط", "پیشرفته" };
     var sortOptions = new (string Val, string Label, string Icon)[] {
         ("", "پیش‌فرض", "fa-sort"),
@@ -24,7 +24,7 @@
 
 <div class="container-lg cfx-page">
 
-    <!-- ===== هدر صفحه ===== -->
+    <!-- ===== Page header ===== -->
     <div class="cfx-hero">
         <h1 class="cfx-title">
             <i class="fas fa-graduation-cap"></i>
@@ -37,14 +37,14 @@
 
     <div class="cfx-layout">
 
-        <!-- ===== سایدبار فیلتر ===== -->
+        <!-- ===== Filter sidebar ===== -->
         <aside class="cfx-sidebar">
             <form method="get" asp-controller="Course" asp-action="Index" id="course-filter-form" autocomplete="off">
 
                 <input type="hidden" name="page" value="1" />
                 <input type="hidden" name="pageSize" value="@Model.PageSize" />
 
-                <!-- جستجو -->
+                <!-- Search -->
                 <div class="cfx-box">
                     <h3 class="cfx-box-title"><i class="fas fa-magnifying-glass"></i> جستجو</h3>
                     <div class="cfx-search-wrap">
@@ -56,7 +56,7 @@
                     </div>
                 </div>
 
-                <!-- دسته‌بندی -->
+                <!-- Category -->
                 <div class="cfx-box">
                     <h3 class="cfx-box-title"><i class="fas fa-tags"></i> دسته‌بندی</h3>
                     <div class="cfx-radios">
@@ -74,7 +74,7 @@
                     </div>
                 </div>
 
-                <!-- سطح دوره -->
+                <!-- Course level -->
                 <div class="cfx-box">
                     <h3 class="cfx-box-title"><i class="fas fa-signal"></i> سطح دوره</h3>
                     <div class="cfx-radios">
@@ -92,7 +92,7 @@
                     </div>
                 </div>
 
-                <!-- قیمت -->
+                <!-- Price -->
                 <div class="cfx-box">
                     <h3 class="cfx-box-title"><i class="fas fa-coins"></i> نوع دوره</h3>
                     <div class="cfx-radios">
@@ -111,7 +111,7 @@
                     </div>
                 </div>
 
-                <!-- مرتب‌سازی -->
+                <!-- Sort -->
                 <div class="cfx-box">
                     <h3 class="cfx-box-title"><i class="fas fa-arrow-down-short-wide"></i> مرتب‌سازی</h3>
                     <select name="sort" class="cfx-select" id="cfx-sort">
@@ -131,10 +131,10 @@
             </form>
         </aside>
 
-        <!-- ===== لیست دوره‌ها ===== -->
+        <!-- ===== Course list ===== -->
         <div class="cfx-content">
 
-            <!-- نوار مرتب‌سازی سریع -->
+            <!-- Quick sort bar -->
             <div class="cfx-toolbar">
                 <div class="cfx-chips">
                     @if (!string.IsNullOrEmpty(Model.Search))
@@ -178,7 +178,7 @@
                 </div>
             </div>
 
-            <!-- کارت‌ها -->
+            <!-- Cards -->
             @if (Model.Courses.Any())
             {
                 <div class="row cfx-grid">
@@ -188,7 +188,7 @@
                     }
                 </div>
 
-                <!-- صفحه‌بندی -->
+                <!-- Pagination -->
                 Func<int, string> pageUrl = p =>
                 {
                     var qs = new List<string> { $"page={p}", $"pageSize={Model.PageSize}" };
@@ -258,7 +258,7 @@
 
 @section Scripts {
 <script>
-    // فیلترها فوری اعمال می‌شوند — رادیوها و select بدون دکمه
+    // filters apply immediately - radios and select without a button
     (function () {
         var form = document.getElementById('course-filter-form');
         if (!form) return;
@@ -272,7 +272,7 @@
         var sort = document.getElementById('cfx-sort');
         if (sort) sort.addEventListener('change', submitNow);
 
-        // سرچ با debounce
+        // search with debounce
         var search = document.getElementById('cfx-search');
         var timer = null;
         if (search) {

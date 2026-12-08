@@ -1,7 +1,7 @@
-namespace Easy_Learn.UI.Services.Base
+﻿namespace Easy_Learn.UI.Services.Base
 {
     /// <summary>
-    /// نتیجه‌ی صفحه‌بندی‌شده — قرینه‌ی PagedDto سمت API
+    /// Paged result - mirror of the API-side PagedDto
     /// </summary>
     public class PagedVM<T>
     {
@@ -14,7 +14,7 @@ namespace Easy_Learn.UI.Services.Base
         public bool HasNext => Page < TotalPages;
     }
 
-    /// <summary>کاربر با نقش‌ها — قرینه‌ی GetUserDto سمت API</summary>
+    /// <summary>User with roles - mirror of the API-side GetUserDto</summary>
     public class GetUserDto
     {
         public string Id { get; set; } = default!;

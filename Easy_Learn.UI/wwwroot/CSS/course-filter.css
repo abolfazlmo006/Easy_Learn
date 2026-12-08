@@ -1,4 +1,4 @@
-/* ============================================
+﻿/* ============================================
    Course Index — Sidebar Filters (public site)
    cfx- = Course Filtered indeX
    ============================================ */
@@ -7,7 +7,7 @@
     margin-bottom: 48px;
 }
 
-/* --- هدر --- */
+/* --- Header --- */
 .cfx-hero {
     padding: 28px 0 20px;
 }
@@ -35,7 +35,7 @@
     margin: 0;
 }
 
-/* --- چیدمان دو ستونه --- */
+/* --- Two-column layout --- */
 .cfx-layout {
     display: grid;
     grid-template-columns: 260px 1fr;
@@ -43,7 +43,7 @@
     align-items: start;
 }
 
-/* --- سایدبار --- */
+/* --- Sidebar --- */
 .cfx-sidebar {
     position: sticky;
     top: 84px;
@@ -80,7 +80,7 @@
     text-align: center;
 }
 
-/* --- سرچ --- */
+/* --- Search --- */
 .cfx-search-wrap {
     position: relative;
 }
@@ -124,7 +124,7 @@
     color: #fff;
 }
 
-/* --- رادیوهای فیلتر --- */
+/* --- Filter radios --- */
 .cfx-radios {
     display: flex;
     flex-direction: column;
@@ -177,7 +177,7 @@
     background: #4f46e5;
 }
 
-/* --- سلکت مرتب‌سازی --- */
+/* --- Sort select --- */
 .cfx-select {
     width: 100%;
     padding: 9px 12px;
@@ -197,7 +197,7 @@
     box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
 }
 
-/* --- دکمه پاک‌سازی --- */
+/* --- Clear button --- */
 .cfx-clear-btn {
     display: flex;
     align-items: center;
@@ -221,7 +221,7 @@
     color: #fff;
 }
 
-/* --- تولبار محتوا --- */
+/* --- Content toolbar --- */
 .cfx-toolbar {
     display: flex;
     flex-wrap: wrap;
@@ -261,7 +261,7 @@
 
 .cfx-chip-x:hover { color: #ef4444; }
 
-/* --- مرتب‌سازی سریع --- */
+/* --- Quick sort --- */
 .cfx-quicksort {
     display: flex;
     align-items: center;
@@ -299,12 +299,12 @@
     box-shadow: 0 2px 8px rgba(79, 70, 229, 0.3);
 }
 
-/* --- گرید کارت‌ها --- */
+/* --- Card grid --- */
 .cfx-grid {
     row-gap: 20px;
 }
 
-/* --- صفحه‌بندی --- */
+/* --- Pagination --- */
 .cfx-pagination {
     display: flex;
     align-items: center;
@@ -351,7 +351,7 @@
     padding: 0 3px;
 }
 
-/* --- حالت خالی --- */
+/* --- Empty state --- */
 .cfx-empty {
     text-align: center;
     padding: 70px 20px;
@@ -414,7 +414,7 @@
         position: static;
     }
 
-    /* سایدبار افقی در تبلت */
+        /* Horizontal sidebar on tablet */
     .cfx-sidebar form {
         display: grid;
         grid-template-columns: 1fr 1fr;

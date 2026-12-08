@@ -1,12 +1,12 @@
-using Easy_learn.WebApi.Services;
+﻿using Easy_learn.WebApi.Services;
 using System.Diagnostics;
 using System.Text;
 
 namespace Easy_learn.WebApi.Middleware
 {
     /// <summary>
-    /// ثبت هر Exception دست‌نخورده به‌عنوان AuditLog با جزییات درخواست به‌صورت
-    /// دستور curl قابل کپی — تا ادمین بتواند خطا را دقیقاً بازتولید کند.
+    /// Records every unhandled exception as an AuditLog with request details as
+    /// a copyable curl command - so the admin can reproduce the error exactly.
     /// </summary>
     public class AuditExceptionMiddleware
     {
@@ -33,13 +33,13 @@ namespace Easy_learn.WebApi.Middleware
 
                     var url = $"{request.Scheme}://{request.Host}{request.Path}{request.QueryString}";
 
-                    // بازسازی درخواست به‌صورت curl
+                    // Rebuild the request as curl
                     var sb = new StringBuilder();
                     sb.Append("curl -k -X ").Append(request.Method).Append(" '").Append(url).Append('\'');
 
                     foreach (var h in request.Headers)
                     {
-                        // هدرهای حساس را لاگ نمی‌کنیم
+                        // Do not log sensitive headers
                         if (h.Key.Equals("Authorization", StringComparison.OrdinalIgnoreCase) ||
                             h.Key.Equals("Cookie", StringComparison.OrdinalIgnoreCase))
                         {
@@ -79,7 +79,7 @@ namespace Easy_learn.WebApi.Middleware
                 }
                 catch
                 {
-                    // لاگ‌گیری هرگز نباید پاسخ خطا را بشکند
+                    // Logging must never break the error response
                 }
 
                 context.Response.StatusCode = 500;

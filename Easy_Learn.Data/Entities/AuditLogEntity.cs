@@ -1,11 +1,11 @@
-using System;
+﻿using System;
 
 namespace Easy_Learn.Data.Entities
 {
     /// <summary>
-    /// لاگ کاربری (Audit) — ثبت عملیات مهم کاربران برای گزارش ادمین.
-    /// UserName به صورت رشته ذخیره می‌شود (بدون FK) تا لاگ‌ها
-    /// حتی بعد از حذف کاربر باقی بمانند.
+    /// Audit log - records important user actions for the admin report.
+    /// UserName is stored as a string (no FK) so logs
+    /// survive even after the user is deleted.
     /// </summary>
     public class AuditLogEntity
     {
@@ -16,7 +16,7 @@ namespace Easy_Learn.Data.Entities
         public string IpAddress { get; set; }
         public DateTime DateTime { get; set; }
         /// <summary>
-        /// جزییات فنی خطا — stack trace یا درخواست HTTP کامل (فقط برای Action های خطا)
+        /// Technical error details - stack trace or full HTTP request (only for error actions)
         /// </summary>
         public string Details { get; set; }
     }

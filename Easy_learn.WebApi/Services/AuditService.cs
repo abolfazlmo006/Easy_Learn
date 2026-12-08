@@ -1,21 +1,21 @@
-using Easy_Learn.Data.Entities;
+﻿using Easy_Learn.Data.Entities;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
 
 namespace Easy_learn.WebApi.Services
 {
     /// <summary>
-    /// سرویس لاگ کاربری (Audit) — ثبت عملیات مهم کاربران و خطاهای ناشناخته برای گزارش ادمین.
+    /// Audit service - records important user actions and unknown errors for the admin report.
     /// </summary>
     public interface IAuditService
     {
         Task LogAsync(string userName, string action, string description = null, string ipAddress = null);
-        /// <summary>ثبت خطا با جزییات فنی (stack trace یا درخواست HTTP)</summary>
+        /// <summary>Record an error with technical details (stack trace or HTTP request)</summary>
         Task LogErrorAsync(string source, string description, string details, string userName = null, string ipAddress = null);
         Task<List<AuditLogEntity>> GetLogs(int limit = 200);
-        /// <summary>گزارش با فیلتر: نوع عملیات، کاربر، بازه روز و جستجوی متنی</summary>
+        /// <summary>Report with filters: action type, user, day range and text search</summary>
         Task<List<AuditLogEntity>> GetFilteredLogs(int limit, string type, string user, int rangeDays, string search);
-        /// <summary>گزارش صفحه‌بندی‌شده با همان فیلترها</summary>
+        /// <summary>Paged report with the same filters</summary>
         Task<PagedDto<AuditLogEntity>> GetPagedLogs(int page, int pageSize, string type, string user, int rangeDays, string search);
         Task<AuditLogEntity> GetLogById(long id);
     }
@@ -38,7 +38,7 @@ namespace Easy_learn.WebApi.Services
                 {
                     UserName = userName ?? "Anonymous",
                     Action = action,
-                    // ستون‌ها در دیتابیس NOT NULL هستند — null ها به پیش‌فرض تبدیل می‌شوند
+                    // Columns are NOT NULL in the database - nulls are converted to defaults
                     Description = description ?? "-",
                     IpAddress = ipAddress ?? "-",
                     Details = "-",
@@ -49,7 +49,7 @@ namespace Easy_learn.WebApi.Services
             }
             catch (Exception ex)
             {
-                // خطای لاگ‌گیری نباید عملیات اصلی کاربر را بشکند
+                // Logging errors must not break the user's main operation
                 _logger.Error(ex, "Audit log failed for {User} {Action}", userName, action);
             }
         }
@@ -58,7 +58,7 @@ namespace Easy_learn.WebApi.Services
         {
             try
             {
-                // برای خوانایی در جدول: [UI] یا [API] پیشوند action است
+                // For readability in the table, the action is prefixed with [UI] or [API]
                 var entry = new AuditLogEntity
                 {
                     UserName = userName ?? "Anonymous",
@@ -169,7 +169,7 @@ namespace Easy_learn.WebApi.Services
 
             if (rangeDays > 0)
             {
-                // 1 = فقط امروز؛ بزرگ‌تر = N روز اخیر
+                // 1 = today only; larger = the last N days
                 var from = rangeDays == 1 ? DateTime.UtcNow.Date : DateTime.UtcNow.AddDays(-rangeDays);
                 query = query.Where(l => l.DateTime >= from);
             }

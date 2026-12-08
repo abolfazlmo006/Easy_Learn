@@ -1,4 +1,4 @@
-using Easy_Learn.UI.Services;
+﻿using Easy_Learn.UI.Services;
 using Easy_Learn.UI.Services.Base;
 using Easy_Learn.UI.ViewModels.UserVM;
 using Microsoft.AspNetCore.Mvc;
@@ -83,7 +83,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        /// <summary>جزئیات کاربر: نقش‌ها، وضعیت قفل و ایمیل</summary>
+        /// <summary>User details: roles, lock state and email</summary>
         public async Task<ActionResult> Details(string id)
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =

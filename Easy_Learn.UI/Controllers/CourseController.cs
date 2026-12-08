@@ -15,8 +15,8 @@ namespace Easy_Learn.UI.Controllers
         }
 
         /// <summary>
-        /// صفحه‌ی دوره‌ها با فیلتر پیشرفته و صفحه‌بندی — همه‌چیز سروری.
-        /// /Course و /Course/Category/{id} هر دو اینجا جمع شده‌اند (categoryId اختیاری).
+        /// Courses page with advanced filters and paging - everything server-side.
+        /// /Course and /Course/Category/{id} are both handled here (categoryId optional).
         /// </summary>
         public async Task<ActionResult> Index(
             int page = 1,
@@ -27,7 +27,7 @@ namespace Easy_Learn.UI.Controllers
             string priceType = null,
             string sort = null)
         {
-            // واکشی موازی دوره‌ها و دسته‌بندی‌ها
+            // Fetch courses and categories in parallel
             var coursesTask = _client.CourseFilteredAsync(page, pageSize, search, categoryId, level, priceType, sort);
             var categoriesTask = _client.GetAsync();
             await Task.WhenAll(coursesTask, categoriesTask);
@@ -51,7 +51,7 @@ namespace Easy_Learn.UI.Controllers
                 Sort = sort
             };
 
-            // عنوان صفحه بر اساس دسته‌بندی انتخابی
+            // Page title based on the selected category
             if (categoryId.HasValue && categoryId.Value > 0)
             {
                 var cat = pageVM.Categories.FirstOrDefault(c => c.Id == categoryId.Value);

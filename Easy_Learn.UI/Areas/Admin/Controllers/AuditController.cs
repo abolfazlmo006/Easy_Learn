@@ -1,4 +1,4 @@
-using Easy_Learn.UI.Services;
+﻿using Easy_Learn.UI.Services;
 using Easy_Learn.UI.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -19,7 +19,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
             _errorReporter = errorReporter;
         }
 
-        // GET: Admin/Audit — گزارش عملیات و خطاها با فیلتر و صفحه‌بندی
+        // GET: Admin/Audit - action and error report with filters and paging
         public async Task<ActionResult> Index(
             int page = 1,
             int pageSize = 20,
@@ -55,7 +55,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
             return View(paged.Items ?? new List<AuditLogVM>());
         }
 
-        // GET: Admin/Audit/Details/5 — جزییات کامل یک خطا (stack trace / curl)
+        // GET: Admin/Audit/Details/5 - full details of an error (stack trace / curl)
         public async Task<ActionResult> Details(long id)
         {
             var jwt = User.FindFirstValue(ClaimTypes.NameIdentifier);

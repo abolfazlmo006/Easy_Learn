@@ -1,14 +1,14 @@
-namespace Easy_Learn.UI.Models
+﻿namespace Easy_Learn.UI.Models
 {
     /// <summary>
-    /// مدل صفحه‌ی دوره‌ها — لیست دوره‌های فیلترشده + دسته‌بندی‌ها برای فیلتر + پارامترهای فعلی
+    /// Courses page model - filtered course list + categories for filtering + current parameters
     /// </summary>
     public class CourseIndexPageVM
     {
         public List<CourseListVM> Courses { get; set; } = new();
         public List<GetCategoryVM> Categories { get; set; } = new();
 
-        // پارامترهای فعلی فیلتر (برای رندر فرم و pagination)
+        // Current filter parameters (for rendering the form and pagination)
         public int Page { get; set; } = 1;
         public int PageSize { get; set; } = 8;
         public int TotalCount { get; set; }

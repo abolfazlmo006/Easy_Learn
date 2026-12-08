@@ -54,7 +54,7 @@ namespace Easy_learn.WebApi.Services.Repositories
 
             var UserId = re.UserId;
 
-            // تایید دوباره نباید پروفایل مدرس تکراری بسازد
+            // Approving twice must not create a duplicate teacher profile
             var hasTeacherProfile = await _context.Teachers.AnyAsync(t => t.UserId == UserId);
             if (!hasTeacherProfile)
             {

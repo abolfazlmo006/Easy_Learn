@@ -1,4 +1,4 @@
-using Easy_Learn.Data;
+﻿using Easy_Learn.Data;
 using Easy_learn.WebApi.Contracts.Services;
 using Easy_learn.WebApi.DTOs.AdminDto;
 using Easy_learn.WebApi.Services.Base;
@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Easy_learn.WebApi.Services
 {
     /// <summary>
-    /// گزارش سفارش‌ها برای پنل مدیریت.
+    /// Order reporting for the admin panel.
     /// </summary>
     public class AdminOrderService : IAdminOrderService
     {

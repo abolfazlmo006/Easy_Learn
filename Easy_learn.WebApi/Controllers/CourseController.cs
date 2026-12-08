@@ -26,7 +26,7 @@ namespace Easy_learn.WebApi.Controllers
         }
 
         /// <summary>
-        /// دوره‌ها با فیلتر پیشرفته + صفحه‌بندی — عمومی (برای صفحه‌ی دوره‌های سایت)
+        /// Courses with advanced filters + paging - public (for the site courses page)
         /// </summary>
         [HttpGet("Filtered")]
         public async Task<ActionResult<PagedDto<CourseListDto>>> GetFiltered(

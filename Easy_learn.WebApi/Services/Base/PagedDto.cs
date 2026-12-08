@@ -1,7 +1,7 @@
-namespace Easy_learn.WebApi.Services.Base
+﻿namespace Easy_learn.WebApi.Services.Base
 {
     /// <summary>
-    /// نتیجه‌ی صفحه‌بندی‌شده‌ی عمومی — برای گزارش عملیات و مدیریت کاربران
+    /// Generic paged result - for the action report and user management
     /// </summary>
     public class PagedDto<T>
     {

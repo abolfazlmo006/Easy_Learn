@@ -1,4 +1,4 @@
-namespace Easy_Learn.UI.ViewModels.UserVM
+﻿namespace Easy_Learn.UI.ViewModels.UserVM
 {
     public class GetUserVM
     {
@@ -12,8 +12,8 @@ namespace Easy_Learn.UI.ViewModels.UserVM
         public List<string> Roles { get; set; }
 
         /// <summary>
-        /// نقش اصلی برای badge — با اولویت Admin > Teacher > User.
-        /// (قبلاً FirstOrDefault بود که ترتیب roles تصادفی بود و ادمین «کاربر» نمایش داده می‌شد)
+        /// Main role for the badge - priority Admin > Teacher > User.
+        /// (Previously FirstOrDefault, which had random role order and showed the admin as "User")
         /// </summary>
         public string MainRole
         {
@@ -26,7 +26,7 @@ namespace Easy_Learn.UI.ViewModels.UserVM
             }
         }
 
-        /// <summary>همه‌ی نقش‌ها برای tooltip</summary>
+        /// <summary>All roles for the tooltip</summary>
         public string AllRoles => Roles != null && Roles.Any() ? string.Join("، ", Roles) : "User";
     }
 }

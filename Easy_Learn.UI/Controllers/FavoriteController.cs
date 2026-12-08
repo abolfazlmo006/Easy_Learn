@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using System.Net.Http.Headers;
 using System.Security.Claims;
 using Easy_Learn.UI.Services;
@@ -45,7 +45,7 @@ namespace Easy_Learn.UI.Controllers
                     }
                     catch (Exception ex)
                     {
-                        // دوره‌ی نامعتبر/حذف‌شده — رکورد را رد می‌کنیم ولی ثبت می‌کنیم
+                        // Invalid/deleted course - skip the record but keep it logged
                         _errorReporter.Report(ex, "خواندن لیست علاقه‌مندی‌ها", $"CourseId={courseId}");
                     }
                 }

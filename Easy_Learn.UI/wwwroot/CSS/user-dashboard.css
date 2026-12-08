@@ -1,4 +1,4 @@
-/* =====================================================
+﻿/* =====================================================
    EasyLearn User Dashboard + Cart Design System
    Emerald-Teal palette, RTL-ready
    Scoped under .ud-shell (dashboard) / .cart-shell (cart flow)
@@ -833,7 +833,7 @@ a.uds-activity-item:hover { background: var(--uds-light); padding-right: 10px; p
   transform: translateY(-1px);
 }
 
-/* اعلان جدید: نوار سبز کنار + پس‌زمینه ملایم */
+/* New notification: green side bar + soft background */
 .unx-item.unx-new .unx-card {
   border-right: 3px solid var(--uds-primary);
   background: linear-gradient(180deg, var(--uds-primary-light) 0%, transparent 55%);
@@ -890,7 +890,7 @@ a.uds-activity-item:hover { background: var(--uds-light); padding-right: 10px; p
   line-height: 1.9;
 }
 
-/* clamp متن بلند + fade پایین */
+/* Clamp long text + bottom fade */
 .unx-msg.unx-clamped {
   max-height: 96px;
   overflow: hidden;

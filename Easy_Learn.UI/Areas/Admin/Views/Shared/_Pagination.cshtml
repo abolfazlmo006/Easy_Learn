@@ -1,14 +1,14 @@
-@functions {
-    // تبدیل اعداد به فارسی — بدون وابستگی
+﻿@functions {
+    // convert numbers to Persian - no dependency
     static string ToPersian(int n) => n.ToString().Replace("0", "۰").Replace("1", "۱").Replace("2", "۲")
         .Replace("3", "۳").Replace("4", "۴").Replace("5", "۵").Replace("6", "۶")
         .Replace("7", "۷").Replace("8", "۸").Replace("9", "۹");
 }
 
 @{
-    // قرارداد: هر ویو این پارشال را صدا می‌زند و این متغیرها را از قبل ست کرده:
+    // contract: every view calls this partial with these variables already set:
     // ViewBag.Page, ViewBag.TotalPages, ViewBag.HasPrevious, ViewBag.HasNext
-    // و ViewData["RouteValues"] = دیکشنری فیلترهای فعلی
+    // and ViewData["RouteValues"] = dictionary of current filters
     var routeValues = ViewData["RouteValues"] as Dictionary<string, string> ?? new Dictionary<string, string>();
     int currentPage = ViewBag.Page ?? 1;
     int totalPages = ViewBag.TotalPages ?? 1;
@@ -20,7 +20,7 @@
         return $"?{qs}";
     }
 
-    // پنجره‌ی صفحات: دور صفحه‌ی فعلی + اول و آخر
+    // page window: around the current page + first and last
     var pages = new List<int>();
     var start = Math.Max(1, currentPage - 2);
     var end = Math.Min(totalPages, currentPage + 2);

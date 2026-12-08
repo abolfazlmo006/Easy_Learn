@@ -29,7 +29,7 @@ namespace Easy_learn.WebApi.Services
             }
             catch (Exception x)
             {
-                // خرید مهم‌ترین عملیات است — خطای کامل ثبت می‌شود
+                // Buying is the most important operation - the full error is recorded
                 _logger.Error(x, "OrderService.Buy failed for {UserName}", UserName);
                 response.errors = new List<string>()
                 {

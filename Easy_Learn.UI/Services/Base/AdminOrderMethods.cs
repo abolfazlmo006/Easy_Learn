@@ -1,15 +1,15 @@
-using System.Net.Http.Json;
+﻿using System.Net.Http.Json;
 using Easy_Learn.UI.ViewModels.AdminVM;
 
 namespace Easy_Learn.UI.Services.Base
 {
     public partial interface IClient
     {
-        /// <summary>لیست سفارش‌ها با فیلتر و صفحه‌بندی.</summary>
+        /// <summary>Paged and filtered order list.</summary>
         System.Threading.Tasks.Task<PagedVM<AdminOrderListVM>> AdminOrdersAsync(
             int page, int pageSize, string search, string status, DateTime? fromDate, DateTime? toDate);
 
-        /// <summary>جزئیات یک سفارش.</summary>
+        /// <summary>Details of a single order.</summary>
         System.Threading.Tasks.Task<AdminOrderDetailVM> AdminOrderAsync(int id);
     }
 

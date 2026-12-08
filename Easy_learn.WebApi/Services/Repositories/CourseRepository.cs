@@ -152,7 +152,7 @@ namespace Easy_learn.WebApi.Services.Repositories
         }
 
         /// <summary>
-        /// دوره‌های تاییدشده با فیلتر پیشرفته و صفحه‌بندی — همه‌ی شرط‌ها سمت SQL اجرا می‌شوند.
+        /// Approved courses with advanced filters and paging - all conditions run in SQL.
         /// </summary>
         public async Task<(List<CourseListDto> Items, int Total)> GetFiltered(
             int page, int pageSize, string search, int? categoryId,
@@ -185,7 +185,7 @@ namespace Easy_learn.WebApi.Services.Repositories
 
             var total = await query.CountAsync();
 
-            // مرتب‌سازی
+            // Sorting
             query = sort switch
             {
                 "cheap" => query.OrderBy(c => c.Price),

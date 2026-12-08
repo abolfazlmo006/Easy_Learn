@@ -1,4 +1,4 @@
-global using Easy_learn.WebApi.Services;
+﻿global using Easy_learn.WebApi.Services;
 using Easy_learn.WebApi.Filters;
 using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -12,7 +12,7 @@ using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// === Serilog: لاگ فنی (کنسول + فایل روزانه) — تنظیمات در appsettings.json بخش Serilog ===
+// === Serilog: technical logging (console + daily file) - configured in the Serilog section of appsettings.json ===
 builder.Host.UseSerilog((context, configuration) =>
     configuration.ReadFrom.Configuration(context.Configuration));
 
@@ -20,7 +20,7 @@ builder.Host.UseSerilog((context, configuration) =>
 
 builder.Services.AddControllers(options => options.Filters.Add<ValidationFilter>());
 
-// ثبت خودکار همه‌ی Validatorهای FluentValidation در اسمبلی API
+// Register all FluentValidation validators in the API assembly automatically
 builder.Services.AddValidatorsFromAssembly(typeof(Program).Assembly);
 
 builder.Services.AddDbContextPool<Easy_LearnDbContext>(options=>
@@ -135,7 +135,7 @@ app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseCors("CorsPolicy");
-// ثبت هر Exception دست‌نخورده به‌عنوان AuditLog — قبل از MapControllers
+// Record every unhandled exception as an AuditLog - before MapControllers
 app.UseMiddleware<Easy_learn.WebApi.Middleware.AuditExceptionMiddleware>();
 app.UseSerilogRequestLogging(); // لاگ هر درخواست HTTP با مدت‌زمان پاسخ
 app.MapControllers();

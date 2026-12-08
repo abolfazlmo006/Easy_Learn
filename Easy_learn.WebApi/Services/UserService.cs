@@ -90,7 +90,7 @@ namespace Easy_learn.WebApi.Services
                 await _auditService.LogAsync(user.UserName, "ForgotPassword", $"درخواست لینک بازیابی رمز: {Email}");
 
                 // Test Email Send
-                // await _messageSender.SendEmailAsync(user.Email, "فراموشی کلمه عبور", resetPasswordToken);
+                // await _messageSender.SendEmailAsync(user.Email, "Forgot password", resetPasswordToken);
             }
 
             response.Message = "اگر ایمیل وارد شده درست باشد لینک فراموشی کلمه عبور برای شما فرستاده خواهد شد";
@@ -204,7 +204,7 @@ namespace Easy_learn.WebApi.Services
 
 
             // Test Email Send
-            // await _messageSender.SendEmailAsync(dto.Email, "تایید ایمیل", emailConfirmationToken);
+            // await _messageSender.SendEmailAsync(dto.Email, "Email confirmation", emailConfirmationToken);
 
             await _userManager.AddToRoleAsync(userEntity, "User");
             response.Data = emailConfirmationToken;

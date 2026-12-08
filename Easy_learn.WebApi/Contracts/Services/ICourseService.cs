@@ -13,7 +13,7 @@
         Task<List<CourseListDto>> GetByUser (string UserName);
         Task<List<CourseListDto>> GetByTeacher(string UserName);
         Task<List<CourseListDto>> GetByCategory(int CategoryId);
-        /// <summary>دوره‌ها با فیلتر پیشرفته + صفحه‌بندی</summary>
+        /// <summary>Courses with advanced filters + paging</summary>
         Task<(List<CourseListDto> Items, int Total)> GetFiltered(
             int page, int pageSize, string search, int? categoryId,
             string level, string priceType, string sort);

@@ -1,11 +1,11 @@
-@model List<Easy_Learn.UI.ViewModels.UserVM.GetUserVM>
+﻿@model List<Easy_Learn.UI.ViewModels.UserVM.GetUserVM>
 @{
     ViewData["Title"] = "مدیریت کاربران";
     var currentSearch = ViewBag.Search as string ?? "";
     var currentRole = ViewBag.Role as string ?? "";
     var currentStatus = ViewBag.Status as string ?? "";
 
-    // پارامترهای ثابت برای لینک‌های pagination
+    // fixed parameters for the pagination links
     ViewData["RouteValues"] = new Dictionary<string, string>
     {
         ["pageSize"] = (ViewBag.PageSize ?? 10).ToString(),
@@ -47,7 +47,7 @@
             <div class="alert alert-danger">@ViewBag.Error</div>
         }
 
-        <!-- ===== نوار فیلتر (همان سبک گزارش عملیات) ===== -->
+        <!-- ===== Filter bar (same style as the action report) ===== -->
         <form method="get" asp-area="Admin" asp-controller="User" asp-action="Index"
               id="user-filter-form" class="audit-filterbar" autocomplete="off">
 
@@ -93,7 +93,7 @@
             <span class="audit-loading" id="user-loading" hidden><i class="fas fa-circle-notch fa-spin"></i></span>
         </form>
 
-        <!-- ===== جدول ===== -->
+        <!-- ===== Table ===== -->
         @if (Model != null && Model.Any())
         {
             <div class="table-responsive">
@@ -201,7 +201,7 @@
 
 @section Scripts {
 <script>
-    // اعمال فوری فیلترها (مثل گزارش عملیات)
+    // apply filters immediately (like the action report)
     (function () {
         var form = document.getElementById('user-filter-form');
         if (!form) return;

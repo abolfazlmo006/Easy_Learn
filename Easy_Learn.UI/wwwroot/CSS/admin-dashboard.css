@@ -1,4 +1,4 @@
-/* =====================================================
+﻿/* =====================================================
    EasyLearn Admin / Teacher Dashboard Styles
    Modern, clean, RTL-ready dashboard design
    ===================================================== */
@@ -936,7 +936,7 @@
     flex-shrink: 0;
 }
 
-/* --- سرچ --- */
+/* --- Search --- */
 .audit-search-wrap {
     position: relative;
     flex: 1 1 220px;
@@ -959,7 +959,7 @@
     height: 38px;
 }
 
-/* --- پیل‌ها --- */
+/* --- Pills --- */
 .audit-pills,
 .audit-time-pills {
     display: flex;
@@ -995,7 +995,7 @@
     font-size: 0.78rem;
 }
 
-/* حالت فعال هر پیل بر اساس نوعش رنگ برند میگیرد */
+/* Active pill gets the brand color based on its type */
 .audit-pill.active {
     background: #4f46e5;
     border-color: #4f46e5;
@@ -1008,7 +1008,7 @@
 .audit-pill.pill-success.active { background: var(--success, #22c55e); border-color: var(--success, #22c55e); box-shadow: 0 2px 8px rgba(34, 197, 94, 0.35); }
 .audit-pill.pill-info.active { background: var(--info, #3b82f6); border-color: var(--info, #3b82f6); box-shadow: 0 2px 8px rgba(59, 130, 246, 0.35); }
 
-/* --- اینپوت کاربر --- */
+/* --- User input --- */
 .audit-user-wrap { position: relative; }
 
 .audit-input-icon {
@@ -1028,7 +1028,7 @@
     min-width: 130px;
 }
 
-/* --- دکمه پاک‌سازی --- */
+/* --- Clear button --- */
 .audit-clear-btn {
     display: inline-flex;
     align-items: center;
@@ -1049,13 +1049,13 @@
     color: #fff;
 }
 
-/* --- لودینگ --- */
+/* --- Loading --- */
 .audit-loading {
     color: #4f46e5;
     font-size: 1rem;
 }
 
-/* --- چیپس فیلتر فعال --- */
+/* --- Active filter chips --- */
 .audit-chips {
     display: flex;
     flex-wrap: wrap;
@@ -1100,7 +1100,7 @@
     color: var(--danger, #ef4444);
 }
 
-/* ردیف حساب مدیر اصلی */
+/* Main admin account row */
 .user-admin-row {
     background: rgba(79, 70, 229, 0.04);
 }

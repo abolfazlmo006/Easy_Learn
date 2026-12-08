@@ -1,4 +1,4 @@
-using System.Net.Http.Json;
+﻿using System.Net.Http.Json;
 using Easy_Learn.UI.ViewModels.UserVM;
 
 namespace Easy_Learn.UI.Services.Base
@@ -18,13 +18,13 @@ namespace Easy_Learn.UI.Services.Base
         /// <exception cref="ApiException">A server side error occurred.</exception>
         System.Threading.Tasks.Task<Response> UserManagementDELETEAsync(string userId);
 
-        /// <summary>جزئیات کاربر همراه نقش‌ها و وضعیت قفل</summary>
+        /// <summary>User details with roles and lock state</summary>
         System.Threading.Tasks.Task<GetUserDetailVM> UserManagementGetByIdAsync(string userId);
 
-        /// <summary>جایگزینی نقش‌های کاربر</summary>
+        /// <summary>Replace the user roles</summary>
         System.Threading.Tasks.Task<Response> UpdateUserRolesAsync(UpdateUserRolesVM dto);
 
-        /// <summary>قفل یا بازکردن حساب</summary>
+        /// <summary>Lock or unlock the account</summary>
         System.Threading.Tasks.Task<Response> ToggleUserLockAsync(string userId);
     }
 

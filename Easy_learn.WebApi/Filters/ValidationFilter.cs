@@ -1,4 +1,4 @@
-using Easy_learn.WebApi.Services.Base;
+﻿using Easy_learn.WebApi.Services.Base;
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
@@ -6,8 +6,8 @@ using Microsoft.AspNetCore.Mvc.Filters;
 namespace Easy_learn.WebApi.Filters
 {
     /// <summary>
-    /// برای هر آرگومان اکشن، در صورت وجود IValidator{T} ثبت‌شده آن را اجرا می‌کند
-    /// و در صورت خطا با همان قالب Response استاندارد پاسخ 400 برمی‌گرداند.
+    /// For each action argument, runs its registered IValidator{T} if one exists
+    /// and returns a 400 with the standard Response shape on failure.
     /// </summary>
     public class ValidationFilter : IAsyncActionFilter
     {

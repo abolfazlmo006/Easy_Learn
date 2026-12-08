@@ -1,7 +1,7 @@
-namespace Easy_learn.WebApi.DTOs.AdminDto
+﻿namespace Easy_learn.WebApi.DTOs.AdminDto
 {
     /// <summary>
-    /// آمار تجمیعی داشبورد مدیریت.
+    /// Aggregated admin dashboard statistics.
     /// </summary>
     public class AdminDashboardDto
     {

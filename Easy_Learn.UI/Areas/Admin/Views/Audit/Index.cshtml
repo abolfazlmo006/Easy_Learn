@@ -1,11 +1,11 @@
-@model List<Easy_Learn.UI.ViewModels.AuditLogVM>
+﻿@model List<Easy_Learn.UI.ViewModels.AuditLogVM>
 @{
     ViewData["Title"] = "گزارش عملیات";
     var limit = ViewBag.Limit ?? 200;
     var count = Model?.Count ?? 0;
     var errorCount = Model?.Count(x => x.IsError) ?? 0;
 
-    // scope مشترک برای فرم و چیپس‌ها — بیرون از block ها تعریف می‌شوند
+    // shared scope for the form and chips - declared outside the blocks
     var currentType = ViewBag.Type as string ?? "";
     var currentRange = ViewBag.Range != null ? (int)ViewBag.Range : 0;
     var currentUser = ViewBag.User as string ?? "";
@@ -67,11 +67,11 @@
     </div>
     <div class="page-card-body">
 
-        <!-- ===== نوار فیلتر پیل‌مانند ===== -->
+        <!-- ===== Pill-style filter bar ===== -->
         <form method="get" asp-area="Admin" asp-controller="Audit" asp-action="Index"
               id="audit-filter-form" class="audit-filterbar" autocomplete="off">
 
-            <!-- سرچ با آیکن -->
+            <!-- Search with icon -->
             <div class="audit-search-wrap">
                 <i class="fas fa-search audit-search-icon"></i>
                 <input type="text" name="q" id="audit-q" value="@ViewBag.Q"
@@ -81,7 +81,7 @@
 
             <span class="audit-filter-sep"></span>
 
-            <!-- نوع عملیات: پیل‌های انتخابی -->
+            <!-- Action type: selectable pills -->
             <div class="audit-pills" role="group" aria-label="نوع عملیات">
                 @foreach (var t in typeOptions)
                 {
@@ -94,7 +94,7 @@
 
             <span class="audit-filter-sep"></span>
 
-            <!-- بازه زمانی -->
+            <!-- Time range -->
             <div class="audit-time-pills" role="group" aria-label="بازه زمانی">
                 @foreach (var r in rangeOptions)
                 {
@@ -105,14 +105,14 @@
                 }
             </div>
 
-            <!-- کاربر -->
+            <!-- User -->
             <div class="audit-user-wrap">
                 <i class="fas fa-user audit-input-icon"></i>
                 <input type="text" name="user" id="audit-user" value="@ViewBag.User"
                        placeholder="کاربر..." class="form-control form-control-sm audit-mini-input" />
             </div>
 
-            <!-- دکمه پاک‌سازی (فقط وقتی فیلتری فعاله) -->
+            <!-- Clear button (only when a filter is active) -->
             @if (!string.IsNullOrEmpty(currentType) || currentRange > 0 || !string.IsNullOrEmpty(ViewBag.User as string) || !string.IsNullOrEmpty(ViewBag.Q as string))
             {
                 <a asp-area="Admin" asp-controller="Audit" asp-action="Index"
@@ -125,9 +125,9 @@
             <span class="audit-loading" id="audit-loading" hidden><i class="fas fa-circle-notch fa-spin"></i></span>
         </form>
 
-        <!-- ===== چیپس فیلتر فعال ===== -->
+        <!-- ===== Active filter chips ===== -->
         @{
-            // پارامترهای ثابت برای pagination
+            // fixed parameters for pagination
             ViewData["RouteValues"] = new Dictionary<string, string>
             {
                 ["pageSize"] = (ViewBag.PageSize ?? 20).ToString(),
@@ -175,7 +175,7 @@
             <div class="alert alert-danger">@ViewBag.Error</div>
         }
 
-        <!-- ===== جدول ===== -->
+        <!-- ===== Table ===== -->
         <div id="audit-table-zone">
         @if (Model != null && Model.Any())
         {
@@ -241,7 +241,7 @@
 
 @section Scripts {
 <script>
-    // ===== اعمال فوری فیلترها (server-side + تجربه‌ی فوری مثل دموها) =====
+    // ===== apply filters immediately (server-side + instant UX like the demos) =====
     (function () {
         var form = document.getElementById('audit-filter-form');
         if (!form) return;
@@ -254,24 +254,24 @@
             form.submit(); // ناوبری کامل — state در URL حفظ می‌شود
         }
 
-        // debounced submit (۴۰۰ms مثل Metronic)
+        // debounced submit (400ms like Metronic)
         function submitDebounced() {
             clearTimeout(debounceTimer);
             debounceTimer = setTimeout(submitNow, 400);
         }
 
-        // ۱) تغییر select/پیل‌ها → فوری
+        // 1) select/pill change -> immediate
         form.querySelectorAll('input[type=radio]').forEach(function (r) {
             r.addEventListener('change', submitNow);
         });
 
-        // ۲) تایپ در سرچ و کاربر → debounce
+        // 2) typing in search and user -> debounce
         ['audit-q', 'audit-user'].forEach(function (id) {
             var el = document.getElementById(id);
             if (el) el.addEventListener('input', submitDebounced);
         });
 
-        // ۳) جلوگیری از submit دستی با Enter دوباره (همان debounce می‌ماند)
+        // 3) prevent a manual Enter submit from firing again (keeps the same debounce)
         form.addEventListener('submit', function (e) {
             if (debounceTimer) { clearTimeout(debounceTimer); debounceTimer = null; }
             if (loading) loading.hidden = false;

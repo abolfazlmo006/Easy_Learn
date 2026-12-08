@@ -5,7 +5,7 @@ namespace Easy_learn.WebApi.Contracts.Services
 {
     public interface IUserManagementService
     {
-        /// <summary>کاربران با فیلتر و صفحه‌بندی</summary>
+        /// <summary>Users with filters and paging</summary>
         Task<PagedDto<GetUserDto>> GetPaged(int page, int pageSize, string search, string role, string status);
         Task<GetUserDetailDto> GetById(string userId);
         Task<Response> UpdateRoles(UpdateUserRolesDto dto, string adminUserName);

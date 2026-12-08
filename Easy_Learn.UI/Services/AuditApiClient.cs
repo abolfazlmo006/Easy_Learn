@@ -1,4 +1,4 @@
-using System.Net.Http.Headers;
+﻿using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using Easy_Learn.UI.Services.Base;
 using Easy_Learn.UI.ViewModels;
@@ -6,7 +6,7 @@ using Easy_Learn.UI.ViewModels;
 namespace Easy_Learn.UI.Services
 {
     /// <summary>
-    /// کلاینت سبک برای خواندن لاگ‌های کاربری از API — مستقل از ServiceClient تولیدشده (NSwag)
+    /// Lightweight client for reading audit logs from the API - independent of the generated ServiceClient (NSwag)
     /// </summary>
     public interface IAuditApiClient
     {
@@ -28,7 +28,7 @@ namespace Easy_Learn.UI.Services
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                 new AuthenticationHeaderValue("Bearer", jwt);
 
-            // ساخت query string با فقط پارامترهای پرشده
+            // Build the query string with only the populated parameters
             var qs = new List<string> { $"page={page}", $"pageSize={pageSize}" };
             if (!string.IsNullOrWhiteSpace(type)) qs.Add($"type={Uri.EscapeDataString(type)}");
             if (!string.IsNullOrWhiteSpace(user)) qs.Add($"user={Uri.EscapeDataString(user)}");

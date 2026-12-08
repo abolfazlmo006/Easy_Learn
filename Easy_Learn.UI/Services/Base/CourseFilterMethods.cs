@@ -1,4 +1,4 @@
-using Easy_Learn.UI.Services.Base;
+﻿using Easy_Learn.UI.Services.Base;
 using Easy_Learn.UI.ViewModels.CourseVM;
 using System.Net.Http.Json;
 
@@ -29,7 +29,7 @@ namespace Easy_Learn.UI.Services.Base
             var raw = await _httpClient.GetFromJsonAsync<PagedVM<CourseListDto>>(
                 $"api/Course/Filtered?{string.Join("&", qs)}");
 
-            // نگاشت DTO → VM همین‌جا انجام می‌شود (سبک سبک‌وزن، بدون AutoMapper برای این مورد خاص)
+            // DTO -> VM mapping happens here (lightweight style, no AutoMapper for this case)
             return new PagedVM<CourseListVM>
             {
                 Items = raw?.Items?.Select(d => new CourseListVM

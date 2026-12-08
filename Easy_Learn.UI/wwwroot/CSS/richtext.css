@@ -1,23 +1,23 @@
-/*
- * richtext.css — استایل محتوای غنی (Rich Text) تولیدی CKEditor
+﻿/*
+  * richtext.css - styles for rich text content produced by CKEditor
  * ---------------------------------------------------------------
- * نسخه ۲: با selector های واقعی نوشته شده (نه :where) چون :where
- * specificity صفر دارد و reset.css (که margin/font-size/list-style
- * را سراسری صفر می‌کند) روی آن غلبه می‌کرد و هیچ قاعده‌ای اعمال نمی‌شد.
+  * Version 2: written with real selectors (not :where) because :where
+  * has zero specificity and reset.css (which zeroes margin/font-size/list-style
+  * globally) would override it, so no rule applied.
  *
- * ظرف‌های پوشش‌داده‌شده:
- *   .ck-rich           ← خروجی JS پیش‌نمایش
- *   .ck-preview-body   ← پنل پیش‌نمایش
- *   .comment-body / .reply-body          ← کامنت و پاسخ (Details)
- *   .qd-question-desc / .qd-answer-body ← سوال و پاسخ (Questions)
- *   .detail-text        ← توضیحات دوره (Details)
- *   .uds-richtext       ← نوتیفیکیشن‌ها
- *   .uds-answer-text    ← پاسخ‌ها در پنل کاربری
+  * Covered containers:
+  *   .ck-rich           <- preview JS output
+  *   .ck-preview-body   <- preview panel
+  *   .comment-body / .reply-body          <- comment and reply (Details)
+  *   .qd-question-desc / .qd-answer-body <- question and answer (Questions)
+  *   .detail-text        <- course description (Details)
+  *   .uds-richtext       <- notifications
+  *   .uds-answer-text    <- answers in the user panel
  *
- * رنگ‌ها با پالت برند (ایندیگو #4f46e5 / #6366f1) هماهنگ‌اند.
+  * Colors match the brand palette (indigo #4f46e5 / #6366f1).
  */
 
-/* ===== پایه ظرف ===== */
+/* ===== Container base ===== */
 .ck-rich,
 .ck-preview-body,
 .comment-body,
@@ -32,7 +32,7 @@
     overflow-wrap: anywhere;
 }
 
-/* ===== تیترها ===== */
+/* ===== Headings ===== */
 .ck-rich h1, .ck-rich h2, .ck-rich h3, .ck-rich h4, .ck-rich h5, .ck-rich h6,
 .ck-preview-body h1, .ck-preview-body h2, .ck-preview-body h3, .ck-preview-body h4, .ck-preview-body h5, .ck-preview-body h6,
 .comment-body h1, .comment-body h2, .comment-body h3, .comment-body h4, .comment-body h5, .comment-body h6,
@@ -61,12 +61,12 @@
 .uds-richtext h4, .uds-richtext h5, .uds-richtext h6,
 .uds-answer-text h4, .uds-answer-text h5, .uds-answer-text h6 { font-size: 1em; }
 
-/* ===== پاراگراف ===== */
+/* ===== Paragraph ===== */
 .ck-rich p, .ck-preview-body p, .comment-body p, .reply-body p, .qd-answer-body p, .qd-question-desc p, .detail-text p, .uds-richtext p, .uds-answer-text p {
     margin: 0.55em 0;
 }
 
-/* ===== لیست‌ها ===== */
+/* ===== Lists ===== */
 .ck-rich ul, .ck-rich ol,
 .ck-preview-body ul, .ck-preview-body ol,
 .comment-body ul, .comment-body ol,
@@ -105,7 +105,7 @@
     margin: 0.25em 0;
 }
 
-/* ===== نقل‌قول (ایندیگو برند) ===== */
+/* ===== Blockquote (brand indigo) ===== */
 .ck-rich blockquote, .ck-preview-body blockquote, .comment-body blockquote, .reply-body blockquote, .qd-answer-body blockquote, .qd-question-desc blockquote, .detail-text blockquote, .uds-richtext blockquote, .uds-answer-text blockquote {
     margin: 0.8em 0;
     padding: 0.6em 1rem;
@@ -116,7 +116,7 @@
     font-style: normal;
 }
 
-/* ===== کد ===== */
+/* ===== Code ===== */
 .ck-rich code, .ck-preview-body code, .comment-body code, .reply-body code, .qd-answer-body code, .qd-question-desc code, .detail-text code, .uds-richtext code, .uds-answer-text code {
     font-family: 'Cascadia Code', Consolas, Monaco, monospace;
     font-size: 0.9em;
@@ -149,7 +149,7 @@
     font-size: 0.9em;
 }
 
-/* ===== لینک، تصویر، جدول ===== */
+/* ===== Link, image, table ===== */
 .ck-rich a, .ck-preview-body a, .comment-body a, .reply-body a, .qd-answer-body a, .qd-question-desc a, .detail-text a, .uds-richtext a, .uds-answer-text a {
     color: #4f46e5;
 }
@@ -210,7 +210,7 @@
     margin: 1.2em 0;
 }
 
-/* ===== فاصله‌های اول و آخر ظرف تمیز باشند ===== */
+/* ===== First/last spacing should be clean ===== */
 .ck-rich > :first-child, .ck-preview-body > :first-child, .comment-body > :first-child, .reply-body > :first-child, .qd-answer-body > :first-child, .qd-question-desc > :first-child, .detail-text > :first-child, .uds-richtext > :first-child, .uds-answer-text > :first-child {
     margin-top: 0;
 }

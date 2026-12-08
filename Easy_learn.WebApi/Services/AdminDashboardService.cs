@@ -1,4 +1,4 @@
-using Easy_Learn.Data;
+﻿using Easy_Learn.Data;
 using Easy_learn.WebApi.Contracts.Services;
 using Easy_learn.WebApi.DTOs.AdminDto;
 using Microsoft.EntityFrameworkCore;
@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Easy_learn.WebApi.Services
 {
     /// <summary>
-    /// آمار داشبورد مدیریت با کوئری‌های تجمیعی روی DbContext.
+    /// Admin dashboard statistics with aggregate queries on DbContext.
     /// </summary>
     public class AdminDashboardService : IAdminDashboardService
     {

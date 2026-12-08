@@ -37,7 +37,7 @@ namespace Easy_learn.WebApi.Services
             }
             catch (Exception e)
             {
-                // جزئیات خطا برای دیباگ — پیام عمومی برای کاربر
+                // Error details for debugging - a generic message for the user
                 _logger.Error(e, "CategoryService.Add failed for {Title}", dto?.Title);
                 response.errors = new List<string> { e.Message };
                 response.Message = "عملیات افزودن دسته بندی با شکست مواجه شد";

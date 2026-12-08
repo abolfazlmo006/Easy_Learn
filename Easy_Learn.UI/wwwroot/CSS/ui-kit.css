@@ -1,7 +1,7 @@
-/* ============================================================
+﻿/* ============================================================
    UI kit
-   لایه‌ی ظریف روی استایل‌های موجود با هویت «دفتر ایزی»:
-   کاغذ گرم، جوهر تیره، فیروزه‌ای، زعفران و سایه‌های چاپی.
+      A subtle layer over the existing styles with the "Easy Notebook" identity:
+      warm paper, dark ink, turquoise, saffron and print-like shadows.
    ============================================================ */
 
 /* ---------- Base polish ---------- */
@@ -28,7 +28,7 @@ html {
     background: var(--ui-primary);
 }
 
-/* دسترس‌پذیری: حلقه‌ی فوکوس واضح برای کیبورد */
+/* Accessibility: clear focus ring for keyboard users */
 :where(a, button, input, select, textarea, [tabindex]):focus-visible {
     outline: 2px solid var(--ui-primary);
     outline-offset: 3px;
@@ -1608,7 +1608,7 @@ html {
     box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.4);
 }
 
-/* کنتراست متن روی سطوح تیره */
+/* Text contrast on dark surfaces */
 .dark-mode .ud-empty-icon,
 .dark-mode .ud-note-label,
 .dark-mode .ud-ledger-comments .ud-ledger-icon {

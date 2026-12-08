@@ -1,8 +1,8 @@
-namespace Easy_Learn.UI.ViewModels
+﻿namespace Easy_Learn.UI.ViewModels
 {
     /// <summary>
-    /// ViewModel نمایش لاگ کاربری در پنل ادمین.
-    /// DateTime از API به صورت UTC می‌آید و هنگام نمایش به وقت ایران تبدیل می‌شود.
+    /// ViewModel for displaying audit logs in the admin panel.
+    /// DateTime comes from the API as UTC and is converted to Iran time for display.
     /// </summary>
     public class AuditLogVM
     {
@@ -13,13 +13,13 @@ namespace Easy_Learn.UI.ViewModels
         public string IpAddress { get; set; }
         public DateTime DateTime { get; set; }
 
-        /// <summary>جزییات فنی خطا — stack trace یا curl درخواست (فقط برای خطاها)</summary>
+        /// <summary>Technical error details - stack trace or request curl (errors only)</summary>
         public string Details { get; set; }
 
-        /// <summary>UTC → وقت ایران (UTC+3:30)</summary>
+        /// <summary>UTC -> Iran time (UTC+3:30)</summary>
         public DateTime IranTime => DateTime.AddHours(3.5);
 
-        /// <summary>آیا این رکورد یک خطای گزارش‌شده است؟</summary>
+        /// <summary>Is this record a reported error?</summary>
         public bool IsError => !string.IsNullOrEmpty(Action) && Action.StartsWith("Error[");
     }
 }

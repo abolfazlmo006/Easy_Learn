@@ -1,4 +1,4 @@
-@using System.Security.Claims
+﻿@using System.Security.Claims
 @model ProfileUserVM
 @{
     ViewData["Title"] = "داشبورد";
@@ -21,7 +21,7 @@
 
     var activityTotal = Model.QuestionCount + Model.AnswerCount + Model.CommentCount;
 
-    // یادداشت روز: انتخاب قطعی بر اساس روز سال تا در هر روز ثابت بماند.
+    // Daily note: deterministic choice based on day of year so it stays fixed per day.
     var notes = new[]
     {
         "هر روز یک قدم کوچک؛ بعد از یک ماه یک مسیر کامل شده است.",

@@ -1,4 +1,4 @@
-using Easy_learn.WebApi.DTOs.UserDto;
+﻿using Easy_learn.WebApi.DTOs.UserDto;
 using Easy_learn.WebApi.Services.Base;
 using Easy_Learn.Data.Entities;
 using Microsoft.AspNetCore.Identity;
@@ -8,7 +8,7 @@ using Serilog;
 namespace Easy_learn.WebApi.Services
 {
     /// <summary>
-    /// مدیریت کاربران توسط ادمین — جدا از IUserService تا مسئولیت‌ها قاطی نشوند.
+    /// Admin user management - separate from IUserService to keep responsibilities apart.
     /// </summary>
     public class UserManagementService : IUserManagementService
     {
@@ -32,7 +32,7 @@ namespace Easy_learn.WebApi.Services
             if (pageSize < 1) pageSize = 10;
             if (pageSize > 100) pageSize = 100;
 
-            // شروع با کاربران + نقش‌هایشان در یک کوئری (بدون N+1)
+            // Start with users + their roles in one query (no N+1)
             var query = _userManager.Users.AsNoTracking();
 
             if (!string.IsNullOrWhiteSpace(search))
@@ -56,7 +56,7 @@ namespace Easy_learn.WebApi.Services
 
             if (!string.IsNullOrWhiteSpace(role) && role != "all")
             {
-                // فیلتر نقش: کاربرانی که این نقش را دارند (join با UserRoles)
+                // Role filter: users that have this role (join with UserRoles)
                 var normalized = role.ToUpper();
                 var roleUserIds = _context.UserRoles
                     .Where(ur => _context.Roles.Any(r => r.Id == ur.RoleId && r.NormalizedName == normalized))
@@ -73,7 +73,7 @@ namespace Easy_learn.WebApi.Services
                 .Take(pageSize)
                 .ToListAsync();
 
-            // نقش‌های کاربران همین صفحه در یک کوئری
+            // Roles of the users on this page in one query
             var userIds = users.Select(u => u.Id).ToList();
             var roleMap = await (from ur in _context.UserRoles
                                  join r in _context.Roles on ur.RoleId equals r.Id
@@ -90,7 +90,7 @@ namespace Easy_learn.WebApi.Services
                 Age = u.Age,
                 EmailConfirmed = u.EmailConfirmed,
                 IsLocked = u.LockoutEnd.HasValue && u.LockoutEnd > DateTimeOffset.UtcNow,
-                // همه‌ی نقش‌ها — مهم‌ترین نقش جلو (Admin > Teacher > User)
+                // All roles - most important role first (Admin > Teacher > User)
                 Roles = roleMap
                     .Where(x => x.UserId == u.Id)
                     .Select(x => x.Name)
@@ -120,7 +120,7 @@ namespace Easy_learn.WebApi.Services
                 return response;
             }
 
-            // ادمین حق ندارد تایید ایمیل خودش را تغییر دهد تا از دسترسی محروم نشود
+            // An admin may not change their own email confirmation and lose access
             if (user.UserName == adminUserName)
             {
                 response.Message = "امکان تغییر وضعیت تایید ایمیل حساب خودتان وجود ندارد";
@@ -158,7 +158,7 @@ namespace Easy_learn.WebApi.Services
                 return response;
             }
 
-            // ادمین حق ندارد خودش را حذف کند
+            // An admin may not delete themselves
             if (user.UserName == adminUserName)
             {
                 response.Message = "امکان حذف حساب خودتان وجود ندارد";
@@ -166,7 +166,7 @@ namespace Easy_learn.WebApi.Services
                 return response;
             }
 
-            // حساب ادمین (seed شده) قابل حذف نیست
+            // The (seeded) admin account cannot be deleted
             if (user.UserName == "@AbolfazlAdmin")
             {
                 response.Message = "حساب مدیر اصلی قابل حذف نیست";
@@ -250,7 +250,7 @@ namespace Easy_learn.WebApi.Services
                 .Distinct()
                 .ToList();
 
-            // نقش User پایه‌ی دسترسی به بخش کاربری است
+            // The User role is the base for accessing the user area
             if (!requested.Contains("User"))
             {
                 requested.Insert(0, "User");
@@ -260,7 +260,7 @@ namespace Easy_learn.WebApi.Services
             var toAdd = requested.Except(current).ToList();
             var toRemove = current.Except(requested).ToList();
 
-            // حذف نقش مدرس فقط وقتی مجاز است که دوره‌ای نداشته باشد
+            // Removing the teacher role is only allowed when the user has no courses
             if (toRemove.Contains("Teacher"))
             {
                 var teacher = await _context.Teachers
@@ -274,7 +274,7 @@ namespace Easy_learn.WebApi.Services
                 }
             }
 
-            // افزودن نقش مدرس نیازمند پروفایل Teacher است
+            // Adding the teacher role requires a Teacher profile
             if (toAdd.Contains("Teacher"))
             {
                 var hasProfile = await _context.Teachers.AnyAsync(t => t.UserId == user.Id);

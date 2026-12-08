@@ -1,11 +1,11 @@
-using System.Net.Http.Json;
+﻿using System.Net.Http.Json;
 using System.Text.Json;
 
 namespace Easy_Learn.UI.Middleware
 {
     /// <summary>
-    /// هر Exception دست‌نخورده در UI را به‌صورت AuditLog به API گزارش می‌کند
-    /// (URL + پیام + StackTrace) و سپس صفحه‌ی خطای عمومی را نشان می‌دهد.
+    /// Reports every unhandled UI exception to the API as an AuditLog
+    /// (URL + message + stack trace) and then shows the generic error page.
     /// </summary>
     public class UiErrorReportingMiddleware
     {
@@ -45,7 +45,7 @@ namespace Easy_Learn.UI.Middleware
                         stackTrace = ex.StackTrace ?? "-"
                     };
 
-                    // fire-and-forget با timeout کوتاه — پاسخ کاربر نباید معطل لاگ شود
+                    // Fire-and-forget with a short timeout - the response must not wait for logging
                     _ = Task.Run(async () =>
                     {
                         try
@@ -60,7 +60,7 @@ namespace Easy_Learn.UI.Middleware
                 }
                 catch { }
 
-                // ریدایرکت به صفحه خطای عمومی
+                // Redirect to the generic error page
                 context.Response.Redirect("/Home/Error");
             }
         }

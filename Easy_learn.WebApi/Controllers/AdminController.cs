@@ -1,4 +1,4 @@
-using Easy_learn.WebApi.Contracts.Services;
+﻿using Easy_learn.WebApi.Contracts.Services;
 using Easy_learn.WebApi.DTOs.AdminDto;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -25,7 +25,7 @@ namespace Easy_learn.WebApi.Controllers
             return Ok(await _dashboardService.GetDashboardAsync());
         }
 
-        /// <summary>لیست سفارش‌ها با فیلتر کاربر، وضعیت و بازه تاریخ</summary>
+        /// <summary>Order list filtered by user, status and date range</summary>
         [HttpGet("Orders")]
         public async Task<ActionResult<PagedDto<AdminOrderListDto>>> Orders(
             [FromQuery] int page = 1,
@@ -39,7 +39,7 @@ namespace Easy_learn.WebApi.Controllers
             return Ok(result);
         }
 
-        /// <summary>جزئیات یک سفارش همراه اقلام</summary>
+        /// <summary>Details of an order with its items</summary>
         [HttpGet("Order/{id:int}")]
         public async Task<ActionResult<AdminOrderDetailDto>> Order(int id)
         {

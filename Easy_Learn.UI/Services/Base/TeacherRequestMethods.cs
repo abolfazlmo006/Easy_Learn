@@ -1,8 +1,8 @@
-namespace Easy_Learn.UI.Services.Base
+﻿namespace Easy_Learn.UI.Services.Base
 {
     public partial interface IClient
     {
-        /// <summary>رد درخواست تدریس با دلیل.</summary>
+        /// <summary>Reject a teacher request with a reason.</summary>
         System.Threading.Tasks.Task<Response> RejectRequestForTeacherAsync(int id, string reason);
     }
 

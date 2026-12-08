@@ -54,10 +54,10 @@ namespace Easy_Learn.Data
             });
             builder.Entity<TeacherEntity>().HasData(new TeacherEntity() { UserId = "18149c73-0fa1-4a70-bafe-cacc563aa858" ,Id = 1
             });
-            // نکته: hasher=new PasswordHasher<UserEntity>() در هر ماشین هش متفاوت تولید
-            // می‌کند (عملگر HashPassword از Environment.MachineName به‌عنوان salt استفاده
-            // می‌کند) و باعث می‌شود هر Migration جدید رمز ادمین را overwrite کند!
-            // بنابراین از یک هش از پیش‌ساخته‌ی ثابت استفاده می‌کنیم (رمز: Abolfazl@123).
+            // Note: hasher = new PasswordHasher<UserEntity>() produces a different hash on each machine
+            // (HashPassword uses Environment.MachineName as salt), which makes every new Migration
+            // overwrite the admin password!
+            // So we use a fixed pre-computed hash instead (password: Abolfazl@123).
             builder.Entity<UserEntity>()
                 .HasData(new UserEntity()
                 {
@@ -70,9 +70,9 @@ namespace Easy_Learn.Data
                     NormalizedEmail = "ABOLFAZLMOHAMADI690@GMAIL.COM",
                     EmailConfirmed = true,
                     PasswordHash = "AQAAAAIAAYagAAAAEMBVywOhhNxvCrHcvgXWh/2Hae/0UwxJI9UrL2QbNkTFIzKiybO6aqC/8Fo+hBPhRw==",
-                    // مقادیر ثابت — دقیقاً همان‌هایی که در seed اولیه و دیتابیس واقعی هستند؛
-                    // اگر pin نشوند Identity هر بار مقدار random تولید می‌کند و Migrationها
-                    // بی‌جهت این ستون‌ها را Update می‌کنند.
+                    // Fixed values - exactly the ones in the initial seed and the real database;
+                    // if not pinned, Identity generates a random value each time and Migrations
+                    // update these columns for no reason.
                     SecurityStamp = "995a8cbe-cf51-4c6d-90ed-a3ba7da54147",
                     ConcurrencyStamp = "89b90e73-ff6b-4918-b687-30b296e0f35e"
                 });

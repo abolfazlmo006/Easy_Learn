@@ -102,7 +102,7 @@ namespace Easy_learn.WebApi.Services
         }
 
         /// <summary>
-        /// دوره‌ها با فیلتر پیشرفته + صفحه‌بندی — پاس‌ثرو به Repository.
+        /// Courses with advanced filters + paging - passed through to the Repository.
         /// </summary>
         public async Task<(List<CourseListDto> Items, int Total)> GetFiltered(
             int page, int pageSize, string search, int? categoryId,

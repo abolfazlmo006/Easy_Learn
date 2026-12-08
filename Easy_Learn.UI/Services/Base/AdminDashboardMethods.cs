@@ -1,11 +1,11 @@
-using System.Net.Http.Json;
+﻿using System.Net.Http.Json;
 using Easy_Learn.UI.ViewModels.AdminVM;
 
 namespace Easy_Learn.UI.Services.Base
 {
     public partial interface IClient
     {
-        /// <summary>آمار تجمیعی داشبورد مدیریت.</summary>
+        /// <summary>Aggregated admin dashboard statistics.</summary>
         System.Threading.Tasks.Task<AdminDashboardVM> AdminDashboardAsync();
     }
 

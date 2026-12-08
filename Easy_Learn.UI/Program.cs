@@ -1,4 +1,4 @@
-using Easy_Learn.UI.Contracts;
+﻿using Easy_Learn.UI.Contracts;
 using Easy_Learn.UI.Hubs;
 using Easy_Learn.UI.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -9,7 +9,7 @@ using System.Reflection;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// === Serilog: لاگ فنی (کنسول + فایل روزانه) — تنظیمات در appsettings.json بخش Serilog ===
+// === Serilog: technical logging (console + daily file) - configured in the Serilog section of appsettings.json ===
 builder.Host.UseSerilog((context, configuration) =>
     configuration.ReadFrom.Configuration(context.Configuration));
 
@@ -34,7 +34,7 @@ builder.Services.AddHttpClient<IClient, Client>(
     c =>
     {
         c.BaseAddress = ad;
-        // بدون این تنظیم، HttpClient تا ۱۰۰ ثانیه منتظر می‌ماند و کاربر حس می‌کند «هیچی برنمی‌گردد»
+        // Without this setting HttpClient waits up to 100 seconds and the user feels like "nothing comes back"
         c.Timeout = TimeSpan.FromSeconds(30);
     });
 
@@ -67,7 +67,7 @@ app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseSerilogRequestLogging(); // لاگ هر درخواست HTTP با مدت‌زمان پاسخ
 
-// گزارش هر Exception دست‌نخورده به API (AuditLog) و سپس ریدایرکت به صفحه خطا
+// Report every unhandled exception to the API (AuditLog), then redirect to the error page
 app.UseMiddleware<Easy_Learn.UI.Middleware.UiErrorReportingMiddleware>();
 
 app.UseRouting();

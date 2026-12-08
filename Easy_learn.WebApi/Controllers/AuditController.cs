@@ -1,4 +1,4 @@
-using Easy_Learn.Data.Entities;
+﻿using Easy_Learn.Data.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -16,7 +16,7 @@ namespace Easy_learn.WebApi.Controllers
         }
 
         /// <summary>
-        /// آخرین لاگ‌های کاربری و خطاها — فقط ادمین (نسخه صفحه‌بندی‌شده)
+        /// Latest user action and error logs - admin only (paged version)
         /// </summary>
         [Authorize(Roles = "Admin")]
         [HttpGet("Logs")]
@@ -31,7 +31,7 @@ namespace Easy_learn.WebApi.Controllers
             return Ok(await _auditService.GetPagedLogs(page, pageSize, type, user, range, q));
         }
 
-        /// <summary>جزییات کامل یک رکورد لاگ — فقط ادمین</summary>
+        /// <summary>Full details of a log record - admin only</summary>
         [Authorize(Roles = "Admin")]
         [HttpGet("Log/{id}")]
         public async Task<ActionResult<AuditLogEntity>> Log(long id)
@@ -42,7 +42,7 @@ namespace Easy_learn.WebApi.Controllers
         }
 
         /// <summary>
-        /// گزارش خطای ناشناخته از سمت UI — عمومی (بدون JWT) تا خطاهای کاربران لاگین‌نکرده هم ثبت شود
+        /// Unknown error report from the UI - public (no JWT) so errors from signed-out users are logged too
         /// </summary>
         [AllowAnonymous]
         [HttpPost("ReportUiError")]

@@ -1,22 +1,22 @@
-using System.Net.Http.Json;
+﻿using System.Net.Http.Json;
 using Serilog;
 
 namespace Easy_Learn.UI.Services
 {
     /// <summary>
-    /// گزارشگر مرکزی خطاهای catch شده — طبق فرمول پروژه:
-    /// هر Exception که در try/catch گرفته می‌شود باید ثبت شود:
-    /// ۱) فایل لاگ Serilog  ۲) پنل ادمین (AuditLog با Error[UI])
-    /// تا خطاها حتی بعد از گرفته شدن، گم نشوند.
+    /// Central reporter for caught errors - per the project's rule:
+    /// every exception caught in try/catch must be recorded:
+    /// 1) Serilog log file  2) admin panel (AuditLog with Error[UI])
+    /// so errors are not lost even after being caught.
     /// </summary>
     public interface IUiErrorReporter
     {
         /// <summary>
-        /// ثبت خطا با محل وقوع — fire-and-forget؛ هرگز روند اصلی را نمی‌شکند.
+        /// Record an error with its location - fire-and-forget; never breaks the main flow.
         /// </summary>
-        /// <param name="ex">Exception گرفته‌شده</param>
-        /// <param name="action">محل وقوع به فارسی، مثل «حذف کامنت»</param>
-        /// <param name="extra">اطلاعات تکمیلی مثل شناسه رکورد</param>
+        /// <param name="ex">The caught exception</param>
+        /// <param name="action">Where it happened, e.g. "delete comment"</param>
+        /// <param name="extra">Extra info such as the record id</param>
         void Report(Exception ex, string action, string extra = null);
     }
 
@@ -25,7 +25,7 @@ namespace Easy_Learn.UI.Services
         private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly Serilog.ILogger _logger = Log.ForContext<UiErrorReporter>();
 
-        // مثل UiErrorReportingMiddleware — کلاینت استاتیک با accept هر certificate (دبیپلویمنت لوکال)
+        // Like UiErrorReportingMiddleware - a static client that accepts any certificate (local deployment)
         private static readonly HttpClient _httpClient = new HttpClient(
             new HttpClientHandler
             {
@@ -52,10 +52,10 @@ namespace Easy_Learn.UI.Services
                 ? $"{context.Scheme}://{context.Host}{context.Path}{context.QueryString}"
                 : "-";
 
-            // ۱) فایل لاگ
+            // 1) Log file
             _logger.Error(ex, "Caught exception at {Action} {Url} {Extra}", action, url, extra ?? "-");
 
-            // ۲) پنل ادمین — fire-and-forget
+            // 2) Admin panel - fire-and-forget
             var payload = new
             {
                 url,

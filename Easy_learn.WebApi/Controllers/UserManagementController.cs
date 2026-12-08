@@ -1,4 +1,4 @@
-using Easy_Learn.Data.Entities;
+﻿using Easy_Learn.Data.Entities;
 using Easy_learn.WebApi.Services.Base;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -17,7 +17,7 @@ namespace Easy_learn.WebApi.Controllers
             _userManagementService = userManagementService;
         }
 
-        /// <summary>کاربران با فیلتر (search/role/status) و صفحه‌بندی (page/pageSize)</summary>
+        /// <summary>Users with filters (search/role/status) and paging (page/pageSize)</summary>
         [HttpGet("Get")]
         public async Task<ActionResult<PagedDto<GetUserDto>>> Get(
             [FromQuery] int page = 1,
@@ -37,7 +37,7 @@ namespace Easy_learn.WebApi.Controllers
             return Ok(result);
         }
 
-        /// <summary>جزئیات یک کاربر همراه با نقش‌ها و وضعیت قفل</summary>
+        /// <summary>Details of a user with roles and lock state</summary>
         [HttpGet("{userId}")]
         public async Task<ActionResult<GetUserDetailDto>> GetById(string userId)
         {
@@ -49,7 +49,7 @@ namespace Easy_learn.WebApi.Controllers
             return Ok(result);
         }
 
-        /// <summary>جایگزینی نقش‌های کاربر (User/Teacher/Admin)</summary>
+        /// <summary>Replace the user roles (User/Teacher/Admin)</summary>
         [HttpPut("Roles")]
         public async Task<ActionResult<Response>> UpdateRoles([FromBody] UpdateUserRolesDto dto)
         {
@@ -57,7 +57,7 @@ namespace Easy_learn.WebApi.Controllers
             return Ok(result);
         }
 
-        /// <summary>قفل یا بازکردن حساب کاربر</summary>
+        /// <summary>Lock or unlock the user account</summary>
         [HttpPut("ToggleLock/{userId}")]
         public async Task<ActionResult<Response>> ToggleLock(string userId)
         {

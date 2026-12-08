@@ -1,4 +1,4 @@
-using AutoMapper;
+﻿using AutoMapper;
 using Easy_Learn.UI.Contracts;
 using Humanizer;
 using Microsoft.AspNetCore.Authentication;
@@ -157,8 +157,8 @@ namespace Easy_Learn.UI.Controllers
 
             var response = await _client.ForgotPasswordAsync(email);
 
-            // اگر کاربر با این ایمیل وجود نداشت، API برای امنیت SuccessFul=true و پیام عمومی برمی‌گرداند
-            // اما توکن (Data) نمی‌فرستد؛ در این حالت ارسال ایمیل بی‌معنی است.
+            // If no user exists with this email, the API returns SuccessFul=true and a generic message for security
+            // but does not send a token (Data); in that case sending the email is pointless.
             if (response.SuccessFul && response.Data != null)
             {
                 var url = Url.Action("ResetPassword", "Authentication", new { Email = email, token = response.Data }, Request.Scheme);

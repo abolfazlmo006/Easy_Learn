@@ -1,11 +1,11 @@
-@model List<GetNotificationVM>
+﻿@model List<GetNotificationVM>
 @{
     ViewData["Title"] = "اعلانات";
     Layout = "~/Views/Shared/_LayoutUser.cshtml";
 }
 
 @functions {
-    /// <summary>آیکن و رنگ حباب بر اساس موضوع اعلان</summary>
+    /// <summary>Icon and bubble color based on the notification topic</summary>
     static (string Icon, string Cls) NotifIcon(string title)
     {
         title = title ?? "";
@@ -16,7 +16,7 @@
         return ("fa-bell", "unx-ic-primary");
     }
 
-    /// <summary>زمان نسبی خوانا</summary>
+    /// <summary>Readable relative time</summary>
     static string Relative(DateTimeOffset dt)
     {
         var diff = DateTimeOffset.Now - dt;
@@ -101,7 +101,7 @@
 </div>
 
 <script>
-    // «نمایش بیشتر / کمتر» برای متن‌های بلند — بدون کتابخانه
+    // "Show more / less" for long texts - no library
     document.addEventListener('click', function (e) {
         var btn = e.target.closest('.unx-more');
         if (!btn) return;

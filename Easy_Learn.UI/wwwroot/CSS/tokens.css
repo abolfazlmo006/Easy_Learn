@@ -1,8 +1,8 @@
-/* ============================================================
+﻿/* ============================================================
    Design tokens
-   هویت بصری: «دفتر ایزی» — الهام از کاغذ، جوهر و نقش فارسی
-   رنگ اصلی: فیروزه‌ای ایرانی · تاکید: زعفرانی · مکمل: انار
-   پیشوند --ui- برای جلوگیری از تداخل با توکن‌های موجود.
+      Visual identity: "Easy Notebook" - inspired by paper, ink and Persian pattern
+      Primary: Persian turquoise - Accent: saffron - Complement: pomegranate
+      --ui- prefix to avoid clashing with existing tokens.
    ============================================================ */
 
 :root {
@@ -39,7 +39,7 @@
     --ui-border: #e6ddcc;
     --ui-border-strong: #d6cab3;
 
-    /* Radius: کمتر گرد، بیشتر جدی */
+        /* Radius: less round, more serious */
     --ui-radius-xs: 4px;
     --ui-radius-sm: 6px;
     --ui-radius: 10px;
@@ -47,7 +47,7 @@
     --ui-radius-xl: 20px;
     --ui-radius-pill: 999px;
 
-    /* Shadows: سایه‌ی سخت و چاپی به‌جای blur کلیشه‌ای */
+        /* Shadows: hard print-like shadow instead of the cliche blur */
     --ui-shadow-xs: 0 1px 2px rgba(20, 33, 61, 0.06);
     --ui-shadow-sm: 2px 2px 0 rgba(20, 33, 61, 0.10);
     --ui-shadow: 4px 4px 0 rgba(20, 33, 61, 0.12);
@@ -69,14 +69,14 @@
     --ui-transition: 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
     --ui-transition-slow: 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
 
-    /* Pattern: شبکه‌ی ظریف دفتری */
+        /* Pattern: subtle notebook grid */
     --ui-grid-pattern:
         linear-gradient(90deg, rgba(20, 33, 61, 0.045) 1px, transparent 1px),
         linear-gradient(rgba(20, 33, 61, 0.045) 1px, transparent 1px);
     --ui-grid-size: 30px 30px;
 }
 
-/* Dark theme: فقط این توکن‌ها عوض می‌شوند و کامپوننت‌ها خودکار هماهنگ می‌مانند. */
+/* Dark theme: only these tokens change and components stay in sync automatically. */
 .dark-mode {
     --ui-bg: #0b1220;
     --ui-surface: #121a2b;
