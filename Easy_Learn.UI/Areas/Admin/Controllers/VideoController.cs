@@ -46,5 +46,89 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
 
             return RedirectToAction(nameof(Index));
         }
+
+        public async Task<ActionResult> Edit(int id)
+        {
+            _client.HttpClient.DefaultRequestHeaders.Authorization =
+                new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+
+            var videos = await _client.GetByAdmin3Async();
+            var video = videos?.FirstOrDefault(v => v.Id == id);
+            if (video == null)
+            {
+                TempData["Error"] = "ویدیو مورد نظر یافت نشد";
+                return RedirectToAction(nameof(Index));
+            }
+
+            return View(new EditVideoVM
+            {
+                Id = video.Id,
+                Title_Video = video.Title_Video,
+                OldAddress_Video = video.Address_Video
+            });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<ActionResult> Edit(int id, EditVideoVM vM)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(vM);
+            }
+
+            try
+            {
+                var address = vM.OldAddress_Video;
+                if (vM.Video != null)
+                {
+                    var ext = Path.GetExtension(vM.Video.FileName).ToLower();
+                    if (ext != ".mp4" && ext != ".webm" && ext != ".ogg" && ext != ".mkv")
+                    {
+                        ModelState.AddModelError("Video", "فرمت‌های قابل قبول: mp4, webm, ogg, mkv");
+                        return View(vM);
+                    }
+
+                    address = Path.GetFileName(vM.Video.FileName);
+                    var newPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "Videos", address);
+                    using (var stream = new FileStream(newPath, FileMode.Create))
+                    {
+                        vM.Video.CopyTo(stream);
+                    }
+                }
+
+                _client.HttpClient.DefaultRequestHeaders.Authorization =
+                    new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+
+                var response = await _client.VideoPUTAsync(id, new CreateVideoDto
+                {
+                    Title_Video = vM.Title_Video,
+                    Address_Video = address
+                });
+
+                if (response.SuccessFul)
+                {
+                    if (vM.Video != null && !string.IsNullOrEmpty(vM.OldAddress_Video))
+                    {
+                        var oldPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "Videos", vM.OldAddress_Video);
+                        if (System.IO.File.Exists(oldPath))
+                        {
+                            System.IO.File.Delete(oldPath);
+                        }
+                    }
+
+                    TempData["Success"] = "ویدیو با موفقیت ویرایش شد";
+                    return RedirectToAction(nameof(Index));
+                }
+
+                ViewBag.Message = response.Message;
+                return View(vM);
+            }
+            catch (Exception ex)
+            {
+                ViewBag.Message = "ویرایش ویدیو با خطا مواجه شد: " + ex.Message;
+                return View(vM);
+            }
+        }
     }
 }

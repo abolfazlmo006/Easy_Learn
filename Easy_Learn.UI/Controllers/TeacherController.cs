@@ -22,9 +22,42 @@ namespace Easy_Learn.UI.Controllers
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                    new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
-            var apiresponse = await _client.GetByTeacherAsync();
 
-            return View(apiresponse);
+            var dashboard = new TeacherDashboardVM();
+            try
+            {
+                dashboard = await _client.TeacherDashboardAsync();
+            }
+            catch (Exception ex)
+            {
+                _errorReporter.Report(ex, "داشبورد مدرس", "دریافت آمار");
+                ViewBag.Error = "دریافت آمار داشبورد از سرور با خطا مواجه شد";
+            }
+
+            return View(dashboard);
+        }
+
+        public async Task<ActionResult> CourseDetail(int id)
+        {
+            _client.HttpClient.DefaultRequestHeaders.Authorization =
+                   new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+
+            try
+            {
+                var course = await _client.TeacherCourseDetailAsync(id);
+                if (course == null)
+                {
+                    TempData["Error"] = "دوره‌ی مورد نظر یافت نشد";
+                    return RedirectToAction(nameof(Manage));
+                }
+                return View(course);
+            }
+            catch (Exception ex)
+            {
+                _errorReporter.Report(ex, "جزئیات دوره‌ی مدرس", $"id={id}");
+                TempData["Error"] = "دریافت جزئیات دوره با خطا مواجه شد";
+                return RedirectToAction(nameof(Manage));
+            }
         }
         public async Task<ActionResult> CreateCourse()
         {

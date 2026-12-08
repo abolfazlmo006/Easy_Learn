@@ -3144,3 +3144,11 @@ html {
     gap: 6px;
     margin-bottom: 10px;
 }
+
+.ad-video {
+    display: block;
+    width: 100%;
+    border-radius: var(--ui-radius);
+    border: 1px solid var(--ui-border);
+    background: #000;
+}

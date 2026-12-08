@@ -1,0 +1,148 @@
+@model Easy_Learn.UI.ViewModels.TeacherVM.TeacherCourseDetailVM
+@{
+    ViewData["Title"] = "جزئیات دوره";
+    Layout = "~/Views/Shared/_LayoutTeacher.cshtml";
+}
+
+<div class="ad-dash">
+
+    <section class="ad-hero ad-hero-sm">
+        <div class="ad-kicker">
+            <span class="ad-kicker-dot"></span>
+            <span>پنل مدرس</span>
+            <span class="ad-kicker-sep">/</span>
+            <span class="ad-kicker-date">دوره #@Model.Id</span>
+        </div>
+        <div class="ad-hero-main">
+            <h1 class="ad-hero-title">@Model.Name</h1>
+            <p class="ad-hero-sub">@Model.Short_Description</p>
+        </div>
+        <div class="ad-hero-actions">
+            <a asp-action="Manage" class="ad-hero-btn"><i class="fas fa-arrow-right"></i> بازگشت</a>
+            <a asp-action="ManageCourse" asp-route-Id="@Model.Id" class="ad-hero-btn"><i class="fas fa-video"></i> ویدئوها</a>
+            <a asp-action="EditCourse" asp-route-Id="@Model.Id" class="ad-hero-btn ad-hero-btn-ink"><i class="fas fa-pen"></i> ویرایش دوره</a>
+        </div>
+        <div class="ad-hero-rail">
+            <div class="ad-rail-item">
+                <span class="ad-rail-num">@Model.StudentCount</span>
+                <span class="ad-rail-label">دانشجو</span>
+            </div>
+            <div class="ad-rail-item">
+                <span class="ad-rail-num">@Model.Revenue.ToString("N0")</span>
+                <span class="ad-rail-label">تومان درآمد</span>
+            </div>
+            <div class="ad-rail-item">
+                <span class="ad-rail-num">@Model.Videos.Count</span>
+                <span class="ad-rail-label">ویدئو</span>
+            </div>
+            <div class="ad-rail-item">
+                <span class="ad-rail-num">@(Model.IsSuccess ? "تایید" : "در انتظار")</span>
+                <span class="ad-rail-label">وضعیت دوره</span>
+            </div>
+        </div>
+    </section>
+
+    <div class="ad-grid ad-grid-detail">
+
+        <div class="ad-main">
+            <section class="ad-sheet">
+                <header class="ad-sheet-head">
+                    <h2 class="ad-sheet-title"><span class="ad-mark"></span> دانشجویان دوره</h2>
+                    <span class="ad-sheet-meta">@Model.StudentCount نفر</span>
+                </header>
+
+                @if (Model.Students.Any())
+                {
+                    <div class="ad-table-wrap">
+                        <table class="ad-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>نام</th>
+                                    <th>نام کاربری</th>
+                                    <th>ایمیل</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{
+                                    var i = 1;
+                                }
+                                @foreach (var student in Model.Students)
+                                {
+                                    <tr>
+                                        <td class="ad-mono">@i</td>
+                                        <td><span class="ad-cell-main">@student.FullName</span></td>
+                                        <td class="ad-mono">@student.UserName</td>
+                                        <td class="ad-mono">@student.Email</td>
+                                    </tr>
+                                    i++;
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="ad-empty"><i class="fas fa-users"></i> هنوز دانشجویی در این دوره ثبت‌نام نکرده است</div>
+                }
+            </section>
+        </div>
+
+        <aside class="ad-side">
+            <section class="ad-sheet">
+                <header class="ad-sheet-head">
+                    <h2 class="ad-sheet-title"><span class="ad-mark"></span> مشخصات دوره</h2>
+                </header>
+                <div class="ad-profile">
+                    <dl class="ad-facts">
+                        <div class="ad-fact"><dt>قیمت</dt><dd class="ad-mono">@(Model.IsFree ? "رایگان" : $"{Model.Price:N0} تومان")</dd></div>
+                        <div class="ad-fact"><dt>سطح</dt><dd>@Model.Level_Course</dd></div>
+                        <div class="ad-fact"><dt>وضعیت</dt><dd>@Model.Status</dd></div>
+                        <div class="ad-fact">
+                            <dt>تایید ادمین</dt>
+                            <dd>
+                                @if (Model.IsSuccess)
+                                {
+                                    <span class="ad-pill ad-pill-success">تایید شده</span>
+                                }
+                                else
+                                {
+                                    <span class="ad-pill">در انتظار</span>
+                                }
+                            </dd>
+                        </div>
+                        <div class="ad-fact"><dt>تاریخ ساخت</dt><dd class="ad-mono">@Model.CreateTime.ToString("yyyy/MM/dd")</dd></div>
+                        <div class="ad-fact"><dt>درآمد</dt><dd class="ad-mono">@Model.Revenue.ToString("N0") تومان</dd></div>
+                    </dl>
+                </div>
+            </section>
+
+            <section class="ad-sheet">
+                <header class="ad-sheet-head">
+                    <h2 class="ad-sheet-title"><span class="ad-mark"></span> ویدئوها</h2>
+                    <a asp-action="ManageCourse" asp-route-Id="@Model.Id" class="ad-sheet-link">مدیریت <i class="fas fa-arrow-left"></i></a>
+                </header>
+                @if (Model.Videos.Any())
+                {
+                    <div class="ad-index">
+                        @foreach (var video in Model.Videos)
+                        {
+                            <div class="ad-index-item">
+                                <i class="fas fa-video"></i>
+                                <span class="ad-queue-text">
+                                    <span class="ad-queue-title">@video.Title_Video</span>
+                                    <span class="ad-queue-desc">@(video.IsSuccess ? "تاییدشده" : "در انتظار تایید")</span>
+                                </span>
+                                <span class="ad-pill @(video.IsSuccess ? "ad-pill-success" : "")">@(video.IsSuccess ? "تایید" : "در انتظار")</span>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="ad-empty"><i class="fas fa-video"></i> ویدئویی ثبت نشده است</div>
+                }
+            </section>
+        </aside>
+    </div>
+</div>

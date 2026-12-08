@@ -36,7 +36,7 @@ namespace Easy_learn.WebApi.Controllers
 
         // PUT api/<VideoController>/5
         [HttpPut("{Id}")]
-        [Authorize(Roles = "Teacher")]
+        [Authorize(Roles = "Teacher,Admin")]
         public async Task<ActionResult<Response>> Put(int Id, [FromBody] CreateVideoDto dto)
         {
             var result = await _videoService.Update(dto,Id);

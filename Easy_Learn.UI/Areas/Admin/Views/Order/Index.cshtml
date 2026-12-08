@@ -61,6 +61,10 @@
 
                 <div class="ad-filter-actions">
                     <button type="submit" class="ad-hero-btn ad-hero-btn-ink"><i class="fas fa-filter"></i> اعمال</button>
+                    <a asp-area="Admin" asp-controller="Order" asp-action="Export"
+                       asp-route-search="@currentSearch" asp-route-status="@currentStatus"
+                       asp-route-fromDate="@currentFrom" asp-route-toDate="@currentTo"
+                       class="ad-hero-btn" title="خروجی CSV با همین فیلترها"><i class="fas fa-file-csv"></i> CSV</a>
                     @if (hasFilter)
                     {
                         <a asp-area="Admin" asp-controller="Order" asp-action="Index" class="ad-hero-btn"><i class="fas fa-rotate-left"></i> پاک کردن</a>

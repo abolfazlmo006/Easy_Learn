@@ -1,0 +1,85 @@
+@model Easy_Learn.UI.ViewModels.VideoVM.EditVideoVM
+@{
+    ViewData["Title"] = "ویرایش ویدیو";
+}
+
+<div class="ad-dash">
+
+    @if (ViewBag.Message != null)
+    {
+        <div class="ad-alert"><i class="fas fa-triangle-exclamation"></i> @ViewBag.Message</div>
+    }
+
+    <section class="ad-hero ad-hero-sm">
+        <div class="ad-kicker">
+            <span class="ad-kicker-dot"></span>
+            <span>مدیریت ویدیوها</span>
+            <span class="ad-kicker-sep">/</span>
+            <span class="ad-kicker-date">#@Model.Id</span>
+        </div>
+        <div class="ad-hero-main">
+            <h1 class="ad-hero-title">ویرایش ویدیو</h1>
+            <p class="ad-hero-sub">عنوان را اصلاح کنید یا فایل ویدیو را جایگزین کنید.</p>
+        </div>
+        <div class="ad-hero-actions">
+            <a asp-action="Index" class="ad-hero-btn"><i class="fas fa-arrow-right"></i> بازگشت به لیست</a>
+        </div>
+    </section>
+
+    <form asp-action="Edit" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="OldAddress_Video" value="@Model.OldAddress_Video" />
+
+        <div class="ad-grid ad-grid-detail">
+            <div class="ad-main">
+                <section class="ad-sheet">
+                    <header class="ad-sheet-head">
+                        <h2 class="ad-sheet-title"><span class="ad-mark"></span> مشخصات ویدیو</h2>
+                    </header>
+                    <div class="ad-sheet-body">
+                        <div asp-validation-summary="All" class="ad-alert"></div>
+
+                        <div class="ad-form">
+                            <div class="ad-form-group">
+                                <label for="Title_Video">عنوان ویدیو</label>
+                                <input id="Title_Video" name="Title_Video" value="@Model.Title_Video" class="form-control" required />
+                            </div>
+
+                            <div class="ad-form-group">
+                                <label for="Video">فایل ویدیو (اختیاری)</label>
+                                <input id="Video" name="Video" type="file" accept="video/*" class="form-control" />
+                                <p class="ad-hint"><i class="fas fa-circle-info"></i> اگر فایل جدیدی انتخاب نکنید، ویدیوی فعلی حفظ می‌شود.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <aside class="ad-side">
+                <section class="ad-sheet">
+                    <header class="ad-sheet-head">
+                        <h2 class="ad-sheet-title"><span class="ad-mark"></span> ویدیوی فعلی</h2>
+                        <span class="ad-sheet-meta">@Model.OldAddress_Video</span>
+                    </header>
+                    <div class="ad-sheet-body">
+                        @if (!string.IsNullOrEmpty(Model.OldAddress_Video))
+                        {
+                            <video controls="controls" width="100%" class="ad-video">
+                                <source src="~/Videos/@Model.OldAddress_Video" type="video/mp4" />
+                            </video>
+                        }
+                        else
+                        {
+                            <p class="ad-hint"><i class="fas fa-circle-info"></i> فایل ویدیویی ثبت نشده است.</p>
+                        }
+                    </div>
+                </section>
+
+                <div class="ad-form-actions">
+                    <a asp-action="Index" class="ad-hero-btn">انصراف</a>
+                    <button type="submit" class="ad-hero-btn ad-hero-btn-ink"><i class="fas fa-floppy-disk"></i> ذخیره تغییرات</button>
+                </div>
+            </aside>
+        </div>
+    </form>
+</div>

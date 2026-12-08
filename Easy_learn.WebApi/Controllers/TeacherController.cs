@@ -12,10 +12,33 @@ namespace Easy_learn.WebApi.Controllers
     {
         private readonly ITeacherService _service;
         private readonly UserManager<UserEntity> _userManager;
-        public TeacherController(ITeacherService service, UserManager<UserEntity> userManager)
+        private readonly ITeacherDashboardService _dashboardService;
+        public TeacherController(ITeacherService service, UserManager<UserEntity> userManager, ITeacherDashboardService dashboardService)
         {
             _service = service;
             _userManager = userManager;
+            _dashboardService = dashboardService;
+        }
+
+        /// <summary>Aggregated statistics for the teacher dashboard</summary>
+        [HttpGet("Dashboard")]
+        [Authorize(Roles = "Teacher")]
+        public async Task<ActionResult<TeacherDashboardDto>> Dashboard()
+        {
+            return Ok(await _dashboardService.GetDashboardAsync(User.Identity.Name));
+        }
+
+        /// <summary>Details of one of the teacher's own courses</summary>
+        [HttpGet("CourseDetail/{id:int}")]
+        [Authorize(Roles = "Teacher")]
+        public async Task<ActionResult<TeacherCourseDetailDto>> CourseDetail(int id)
+        {
+            var result = await _dashboardService.GetCourseDetailAsync(id, User.Identity.Name);
+            if (result == null)
+            {
+                return NotFound();
+            }
+            return Ok(result);
         }
 
         [HttpPost("RequestForTeacher")]

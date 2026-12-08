@@ -4,6 +4,7 @@ using Easy_Learn.UI.ViewModels.AdminVM;
 using Microsoft.AspNetCore.Mvc;
 using System.Net.Http.Headers;
 using System.Security.Claims;
+using System.Text;
 
 namespace Easy_Learn.UI.Areas.Admin.Controllers
 {
@@ -66,9 +67,32 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
             return View(paged.Items ?? new List<AdminOrderListVM>());
         }
 
-        public async Task<ActionResult> Details(int id)
+        public async Task<ActionResult> Export(
+            string search = null,
+            string status = null,
+            DateTime? fromDate = null,
+            DateTime? toDate = null)
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
+                new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+
+            try
+            {
+                var csv = await _client.AdminOrdersExportAsync(search, status, fromDate, toDate);
+                // BOM so Excel renders Persian text correctly
+                var bytes = Encoding.UTF8.GetBytes("\uFEFF" + csv);
+                return File(bytes, "text/csv", $"orders-{DateTime.Now:yyyyMMdd-HHmm}.csv");
+            }
+            catch (Exception ex)
+            {
+                _errorReporter.Report(ex, "مدیریت سفارش‌ها — خروجی CSV", $"search={search}, status={status}");
+                TempData["Error"] = "تولید خروجی CSV با خطا مواجه شد";
+                return RedirectToAction(nameof(Index), new { search, status, fromDate, toDate });
+            }
+        }
+
+        public async Task<ActionResult> Details(int id)
+        {            _client.HttpClient.DefaultRequestHeaders.Authorization =
                 new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
 
             try

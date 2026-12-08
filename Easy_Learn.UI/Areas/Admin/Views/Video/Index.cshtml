@@ -21,6 +21,7 @@
                                 <span>@item.Title_Video</span>
                             </div>
                             <div class="d-flex align-center gap-2">
+                                <a asp-area="Admin" asp-controller="Video" asp-action="Edit" asp-route-Id="@item.Id" class="btn-action btn-action-edit" title="ویرایش ویدیو"><i class="fas fa-pen"></i></a>
                                 <a asp-area="Admin" asp-controller="Video" asp-action="Verify" asp-route-Id="@item.Id" class="btn-action btn-action-verify" title="تایید ویدیو"><i class="fas fa-check"></i></a>
                                 <a asp-area="Admin" asp-controller="Video" asp-action="Delete" asp-route-Id="@item.Id" class="btn-action btn-action-delete" title="حذف ویدیو"><i class="fas fa-trash"></i></a>
                             </div>

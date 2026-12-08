@@ -1,8 +1,10 @@
 ﻿using Easy_Learn.Data;
+using Easy_Learn.Data.Entities;
 using Easy_learn.WebApi.Contracts.Services;
 using Easy_learn.WebApi.DTOs.AdminDto;
 using Easy_learn.WebApi.Services.Base;
 using Microsoft.EntityFrameworkCore;
+using System.Text;
 
 namespace Easy_learn.WebApi.Services
 {
@@ -25,6 +27,69 @@ namespace Easy_learn.WebApi.Services
             if (pageSize < 1) pageSize = 10;
             if (pageSize > 100) pageSize = 100;
 
+            var query = BuildQuery(search, status, fromDate, toDate);
+
+            var total = await query.CountAsync();
+
+            var items = await query
+                .OrderByDescending(o => o.Id)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .Select(o => new AdminOrderListDto
+                {
+                    Id = o.Id,
+                    UserName = o.User.UserName,
+                    FullName = o.User.Full_Name,
+                    TotalPrice = o.Total_Price,
+                    BuyTime = o.BuyTime,
+                    Finaly = o.Finaly,
+                    ItemCount = o.OrderDetails.Count
+                })
+                .ToListAsync();
+
+            return new PagedDto<AdminOrderListDto>
+            {
+                Items = items,
+                Page = page,
+                PageSize = pageSize,
+                TotalCount = total
+            };
+        }
+
+        public async Task<string> ExportCsv(string search, string status, DateTime? fromDate, DateTime? toDate)
+        {
+            var rows = await BuildQuery(search, status, fromDate, toDate)
+                .OrderByDescending(o => o.Id)
+                .Select(o => new
+                {
+                    o.Id,
+                    o.User.UserName,
+                    o.User.Full_Name,
+                    ItemCount = o.OrderDetails.Count,
+                    o.Total_Price,
+                    o.BuyTime,
+                    o.Finaly
+                })
+                .ToListAsync();
+
+            var sb = new StringBuilder();
+            sb.AppendLine("Id,UserName,FullName,ItemCount,TotalPrice,BuyTime,Status");
+            foreach (var r in rows)
+            {
+                sb.Append(r.Id).Append(',')
+                  .Append(CsvField(r.UserName)).Append(',')
+                  .Append(CsvField(r.Full_Name)).Append(',')
+                  .Append(r.ItemCount).Append(',')
+                  .Append(r.Total_Price).Append(',')
+                  .Append(r.BuyTime?.ToString("yyyy-MM-dd HH:mm") ?? "").Append(',')
+                  .AppendLine(r.Finaly ? "Paid" : "Pending");
+            }
+
+            return sb.ToString();
+        }
+
+        private IQueryable<OrderEntity> BuildQuery(string search, string status, DateTime? fromDate, DateTime? toDate)
+        {
             var query = _context.Orders.AsNoTracking();
 
             if (!string.IsNullOrWhiteSpace(search))
@@ -55,31 +120,22 @@ namespace Easy_learn.WebApi.Services
                 query = query.Where(o => o.BuyTime < end);
             }
 
-            var total = await query.CountAsync();
+            return query;
+        }
 
-            var items = await query
-                .OrderByDescending(o => o.Id)
-                .Skip((page - 1) * pageSize)
-                .Take(pageSize)
-                .Select(o => new AdminOrderListDto
-                {
-                    Id = o.Id,
-                    UserName = o.User.UserName,
-                    FullName = o.User.Full_Name,
-                    TotalPrice = o.Total_Price,
-                    BuyTime = o.BuyTime,
-                    Finaly = o.Finaly,
-                    ItemCount = o.OrderDetails.Count
-                })
-                .ToListAsync();
-
-            return new PagedDto<AdminOrderListDto>
+        private static string CsvField(string value)
+        {
+            if (string.IsNullOrEmpty(value))
             {
-                Items = items,
-                Page = page,
-                PageSize = pageSize,
-                TotalCount = total
-            };
+                return "";
+            }
+
+            if (value.Contains(',') || value.Contains('"') || value.Contains('\n') || value.Contains('\r'))
+            {
+                return $"\"{value.Replace("\"", "\"\"")}\"";
+            }
+
+            return value;
         }
 
         public async Task<AdminOrderDetailDto> GetById(int id)

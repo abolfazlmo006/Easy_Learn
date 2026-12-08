@@ -1,273 +1,170 @@
-@model ICollection<CourseListDto>
+@model Easy_Learn.UI.ViewModels.TeacherVM.TeacherDashboardVM
 @{
     ViewData["Title"] = "داشبورد";
     Layout = "~/Views/Shared/_LayoutTeacher.cshtml";
 }
 
-@section css {
-    <link href="~/css/admin-dashboard.css" rel="stylesheet" />
-    <style>
-        .teacher-welcome {
-            background: var(--card-bg);
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius-lg);
-            box-shadow: var(--shadow-sm);
-            padding: 28px;
-            display: flex;
-            align-items: center;
-            gap: 24px;
-            flex-wrap: wrap;
-            margin-bottom: 28px;
-        }
+<div class="ad-dash">
 
-        .teacher-welcome-avatar {
-            width: 84px;
-            height: 84px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, var(--primary), #6366f1);
-            color: #fff;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 2.2rem;
-            flex-shrink: 0;
-        }
+    @if (ViewBag.Error != null)
+    {
+        <div class="ad-alert"><i class="fas fa-triangle-exclamation"></i> @ViewBag.Error</div>
+    }
 
-        .teacher-welcome-info {
-            flex: 1;
-            min-width: 200px;
-        }
-
-        .teacher-welcome-title {
-            font-size: 1.4rem;
-            font-weight: 700;
-            color: var(--dark);
-            margin-bottom: 4px;
-        }
-
-        .teacher-welcome-desc {
-            color: var(--text-muted);
-            font-size: .95rem;
-            margin-bottom: 14px;
-            line-height: 1.6;
-        }
-
-        .teacher-welcome-actions {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .course-list-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            padding: 14px 0;
-            border-bottom: 1px solid var(--border-color);
-            color: var(--text-main);
-            transition: var(--transition);
-            text-decoration: none;
-        }
-
-        .course-list-item:last-child {
-            border-bottom: none;
-            padding-bottom: 0;
-        }
-
-        .course-list-item:hover {
-            color: var(--primary);
-        }
-
-        .course-list-item-title {
-            font-weight: 600;
-            font-size: .92rem;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-            color: inherit;
-        }
-
-        .course-list-item-meta {
-            font-size: .78rem;
-            color: var(--text-muted);
-            white-space: nowrap;
-            flex-shrink: 0;
-        }
-
-        .quick-action-item {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 13px 16px;
-            border-radius: var(--radius-sm);
-            color: var(--text-main);
-            margin-bottom: 8px;
-            transition: var(--transition);
-            text-decoration: none;
-        }
-
-        .quick-action-item:hover {
-            background: var(--primary-light);
-            color: var(--primary);
-        }
-
-        .quick-action-item i {
-            width: 20px;
-            text-align: center;
-            color: var(--primary);
-        }
-
-        .quick-action-item:last-child {
-            margin-bottom: 0;
-        }
-
-        .course-status-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            display: inline-block;
-            margin-left: 6px;
-        }
-
-        .course-status-dot.active {
-            background: var(--success);
-        }
-
-        .course-status-dot.pending {
-            background: var(--warning);
-        }
-
-        @@media (max-width: 576px) {
-            .teacher-welcome {
-                flex-direction: column;
-                text-align: center;
-                padding: 24px 16px;
-            }
-
-            .teacher-welcome-actions {
-                justify-content: center;
-            }
-        }
-    </style>
-}
-
-<!-- Welcome Card -->
-<div class="teacher-welcome">
-    <div class="teacher-welcome-avatar">
-        <i class="fas fa-chalkboard-user"></i>
-    </div>
-    <div class="teacher-welcome-info">
-        <div class="teacher-welcome-title">خوش آمدید!</div>
-        <div class="teacher-welcome-desc">پنل مدرس ایزی لرن — از منوی کناری می‌توانید دوره جدید ایجاد کنید یا دوره‌های موجود را مدیریت نمایید.</div>
-        <div class="teacher-welcome-actions">
-            <a asp-controller="Teacher" asp-action="CreateCourse" class="header-btn header-btn-primary"><i class="fas fa-plus"></i> ایجاد دوره جدید</a>
-            <a asp-controller="Teacher" asp-action="Manage" class="header-btn header-btn-outline"><i class="fas fa-list-check"></i> مدیریت دوره‌ها</a>
+    <!-- Hero -->
+    <section class="ad-hero ad-hero-sm">
+        <div class="ad-kicker">
+            <span class="ad-kicker-dot"></span>
+            <span>پنل مدرس</span>
+            <span class="ad-kicker-sep">/</span>
+            <span class="ad-kicker-date">@DateTime.Now.ToString("yyyy/MM/dd")</span>
         </div>
-    </div>
-</div>
-
-<!-- Stats Row -->
-<div class="stats-grid">
-    <div class="stat-card">
-        <div class="stat-icon blue"><i class="fas fa-book-open"></i></div>
-        <div class="stat-info">
-            <div class="stat-label">دوره‌های من</div>
-            <div class="stat-value">@Model.Count</div>
+        <div class="ad-hero-main">
+            <h1 class="ad-hero-title">داشبورد مدرس</h1>
+            <p class="ad-hero-sub">دوره‌ها، دانشجوها و درآمدتان را از یک نگاه ببینید.</p>
         </div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-icon purple"><i class="fas fa-video"></i></div>
-        <div class="stat-info">
-            <div class="stat-label">ویدیوها</div>
-            <div class="stat-value">—</div>
+        <div class="ad-hero-actions">
+            <a asp-action="CreateCourse" class="ad-hero-btn ad-hero-btn-ink"><i class="fas fa-plus"></i> دوره جدید</a>
+            <a asp-action="Manage" class="ad-hero-btn"><i class="fas fa-layer-group"></i> مدیریت دوره‌ها</a>
         </div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-icon green"><i class="fas fa-graduation-cap"></i></div>
-        <div class="stat-info">
-            <div class="stat-label">دانشجویان</div>
-            <div class="stat-value">—</div>
-        </div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-icon orange"><i class="fas fa-coins"></i></div>
-        <div class="stat-info">
-            <div class="stat-label">درآمد</div>
-            <div class="stat-value">—</div>
-        </div>
-    </div>
-</div>
-
-<div class="row g-4">
-    <!-- Course List -->
-    <div class="col-12 col-lg-8">
-        <div class="page-card mb-4">
-            <div class="page-card-header">
-                <div class="page-card-title">
-                    <i class="fas fa-book me-2" style="color:var(--primary)"></i> دوره‌های من
-                    <span class="badge badge-primary ms-1">@Model.Count</span>
-                </div>
-                <a asp-controller="Teacher" asp-action="Manage" class="header-btn header-btn-outline">
-                    همه دوره‌ها <i class="fas fa-arrow-left"></i>
-                </a>
+        <div class="ad-hero-rail">
+            <div class="ad-rail-item">
+                <span class="ad-rail-num">@Model.CourseCount</span>
+                <span class="ad-rail-label">دوره</span>
             </div>
-            <div class="page-card-body">
-                @if (Model != null && Model.Any())
-                {
-                    @foreach (var item in Model)
+            <div class="ad-rail-item">
+                <span class="ad-rail-num">@Model.StudentCount</span>
+                <span class="ad-rail-label">دانشجو</span>
+            </div>
+            <div class="ad-rail-item">
+                <span class="ad-rail-num">@Model.TotalRevenue.ToString("N0")</span>
+                <span class="ad-rail-label">تومان درآمد</span>
+            </div>
+            <div class="ad-rail-item">
+                <span class="ad-rail-num">@Model.UnansweredQuestionCount</span>
+                <span class="ad-rail-label">پرسش بی‌پاسخ</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- KPIs -->
+    <section class="ad-kpis" aria-label="آمار مدرس">
+        <div class="ad-kpi ad-kpi-teal">
+            <span class="ad-kpi-icon"><i class="fas fa-graduation-cap"></i></span>
+            <span class="ad-kpi-num">@Model.CourseCount</span>
+            <span class="ad-kpi-label">کل دوره‌ها</span>
+        </div>
+        <div class="ad-kpi ad-kpi-green">
+            <span class="ad-kpi-icon"><i class="fas fa-circle-check"></i></span>
+            <span class="ad-kpi-num">@Model.ApprovedCourseCount</span>
+            <span class="ad-kpi-label">تاییدشده</span>
+        </div>
+        <div class="ad-kpi ad-kpi-saffron">
+            <span class="ad-kpi-icon"><i class="fas fa-clock"></i></span>
+            <span class="ad-kpi-num">@Model.PendingCourseCount</span>
+            <span class="ad-kpi-label">در انتظار تایید</span>
+        </div>
+        <div class="ad-kpi ad-kpi-rose">
+            <span class="ad-kpi-icon"><i class="fas fa-users"></i></span>
+            <span class="ad-kpi-num">@Model.StudentCount</span>
+            <span class="ad-kpi-label">دانشجو</span>
+        </div>
+        <div class="ad-kpi ad-kpi-blue">
+            <span class="ad-kpi-icon"><i class="fas fa-video"></i></span>
+            <span class="ad-kpi-num">@Model.VideoCount</span>
+            <span class="ad-kpi-label">ویدئو</span>
+        </div>
+        <div class="ad-kpi ad-kpi-violet">
+            <span class="ad-kpi-icon"><i class="fas fa-circle-question"></i></span>
+            <span class="ad-kpi-num">@Model.QuestionCount</span>
+            <span class="ad-kpi-label">پرسش</span>
+            @if (Model.UnansweredQuestionCount > 0)
+            {
+                <span class="ad-kpi-badge">@Model.UnansweredQuestionCount بی‌پاسخ</span>
+            }
+        </div>
+        <div class="ad-kpi ad-kpi-gold">
+            <span class="ad-kpi-icon"><i class="fas fa-coins"></i></span>
+            <span class="ad-kpi-num">@Model.TotalRevenue.ToString("N0")</span>
+            <span class="ad-kpi-label">تومان درآمد</span>
+        </div>
+        <div class="ad-kpi ad-kpi-slate">
+            <span class="ad-kpi-icon"><i class="fas fa-comments"></i></span>
+            <span class="ad-kpi-num">@Model.CommentCount</span>
+            <span class="ad-kpi-label">دیدگاه</span>
+        </div>
+    </section>
+
+    <div class="ad-grid">
+        <div class="ad-main">
+            <section class="ad-sheet">
+                <header class="ad-sheet-head">
+                    <h2 class="ad-sheet-title"><span class="ad-mark"></span> دوره‌های اخیر</h2>
+                    <a asp-action="Manage" class="ad-sheet-link">مدیریت همه <i class="fas fa-arrow-left"></i></a>
+                </header>
+                <div class="ad-sheet-body">
+                    @if (Model.RecentCourses.Any())
                     {
-                        <a asp-action="ManageCourse" asp-route-Id="@item.Id" class="course-list-item">
-                            <span class="d-flex align-items-center gap-2">
-                                <span class="course-status-dot @(item.IsSuccess ? "active" : "pending")"></span>
-                                <span class="course-list-item-title">@item.Name</span>
-                            </span>
-                            <span class="course-list-item-meta">
-                                @if (!item.IsFree)
-                                {
-                                    <img src="~/Images/TOMAN.svg" alt="تومان" style="width:14px;vertical-align:middle;" /> @item.Price.ToString("n0")
-                                }
-                                else
-                                {
-                                    <span class="badge badge-success">رایگان</span>
-                                }
-                            </span>
-                        </a>
+                        <div class="course-grid">
+                            @foreach (var item in Model.RecentCourses)
+                            {
+                                <div class="course-card">
+                                    <div class="course-card-image" style="background-image: url('@(string.IsNullOrEmpty(item.Image) ? "/Images/9b04K1DH2DpNew697kBVLIJ9bdeIISvWAUSb3nW6.webp" : $"/Images/course/{item.Image}")');">
+                                        <span class="badge badge-info course-badge">@(item.IsFree ? "رایگان" : $"{item.Price:N0} ت")</span>
+                                        @if (!item.IsSuccess)
+                                        {
+                                            <span class="ad-corner-badge">در انتظار</span>
+                                        }
+                                    </div>
+                                    <div class="course-card-body">
+                                        <div class="course-card-title">@item.Name</div>
+                                        <div class="course-card-desc">
+                                            <i class="fas fa-users"></i> @item.StudentCount دانشجو
+                                            <span class="ad-sep">·</span>
+                                            <i class="fas fa-video"></i> @item.VideoCount ویدئو
+                                        </div>
+                                        <div class="course-card-footer">
+                                            <a asp-action="CourseDetail" asp-route-id="@item.Id" class="header-btn header-btn-primary"><i class="fas fa-chart-line"></i> جزئیات</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
                     }
-                }
-                else
-                {
-                    <div class="empty-state" style="padding:40px 20px;">
-                        <div class="empty-state-icon"><i class="fas fa-book-open"></i></div>
-                        <div class="empty-state-title">هنوز دوره‌ای ایجاد نکرده‌اید</div>
-                        <div class="empty-state-desc">اولین دوره خود را ایجاد کنید.</div>
-                        <a asp-controller="Teacher" asp-action="CreateCourse" class="header-btn header-btn-primary mt-3"><i class="fas fa-plus"></i> ایجاد اولین دوره</a>
-                    </div>
-                }
-            </div>
+                    else
+                    {
+                        <div class="ad-empty"><i class="fas fa-book-open"></i> هنوز دوره‌ای نساخته‌اید</div>
+                    }
+                </div>
+            </section>
         </div>
-    </div>
 
-    <!-- Quick Actions Sidebar -->
-    <div class="col-12 col-lg-4">
-        <div class="page-card">
-            <div class="page-card-header">
-                <div class="page-card-title">دسترسی سریع</div>
-            </div>
-            <div class="page-card-body">
-                <a asp-controller="Teacher" asp-action="CreateCourse" class="quick-action-item">
-                    <i class="fas fa-plus-circle"></i>
-                    <span>ایجاد دوره جدید</span>
-                </a>
-                <a asp-controller="Teacher" asp-action="Manage" class="quick-action-item">
-                    <i class="fas fa-list-check"></i>
-                    <span>مدیریت دوره‌ها</span>
-                </a>
-                <a href="/" class="quick-action-item">
-                    <i class="fas fa-globe"></i>
-                    <span>بازگشت به سایت</span>
-                </a>
-            </div>
-        </div>
+        <aside class="ad-side">
+            <section class="ad-sheet">
+                <header class="ad-sheet-head">
+                    <h2 class="ad-sheet-title"><span class="ad-mark"></span> دسترسی سریع</h2>
+                </header>
+                <nav class="ad-index">
+                    <a asp-action="Manage" class="ad-index-item"><i class="fas fa-layer-group"></i> مدیریت دوره‌ها <i class="fas fa-arrow-left ad-index-arrow"></i></a>
+                    <a asp-action="CreateCourse" class="ad-index-item"><i class="fas fa-plus"></i> ساخت دوره‌ی جدید <i class="fas fa-arrow-left ad-index-arrow"></i></a>
+                    <a asp-controller="Home" asp-action="Index" class="ad-index-item"><i class="fas fa-globe"></i> بازگشت به سایت <i class="fas fa-arrow-left ad-index-arrow"></i></a>
+                </nav>
+            </section>
+
+            <section class="ad-sheet">
+                <header class="ad-sheet-head">
+                    <h2 class="ad-sheet-title"><span class="ad-mark"></span> خلاصه‌ی فعالیت</h2>
+                </header>
+                <div class="ad-profile">
+                    <dl class="ad-facts">
+                        <div class="ad-fact"><dt>دانشجو</dt><dd>@Model.StudentCount</dd></div>
+                        <div class="ad-fact"><dt>ویدئو</dt><dd>@Model.VideoCount</dd></div>
+                        <div class="ad-fact"><dt>پرسش بی‌پاسخ</dt><dd>@Model.UnansweredQuestionCount</dd></div>
+                        <div class="ad-fact"><dt>دیدگاه</dt><dd>@Model.CommentCount</dd></div>
+                        <div class="ad-fact"><dt>درآمد</dt><dd>@Model.TotalRevenue.ToString("N0") تومان</dd></div>
+                    </dl>
+                </div>
+            </section>
+        </aside>
     </div>
 </div>

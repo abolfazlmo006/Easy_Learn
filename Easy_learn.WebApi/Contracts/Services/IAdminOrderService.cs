@@ -9,5 +9,7 @@ namespace Easy_learn.WebApi.Contracts.Services
             int page, int pageSize, string search, string status, DateTime? fromDate, DateTime? toDate);
 
         Task<AdminOrderDetailDto> GetById(int id);
+
+        Task<string> ExportCsv(string search, string status, DateTime? fromDate, DateTime? toDate);
     }
 }
