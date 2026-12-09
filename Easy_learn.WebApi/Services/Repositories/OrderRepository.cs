@@ -44,7 +44,7 @@ namespace Easy_learn.WebApi.Services.Repositories
                     Price = od.Course.Price,
                     Image = od.Course.Image,
                     IsFree = od.Course.IsFree,
-                    IsSuccess = od.Course.IsSuccess,
+                    IsSuccess = od.Course.Status == CourseStatus.Approved,
                     Length_Course = od.Course.Length,
                     Teacher_Name = od.Course.Teacher.User.Full_Name
                 }).ToList()
@@ -66,7 +66,7 @@ namespace Easy_learn.WebApi.Services.Repositories
                     Name = od.Course.Name,
                     Price = od.Course.Price,
                     IsFree = od.Course.IsFree,
-                    IsSuccess = od.Course.IsSuccess,
+                    IsSuccess = od.Course.Status == CourseStatus.Approved,
                     Length_Course = od.Course.Length,
                     Teacher_Name = od.Course.Teacher.User.Full_Name
                 }).ToList()

@@ -28,7 +28,7 @@ namespace Easy_learn.WebApi.Services.Repositories
                     Descrption = r.Descrption,
                     Email = r.Email,
                     Mobile = r.Mobile,
-                    Status = r.Status,
+                    Status = r.Status.ToString(),
                     RejectReason = r.RejectReason,
                     CreatedTime = r.CreatedTime,
                     FullName = r.User.Full_Name,
@@ -61,7 +61,7 @@ namespace Easy_learn.WebApi.Services.Repositories
                 _context.Teachers.Add(new TeacherEntity { UserId = UserId });
             }
 
-            re.Status = "Approved";
+            re.Status = RequestStatus.Approved;
             re.RejectReason = null;
             re.VerifiedTime = DateTime.UtcNow;
 
@@ -72,12 +72,12 @@ namespace Easy_learn.WebApi.Services.Repositories
         public async Task<bool> RejectRequestForTeacher(int RequestForTeacher_Id, string reason)
         {
             var re = await _context.RequestForTeachers.FindAsync(RequestForTeacher_Id);
-            if (re == null || re.Status == "Approved")
+            if (re == null || re.Status == RequestStatus.Approved)
             {
                 return false;
             }
 
-            re.Status = "Rejected";
+            re.Status = RequestStatus.Rejected;
             re.RejectReason = reason;
             re.VerifiedTime = DateTime.UtcNow;
             await _context.SaveChangesAsync();

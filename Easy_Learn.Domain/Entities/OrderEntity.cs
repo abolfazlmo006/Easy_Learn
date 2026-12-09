@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.ComponentModel.DataAnnotations.Schema;
+using Easy_Learn.Domain.Enums;
 
 namespace Easy_Learn.Domain.Entities
 {
@@ -12,6 +14,12 @@ namespace Easy_Learn.Domain.Entities
         public string UserId { get; set; }
         public UserEntity User { get; set; }
         public bool Finaly { get; set; }
+        /// <summary>
+        /// Read-only view over <see cref="Finaly"/>. The bit column stays the source of
+        /// truth; replacing it with a persisted status is a follow-up task.
+        /// </summary>
+        [NotMapped]
+        public OrderStatus Status => Finaly ? OrderStatus.Paid : OrderStatus.Pending;
         public List<OrderDetailEntity>? OrderDetails { get; set; }
         public int Total_Price { get; set; }
         public DateTime? BuyTime { get; set; }

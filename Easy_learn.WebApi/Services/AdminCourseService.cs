@@ -38,9 +38,9 @@ namespace Easy_learn.WebApi.Services
 
             query = status switch
             {
-                "approved" => query.Where(c => c.IsSuccess),
-                "pending" => query.Where(c => !c.IsSuccess && c.RejectReason == null),
-                "rejected" => query.Where(c => !c.IsSuccess && c.RejectReason != null),
+                "approved" => query.Where(c => c.Status == CourseStatus.Approved),
+                "pending" => query.Where(c => c.Status == CourseStatus.Pending),
+                "rejected" => query.Where(c => c.Status == CourseStatus.Rejected),
                 _ => query
             };
 
@@ -57,7 +57,7 @@ namespace Easy_learn.WebApi.Services
                     Image = c.Image,
                     Price = c.Price,
                     IsFree = c.IsFree,
-                    IsSuccess = c.IsSuccess,
+                    IsSuccess = c.Status == CourseStatus.Approved,
                     RejectReason = c.RejectReason,
                     CreateTime = c.CreateTime,
                     TeacherName = c.Teacher.User.Full_Name,
@@ -87,7 +87,7 @@ namespace Easy_learn.WebApi.Services
                 return response;
             }
 
-            course.IsSuccess = false;
+            course.Status = CourseStatus.Rejected;
             course.RejectReason = reason;
             course.UpdateTime = DateTime.Now;
             await _context.SaveChangesAsync();

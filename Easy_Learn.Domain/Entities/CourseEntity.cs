@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.ComponentModel.DataAnnotations.Schema;
+using Easy_Learn.Domain.Enums;
 
 namespace Easy_Learn.Domain.Entities
 {
@@ -17,13 +19,18 @@ namespace Easy_Learn.Domain.Entities
         public DateTime UpdateTime { get; set; }
         public int TeacherId { get; set; }
         public TeacherEntity Teacher { get; set; }
-        public string Status { get; set; }
+        public CourseStatus Status { get; set; } = CourseStatus.Pending;
         public string Level_Course { get; set; }
         public List<CourseEntityUserEntity>? Students { get; set; }
         public List<VideoEntity>? Videos { get; set; }
         public List<PrerequisiteEntity>? Prerequisites { get; set; }
         public List<CommentEntity>? Comments { get; set; }
-        public bool IsSuccess { get; set; } = false;
+        /// <summary>
+        /// Compatibility shim for callers/DTOs that still read IsSuccess.
+        /// It is derived from <see cref="Status"/> and is not persisted.
+        /// </summary>
+        [NotMapped]
+        public bool IsSuccess => Status == CourseStatus.Approved;
         public string RejectReason { get; set; }
         public bool IsFree { get; set; }
         public int Length { get; set; }

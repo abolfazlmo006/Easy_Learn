@@ -33,7 +33,7 @@ namespace Easy_learn.WebApi.Services
                     select ur).CountAsync(),
 
                 CourseCount = await _context.Courses.CountAsync(),
-                PendingCourseCount = await _context.Courses.CountAsync(c => !c.IsSuccess),
+                PendingCourseCount = await _context.Courses.CountAsync(c => c.Status != CourseStatus.Approved),
 
                 VideoCount = await _context.Videos.CountAsync(),
                 PendingVideoCount = await _context.Videos.CountAsync(v => !v.IsSuccess),

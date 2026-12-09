@@ -239,9 +239,6 @@ namespace Easy_learn.WebApi.Migrations
                     b.Property<bool>("IsFree")
                         .HasColumnType("bit");
 
-                    b.Property<bool>("IsSuccess")
-                        .HasColumnType("bit");
-
                     b.Property<int>("Length")
                         .HasColumnType("int");
 
@@ -266,6 +263,7 @@ namespace Easy_learn.WebApi.Migrations
 
                     b.Property<string>("Status")
                         .IsRequired()
+                        .HasMaxLength(20)
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("TeacherId")
@@ -484,6 +482,7 @@ namespace Easy_learn.WebApi.Migrations
 
                     b.Property<string>("Status")
                         .IsRequired()
+                        .HasMaxLength(20)
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("UserId")

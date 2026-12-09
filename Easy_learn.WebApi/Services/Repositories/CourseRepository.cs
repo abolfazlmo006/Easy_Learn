@@ -33,10 +33,10 @@ namespace Easy_learn.WebApi.Services.Repositories
                 Level_Course = c.Level_Course,
                 Name = c.Name,
                 Number_Video = c.Videos.Count,
-                Status = c.Status,
+                Status = c.Status.ToString(),
                 UpdateTime = c.UpdateTime,
                 Teacher_Name = c.Teacher.User.Full_Name,
-                IsSuccess = c.IsSuccess,
+                IsSuccess = c.Status == CourseStatus.Approved,
                 Image = c.Image,
                 Category = new GetCategoryDto()
                 {
@@ -60,10 +60,10 @@ namespace Easy_learn.WebApi.Services.Repositories
                 Level_Course = c.Level_Course,
                 Name = c.Name,
                 Number_Video = c.Videos.Count,
-                Status = c.Status,
+                Status = c.Status.ToString(),
                 UpdateTime = c.UpdateTime,
                 Teacher_Name = c.Teacher.User.Full_Name,
-                IsSuccess = c.IsSuccess,
+                IsSuccess = c.Status == CourseStatus.Approved,
                 Image = c.Image,
                 Category = new GetCategoryDto()
                 {
@@ -76,13 +76,13 @@ namespace Easy_learn.WebApi.Services.Repositories
 
         public async Task<List<CourseListDto>> GetCourseByCategory(int CategoryId)
         {
-            var courses = await _context.Courses.Where(c => c.CategoryId == CategoryId && c.IsSuccess).Select(c => new CourseListDto()
+            var courses = await _context.Courses.Where(c => c.CategoryId == CategoryId && c.Status == CourseStatus.Approved).Select(c => new CourseListDto()
             {
                 Id = c.Id,
-                IsSuccess = c.IsSuccess,
+                IsSuccess = c.Status == CourseStatus.Approved,
                 Image = c.Image,
                 Short_Description = c.Short_Description,
-                Status = c.Status,
+                Status = c.Status.ToString(),
                 Name = c.Name,
                 IsFree = c.IsFree,
                 Price = c.Price,
@@ -99,10 +99,10 @@ namespace Easy_learn.WebApi.Services.Repositories
             var courses = await _context.Courses.Where(c => c.TeacherId == TeacherId).Select(c => new CourseListDto()
             {
                 Id = c.Id,
-                IsSuccess = c.IsSuccess,
+                IsSuccess = c.Status == CourseStatus.Approved,
                 Image = c.Image,
                 Short_Description = c.Short_Description,
-                Status = c.Status,
+                Status = c.Status.ToString(),
                 Name = c.Name,
                 IsFree = c.IsFree,
                 Price = c.Price,
@@ -119,7 +119,7 @@ namespace Easy_learn.WebApi.Services.Repositories
             var courses = await _context.CourseEntityUserEntities.Where(c=> c.UserId == UserId).Select(c => new CourseListDto()
             {
                 Id = c.CourseId,
-                IsSuccess = c.Course.IsSuccess,
+                IsSuccess = c.Course.Status == CourseStatus.Approved,
                 Image = c.Course.Image,
                 Name = c.Course.Name,
                 IsFree = c.Course.IsFree,
@@ -139,12 +139,12 @@ namespace Easy_learn.WebApi.Services.Repositories
                 Id = c.Id,
                 Name = c.Name,
                 Short_Description = c.Short_Description,
-                Status = c.Status,
+                Status = c.Status.ToString(),
                 IsFree = c.IsFree,
                 Length_Course = c.Length,
                 Price = c.Price,
                 Teacher_Name = c.Teacher.User.Full_Name,
-                IsSuccess = c.IsSuccess,
+                IsSuccess = c.Status == CourseStatus.Approved,
                 Image = c.Image
             }).AsNoTrackingWithIdentityResolution().Where(c=> c.IsSuccess).ToListAsync();
 
@@ -164,7 +164,7 @@ namespace Easy_learn.WebApi.Services.Repositories
 
             var query = _context.Courses
                 .AsNoTracking()
-                .Where(c => c.IsSuccess);
+                .Where(c => c.Status == CourseStatus.Approved);
 
             if (!string.IsNullOrWhiteSpace(search))
             {
@@ -201,12 +201,12 @@ namespace Easy_learn.WebApi.Services.Repositories
                     Id = c.Id,
                     Name = c.Name,
                     Short_Description = c.Short_Description,
-                    Status = c.Status,
+                    Status = c.Status.ToString(),
                     IsFree = c.IsFree,
                     Length_Course = c.Length,
                     Price = c.Price,
                     Teacher_Name = c.Teacher.User.Full_Name,
-                    IsSuccess = c.IsSuccess,
+                    IsSuccess = c.Status == CourseStatus.Approved,
                     Image = c.Image
                 })
                 .Skip((page - 1) * pageSize)
@@ -220,7 +220,7 @@ namespace Easy_learn.WebApi.Services.Repositories
         {
             var course = await GetById(CourseId);
 
-            course.IsSuccess = true;
+            course.Status = CourseStatus.Approved;
             course.RejectReason = null;
 
             await _context.SaveChangesAsync();

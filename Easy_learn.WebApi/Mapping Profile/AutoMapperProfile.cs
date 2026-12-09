@@ -14,8 +14,14 @@ namespace Easy_learn.WebApi.Mapping_Profile
         {
             CreateMap<RegisterDto, UserEntity>().ReverseMap();
             CreateMap<UserEntity, GetUserDto>();
-            CreateMap<CreateCourseDto, CourseEntity>().ReverseMap();
-            CreateMap<UpdateCourseDto, CourseEntity>().ReverseMap();
+            CreateMap<CreateCourseDto, CourseEntity>()
+                .ForMember(d => d.Status, o => o.MapFrom(s => CourseStatusExtensions.FromString(s.Status)))
+                .ReverseMap()
+                .ForMember(d => d.Status, o => o.MapFrom(s => s.Status.ToString()));
+            CreateMap<UpdateCourseDto, CourseEntity>()
+                .ForMember(d => d.Status, o => o.MapFrom(s => CourseStatusExtensions.FromString(s.Status)))
+                .ReverseMap()
+                .ForMember(d => d.Status, o => o.MapFrom(s => s.Status.ToString()));
             CreateMap<RequestForTeacherEntity, RequestForTeacherDto>().ReverseMap();
             CreateMap<CreateCommentDto, CommentEntity>().ReverseMap();
             CreateMap<CreateCommentReplyDto, CommentReplyEntity>().ReverseMap();

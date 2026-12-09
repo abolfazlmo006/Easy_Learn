@@ -40,8 +40,8 @@ namespace Easy_learn.WebApi.Services
                 .ToListAsync();
 
             dto.CourseCount = courseIds.Count;
-            dto.ApprovedCourseCount = await _context.Courses.CountAsync(c => c.TeacherId == teacherId && c.IsSuccess);
-            dto.PendingCourseCount = await _context.Courses.CountAsync(c => c.TeacherId == teacherId && !c.IsSuccess);
+            dto.ApprovedCourseCount = await _context.Courses.CountAsync(c => c.TeacherId == teacherId && c.Status == CourseStatus.Approved);
+            dto.PendingCourseCount = await _context.Courses.CountAsync(c => c.TeacherId == teacherId && c.Status != CourseStatus.Approved);
             dto.VideoCount = await _context.Videos.CountAsync(v => courseIds.Contains(v.CourseId));
             dto.StudentCount = await _context.CourseEntityUserEntities
                 .Where(e => courseIds.Contains(e.CourseId))
@@ -67,7 +67,7 @@ namespace Easy_learn.WebApi.Services
                     Id = c.Id,
                     Name = c.Name,
                     Image = c.Image,
-                    IsSuccess = c.IsSuccess,
+                    IsSuccess = c.Status == CourseStatus.Approved,
                     IsFree = c.IsFree,
                     Price = c.Price,
                     StudentCount = c.Students.Count,
@@ -89,10 +89,10 @@ namespace Easy_learn.WebApi.Services
                     Name = c.Name,
                     Short_Description = c.Short_Description,
                     Image = c.Image,
-                    IsSuccess = c.IsSuccess,
+                    IsSuccess = c.Status == CourseStatus.Approved,
                     IsFree = c.IsFree,
                     Price = c.Price,
-                    Status = c.Status,
+                    Status = c.Status.ToString(),
                     Level_Course = c.Level_Course,
                     CreateTime = c.CreateTime,
                     StudentCount = c.Students.Count,

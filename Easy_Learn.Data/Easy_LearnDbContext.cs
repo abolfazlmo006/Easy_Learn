@@ -52,6 +52,21 @@ namespace Easy_Learn.Data
                 f.UserId,
                 f.CourseId
             });
+
+            // Status enums are stored by name in the existing nvarchar columns, so no
+            // column type change is needed. HasColumnType keeps nvarchar(max) even
+            // though the enum has a HasMaxLength hint.
+            builder.Entity<CourseEntity>()
+                .Property(c => c.Status)
+                .HasConversion<string>()
+                .HasMaxLength(20)
+                .HasColumnType("nvarchar(max)");
+
+            builder.Entity<RequestForTeacherEntity>()
+                .Property(r => r.Status)
+                .HasConversion<string>()
+                .HasMaxLength(20)
+                .HasColumnType("nvarchar(max)");
             builder.Entity<TeacherEntity>().HasData(new TeacherEntity() { UserId = "18149c73-0fa1-4a70-bafe-cacc563aa858" ,Id = 1
             });
             // Note: hasher = new PasswordHasher<UserEntity>() produces a different hash on each machine

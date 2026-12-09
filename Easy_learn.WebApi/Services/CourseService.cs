@@ -144,13 +144,12 @@ namespace Easy_learn.WebApi.Services
             course.Short_Description = dto.Short_Description;
             course.Price = (int)dto.Price;
             course.UpdateTime = DateTime.Now;
-            course.Status = dto.Status;
+            course.Status = CourseStatusExtensions.FromString(dto.Status, course.Status);
             course.Level_Course = dto.Level_Course;
             course.CategoryId = dto.CategoryId;
             course.Description = dto.Description;
             course.Image = dto.Image;
             course.IsFree = dto.IsFree;
-            course.IsSuccess = true;
             course.Name = dto.Name;
 
             await _unitOfWork.Course.Update(course);
