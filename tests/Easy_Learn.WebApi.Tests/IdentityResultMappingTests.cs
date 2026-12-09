@@ -1,6 +1,7 @@
 using AutoMapper;
 using Easy_Learn.Application.Common;
 using Easy_Learn.Application.Contracts;
+using Easy_Learn.Application.Contracts.Queries;
 using Easy_Learn.Application.Contracts.Services;
 using Easy_Learn.Application.DTOs.UserDto;
 using Easy_Learn.Domain.Entities;
@@ -61,7 +62,8 @@ public sealed class IdentityResultMappingTests
             .ReturnsAsync(IdentityResult.Failed(new IdentityError { Code = "ConcurrencyFailure" }));
 
         var service = new UserManagementService(
-            userManager.Object, null!, Mock.Of<IMapper>(), Mock.Of<IAuditService>());
+            userManager.Object, Mock.Of<IUserManagementQuery>(), Mock.Of<IUnitOfWork>(),
+            Mock.Of<IMapper>(), Mock.Of<IAuditService>());
 
         var response = await service.ToggleEmailConfirm("u1", "admin");
 
@@ -78,7 +80,8 @@ public sealed class IdentityResultMappingTests
             .ReturnsAsync(IdentityResult.Failed(new IdentityError { Code = "ConcurrencyFailure" }));
 
         var service = new UserManagementService(
-            userManager.Object, null!, Mock.Of<IMapper>(), Mock.Of<IAuditService>());
+            userManager.Object, Mock.Of<IUserManagementQuery>(), Mock.Of<IUnitOfWork>(),
+            Mock.Of<IMapper>(), Mock.Of<IAuditService>());
 
         var response = await service.ToggleLock("u1", "admin");
 

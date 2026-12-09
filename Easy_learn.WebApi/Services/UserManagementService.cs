@@ -1,8 +1,8 @@
-﻿using Easy_Learn.Application.DTOs.UserDto;
+﻿using Easy_Learn.Application.Contracts.Queries;
+using Easy_Learn.Application.DTOs.UserDto;
 using Easy_Learn.Application.Common;
 using Easy_Learn.Domain.Entities;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
 using Serilog;
 
 namespace Easy_learn.WebApi.Services
@@ -13,103 +13,28 @@ namespace Easy_learn.WebApi.Services
     public class UserManagementService : IUserManagementService
     {
         private readonly UserManager<UserEntity> _userManager;
-        private readonly Easy_LearnDbContext _context;
+        private readonly IUserManagementQuery _query;
+        private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
         private readonly IAuditService _auditService;
         private readonly Serilog.ILogger _logger = Log.ForContext<UserManagementService>();
 
-        public UserManagementService(UserManager<UserEntity> userManager, Easy_LearnDbContext context, IMapper mapper, IAuditService auditService)
+        public UserManagementService(
+            UserManager<UserEntity> userManager,
+            IUserManagementQuery query,
+            IUnitOfWork unitOfWork,
+            IMapper mapper,
+            IAuditService auditService)
         {
             _userManager = userManager;
-            _context = context;
+            _query = query;
+            _unitOfWork = unitOfWork;
             _mapper = mapper;
             _auditService = auditService;
         }
 
-        public async Task<PagedDto<GetUserDto>> GetPaged(int page, int pageSize, string search, string role, string status)
-        {
-            if (page < 1) page = 1;
-            if (pageSize < 1) pageSize = 10;
-            if (pageSize > 100) pageSize = 100;
-
-            // Start with users + their roles in one query (no N+1)
-            // Admin screen: include soft-deleted users so they stay auditable/manageable.
-            var query = _context.Users.IgnoreQueryFilters().AsNoTracking();
-
-            if (!string.IsNullOrWhiteSpace(search))
-            {
-                search = search.Trim();
-                query = query.Where(u =>
-                    u.UserName.Contains(search) ||
-                    u.Full_Name.Contains(search) ||
-                    u.Email.Contains(search));
-            }
-
-            if (!string.IsNullOrWhiteSpace(status))
-            {
-                query = status switch
-                {
-                    "confirmed" => query.Where(u => u.EmailConfirmed),
-                    "unconfirmed" => query.Where(u => !u.EmailConfirmed),
-                    _ => query
-                };
-            }
-
-            if (!string.IsNullOrWhiteSpace(role) && role != "all")
-            {
-                // Role filter: users that have this role (join with UserRoles)
-                var normalized = role.ToUpper();
-                var roleUserIds = _context.UserRoles
-                    .Where(ur => _context.Roles.Any(r => r.Id == ur.RoleId && r.NormalizedName == normalized))
-                    .Select(ur => ur.UserId);
-
-                query = query.Where(u => roleUserIds.Contains(u.Id));
-            }
-
-            var total = await query.CountAsync();
-
-            var users = await query
-                .OrderBy(u => u.UserName)
-                .Skip((page - 1) * pageSize)
-                .Take(pageSize)
-                .ToListAsync();
-
-            // Roles of the users on this page in one query
-            var userIds = users.Select(u => u.Id).ToList();
-            var roleMap = await (from ur in _context.UserRoles
-                                 join r in _context.Roles on ur.RoleId equals r.Id
-                                 where userIds.Contains(ur.UserId)
-                                 select new { ur.UserId, r.Name })
-                                .ToListAsync();
-
-            var items = users.Select(u => new GetUserDto
-            {
-                Id = u.Id,
-                UserName = u.UserName,
-                Full_Name = u.Full_Name,
-                Email = u.Email,
-                Age = u.Age,
-                EmailConfirmed = u.EmailConfirmed,
-                IsDeleted = u.IsDeleted,
-                IsLocked = u.LockoutEnd.HasValue && u.LockoutEnd > DateTimeOffset.UtcNow,
-                // All roles - most important role first (Admin > Teacher > User)
-                Roles = roleMap
-                    .Where(x => x.UserId == u.Id)
-                    .Select(x => x.Name)
-                    .OrderByDescending(n => n == "Admin")
-                    .ThenByDescending(n => n == "Teacher")
-                    .ThenBy(n => n)
-                    .ToList()
-            }).ToList();
-
-            return new PagedDto<GetUserDto>
-            {
-                Items = items,
-                Page = page,
-                PageSize = pageSize,
-                TotalCount = total
-            };
-        }
+        public Task<PagedDto<GetUserDto>> GetPaged(int page, int pageSize, string search, string role, string status)
+            => _query.GetPaged(page, pageSize, search, role, status);
 
         public async Task<Response> ToggleEmailConfirm(string userId, string adminUserName)
         {
@@ -267,10 +192,7 @@ namespace Easy_learn.WebApi.Services
             // Removing the teacher role is only allowed when the user has no courses
             if (toRemove.Contains("Teacher"))
             {
-                var teacher = await _context.Teachers
-                    .AsNoTracking()
-                    .Include(t => t.Courses)
-                    .FirstOrDefaultAsync(t => t.UserId == user.Id);
+                var teacher = await _unitOfWork.Teacher.GetByUserIdWithCourses(user.Id);
                 if (teacher?.Courses != null && teacher.Courses.Any())
                 {
                     response.Message = "این کاربر دوره دارد؛ ابتدا دوره‌ها را منتقل یا حذف کنید";
@@ -282,11 +204,11 @@ namespace Easy_learn.WebApi.Services
             // Adding the teacher role requires a Teacher profile
             if (toAdd.Contains("Teacher"))
             {
-                var hasProfile = await _context.Teachers.AnyAsync(t => t.UserId == user.Id);
+                var hasProfile = await _unitOfWork.Teacher.AnyByUserId(user.Id);
                 if (!hasProfile)
                 {
-                    _context.Teachers.Add(new TeacherEntity { UserId = user.Id });
-                    await _context.SaveChangesAsync();
+                    await _unitOfWork.Teacher.Add(new TeacherEntity { UserId = user.Id });
+                    await _unitOfWork.SaveChangesAsync();
                 }
             }
 

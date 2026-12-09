@@ -6,5 +6,8 @@ namespace Easy_Learn.Application.Contracts.Repositories
     {
         Task DeleteAllForUser(string UserId);
         Task<List<GetNotificationDto>> GetByUser(string UserId);
+        /// <summary>Ids of every (non soft-deleted) user - used by broadcast.</summary>
+        Task<List<string>> GetAllUserIds();
+        Task AddRange(IEnumerable<NotificationEntity> notifications);
     }
 }

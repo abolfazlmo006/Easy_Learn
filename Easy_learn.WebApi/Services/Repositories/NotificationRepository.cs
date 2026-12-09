@@ -27,5 +27,16 @@ namespace Easy_learn.WebApi.Services.Repositories
             }).ToListAsync();
             return result;
         }
+
+        public async Task<List<string>> GetAllUserIds()
+        {
+            return await _context.Users.AsNoTracking().Select(u => u.Id).ToListAsync();
+        }
+
+        public Task AddRange(IEnumerable<NotificationEntity> notifications)
+        {
+            _context.Notifications.AddRange(notifications);
+            return Task.CompletedTask;
+        }
     }
 }

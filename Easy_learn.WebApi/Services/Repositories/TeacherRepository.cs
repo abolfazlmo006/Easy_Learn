@@ -80,5 +80,18 @@ namespace Easy_learn.WebApi.Services.Repositories
             re.VerifiedTime = DateTime.UtcNow;
             return true;
         }
+
+        public async Task<TeacherEntity> GetByUserIdWithCourses(string userId)
+        {
+            return await _context.Teachers
+                .AsNoTracking()
+                .Include(t => t.Courses)
+                .FirstOrDefaultAsync(t => t.UserId == userId);
+        }
+
+        public async Task<bool> AnyByUserId(string userId)
+        {
+            return await _context.Teachers.AnyAsync(t => t.UserId == userId);
+        }
     }
 }

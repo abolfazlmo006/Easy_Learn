@@ -4,16 +4,14 @@ using Easy_Learn.Application.DTOs.NotificationDto;
 namespace Easy_learn.WebApi.Services
 {
     public class NotificationService : INotificationService
-    { 
+    {
         private readonly IUnitOfWork _unitOfWork;
         private readonly UserManager<UserEntity> _userManager;
-        private readonly Easy_LearnDbContext _context;
 
-        public NotificationService(UserManager<UserEntity> userManager, IUnitOfWork unitOfWork, Easy_LearnDbContext context)
+        public NotificationService(UserManager<UserEntity> userManager, IUnitOfWork unitOfWork)
         {
             _userManager = userManager;
             _unitOfWork = unitOfWork;
-            _context = context;
         }
 
         public async Task DeleteAllForUser(string UserNane)
@@ -34,7 +32,7 @@ namespace Easy_learn.WebApi.Services
             List<string> userIds;
             if (string.IsNullOrWhiteSpace(audience) || audience == "all")
             {
-                userIds = await _context.Users.AsNoTracking().Select(u => u.Id).ToListAsync();
+                userIds = await _unitOfWork.Notification.GetAllUserIds();
             }
             else
             {
@@ -48,7 +46,7 @@ namespace Easy_learn.WebApi.Services
             }
 
             var now = DateTime.UtcNow;
-            _context.Notifications.AddRange(userIds.Select(id => new NotificationEntity
+            await _unitOfWork.Notification.AddRange(userIds.Select(id => new NotificationEntity
             {
                 Title = title,
                 Message = message,
@@ -56,7 +54,7 @@ namespace Easy_learn.WebApi.Services
                 DateTime = now
             }));
 
-            return await _context.SaveChangesAsync();
+            return await _unitOfWork.SaveChangesAsync();
         }
     }
 }

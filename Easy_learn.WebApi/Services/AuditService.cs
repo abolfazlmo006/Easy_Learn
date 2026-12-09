@@ -1,12 +1,12 @@
 ﻿using Easy_Learn.Domain.Entities;
-using Microsoft.EntityFrameworkCore;
 using Serilog;
-using System.Text;
 
 namespace Easy_learn.WebApi.Services
 {
     /// <summary>
     /// Audit service - records important user actions and unknown errors for the admin report.
+    /// Persistence is delegated to <see cref="Easy_Learn.Application.Contracts.Repositories.IAuditLogRepository"/>
+    /// through the unit of work.
     /// </summary>
     public interface IAuditService
     {
@@ -25,12 +25,12 @@ namespace Easy_learn.WebApi.Services
 
     public class AuditService : IAuditService
     {
-        private readonly Easy_LearnDbContext _context;
+        private readonly IUnitOfWork _unitOfWork;
         private readonly Serilog.ILogger _logger = Log.ForContext<AuditService>();
 
-        public AuditService(Easy_LearnDbContext context)
+        public AuditService(IUnitOfWork unitOfWork)
         {
-            _context = context;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task LogAsync(string userName, string action, string description = null, string ipAddress = null)
@@ -47,8 +47,8 @@ namespace Easy_learn.WebApi.Services
                     Details = "-",
                     DateTime = DateTime.UtcNow
                 };
-                _context.AuditLogs.Add(entry);
-                await _context.SaveChangesAsync();
+                await _unitOfWork.AuditLog.Add(entry);
+                await _unitOfWork.SaveChangesAsync();
             }
             catch (Exception ex)
             {
@@ -71,8 +71,8 @@ namespace Easy_learn.WebApi.Services
                     Details = details ?? "-",
                     DateTime = DateTime.UtcNow
                 };
-                _context.AuditLogs.Add(entry);
-                await _context.SaveChangesAsync();
+                await _unitOfWork.AuditLog.Add(entry);
+                await _unitOfWork.SaveChangesAsync();
             }
             catch (Exception ex)
             {
@@ -80,163 +80,19 @@ namespace Easy_learn.WebApi.Services
             }
         }
 
-        public async Task<List<AuditLogEntity>> GetLogs(int limit = 200)
-        {
-            return await _context.AuditLogs
-                .AsNoTracking()
-                .OrderByDescending(l => l.DateTime)
-                .Take(limit)
-                .ToListAsync();
-        }
+        public Task<List<AuditLogEntity>> GetLogs(int limit = 200)
+            => _unitOfWork.AuditLog.GetLogs(limit);
 
-        public async Task<PagedDto<AuditLogEntity>> GetPagedLogs(int page, int pageSize, string type, string user, int rangeDays, string search)
-        {
-            if (page < 1) page = 1;
-            if (pageSize < 1) pageSize = 20;
-            if (pageSize > 100) pageSize = 100;
+        public Task<PagedDto<AuditLogEntity>> GetPagedLogs(int page, int pageSize, string type, string user, int rangeDays, string search)
+            => _unitOfWork.AuditLog.GetPagedLogs(page, pageSize, type, user, rangeDays, search);
 
-            var query = _context.AuditLogs.AsNoTracking();
+        public Task<AuditLogEntity> GetLogById(long id)
+            => _unitOfWork.AuditLog.GetLogById(id);
 
-            if (!string.IsNullOrWhiteSpace(type))
-            {
-                query = type switch
-                {
-                    "errors" => query.Where(l => l.Action.StartsWith("Error[")),
-                    "failed" => query.Where(l => l.Action.Contains("Failed")),
-                    "login" => query.Where(l => l.Action == "Login" || l.Action == "Login-Failed"),
-                    "register" => query.Where(l => l.Action == "Register" || l.Action == "Register-Failed"),
-                    "password" => query.Where(l => l.Action.StartsWith("ChangePassword")
-                                              || l.Action.StartsWith("ResetPassword")
-                                              || l.Action.StartsWith("ForgotPassword")),
-                    _ => query
-                };
-            }
+        public Task<List<AuditLogEntity>> GetFilteredLogs(int limit, string type, string user, int rangeDays, string search)
+            => _unitOfWork.AuditLog.GetFilteredLogs(limit, type, user, rangeDays, search);
 
-            if (!string.IsNullOrWhiteSpace(user))
-                query = query.Where(l => l.UserName.Contains(user));
-
-            if (rangeDays > 0)
-            {
-                var from = rangeDays == 1 ? DateTime.UtcNow.Date : DateTime.UtcNow.AddDays(-rangeDays);
-                query = query.Where(l => l.DateTime >= from);
-            }
-
-            if (!string.IsNullOrWhiteSpace(search))
-                query = query.Where(l => l.Description.Contains(search) || l.Details.Contains(search));
-
-            var total = await query.CountAsync();
-
-            var items = await query
-                .OrderByDescending(l => l.DateTime)
-                .Skip((page - 1) * pageSize)
-                .Take(pageSize)
-                .ToListAsync();
-
-            return new PagedDto<AuditLogEntity>
-            {
-                Items = items,
-                Page = page,
-                PageSize = pageSize,
-                TotalCount = total
-            };
-        }
-
-        public async Task<AuditLogEntity> GetLogById(long id)
-        {
-            return await _context.AuditLogs
-                .AsNoTracking()
-                .FirstOrDefaultAsync(l => l.Id == id);
-        }
-
-        public async Task<List<AuditLogEntity>> GetFilteredLogs(int limit, string type, string user, int rangeDays, string search)
-        {
-            return await BuildFilteredQuery(type, user, rangeDays, search)
-                .OrderByDescending(l => l.DateTime)
-                .Take(limit)
-                .ToListAsync();
-        }
-
-        public async Task<string> ExportCsv(string type, string user, int rangeDays, string search)
-        {
-            var rows = await BuildFilteredQuery(type, user, rangeDays, search)
-                .OrderByDescending(l => l.DateTime)
-                .Take(10000)
-                .ToListAsync();
-
-            var sb = new StringBuilder();
-            sb.AppendLine("Id,DateTimeUtc,UserName,Action,Description,IpAddress,Details");
-            foreach (var log in rows)
-            {
-                sb.Append(log.Id).Append(',')
-                  .Append(log.DateTime.ToString("yyyy-MM-dd HH:mm:ss")).Append(',')
-                  .Append(CsvField(log.UserName)).Append(',')
-                  .Append(CsvField(log.Action)).Append(',')
-                  .Append(CsvField(log.Description)).Append(',')
-                  .Append(CsvField(log.IpAddress)).Append(',')
-                  .AppendLine(CsvField(Truncate(log.Details, 300)));
-            }
-
-            return sb.ToString();
-        }
-
-        private IQueryable<AuditLogEntity> BuildFilteredQuery(string type, string user, int rangeDays, string search)
-        {
-            var query = _context.AuditLogs.AsNoTracking();
-
-            if (!string.IsNullOrWhiteSpace(type))
-            {
-                query = type switch
-                {
-                    "errors" => query.Where(l => l.Action.StartsWith("Error[")),
-                    "failed" => query.Where(l => l.Action.Contains("Failed")),
-                    "login" => query.Where(l => l.Action == "Login" || l.Action == "Login-Failed"),
-                    "register" => query.Where(l => l.Action == "Register" || l.Action == "Register-Failed"),
-                    "password" => query.Where(l => l.Action.StartsWith("ChangePassword")
-                                              || l.Action.StartsWith("ResetPassword")
-                                              || l.Action.StartsWith("ForgotPassword")),
-                    _ => query
-                };
-            }
-
-            if (!string.IsNullOrWhiteSpace(user))
-                query = query.Where(l => l.UserName.Contains(user));
-
-            if (rangeDays > 0)
-            {
-                // 1 = today only; larger = the last N days
-                var from = rangeDays == 1 ? DateTime.UtcNow.Date : DateTime.UtcNow.AddDays(-rangeDays);
-                query = query.Where(l => l.DateTime >= from);
-            }
-
-            if (!string.IsNullOrWhiteSpace(search))
-                query = query.Where(l => l.Description.Contains(search) || l.Details.Contains(search));
-
-            return query;
-        }
-
-        private static string CsvField(string value)
-        {
-            if (string.IsNullOrEmpty(value))
-            {
-                return "";
-            }
-
-            if (value.Contains(',') || value.Contains('"') || value.Contains('\n') || value.Contains('\r'))
-            {
-                return $"\"{value.Replace("\"", "\"\"")}\"";
-            }
-
-            return value;
-        }
-
-        private static string Truncate(string value, int max)
-        {
-            if (string.IsNullOrEmpty(value) || value.Length <= max)
-            {
-                return value ?? "";
-            }
-
-            return value.Substring(0, max) + "…";
-        }
+        public Task<string> ExportCsv(string type, string user, int rangeDays, string search)
+            => _unitOfWork.AuditLog.ExportCsv(type, user, rangeDays, search);
     }
 }

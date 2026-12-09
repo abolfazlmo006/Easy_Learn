@@ -1,5 +1,7 @@
 ﻿global using Easy_Learn.Data;
 global using Microsoft.EntityFrameworkCore;
+using Easy_Learn.Application.Common;
+using Easy_Learn.Application.DTOs.AdminDto;
 using Easy_Learn.Application.DTOs.Category;
 
 namespace Easy_learn.WebApi.Services.Repositories
@@ -228,6 +230,65 @@ namespace Easy_learn.WebApi.Services.Repositories
 
             course.Status = CourseStatus.Approved;
             course.RejectReason = null;
+        }
+
+        public async Task<PagedDto<AdminCourseListDto>> GetPagedForAdmin(int page, int pageSize, string search, string status)
+        {
+            if (page < 1) page = 1;
+            if (pageSize < 1) pageSize = 10;
+            if (pageSize > 100) pageSize = 100;
+
+            var query = _context.Courses
+                .IgnoreQueryFilters()
+                .AsNoTracking();
+
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                search = search.Trim();
+                query = query.Where(c =>
+                    c.Name.Contains(search) ||
+                    c.Teacher.User.Full_Name.Contains(search));
+            }
+
+            query = status switch
+            {
+                "approved" => query.Where(c => c.Status == CourseStatus.Approved),
+                "pending" => query.Where(c => c.Status != CourseStatus.Approved),
+                "rejected" => query.Where(c => c.Status == CourseStatus.Rejected),
+                _ => query
+            };
+
+            var total = await query.CountAsync();
+
+            var items = await query
+                .OrderByDescending(c => c.Id)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .Select(c => new AdminCourseListDto
+                {
+                    Id = c.Id,
+                    Name = c.Name,
+                    Image = c.Image,
+                    Price = c.Price,
+                    IsFree = c.IsFree,
+                    IsSuccess = c.Status == CourseStatus.Approved,
+                    RejectReason = c.RejectReason,
+                    CreateTime = c.CreateTime,
+                    TeacherName = c.Teacher.User.Full_Name,
+                    CategoryName = c.Category.Title,
+                    StudentCount = c.Students.Count,
+                    VideoCount = c.Videos.Count,
+                    IsDeleted = c.IsDeleted
+                })
+                .ToListAsync();
+
+            return new PagedDto<AdminCourseListDto>
+            {
+                Items = items,
+                Page = page,
+                PageSize = pageSize,
+                TotalCount = total
+            };
         }
     }
 }

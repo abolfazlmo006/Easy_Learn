@@ -1,9 +1,13 @@
 ﻿global using Easy_Learn.Application.DTOs.CourseDto;
+using Easy_Learn.Application.Common;
+using Easy_Learn.Application.DTOs.AdminDto;
 
 namespace Easy_Learn.Application.Contracts.Repositories
 {
     public interface ICourseRepository : IGenericRepository<CourseEntity>
     {
+        /// <summary>Admin moderation list: includes soft-deleted courses with filters and paging.</summary>
+        Task<PagedDto<AdminCourseListDto>> GetPagedForAdmin(int page, int pageSize, string search, string status);
         Task Delete(int Id);
         Task<List<CourseListDto>> GetList();
         Task<CourseDetailDto> Get(int Id);

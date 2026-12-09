@@ -1,4 +1,6 @@
 ﻿using Easy_Learn.Application.DTOs.QuestionCourseDto;
+using Easy_Learn.Application.Common;
+using Easy_Learn.Application.DTOs.AdminDto;
 
 namespace Easy_learn.WebApi.Services.Repositories
 {
@@ -58,6 +60,51 @@ namespace Easy_learn.WebApi.Services.Repositories
             }).ToListAsync();
 
             return questions;
+        }
+
+        public async Task<PagedDto<AdminQuestionListDto>> GetPagedForAdmin(int page, int pageSize, string search)
+        {
+            if (page < 1) page = 1;
+            if (pageSize < 1) pageSize = 10;
+            if (pageSize > 100) pageSize = 100;
+
+            var query = _context.QuestionsCourse.AsNoTracking();
+
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                search = search.Trim();
+                query = query.Where(q =>
+                    q.Title.Contains(search) ||
+                    q.User.Full_Name.Contains(search) ||
+                    q.Course.Name.Contains(search));
+            }
+
+            var total = await query.CountAsync();
+
+            var items = await query
+                .OrderByDescending(q => q.Id)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .Select(q => new AdminQuestionListDto
+                {
+                    Id = q.Id,
+                    Title = q.Title,
+                    CourseId = q.CourseId,
+                    CourseName = q.Course.Name,
+                    FullName = q.User.Full_Name,
+                    UserName = q.User.UserName,
+                    CreatedTime = q.CreatedTime,
+                    AnswerCount = q.AnswersQuestion.Count
+                })
+                .ToListAsync();
+
+            return new PagedDto<AdminQuestionListDto>
+            {
+                Items = items,
+                Page = page,
+                PageSize = pageSize,
+                TotalCount = total
+            };
         }
     }
 }

@@ -27,6 +27,7 @@ namespace Easy_learn.WebApi.Services
             Notification = new NotificationRepository(_context);
             CommentReply = new CommentReplyRepository(_context);
             CommentReaction = new CommentReactionRepository(_context);
+            AuditLog = new AuditLogRepository(_context);
         }
 
         public IUserRepository User { get; private set; }
@@ -45,6 +46,7 @@ namespace Easy_learn.WebApi.Services
         public INotificationRepository Notification { get; private set; }
         public ICommentReplyRepository CommentReply { get; private set; }
         public ICommentReactionRepository CommentReaction { get; private set; }
+        public IAuditLogRepository AuditLog { get; private set; }
 
 
 
