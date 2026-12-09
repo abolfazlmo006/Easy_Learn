@@ -36,6 +36,39 @@ public class SeedDataConfigurationTests
     }
 
     [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void CreateSeedUser_WithEmptyUserName_FallsBackToEmail(string? userName)
+    {
+        var user = EasyLearnSeeder.CreateSeedUser("admin@example.com", userName, null);
+
+        user.UserName.Should().Be("admin@example.com");
+        user.Email.Should().Be("admin@example.com");
+        user.EmailConfirmed.Should().BeTrue();
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void CreateSeedUser_WithEmptyFullName_FallsBackToDefault(string? fullName)
+    {
+        var user = EasyLearnSeeder.CreateSeedUser("admin@example.com", null, fullName);
+
+        user.Full_Name.Should().Be("Administrator");
+    }
+
+    [Fact]
+    public void CreateSeedUser_PreservesConfiguredValues()
+    {
+        var user = EasyLearnSeeder.CreateSeedUser("admin@example.com", "@ConfiguredAdmin", "Configured Name");
+
+        user.UserName.Should().Be("@ConfiguredAdmin");
+        user.Full_Name.Should().Be("Configured Name");
+    }
+
+    [Theory]
     [InlineData("Development")]
     [InlineData("Staging")]
     public void NonProduction_DoesNotGuard(string environmentName)

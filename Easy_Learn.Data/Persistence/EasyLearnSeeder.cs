@@ -114,14 +114,10 @@ namespace Easy_Learn.Data.Persistence
             var adminUser = await _userManager.FindByEmailAsync(adminEmail);
             if (adminUser is null)
             {
-                adminUser = new UserEntity
-                {
-                    UserName = _configuration[AdminUserNameKey] ?? adminEmail,
-                    Email = adminEmail,
-                    EmailConfirmed = true,
-                    Full_Name = _configuration[AdminFullNameKey] ?? "Administrator",
-                    Age = 18
-                };
+                adminUser = CreateSeedUser(
+                    adminEmail,
+                    _configuration[AdminUserNameKey],
+                    _configuration[AdminFullNameKey]);
 
                 var createResult = await _userManager.CreateAsync(adminUser, configuredPassword);
                 ThrowIfFailed(createResult, $"create seed user '{adminEmail}'");
@@ -167,6 +163,22 @@ namespace Easy_Learn.Data.Persistence
                     $"{AdminPasswordKey} is set to the legacy default password. Rotate it before " +
                     "starting in Production.");
             }
+        }
+
+        /// <summary>
+        /// Builds the seed user, treating empty or whitespace configuration values the same
+        /// as missing ones (an empty string would otherwise produce an invalid user name).
+        /// </summary>
+        public static UserEntity CreateSeedUser(string email, string? configuredUserName, string? configuredFullName)
+        {
+            return new UserEntity
+            {
+                UserName = string.IsNullOrWhiteSpace(configuredUserName) ? email : configuredUserName,
+                Email = email,
+                EmailConfirmed = true,
+                Full_Name = string.IsNullOrWhiteSpace(configuredFullName) ? "Administrator" : configuredFullName,
+                Age = 18
+            };
         }
 
         private static void ThrowIfFailed(IdentityResult result, string operation)
