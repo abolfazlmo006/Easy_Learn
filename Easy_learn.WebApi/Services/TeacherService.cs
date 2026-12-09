@@ -43,6 +43,7 @@ namespace Easy_learn.WebApi.Services
 
             map.UserId = user.Id;
             await _unitOfWork.Teacher.RequestForTeacher(map);
+            await _unitOfWork.SaveChangesAsync();
 
 
             response.Message = "عملیات درخواست با موفقیت انجام شد";
@@ -57,6 +58,9 @@ namespace Easy_learn.WebApi.Services
             {
                 return;
             }
+
+            // Commit the request approval and the teacher profile before touching Identity.
+            await _unitOfWork.SaveChangesAsync();
 
             var user = await _userManager.FindByIdAsync(result);
             if (user != null && !await _userManager.IsInRoleAsync(user, "Teacher"))
@@ -76,6 +80,7 @@ namespace Easy_learn.WebApi.Services
                 return response;
             }
 
+            await _unitOfWork.SaveChangesAsync();
             response.Message = "درخواست تدریس رد شد";
             response.SuccessFul = true;
             return response;

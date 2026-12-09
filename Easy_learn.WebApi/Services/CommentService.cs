@@ -41,6 +41,7 @@ namespace Easy_learn.WebApi.Services
             map.UserId = user.Id;
             map.CourseId = CourseId;
             await _unitOfWork.Comment.Add(map);
+            await _unitOfWork.SaveChangesAsync();
 
             response.Message = "عملیات افزودن نظر با موفقیت انجام شد";
             response.SuccessFul = true;
@@ -55,6 +56,7 @@ namespace Easy_learn.WebApi.Services
             if (comment.UserId == user.Id || role)
             {
                 await _unitOfWork.Comment.Delete(Id);
+                await _unitOfWork.SaveChangesAsync();
             }
         }
 
@@ -120,6 +122,7 @@ namespace Easy_learn.WebApi.Services
             comment.IsSuccess = false;
 
             await _unitOfWork.Comment.Update(comment);
+            await _unitOfWork.SaveChangesAsync();
 
             response.Message = "عملیات ویرایش نظر با موفقیت انجام شد";
             response.SuccessFul = true;
@@ -168,6 +171,7 @@ namespace Easy_learn.WebApi.Services
                 Title = "نظر شما تایید شد",
                 Message = message
             });
+            await _unitOfWork.SaveChangesAsync();
             response.Message = "نظر با موفقیت تایید شد";
             response.SuccessFul = true;
             return response;
@@ -203,6 +207,7 @@ namespace Easy_learn.WebApi.Services
             };
 
             await _unitOfWork.CommentReply.Add(reply);
+            await _unitOfWork.SaveChangesAsync();
             response.Message = "پاسخ با موفقیت اضافه شد";
             response.SuccessFul = true;
             return response;
@@ -238,6 +243,7 @@ namespace Easy_learn.WebApi.Services
             reply.Title = dto.Title;
             reply.ModifiedAt = DateTime.Now;
             await _unitOfWork.CommentReply.Update(reply);
+            await _unitOfWork.SaveChangesAsync();
 
             response.Message = "پاسخ با موفقیت ویرایش شد";
             response.SuccessFul = true;
@@ -254,6 +260,7 @@ namespace Easy_learn.WebApi.Services
             if (reply.UserId == user.Id || isAdmin)
             {
                 await _unitOfWork.CommentReply.Delete(replyId);
+                await _unitOfWork.SaveChangesAsync();
             }
         }
 
@@ -283,6 +290,7 @@ namespace Easy_learn.WebApi.Services
                 {
                     // Same reaction exists, remove it (toggle off)
                     await _unitOfWork.CommentReaction.Delete(existingReaction.Id);
+                    await _unitOfWork.SaveChangesAsync();
                     response.Message = dto.IsLike ? "لایک حذف شد" : "دیسلایک حذف شد";
                     response.SuccessFul = true;
                     return response;
@@ -292,6 +300,7 @@ namespace Easy_learn.WebApi.Services
                     // Different reaction, update it
                     existingReaction.IsLike = dto.IsLike;
                     await _unitOfWork.CommentReaction.Update(existingReaction);
+                    await _unitOfWork.SaveChangesAsync();
                     response.Message = dto.IsLike ? "لایک شد" : "دیسلایک شد";
                     response.SuccessFul = true;
                     return response;
@@ -309,6 +318,8 @@ namespace Easy_learn.WebApi.Services
             try
             {
                 await _unitOfWork.CommentReaction.Add(reaction);
+                // The unique-index violation surfaces here, at the single commit point.
+                await _unitOfWork.SaveChangesAsync();
             }
             catch (DbUpdateException ex) when (IsDuplicateReactionViolation(ex))
             {
@@ -361,6 +372,7 @@ namespace Easy_learn.WebApi.Services
             if (reaction != null)
             {
                 await _unitOfWork.CommentReaction.Delete(reaction.Id);
+                await _unitOfWork.SaveChangesAsync();
             }
 
             response.Message = "واکنش حذف شد";

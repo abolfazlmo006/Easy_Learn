@@ -24,7 +24,6 @@ namespace Easy_learn.WebApi.Services.Repositories
             }
 
             _context.Courses.Remove(course);
-            await _context.SaveChangesAsync();
         }
 
         public async Task<CourseDetailDto> Get(int Id)
@@ -229,8 +228,6 @@ namespace Easy_learn.WebApi.Services.Repositories
 
             course.Status = CourseStatus.Approved;
             course.RejectReason = null;
-
-            await _context.SaveChangesAsync();
         }
     }
 }

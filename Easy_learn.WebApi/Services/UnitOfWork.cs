@@ -48,9 +48,11 @@ namespace Easy_learn.WebApi.Services
 
 
 
-        public void Dispose()
+        // The DbContext is owned by the DI container (scoped lifetime); disposing it
+        // here would tear down a dependency other services in the same request use.
+        public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
         {
-            _context.Dispose();
+            return _context.SaveChangesAsync(cancellationToken);
         }
     }
 }

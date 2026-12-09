@@ -41,7 +41,6 @@ namespace Easy_learn.WebApi.Services.Repositories
         public async Task RequestForTeacher(RequestForTeacherEntity entity)
         {
             await _context.RequestForTeachers.AddAsync(entity);
-            await _context.SaveChangesAsync();
         }
 
         public async Task<string> VerifyRequestForTeacher(int RequestForTeacher_Id)
@@ -65,7 +64,6 @@ namespace Easy_learn.WebApi.Services.Repositories
             re.RejectReason = null;
             re.VerifiedTime = DateTime.UtcNow;
 
-            await _context.SaveChangesAsync();
             return UserId;
         }
 
@@ -80,7 +78,6 @@ namespace Easy_learn.WebApi.Services.Repositories
             re.Status = RequestStatus.Rejected;
             re.RejectReason = reason;
             re.VerifiedTime = DateTime.UtcNow;
-            await _context.SaveChangesAsync();
             return true;
         }
     }

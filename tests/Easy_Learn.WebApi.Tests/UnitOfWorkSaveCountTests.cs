@@ -1,0 +1,98 @@
+using AutoMapper;
+using Easy_Learn.Application.Contracts.Services;
+using Easy_Learn.Application.DTOs.Category;
+using Easy_Learn.Data;
+using Easy_Learn.Domain.Entities;
+using Easy_learn.WebApi.Services;
+using FluentAssertions;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
+using Moq;
+
+namespace Easy_Learn.WebApi.Tests;
+
+/// <summary>
+/// Proves the write path has a single commit point: repositories only stage
+/// changes, and a service use case calls UnitOfWork.SaveChangesAsync exactly once.
+/// </summary>
+public sealed class UnitOfWorkSaveCountTests : IDisposable
+{
+    private readonly SqliteConnection _connection;
+    private readonly SaveChangesCounter _counter;
+    private readonly Easy_LearnDbContext _context;
+    private readonly UnitOfWork _unitOfWork;
+
+    public UnitOfWorkSaveCountTests()
+    {
+        _connection = new SqliteConnection("Data Source=:memory:;Foreign Keys=True");
+        _connection.Open();
+
+        _counter = new SaveChangesCounter();
+        var options = new DbContextOptionsBuilder<Easy_LearnDbContext>()
+            .UseSqlite(_connection)
+            .AddInterceptors(_counter)
+            .Options;
+
+        _context = new Easy_LearnDbContext(options);
+        _context.Database.EnsureCreated();
+        _unitOfWork = new UnitOfWork(_context);
+    }
+
+    public void Dispose()
+    {
+        _context.Dispose();
+        _connection.Dispose();
+    }
+
+    [Fact]
+    public async Task RepositoryAdd_StagesButDoesNotCommit()
+    {
+        _counter.Count = 0;
+
+        await _unitOfWork.Category.Add(new CategoryEntity { Title = "staged", Description = new string('d', 30) });
+
+        _counter.Count.Should().Be(0);
+        (await _context.Categories.AsNoTracking().CountAsync()).Should().Be(0);
+
+        await _unitOfWork.SaveChangesAsync();
+
+        _counter.Count.Should().Be(1);
+        (await _context.Categories.AsNoTracking().CountAsync()).Should().Be(1);
+    }
+
+    [Fact]
+    public async Task CategoryAddService_CommitsExactlyOnce()
+    {
+        var mapper = new Mock<IMapper>();
+        mapper.Setup(m => m.Map<CategoryEntity>(It.IsAny<CreateCategoryDto>()))
+            .Returns(new CategoryEntity { Title = "programming", Description = new string('d', 30) });
+        var service = new CategoryService(_unitOfWork, mapper.Object, Mock.Of<IMessageSender>());
+
+        _counter.Count = 0;
+
+        var response = await service.Add(new CreateCategoryDto
+        {
+            Title = "programming",
+            Description = new string('d', 30)
+        });
+
+        response.SuccessFul.Should().BeTrue();
+        _counter.Count.Should().Be(1);
+        (await _context.Categories.AsNoTracking().CountAsync()).Should().Be(1);
+    }
+
+    private sealed class SaveChangesCounter : SaveChangesInterceptor
+    {
+        public int Count { get; set; }
+
+        public override ValueTask<InterceptionResult<int>> SavingChangesAsync(
+            DbContextEventData eventData,
+            InterceptionResult<int> result,
+            CancellationToken cancellationToken = default)
+        {
+            Count++;
+            return base.SavingChangesAsync(eventData, result, cancellationToken);
+        }
+    }
+}

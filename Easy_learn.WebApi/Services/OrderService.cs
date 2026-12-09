@@ -26,6 +26,9 @@ namespace Easy_learn.WebApi.Services
                 {
                     await _courseService.Buy(courseId, UserName);
                 }
+                // Also covers the case with no order lines, where nothing above committed
+                // the paid state of the order.
+                await _unitOfWork.SaveChangesAsync();
             }
             catch (Exception x)
             {

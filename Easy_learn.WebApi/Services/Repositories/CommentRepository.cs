@@ -20,7 +20,6 @@ namespace Easy_learn.WebApi.Services.Repositories
             }
 
             _context.Comments.Remove(comment);
-            await _context.SaveChangesAsync();
         }
 
         public async Task<List<CommentsDto>> GetCommentByAdmin()
@@ -119,8 +118,6 @@ namespace Easy_learn.WebApi.Services.Repositories
             var comment = await GetById(CommentId);
 
             comment.IsSuccess = true;
-
-            await _context.SaveChangesAsync();
         }
     }
 }

@@ -36,7 +36,6 @@ namespace Easy_learn.WebApi.Services.Repositories
         {
             var video = await GetById(Id);
             video.IsSuccess = true;
-            await _context.SaveChangesAsync();
         }
     }
 }

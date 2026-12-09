@@ -34,6 +34,7 @@ namespace Easy_learn.WebApi.Services
             var video = _mapper.Map<VideoEntity>(dto);
             video.CourseId = CourseId;
             await _unitOfWork.Video.Add(video);
+            await _unitOfWork.SaveChangesAsync();
             
 
             response.Message = "عملیات افزودن ویدیو با موفقیت انجام شد و بعد از بررسی ویدیو توسط ادمین قرار میگیرد";
@@ -50,6 +51,7 @@ namespace Easy_learn.WebApi.Services
             await _unitOfWork.Course.Update(course);
 
             await _unitOfWork.Video.Delete(Id);
+            await _unitOfWork.SaveChangesAsync();
         }
 
         public async Task<List<VideosDto>> GetByAdmin()
@@ -95,6 +97,7 @@ namespace Easy_learn.WebApi.Services
 
             _mapper.Map(dto, video);
             await _unitOfWork.Video.Update(video);
+            await _unitOfWork.SaveChangesAsync();
 
 
             response.Message = "عملیات ویرایش ویدیو با موفقیت انجام شد و بعد از بررسی ویدیو توسط ادمین قرار میگیرد";
@@ -105,6 +108,7 @@ namespace Easy_learn.WebApi.Services
         public async Task Verify(int Id)
         {
             await _unitOfWork.Video.Verify(Id);
+            await _unitOfWork.SaveChangesAsync();
         }
     }
 }

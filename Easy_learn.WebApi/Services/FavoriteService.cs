@@ -23,6 +23,7 @@
             var favorite = new FavoriteEntity { CourseId = courseId, UserId = user.Id };
 
             await _unitOfWork.Favorite.Add(favorite);
+            await _unitOfWork.SaveChangesAsync();
 
             response.SuccessFul = true;
             response.Message = "عملیات با موفقیت انجام شد";

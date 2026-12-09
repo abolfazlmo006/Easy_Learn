@@ -38,15 +38,15 @@ public class CommentReactionRaceTests
             .ReturnsAsync((CommentReactionEntity?)null) // pre-check: no reaction yet
             .ReturnsAsync(existing);                    // re-read after the unique-index violation
 
-        reactions.Setup(r => r.Add(It.IsAny<CommentReactionEntity>()))
+        var uow = new Mock<IUnitOfWork>();
+        uow.SetupGet(u => u.Comment).Returns(comments.Object);
+        uow.SetupGet(u => u.CommentReaction).Returns(reactions.Object);
+        // The violation now surfaces at the single commit point, not inside Add.
+        uow.Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()))
             .ThrowsAsync(new DbUpdateException(
                 "An error occurred while saving the entity changes.",
                 new Exception(
                     "Cannot insert duplicate key row in object 'dbo.CommentReactions' with unique index 'IX_CommentReactions_CommentId_UserId'.")));
-
-        var uow = new Mock<IUnitOfWork>();
-        uow.SetupGet(u => u.Comment).Returns(comments.Object);
-        uow.SetupGet(u => u.CommentReaction).Returns(reactions.Object);
 
         var service = new CommentService(uow.Object, null!, null!, Mock.Of<ICurrentUser>());
 
@@ -68,14 +68,13 @@ public class CommentReactionRaceTests
         reactions.Setup(r => r.GetUserReaction(UserId, CommentId))
             .ReturnsAsync((CommentReactionEntity?)null);
 
-        reactions.Setup(r => r.Add(It.IsAny<CommentReactionEntity>()))
-            .ThrowsAsync(new DbUpdateException(
-                "An error occurred while saving the entity changes.",
-                new Exception("A transport-level error has occurred when receiving results from the server.")));
-
         var uow = new Mock<IUnitOfWork>();
         uow.SetupGet(u => u.Comment).Returns(comments.Object);
         uow.SetupGet(u => u.CommentReaction).Returns(reactions.Object);
+        uow.Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new DbUpdateException(
+                "An error occurred while saving the entity changes.",
+                new Exception("A transport-level error has occurred when receiving results from the server.")));
 
         var service = new CommentService(uow.Object, null!, null!, Mock.Of<ICurrentUser>());
 

@@ -34,6 +34,7 @@ namespace Easy_learn.WebApi.Services
             {
                 var map = _mapper.Map<CategoryEntity>(dto);
                 await _unitOfWork.Category.Add(map);
+                await _unitOfWork.SaveChangesAsync();
             }
             catch (Exception e)
             {
@@ -87,6 +88,7 @@ namespace Easy_learn.WebApi.Services
                 category.Title = dto.Title;
                 category.Description = dto.Description;
                 await _unitOfWork.Category.Update(category);
+                await _unitOfWork.SaveChangesAsync();
             }
             catch (Exception e)
             {

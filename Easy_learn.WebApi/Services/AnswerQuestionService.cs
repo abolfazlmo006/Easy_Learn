@@ -52,6 +52,7 @@ namespace Easy_learn.WebApi.Services
                     Message = $"کاربر '{user.Full_Name}' برای سوال '<a href=\"/Question/{builderQuestion.Id}\">{builderQuestion.Title}</a>' پاسخ داده است"
                 });
             }
+            await _unitOfWork.SaveChangesAsync();
             response.SuccessFul = true;
             response.Message = "عملیات ثبت پاسخ سوال با موفقیت انجام شد";
             return response;
@@ -121,6 +122,7 @@ namespace Easy_learn.WebApi.Services
             }
             answer.Description = dto.Description;
             await _unitOfWork.AnswerQuestion.Update(answer);
+            await _unitOfWork.SaveChangesAsync();
 
             response.Message = "عملیات ویرایش پاسخ سوال با موفقیت انجام شد";
             response.SuccessFul = true;

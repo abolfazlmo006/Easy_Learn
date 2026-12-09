@@ -2,8 +2,14 @@ using Easy_Learn.Application.Contracts.Repositories;
 
 namespace Easy_Learn.Application.Contracts
 {
-    public interface IUnitOfWork : IDisposable
+    public interface IUnitOfWork
     {
+        /// <summary>
+        /// Commits every pending change tracked by the shared DbContext.
+        /// Repositories stage changes; this is the single commit point.
+        /// </summary>
+        Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
+
         IUserRepository User { get; }
         ITeacherRepository Teacher { get; }
         ICommentRepository Comment { get; }

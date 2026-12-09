@@ -41,6 +41,7 @@ namespace Easy_learn.WebApi.Services
             map.CreatedTime = DateTime.Now;
 
             await _unitOfWork.QuestionCourse.Add(map);
+            await _unitOfWork.SaveChangesAsync();
 
             response.SuccessFul = true;
             response.Message = "افزودن سوال با موفقیت انجام شد";
@@ -107,6 +108,7 @@ namespace Easy_learn.WebApi.Services
             question.Description = dto.Description;
             question.Title = dto.Title;
             await _unitOfWork.QuestionCourse.Update(question);
+            await _unitOfWork.SaveChangesAsync();
 
             response.SuccessFul = true;
             response.Message = "ویرایش سوال با موفقیت انجام شد";

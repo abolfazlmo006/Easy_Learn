@@ -46,6 +46,10 @@ namespace Easy_learn.WebApi.Services
             map.UpdateTime = DateTime.Now;
             await _unitOfWork.Course.Add(map);
 
+            // Prerequisites reference the generated course id, so the insert has to be
+            // committed before they can be staged. This is the one documented split save.
+            await _unitOfWork.SaveChangesAsync();
+
             foreach (var item in dto.Prerequisite)
             {
                 await _unitOfWork.Prerequisite.Add(new PrerequisiteEntity()
@@ -54,6 +58,7 @@ namespace Easy_learn.WebApi.Services
                     Name = item
                 });
             }
+            await _unitOfWork.SaveChangesAsync();
             response.Message = "عملیات ایجاد دوره با موفقیت انجام شد";
             response.SuccessFul = true;
             return response;
@@ -65,12 +70,14 @@ namespace Easy_learn.WebApi.Services
             {
                 CourseId = CourseId,
                 UserId = (await _userManager.FindByNameAsync(UserName)).Id
-            });      
+            });
+            await _unitOfWork.SaveChangesAsync();
         }
 
         public async Task Delete(int Id)
         {
             await _unitOfWork.Course.Delete(Id);
+            await _unitOfWork.SaveChangesAsync();
         }
 
         public async Task<CourseDetailDto> Get(int Id , string? UserName)
@@ -195,6 +202,7 @@ namespace Easy_learn.WebApi.Services
                     Name = item
                 });
             }
+            await _unitOfWork.SaveChangesAsync();
             response.Message = "عملیات ویرایش دوره با موفقیت انجام شد";
             response.SuccessFul = true;
             return response;
@@ -203,6 +211,7 @@ namespace Easy_learn.WebApi.Services
         public async Task Verify(int CourseId)
         {
             await _unitOfWork.Course.Verify(CourseId);
+            await _unitOfWork.SaveChangesAsync();
         }
     }
 }

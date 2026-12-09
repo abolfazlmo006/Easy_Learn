@@ -28,8 +28,6 @@
                 orderDetail.Order.TotalPrice -= course.Price;
 
                 _context.Orders.Update(orderDetail.Order);
-
-                await _context.SaveChangesAsync();
             }
 
             await _context.OrderDetails.Where(o=> o.Id == Id).ExecuteDeleteAsync();

@@ -12,7 +12,6 @@
         public async Task<TEntity> Add(TEntity entity)
         {
             var user = await _context.Set<TEntity>().AddAsync(entity);
-            await _context.SaveChangesAsync();
             return user.Entity;
         }
 
@@ -29,10 +28,10 @@
             return Entity;
         }
 
-        public async Task Update(TEntity entity)
+        public Task Update(TEntity entity)
         {
             _context.Entry(entity).State = EntityState.Modified;
-            await _context.SaveChangesAsync();
+            return Task.CompletedTask;
         }
 
         public async Task Delete(int id)
@@ -41,7 +40,6 @@
             if (entity != null)
             {
                 _context.Set<TEntity>().Remove(entity);
-                await _context.SaveChangesAsync();
             }
         }
     }

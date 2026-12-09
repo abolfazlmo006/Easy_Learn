@@ -32,6 +32,11 @@ namespace Easy_learn.WebApi.Services
                             TotalPrice = 0m,
                             IsPaid = false
                         });
+
+                        // The order line needs the generated order id, so this insert is
+                        // committed first (documented split save); the rest of the use
+                        // case is committed once at the end.
+                        await _unitOfWork.SaveChangesAsync();
                     }
                     if (order.OrderDetails != null)
                     {
@@ -54,7 +59,7 @@ namespace Easy_learn.WebApi.Services
 
                     order.TotalPrice += orderdetail.Course.Price;
                     await _unitOfWork.Order.Update(order);
-
+                    await _unitOfWork.SaveChangesAsync();
                 }
                 catch (Exception x)
                 {
@@ -78,6 +83,7 @@ namespace Easy_learn.WebApi.Services
         public async Task Delete(int id)
         {
             await _unitOfWork.OrderDetail.Delete(id);
+            await _unitOfWork.SaveChangesAsync();
         }
     }
 }
