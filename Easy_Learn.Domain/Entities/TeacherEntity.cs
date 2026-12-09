@@ -9,8 +9,8 @@ namespace Easy_Learn.Domain.Entities
     public class TeacherEntity
     {
         public int Id { get; set; }
-        public string UserId { get; set; }
-        public UserEntity User { get; set; }
+        public string UserId { get; set; } = null!; // required column
+        public UserEntity User { get; set; } = null!; // required relationship
         public List<CourseEntity>? Courses { get; set; }
 
     }

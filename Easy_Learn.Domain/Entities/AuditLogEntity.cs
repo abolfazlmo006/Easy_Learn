@@ -10,14 +10,14 @@ namespace Easy_Learn.Domain.Entities
     public class AuditLogEntity
     {
         public long Id { get; set; }
-        public string UserName { get; set; }
-        public string Action { get; set; }
-        public string Description { get; set; }
-        public string IpAddress { get; set; }
+        public string UserName { get; set; } = null!; // required column
+        public string Action { get; set; } = null!; // required column
+        public string Description { get; set; } = null!; // required column
+        public string IpAddress { get; set; } = null!; // required column
         public DateTime DateTime { get; set; }
         /// <summary>
         /// Technical error details - stack trace or full HTTP request (only for error actions)
         /// </summary>
-        public string Details { get; set; }
+        public string Details { get; set; } = null!; // required column
     }
 }

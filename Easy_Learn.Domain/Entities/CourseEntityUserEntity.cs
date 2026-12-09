@@ -9,8 +9,8 @@ namespace Easy_Learn.Domain.Entities
     public class CourseEntityUserEntity
     {
         public int CourseId { get; set; }
-        public string UserId { get; set; }
-        public CourseEntity Course { get; set; }
-        public UserEntity User { get; set; }
+        public string UserId { get; set; } = null!; // required column
+        public CourseEntity Course { get; set; } = null!; // required relationship
+        public UserEntity User { get; set; } = null!; // required relationship
     }
 }

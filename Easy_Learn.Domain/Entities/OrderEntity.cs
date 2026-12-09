@@ -12,8 +12,8 @@ namespace Easy_Learn.Domain.Entities
     {
         public int Id { get; set; }
         public int Version { get; set; }
-        public string UserId { get; set; }
-        public UserEntity User { get; set; }
+        public string UserId { get; set; } = null!; // required column
+        public UserEntity User { get; set; } = null!; // required relationship
         public bool Finaly { get; set; }
         /// <summary>
         /// Read-only view over <see cref="Finaly"/>. The bit column stays the source of

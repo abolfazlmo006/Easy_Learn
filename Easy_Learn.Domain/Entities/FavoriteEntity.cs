@@ -9,8 +9,8 @@ namespace Easy_Learn.Domain.Entities
     public class FavoriteEntity
     {
         public int CourseId { get; set; }
-        public CourseEntity Course { get; set; }
-        public string UserId { get; set; }
-        public UserEntity User { get; set; }
+        public CourseEntity Course { get; set; } = null!; // required relationship
+        public string UserId { get; set; } = null!; // required column
+        public UserEntity User { get; set; } = null!; // required relationship
     }
 }

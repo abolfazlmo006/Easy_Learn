@@ -10,8 +10,8 @@ namespace Easy_Learn.Domain.Entities
     {
         public int Id { get; set; }
         public int OrderId { get; set; }
-        public OrderEntity Order { get; set; }
+        public OrderEntity Order { get; set; } = null!; // required relationship
         public int CourseId { get; set; }
-        public CourseEntity Course { get; set; }
+        public CourseEntity Course { get; set; } = null!; // required relationship
     }
 }
