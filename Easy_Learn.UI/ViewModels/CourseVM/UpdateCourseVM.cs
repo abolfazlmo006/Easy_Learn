@@ -12,7 +12,7 @@
         public ICollection<string>? Prerequisite { get; set; }
 
         public int? Price { get; set; }
-        [Required(ErrorMessage = "این فیلد الزامی است")]
+        // Server-controlled moderation state; only admins may change it.
         public string Status { get; set; }
         [Required(ErrorMessage = "این فیلد الزامی است")]
         public string Level_Course { get; set; }

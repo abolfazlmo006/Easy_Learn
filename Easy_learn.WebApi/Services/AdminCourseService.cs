@@ -39,7 +39,7 @@ namespace Easy_learn.WebApi.Services
             query = status switch
             {
                 "approved" => query.Where(c => c.Status == CourseStatus.Approved),
-                "pending" => query.Where(c => c.Status == CourseStatus.Pending),
+                "pending" => query.Where(c => c.Status != CourseStatus.Approved),
                 "rejected" => query.Where(c => c.Status == CourseStatus.Rejected),
                 _ => query
             };

@@ -74,7 +74,7 @@ namespace Easy_learn.WebApi.Controllers
         [Authorize(Roles = "Teacher,Admin")]
         public async Task<ActionResult<Response>> Put(int id, [FromBody] UpdateCourseDto dto)
         {
-            var result = await _courseSerivce.Update(dto, id);
+            var result = await _courseSerivce.Update(dto, id, User.IsInRole(RoleNames.Admin));
             return Ok(result);
         }
 

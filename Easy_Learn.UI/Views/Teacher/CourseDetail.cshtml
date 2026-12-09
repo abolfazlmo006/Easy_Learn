@@ -97,7 +97,7 @@
                     <dl class="ad-facts">
                         <div class="ad-fact"><dt>قیمت</dt><dd class="ad-mono">@(Model.IsFree ? "رایگان" : $"{Model.Price:N0} تومان")</dd></div>
                         <div class="ad-fact"><dt>سطح</dt><dd>@Model.Level_Course</dd></div>
-                        <div class="ad-fact"><dt>وضعیت</dt><dd>@Model.Status</dd></div>
+                        <div class="ad-fact"><dt>وضعیت</dt><dd>@CourseStatusDisplay.ToPersian(Model.Status)</dd></div>
                         <div class="ad-fact">
                             <dt>تایید ادمین</dt>
                             <dd>

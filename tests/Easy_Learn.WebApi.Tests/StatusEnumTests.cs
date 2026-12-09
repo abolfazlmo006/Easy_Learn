@@ -8,35 +8,24 @@ namespace Easy_Learn.WebApi.Tests;
 public class StatusEnumTests
 {
     [Theory]
-    [InlineData("Draft")]
-    [InlineData("Pending")]
     [InlineData("Approved")]
-    [InlineData("Rejected")]
-    [InlineData("approved")]
-    public void CreateCourseValidator_AcceptsEnumNames(string status)
-    {
-        var dto = ValidCourseDto();
-        dto.Status = status;
-
-        var result = new CreateCourseDtoValidator().Validate(dto);
-
-        result.IsValid.Should().BeTrue(
-            string.Join("; ", result.Errors.Select(e => e.ErrorMessage)));
-    }
-
-    [Theory]
+    [InlineData("Draft")]
+    [InlineData("legacy Persian label")]
+    [InlineData("2")]
     [InlineData("")]
     [InlineData(null)]
-    [InlineData("در حال برگزاری")]
-    [InlineData("2")]
-    public void CreateCourseValidator_RejectsNonEnumStatus(string? status)
+    public void CreateCourseValidator_DoesNotValidateStatus(string? status)
     {
+        // Status is server-controlled now (create forces Pending, only admins may
+        // transition it), so any client value must pass validation and be ignored.
         var dto = ValidCourseDto();
         dto.Status = status!;
 
         var result = new CreateCourseDtoValidator().Validate(dto);
 
-        result.Errors.Should().Contain(e => e.PropertyName == nameof(CreateCourseDto.Status));
+        result.IsValid.Should().BeTrue(
+            string.Join("; ", result.Errors.Select(e => e.ErrorMessage)));
+        result.Errors.Should().NotContain(e => e.PropertyName == nameof(CreateCourseDto.Status));
     }
 
     [Theory]
@@ -73,7 +62,7 @@ public class StatusEnumTests
         RequestStatusExtensions.FromString(value).Should().Be(expected);
     }
 
-    private static CreateCourseDto ValidCourseDto() => new()
+    internal static CreateCourseDto ValidCourseDto() => new()
     {
         Name = "Valid course name",
         Short_Description = new string('a', 20),
@@ -82,6 +71,7 @@ public class StatusEnumTests
         Status = "Draft",
         Level_Course = "Beginner",
         Image = "image.png",
-        CategoryId = 1
+        CategoryId = 1,
+        Prerequisite = new List<string>()
     };
 }

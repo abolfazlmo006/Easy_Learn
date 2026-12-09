@@ -13,7 +13,7 @@ namespace Easy_Learn.UI.ViewModels.CourseVM
 
         public ICollection<string>? Prerequisite { get; set; }
         public int? Price { get; set; }
-        [Required(ErrorMessage = "فیلد وضعیت دوره الزامی است")]
+        // Server-controlled moderation state; kept for DTO compatibility only.
         public string Status { get; set; }
         [Required(ErrorMessage = "فیلد سطح دوره الزامی است")]
         public string Level_Course { get; set; }

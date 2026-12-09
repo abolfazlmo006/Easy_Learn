@@ -50,7 +50,12 @@
                 </div>
                 <div class="form-group" style="flex:1;min-width:200px;">
                     <label asp-for="Status"></label>
-                    <input asp-for="Status" class="form-control" placeholder="وضعیت دوره" />
+                    <select asp-for="Status" class="form-control">
+                        @foreach (var s in CourseStatusDisplay.Options)
+                        {
+                            <option value="@s.Value">@s.Label</option>
+                        }
+                    </select>
                     <span asp-validation-for="Status" class="text-danger"></span>
                 </div>
                 <div class="form-group" style="flex:1;min-width:200px;">

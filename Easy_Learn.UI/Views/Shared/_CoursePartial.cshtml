@@ -8,7 +8,7 @@
                 <img src="~/Images/course/@Model.Image" alt="@Model.Name" loading="lazy">
                 <div class="course-card-badge">
                     <img src="~/Images/dot-blue.svg" alt="وضعیت دوره">
-                    <span>@Model.Status</span>
+                    <span>@CourseStatusDisplay.ToPersian(Model.Status)</span>
                 </div>
             </div>
             <div class="course-card-body">

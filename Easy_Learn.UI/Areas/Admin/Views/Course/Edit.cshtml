@@ -52,7 +52,7 @@
                 <section class="ad-sheet">
                     <header class="ad-sheet-head">
                         <h2 class="ad-sheet-title"><span class="ad-mark"></span> اطلاعات دوره</h2>
-                        <span class="ad-sheet-meta">@Model.Status</span>
+                        <span class="ad-sheet-meta">@CourseStatusDisplay.ToPersian(Model.Status)</span>
                     </header>
                     <div class="ad-sheet-body">
                         <div asp-validation-summary="All" class="ad-alert"></div>
@@ -93,7 +93,12 @@
                             <div class="ad-form-row">
                                 <div class="ad-form-group">
                                     <label for="Status">وضعیت</label>
-                                    <input id="Status" name="Status" value="@Model.Status" class="form-control" required />
+                                    <select id="Status" name="Status" class="form-select" required>
+                                        @foreach (var s in CourseStatusDisplay.Options)
+                                        {
+                                            <option value="@s.Value" selected="@(Model.Status == s.Value)">@s.Label</option>
+                                        }
+                                    </select>
                                 </div>
                                 <div class="ad-form-group">
                                     <label for="Level_Course">سطح دوره</label>

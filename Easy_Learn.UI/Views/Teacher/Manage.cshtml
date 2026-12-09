@@ -206,7 +206,7 @@
                             {
                                 <span class="badge badge-success"><i class="fas fa-gift" style="margin-left:2px;"></i> رایگان</span>
                             }
-                            <span class="badge badge-info">@(item.Status ?? "در حال برگزاری")</span>
+                            <span class="badge badge-info">@CourseStatusDisplay.ToPersian(item.Status)</span>
                         </div>
                         @if (!item.IsSuccess)
                         {

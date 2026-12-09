@@ -29,6 +29,9 @@ namespace Easy_learn.WebApi.Services
                 return response;
             }
             var map = _mapper.Map<CourseEntity>(dto);
+            // Moderation state is server-controlled: every new course starts pending
+            // admin review, regardless of any Status sent by the client.
+            map.Status = CourseStatus.Pending;
             var TeacherId = await _unitOfWork.User.GetWithIncludeId(UserName, "Teacher");
             if (TeacherId == 0 || TeacherId == null)
             {
@@ -127,7 +130,7 @@ namespace Easy_learn.WebApi.Services
             return courses;
         }
 
-        public async Task<Response> Update(UpdateCourseDto dto , int Id)
+        public async Task<Response> Update(UpdateCourseDto dto , int Id, bool canChangeStatus)
         {
             var response = new Response();
             var validator = new UpdateCourseDtoValidator();
@@ -144,7 +147,12 @@ namespace Easy_learn.WebApi.Services
             course.Short_Description = dto.Short_Description;
             course.Price = (int)dto.Price;
             course.UpdateTime = DateTime.Now;
-            course.Status = CourseStatusExtensions.FromString(dto.Status, course.Status);
+            // Non-admins cannot change moderation state; admins may transition it
+            // from the admin edit form. Invalid values keep the stored status.
+            if (canChangeStatus)
+            {
+                course.Status = CourseStatusExtensions.FromString(dto.Status, course.Status);
+            }
             course.Level_Course = dto.Level_Course;
             course.CategoryId = dto.CategoryId;
             course.Description = dto.Description;
