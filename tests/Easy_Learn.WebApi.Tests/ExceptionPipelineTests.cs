@@ -28,6 +28,12 @@ public class ExceptionPipelineTests : IClassFixture<EasyLearnApiFactory>
     public async Task ExceptionFromEndpoint_Returns500ProblemDetails_AndIsAudited()
     {
         var audit = new Mock<IAuditService>();
+        var auditWritten = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        audit.Setup(a => a.LogErrorAsync(
+                It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
+                It.IsAny<string>(), It.IsAny<string>()))
+            .Callback(() => auditWritten.TrySetResult(true))
+            .Returns(Task.CompletedTask);
 
         using var factory = _factory.WithWebHostBuilder(builder =>
         {
@@ -55,6 +61,9 @@ public class ExceptionPipelineTests : IClassFixture<EasyLearnApiFactory>
         problem.GetProperty("status").GetInt32().Should().Be(500);
         problem.GetProperty("title").GetString().Should().NotBeNullOrWhiteSpace();
         problem.GetProperty("traceId").GetString().Should().NotBeNullOrWhiteSpace();
+
+        // Auditing is queued: the response returns first, the row is written eventually.
+        await auditWritten.Task.WaitAsync(TimeSpan.FromSeconds(10));
 
         audit.Verify(a => a.LogErrorAsync(
             It.IsAny<string>(),

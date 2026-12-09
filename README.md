@@ -115,7 +115,7 @@ Easy_Learn/
 │   ├── DTOs/                      # request/response DTOs + FluentValidation
 │   ├── Filters/                   # global FluentValidation action filter
 │   ├── Mapping Profile/           # AutoMapper profile
-│   ├── Middleware/                # AuditExceptionMiddleware
+│   ├── Middleware/                # AuditExceptionHandler
 │   ├── Migrations/                # EF Core migrations
 │   ├── Services/                  # business services, repositories, UnitOfWork
 │   └── Program.cs                 # DI, Identity, JWT, Swagger, CORS, Serilog
@@ -217,7 +217,7 @@ Hub methods receive the JWT and call the API on behalf of the user.
 ## Logging & auditing
 
 - **Serilog** writes to the console and to rolling files (`Logs/api-log-*.txt`, `Logs/ui-log-*.txt`).
-- `AuditExceptionMiddleware` (API) records unhandled exceptions in the audit log.
+- `AuditExceptionHandler` (API) records unhandled exceptions in the audit log.
 - `UiErrorReportingMiddleware` (UI) reports unhandled UI exceptions to the API and shows the error page.
 - `AuditService` stores user actions and errors in `AuditLogs`, viewable in the Admin area.
 

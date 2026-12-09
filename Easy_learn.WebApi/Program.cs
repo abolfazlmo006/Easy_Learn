@@ -3,6 +3,7 @@ using Easy_Learn.Application.Contracts.Queries;
 using Easy_Learn.Application.Mapping_Profile;
 using Easy_Learn.Data.Persistence;
 using Easy_learn.WebApi.Filters;
+using Easy_learn.WebApi.Middleware;
 using Easy_learn.WebApi.Services.Repositories.Queries;
 using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -23,6 +24,13 @@ builder.Host.UseSerilog((context, configuration) =>
 // Add services to the container.
 
 builder.Services.AddControllers(options => options.Filters.Add<ValidationFilter>());
+
+// Global exception handling: the handler writes ProblemDetails and hands the audit
+// record to a background queue, so the response never waits on (or fails with) the DB.
+builder.Services.AddExceptionHandler<AuditExceptionHandler>();
+builder.Services.AddProblemDetails();
+builder.Services.AddSingleton<IAuditQueue, AuditQueue>();
+builder.Services.AddHostedService<AuditQueueWorker>();
 
 // Register all FluentValidation validators from the Application assembly automatically
 builder.Services.AddValidatorsFromAssembly(typeof(AutoMapperProfile).Assembly);
@@ -159,7 +167,7 @@ using (var scope = app.Services.CreateScope())
 // Configure the HTTP request pipeline.
 // Order matters: the exception handler must be outermost so it can turn any later
 // failure (including one thrown by authentication or an endpoint) into a response.
-app.UseMiddleware<Easy_learn.WebApi.Middleware.AuditExceptionMiddleware>();
+app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())
 {

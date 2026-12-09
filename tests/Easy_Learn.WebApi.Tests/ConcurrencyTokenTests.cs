@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
-using Moq;
+using System.Text.Json;
 
 namespace Easy_Learn.WebApi.Tests;
 
@@ -98,44 +98,59 @@ public sealed class ConcurrencyTokenTests : IDisposable
     // -------------------------------------------------------------------- 409 map
 
     [Fact]
-    public async Task ConcurrencyException_IsMappedTo409_WithoutAuditLog()
+    public async Task ConcurrencyException_IsMappedTo409ProblemDetails_WithoutAuditLog()
     {
-        // Strict: the 409 path must not write an AuditLog error entry.
-        var audit = new Mock<IAuditService>(MockBehavior.Strict);
-        var middleware = new AuditExceptionMiddleware(
-            _ => throw new DbUpdateConcurrencyException("stale write"),
-            NullLogger<AuditExceptionMiddleware>.Instance);
+        var queue = new AuditQueue();
+        var handler = new AuditExceptionHandler(queue, NullLogger<AuditExceptionHandler>.Instance);
 
         var httpContext = new DefaultHttpContext();
         httpContext.Response.Body = new MemoryStream();
 
-        await middleware.InvokeAsync(httpContext, audit.Object);
+        var handled = await handler.TryHandleAsync(
+            httpContext, new DbUpdateConcurrencyException("stale write"), CancellationToken.None);
 
+        handled.Should().BeTrue();
         httpContext.Response.StatusCode.Should().Be(StatusCodes.Status409Conflict);
-        httpContext.Response.ContentType.Should().Be("application/json");
+        httpContext.Response.ContentType.Should().Be("application/problem+json");
 
         httpContext.Response.Body.Position = 0;
-        var body = await new StreamReader(httpContext.Response.Body).ReadToEndAsync();
-        body.Should().Contain("تغییر کرده");
+        using var document = JsonDocument.Parse(httpContext.Response.Body);
+        var problem = document.RootElement;
+        problem.GetProperty("status").GetInt32().Should().Be(409);
+        problem.GetProperty("title").GetString().Should().Contain("تغییر کرده");
+        problem.GetProperty("detail").GetString().Should().Contain("تغییر کرده");
+        problem.GetProperty("traceId").GetString().Should().NotBeNullOrWhiteSpace();
+
+        // The 409 path must not write an AuditLog error entry.
+        queue.Reader.TryRead(out _).Should().BeFalse();
     }
 
     [Fact]
-    public async Task UnexpectedException_StillReturns500_AndIsAudited()
+    public async Task UnexpectedException_Returns500ProblemDetails_AndQueuesAudit()
     {
-        var audit = new Mock<IAuditService>();
-        var middleware = new AuditExceptionMiddleware(
-            _ => throw new InvalidOperationException("boom"),
-            NullLogger<AuditExceptionMiddleware>.Instance);
+        var queue = new AuditQueue();
+        var handler = new AuditExceptionHandler(queue, NullLogger<AuditExceptionHandler>.Instance);
 
         var httpContext = new DefaultHttpContext();
         httpContext.Response.Body = new MemoryStream();
 
-        await middleware.InvokeAsync(httpContext, audit.Object);
+        var handled = await handler.TryHandleAsync(
+            httpContext, new InvalidOperationException("boom password=hunter2"), CancellationToken.None);
 
+        handled.Should().BeTrue();
         httpContext.Response.StatusCode.Should().Be(StatusCodes.Status500InternalServerError);
-        audit.Verify(a => a.LogErrorAsync(
-            It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
-            It.IsAny<string>(), It.IsAny<string>()), Times.Once);
+        httpContext.Response.ContentType.Should().Be("application/problem+json");
+
+        httpContext.Response.Body.Position = 0;
+        using var document = JsonDocument.Parse(httpContext.Response.Body);
+        var problem = document.RootElement;
+        problem.GetProperty("status").GetInt32().Should().Be(500);
+        problem.GetProperty("detail").GetString().Should().NotContain("boom");
+
+        queue.Reader.TryRead(out var entry).Should().BeTrue();
+        entry!.Source.Should().Be("API");
+        entry.Description.Should().Contain("500").And.NotContain("hunter2");
+        entry.Details.Should().NotContain("hunter2");
     }
 
     // ------------------------------------------------------------------- helpers

@@ -117,7 +117,7 @@ Easy_Learn/
 │   ├── DTOs/                      # DTOهای ورودی/خروجی + FluentValidation
 │   ├── Filters/                   # فیلتر اکشن سراسری FluentValidation
 │   ├── Mapping Profile/           # پروفایل AutoMapper
-│   ├── Middleware/                # AuditExceptionMiddleware
+│   ├── Middleware/                # AuditExceptionHandler
 │   ├── Migrations/                # مهاجرت‌های EF Core
 │   ├── Services/                  # سرویس‌های کسب‌وکار، ریپازیتوری‌ها، UnitOfWork
 │   └── Program.cs                 # DI، Identity، JWT، Swagger، CORS، Serilog
@@ -219,7 +219,7 @@ Hubهای SignalR در UI میزبانی می‌شوند:
 ## لاگ‌گیری و ممیزی
 
 - **Serilog** در کنسول و فایل‌های چرخشی می‌نویسد (`Logs/api-log-*.txt`، `Logs/ui-log-*.txt`).
-- `AuditExceptionMiddleware` (API) استثناهای مدیریت‌نشده را در گزارش ممیزی ثبت می‌کند.
+- `AuditExceptionHandler` (API) استثناهای مدیریت‌نشده را در گزارش ممیزی ثبت می‌کند.
 - `UiErrorReportingMiddleware` (UI) خطاهای مدیریت‌نشده‌ی UI را به API گزارش داده و صفحه‌ی خطا را نمایش می‌دهد.
 - `AuditService` عملیات کاربران و خطاها را در `AuditLogs` ذخیره می‌کند که در ناحیه‌ی مدیریت قابل مشاهده است.
 
