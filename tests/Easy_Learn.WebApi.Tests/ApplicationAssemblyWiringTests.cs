@@ -22,11 +22,11 @@ namespace Easy_Learn.WebApi.Tests;
 /// profiles now live in Easy_Learn.Application, so these tests fail if the
 /// scans are ever pointed back at the WebApi assembly.
 /// </summary>
-public class ApplicationAssemblyWiringTests : IClassFixture<WebApplicationFactory<Program>>
+public class ApplicationAssemblyWiringTests : IClassFixture<EasyLearnApiFactory>
 {
-    private readonly WebApplicationFactory<Program> _factory;
+    private readonly EasyLearnApiFactory _factory;
 
-    public ApplicationAssemblyWiringTests(WebApplicationFactory<Program> factory)
+    public ApplicationAssemblyWiringTests(EasyLearnApiFactory factory)
     {
         _factory = factory;
     }

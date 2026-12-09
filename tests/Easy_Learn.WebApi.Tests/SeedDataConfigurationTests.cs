@@ -9,12 +9,11 @@ public class SeedDataConfigurationTests
     [InlineData(null)]
     [InlineData("")]
     [InlineData("   ")]
-    public void Production_WithoutSeedPassword_FailsFast(string? password)
+    public void Production_WithoutSeedPassword_DoesNotFailStartup(string? password)
     {
         var act = () => EasyLearnSeeder.ValidateProductionConfiguration("Production", password);
 
-        act.Should().Throw<InvalidOperationException>()
-            .WithMessage("*SeedData:AdminPassword*");
+        act.Should().NotThrow("a missing seed password only skips the user seed");
     }
 
     [Fact]

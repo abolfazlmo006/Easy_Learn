@@ -3,11 +3,11 @@ using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace Easy_Learn.WebApi.Tests;
 
-public class WebApiSmokeTests : IClassFixture<WebApplicationFactory<Program>>
+public class WebApiSmokeTests : IClassFixture<EasyLearnApiFactory>
 {
     private readonly HttpClient _client;
 
-    public WebApiSmokeTests(WebApplicationFactory<Program> factory)
+    public WebApiSmokeTests(EasyLearnApiFactory factory)
     {
         // The API pipeline calls UseHttpsRedirection, so target https to avoid a redirect.
         _client = factory.CreateClient(new WebApplicationFactoryClientOptions

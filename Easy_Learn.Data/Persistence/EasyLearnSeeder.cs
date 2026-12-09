@@ -22,10 +22,10 @@ namespace Easy_Learn.Data.Persistence
     }
 
     /// <summary>
-    /// Development-only seeder for the admin user, teacher profile and Identity roles.
-    /// Credentials come from configuration (<c>SeedData:AdminEmail</c>,
-    /// <c>SeedData:AdminPassword</c>) - user-secrets in development, environment
-    /// variables elsewhere. Nothing is hardcoded.
+    /// Ensures the Identity roles in every environment and, when a seed password is
+    /// configured, the admin user and its teacher profile. Credentials come from
+    /// configuration (<c>SeedData:AdminEmail</c>, <c>SeedData:AdminPassword</c>) -
+    /// user-secrets in development, environment variables elsewhere. Nothing is hardcoded.
     /// </summary>
     public sealed class EasyLearnSeeder : IDataSeeder
     {
@@ -61,25 +61,14 @@ namespace Easy_Learn.Data.Persistence
 
         public async Task SeedAsync(string environmentName, CancellationToken cancellationToken = default)
         {
-            ValidateProductionConfiguration(environmentName, _configuration[AdminPasswordKey]);
+            var isProduction = string.Equals(environmentName, "Production", StringComparison.OrdinalIgnoreCase);
+            var configuredPassword = _configuration[AdminPasswordKey];
 
-            if (!string.Equals(environmentName, "Development", StringComparison.OrdinalIgnoreCase))
-            {
-                return;
-            }
+            // Hard fail only for the known legacy credential; a missing password just skips the user seed.
+            ValidateProductionConfiguration(environmentName, configuredPassword);
 
-            var adminEmail = _configuration[AdminEmailKey];
-            var adminPassword = _configuration[AdminPasswordKey];
-
-            if (string.IsNullOrWhiteSpace(adminEmail) || string.IsNullOrWhiteSpace(adminPassword))
-            {
-                _logger.LogWarning(
-                    "Seed data skipped: {EmailKey} and {PasswordKey} are not configured. " +
-                    "Use 'dotnet user-secrets' in development.",
-                    AdminEmailKey, AdminPasswordKey);
-                return;
-            }
-
+            // Roles are structural data (authorization attributes depend on them), so they are
+            // ensured in every environment. Idempotent: only missing roles are created.
             foreach (var roleName in SeedRoles)
             {
                 if (await _roleManager.RoleExistsAsync(roleName))
@@ -89,6 +78,37 @@ namespace Easy_Learn.Data.Persistence
 
                 var roleResult = await _roleManager.CreateAsync(new IdentityRole(roleName));
                 ThrowIfFailed(roleResult, $"create role '{roleName}'");
+            }
+
+            // The admin user and teacher profile are credentials-backed: only seed them when a
+            // password is actually configured.
+            if (string.IsNullOrWhiteSpace(configuredPassword))
+            {
+                if (isProduction)
+                {
+                    _logger.LogWarning(
+                        "Admin user seed skipped: {PasswordKey} is not configured. Startup continues; " +
+                        "roles were still ensured.",
+                        AdminPasswordKey);
+                }
+                else
+                {
+                    _logger.LogWarning(
+                        "Admin user seed skipped: {PasswordKey} is not configured. " +
+                        "Use 'dotnet user-secrets' in development.",
+                        AdminPasswordKey);
+                }
+
+                return;
+            }
+
+            var adminEmail = _configuration[AdminEmailKey];
+            if (string.IsNullOrWhiteSpace(adminEmail))
+            {
+                _logger.LogWarning(
+                    "Admin user seed skipped: {EmailKey} is not configured while a password is set.",
+                    AdminEmailKey);
+                return;
             }
 
             var adminUser = await _userManager.FindByEmailAsync(adminEmail);
@@ -103,7 +123,7 @@ namespace Easy_Learn.Data.Persistence
                     Age = 18
                 };
 
-                var createResult = await _userManager.CreateAsync(adminUser, adminPassword);
+                var createResult = await _userManager.CreateAsync(adminUser, configuredPassword);
                 ThrowIfFailed(createResult, $"create seed user '{adminEmail}'");
                 _logger.LogInformation("Seed user '{Email}' created.", adminEmail);
             }
@@ -131,21 +151,14 @@ namespace Easy_Learn.Data.Persistence
         }
 
         /// <summary>
-        /// Fail fast in Production when the seed password is missing or is the legacy
-        /// committed default, so a known credential can never be used to start the app.
+        /// Fail fast in Production only when the legacy committed default password is configured.
+        /// A missing password is not an error: the user seed is skipped and startup continues.
         /// </summary>
         public static void ValidateProductionConfiguration(string environmentName, string? configuredPassword)
         {
             if (!string.Equals(environmentName, "Production", StringComparison.OrdinalIgnoreCase))
             {
                 return;
-            }
-
-            if (string.IsNullOrWhiteSpace(configuredPassword))
-            {
-                throw new InvalidOperationException(
-                    $"{AdminPasswordKey} must be configured in Production (environment variable " +
-                    "'SeedData__AdminPassword'). Refusing to start.");
             }
 
             if (string.Equals(configuredPassword, LegacyDefaultPassword, StringComparison.Ordinal))
