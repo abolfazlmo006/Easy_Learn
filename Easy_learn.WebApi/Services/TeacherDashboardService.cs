@@ -53,7 +53,7 @@ namespace Easy_learn.WebApi.Services
                 .CountAsync(q => courseIds.Contains(q.CourseId) && !q.AnswersQuestion.Any());
             dto.CommentCount = await _context.Comments.CountAsync(c => courseIds.Contains(c.CourseId));
             dto.TotalRevenue = await _context.OrderDetails
-                .Where(d => courseIds.Contains(d.CourseId) && d.Order.Finaly)
+                .Where(d => courseIds.Contains(d.CourseId) && d.Order.FinalPrice)
                 .Select(d => (decimal?)d.Course.Price)
                 .SumAsync() ?? 0m;
 
@@ -87,13 +87,13 @@ namespace Easy_learn.WebApi.Services
                 {
                     Id = c.Id,
                     Name = c.Name,
-                    Short_Description = c.Short_Description,
+                    ShortDescription = c.ShortDescription,
                     Image = c.Image,
                     IsSuccess = c.Status == CourseStatus.Approved,
                     IsFree = c.IsFree,
                     Price = c.Price,
                     Status = c.Status.ToString(),
-                    Level_Course = c.Level_Course,
+                    CourseLevel = c.CourseLevel,
                     CreateTime = c.CreateTime,
                     StudentCount = c.Students.Count,
                     Students = c.Students.Select(s => new TeacherStudentDto
@@ -105,8 +105,8 @@ namespace Easy_learn.WebApi.Services
                     Videos = c.Videos.Select(v => new TeacherVideoDto
                     {
                         Id = v.Id,
-                        Title_Video = v.Title_Video,
-                        Address_Video = v.Address_Video,
+                        VideoTitle = v.VideoTitle,
+                        VideoAddress = v.VideoAddress,
                         IsSuccess = v.IsSuccess
                     }).ToList()
                 })
@@ -115,7 +115,7 @@ namespace Easy_learn.WebApi.Services
             if (course != null)
             {
                 course.Revenue = await _context.OrderDetails
-                    .Where(d => d.CourseId == courseId && d.Order.Finaly)
+                    .Where(d => d.CourseId == courseId && d.Order.FinalPrice)
                     .Select(d => (decimal?)d.Course.Price)
                     .SumAsync() ?? 0m;
             }
@@ -224,18 +224,18 @@ namespace Easy_learn.WebApi.Services
             }
 
             dto.TotalRevenue = await _context.OrderDetails
-                .Where(d => courseIds.Contains(d.CourseId) && d.Order.Finaly)
+                .Where(d => courseIds.Contains(d.CourseId) && d.Order.FinalPrice)
                 .Select(d => (decimal?)d.Course.Price)
                 .SumAsync() ?? 0m;
 
             dto.SaleCount = await _context.OrderDetails
-                .CountAsync(d => courseIds.Contains(d.CourseId) && d.Order.Finaly);
+                .CountAsync(d => courseIds.Contains(d.CourseId) && d.Order.FinalPrice);
 
             dto.TotalItems = dto.SaleCount;
 
             dto.Items = await _context.OrderDetails
                 .AsNoTracking()
-                .Where(d => courseIds.Contains(d.CourseId) && d.Order.Finaly)
+                .Where(d => courseIds.Contains(d.CourseId) && d.Order.FinalPrice)
                 .OrderByDescending(d => d.Order.BuyTime)
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)

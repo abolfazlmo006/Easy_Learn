@@ -5,7 +5,7 @@
         public int Id { get; set; }
 
         public string Name { get; set; }
-        public string Short_Description { get; set; }
+        public string ShortDescription { get; set; }
         public string Description { get; set; }
         public decimal Price { get; set; }
         public ICollection<VideosVM> Videos { get; set; }
@@ -16,7 +16,7 @@
 
         public string Status { get; set; }
 
-        public string Level_Course { get; set; }
+        public string CourseLevel { get; set; }
 
         public DateTimeOffset CreateTime { get; set; }
 

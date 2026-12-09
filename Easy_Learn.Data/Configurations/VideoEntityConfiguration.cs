@@ -8,8 +8,8 @@ namespace Easy_Learn.Data.Configurations
     {
         public void Configure(EntityTypeBuilder<VideoEntity> builder)
         {
-            builder.Property(v => v.Address_Video).HasMaxLength(1000);
-            builder.Property(v => v.Title_Video).HasMaxLength(200);
+            builder.Property(v => v.VideoAddress).HasMaxLength(1000);
+            builder.Property(v => v.VideoTitle).HasMaxLength(200);
         }
     }
 }

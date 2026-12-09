@@ -28,7 +28,7 @@
 
     <form asp-action="Edit" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data">
         @Html.AntiForgeryToken()
-        <input type="hidden" name="OldAddress_Video" value="@Model.OldAddress_Video" />
+        <input type="hidden" name="OldVideoAddress" value="@Model.OldVideoAddress" />
 
         <div class="ad-grid ad-grid-detail">
             <div class="ad-main">
@@ -41,8 +41,8 @@
 
                         <div class="ad-form">
                             <div class="ad-form-group">
-                                <label for="Title_Video">عنوان ویدیو</label>
-                                <input id="Title_Video" name="Title_Video" value="@Model.Title_Video" class="form-control" required />
+                                <label for="VideoTitle">عنوان ویدیو</label>
+                                <input id="VideoTitle" name="VideoTitle" value="@Model.VideoTitle" class="form-control" required />
                             </div>
 
                             <div class="ad-form-group">
@@ -59,13 +59,13 @@
                 <section class="ad-sheet">
                     <header class="ad-sheet-head">
                         <h2 class="ad-sheet-title"><span class="ad-mark"></span> ویدیوی فعلی</h2>
-                        <span class="ad-sheet-meta">@Model.OldAddress_Video</span>
+                        <span class="ad-sheet-meta">@Model.OldVideoAddress</span>
                     </header>
                     <div class="ad-sheet-body">
-                        @if (!string.IsNullOrEmpty(Model.OldAddress_Video))
+                        @if (!string.IsNullOrEmpty(Model.OldVideoAddress))
                         {
                             <video controls="controls" width="100%" class="ad-video">
-                                <source src="~/Videos/@Model.OldAddress_Video" type="video/mp4" />
+                                <source src="~/Videos/@Model.OldVideoAddress" type="video/mp4" />
                             </video>
                         }
                         else

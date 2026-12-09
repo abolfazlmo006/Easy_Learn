@@ -25,7 +25,7 @@
 
             if (course != null)
             {
-                orderDetail.Order.Total_Price -= course.Price;
+                orderDetail.Order.TotalPrice -= course.Price;
 
                 _context.Orders.Update(orderDetail.Order);
 

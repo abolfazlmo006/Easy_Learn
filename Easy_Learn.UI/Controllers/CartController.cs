@@ -69,7 +69,7 @@ namespace Easy_Learn.UI.Controllers
                 new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
             var apiresponse = await _client.GetOrderHistoryDetailAsync(orderId);
             ViewData["OrderId"] = orderId;
-            ViewData["TotalPrice"] = apiresponse?.FirstOrDefault()?.Total_Price ?? 0m;
+            ViewData["TotalPrice"] = apiresponse?.FirstOrDefault()?.TotalPrice ?? 0m;
             return View(apiresponse);
         }
     }

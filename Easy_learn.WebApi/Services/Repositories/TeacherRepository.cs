@@ -25,7 +25,7 @@ namespace Easy_learn.WebApi.Services.Repositories
                 {
                     Id = r.Id,
                     Address_Resumes = r.Address_Resumes,
-                    Descrption = r.Descrption,
+                    Description = r.Description,
                     Email = r.Email,
                     Mobile = r.Mobile,
                     Status = r.Status.ToString(),

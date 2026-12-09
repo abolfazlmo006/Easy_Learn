@@ -30,7 +30,7 @@ namespace Easy_learn.WebApi.Services.Repositories
             return await _context.Comments.IgnoreQueryFilters().Select(c => new CommentsDto()
             {
                 Id = c.Id,
-                DateTime = (DateTime)(c.ModifilyTime == null ? c.CreateTime : c.ModifilyTime),
+                DateTime = (DateTime)(c.ModifiedAt == null ? c.CreateTime : c.ModifiedAt),
                 Full_Name = c.User.Full_Name,
                 IsSuccess = c.IsSuccess,
                 Private = c.Private,
@@ -50,7 +50,7 @@ namespace Easy_learn.WebApi.Services.Repositories
             var comments = await _context.Comments.Where(c => !c.Course.IsDeleted).Select(c => new CommentsDto()
             {
                 Id = c.Id,
-                DateTime = (DateTime)(c.ModifilyTime == null ? c.CreateTime:c.ModifilyTime),
+                DateTime = (DateTime)(c.ModifiedAt == null ? c.CreateTime:c.ModifiedAt),
                 Full_Name = c.User.Full_Name,
                 IsSuccess = c.IsSuccess,
                 Private = c.Private,
@@ -66,7 +66,7 @@ namespace Easy_learn.WebApi.Services.Repositories
                     {
                         Id = r.Id,
                         Title = r.Title,
-                        DateTime = r.ModifilyTime ?? r.CreateTime,
+                        DateTime = r.ModifiedAt ?? r.CreateTime,
                         Full_Name = r.User.Full_Name,
                         UserName = r.User.UserName,
                         CommentId = r.CommentId
@@ -99,7 +99,7 @@ namespace Easy_learn.WebApi.Services.Repositories
             return await _context.Comments.Select(c => new CommentsDto()
             {
                 Id = c.Id,
-                DateTime = (DateTime)(c.ModifilyTime == null ? c.CreateTime : c.ModifilyTime),
+                DateTime = (DateTime)(c.ModifiedAt == null ? c.CreateTime : c.ModifiedAt),
                 Full_Name = c.User.Full_Name,
                 IsSuccess = c.IsSuccess,
                 Private = c.Private,

@@ -9,7 +9,7 @@ namespace Easy_Learn.Data.Configurations
     {
         public void Configure(EntityTypeBuilder<RequestForTeacherEntity> builder)
         {
-            builder.Property(r => r.Descrption).HasMaxLength(4000);
+            builder.Property(r => r.Description).HasMaxLength(4000);
             builder.Property(r => r.Address_Resumes).HasMaxLength(1000);
             builder.Property(r => r.Mobile).HasMaxLength(32);
             builder.Property(r => r.Email).HasMaxLength(256);

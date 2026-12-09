@@ -42,10 +42,10 @@ namespace Easy_learn.WebApi.Services
                 PendingCommentCount = await _context.Comments.CountAsync(c => !c.IsSuccess),
 
                 OrderCount = await _context.Orders.CountAsync(),
-                PaidOrderCount = await _context.Orders.CountAsync(o => o.Finaly),
+                PaidOrderCount = await _context.Orders.CountAsync(o => o.FinalPrice),
                 TotalRevenue = await _context.Orders
-                    .Where(o => o.Finaly)
-                    .Select(o => (decimal?)o.Total_Price)
+                    .Where(o => o.FinalPrice)
+                    .Select(o => (decimal?)o.TotalPrice)
                     .SumAsync() ?? 0,
 
                 TeacherRequestCount = await _context.RequestForTeachers.CountAsync(),
@@ -58,9 +58,9 @@ namespace Easy_learn.WebApi.Services
                     {
                         Id = o.Id,
                         UserName = o.User.UserName,
-                        TotalPrice = o.Total_Price,
+                        TotalPrice = o.TotalPrice,
                         BuyTime = o.BuyTime,
-                        Finaly = o.Finaly
+                        FinalPrice = o.FinalPrice
                     })
                     .ToListAsync(),
 
@@ -80,9 +80,9 @@ namespace Easy_learn.WebApi.Services
 
             var sales = await _context.Orders
                 .AsNoTracking()
-                .Where(o => o.Finaly && o.BuyTime != null && o.BuyTime >= start)
+                .Where(o => o.FinalPrice && o.BuyTime != null && o.BuyTime >= start)
                 .GroupBy(o => o.BuyTime!.Value.Date)
-                .Select(g => new { Date = g.Key, Amount = g.Sum(x => (decimal)x.Total_Price) })
+                .Select(g => new { Date = g.Key, Amount = g.Sum(x => (decimal)x.TotalPrice) })
                 .ToListAsync();
 
             dto.SalesLast7Days = Enumerable.Range(0, 7)

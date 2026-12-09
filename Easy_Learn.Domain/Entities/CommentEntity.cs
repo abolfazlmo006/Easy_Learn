@@ -15,7 +15,7 @@ namespace Easy_Learn.Domain.Entities
         public bool Private { get; set; }
         public bool IsSuccess { get; set; }
         public DateTime CreateTime { get; set; }
-        public DateTime? ModifilyTime { get; set; }
+        public DateTime? ModifiedAt { get; set; }
         public int CourseId { get; set; }
         public CourseEntity Course { get; set; } = null!; // required relationship
         public string UserId { get; set; } = null!; // required column

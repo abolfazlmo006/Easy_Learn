@@ -4,7 +4,7 @@
     {
         public int Id { get; set; }
         public List<CourseListDto> CourseListDtos { get; set; }
-        public decimal Total_Price { get; set; }
+        public decimal TotalPrice { get; set; }
         public DateTime? FinalyTime { get; set; }
     }
 }

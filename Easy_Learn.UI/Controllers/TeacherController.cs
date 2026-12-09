@@ -298,8 +298,8 @@ namespace Easy_Learn.UI.Controllers
             {
                 Id = video.Id,
                 CourseId = CourseId,
-                Title_Video = video.Title_Video,
-                OldAddress_Video = video.Address_Video
+                VideoTitle = video.VideoTitle,
+                OldVideoAddress = video.VideoAddress
             };
             return View(vm);
         }
@@ -314,7 +314,7 @@ namespace Easy_Learn.UI.Controllers
                 return View(vM);
             }
 
-            string addressVideo = vM.OldAddress_Video;
+            string addressVideo = vM.OldVideoAddress;
 
             try
             {
@@ -341,7 +341,7 @@ namespace Easy_Learn.UI.Controllers
                     string oldPath = Path.Combine(Directory.GetCurrentDirectory(),
                         "wwwroot",
                         "Videos",
-                        vM.OldAddress_Video);
+                        vM.OldVideoAddress);
                     if (System.IO.File.Exists(oldPath))
                     {
                         System.IO.File.Delete(oldPath);
@@ -353,8 +353,8 @@ namespace Easy_Learn.UI.Controllers
 
                 var dto = new CreateVideoDto
                 {
-                    Title_Video = vM.Title_Video,
-                    Address_Video = addressVideo
+                    VideoTitle = vM.VideoTitle,
+                    VideoAddress = addressVideo
                 };
 
                 var apiresponse = await _client.VideoPUTAsync(Id, dto);
@@ -410,7 +410,7 @@ namespace Easy_Learn.UI.Controllers
                 _client.HttpClient.DefaultRequestHeaders.Authorization =
                    new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
                 var map = _mapper.Map<CreateVideoDto>(vM);
-                map.Address_Video = Path.GetFileName(vM.Video.FileName);
+                map.VideoAddress = Path.GetFileName(vM.Video.FileName);
 
                 var apiresponse = await _client.VideoPOSTAsync(Id, map);
                 if (apiresponse.SuccessFul)
@@ -418,7 +418,7 @@ namespace Easy_Learn.UI.Controllers
                     string filePath2 = Path.Combine(Directory.GetCurrentDirectory(),
                     "wwwroot",
                     "Videos",
-                    map.Address_Video);
+                    map.VideoAddress);
                     using (var stream = new FileStream(filePath2, FileMode.Create))
                     {
                         vM.Video.CopyTo(stream);
@@ -479,9 +479,9 @@ namespace Easy_Learn.UI.Controllers
             {
 
                 Description = course.Description,
-                Short_Description = course.Short_Description,
+                ShortDescription = course.ShortDescription,
                 IsFree = course.IsFree,
-                Level_Course = course.Level_Course,
+                CourseLevel = course.CourseLevel,
                 Name = course.Name,
                 OldImage = course.Image,
                 TodoItems = course.Prerequisites.ToList(),

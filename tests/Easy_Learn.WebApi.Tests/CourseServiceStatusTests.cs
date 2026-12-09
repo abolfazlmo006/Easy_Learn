@@ -111,11 +111,11 @@ public class CourseServiceStatusTests
     private static UpdateCourseDto ValidUpdateDto(string status) => new()
     {
         Name = "Valid course name",
-        Short_Description = new string('a', 20),
+        ShortDescription = new string('a', 20),
         Description = new string('a', 100),
         Price = 1000,
         Status = status,
-        Level_Course = "Beginner",
+        CourseLevel = "Beginner",
         Image = "image.png",
         CategoryId = 1,
         Prerequisite = new List<string>()

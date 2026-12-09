@@ -108,7 +108,7 @@ else if (ViewBag.Message != null)
     </div>
     <div class="current-video-section-body">
         <video controls="controls" width="100%">
-            <source src="~/Videos/@Model.OldAddress_Video" type="video/mp4" />
+            <source src="~/Videos/@Model.OldVideoAddress" type="video/mp4" />
         </video>
     </div>
 </div>
@@ -133,14 +133,14 @@ else if (ViewBag.Message != null)
                     </div>
 
                     <div class="form-group">
-                        <label asp-for="Title_Video">
+                        <label asp-for="VideoTitle">
                             <i class="fas fa-heading" style="margin-left:4px;"></i> عنوان ویدیو
                         </label>
-                        <input asp-for="Title_Video" class="form-control" placeholder="عنوان ویدیو را وارد کنید" />
-                        <span asp-validation-for="Title_Video" class="text-danger"></span>
+                        <input asp-for="VideoTitle" class="form-control" placeholder="عنوان ویدیو را وارد کنید" />
+                        <span asp-validation-for="VideoTitle" class="text-danger"></span>
                     </div>
 
-                    <input asp-for="OldAddress_Video" type="hidden" />
+                    <input asp-for="OldVideoAddress" type="hidden" />
 
                     <!-- Actions -->
                     <div class="d-flex gap-3 mt-4" style="justify-content:flex-end;">

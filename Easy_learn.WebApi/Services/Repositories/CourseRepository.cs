@@ -33,11 +33,11 @@ namespace Easy_learn.WebApi.Services.Repositories
             {
                 Id = c.Id,
                 CreateTime = c.CreateTime,
-                Short_Description = c.Short_Description,
+                ShortDescription = c.ShortDescription,
                 Description = c.Description,
                 Price = c.Price,
                 IsFree = c.IsFree,
-                Level_Course = c.Level_Course,
+                CourseLevel = c.CourseLevel,
                 Name = c.Name,
                 Number_Video = c.Videos.Count,
                 Status = c.Status.ToString(),
@@ -61,10 +61,10 @@ namespace Easy_learn.WebApi.Services.Repositories
                 Id = c.Id,
                 CreateTime = c.CreateTime,
                 Description = c.Description,
-                Short_Description = c.Short_Description,
+                ShortDescription = c.ShortDescription,
                 IsFree = c.IsFree,
                 Price = c.Price,
-                Level_Course = c.Level_Course,
+                CourseLevel = c.CourseLevel,
                 Name = c.Name,
                 Number_Video = c.Videos.Count,
                 Status = c.Status.ToString(),
@@ -88,7 +88,7 @@ namespace Easy_learn.WebApi.Services.Repositories
                 Id = c.Id,
                 IsSuccess = c.Status == CourseStatus.Approved,
                 Image = c.Image,
-                Short_Description = c.Short_Description,
+                ShortDescription = c.ShortDescription,
                 Status = c.Status.ToString(),
                 Name = c.Name,
                 IsFree = c.IsFree,
@@ -108,7 +108,7 @@ namespace Easy_learn.WebApi.Services.Repositories
                 Id = c.Id,
                 IsSuccess = c.Status == CourseStatus.Approved,
                 Image = c.Image,
-                Short_Description = c.Short_Description,
+                ShortDescription = c.ShortDescription,
                 Status = c.Status.ToString(),
                 Name = c.Name,
                 IsFree = c.IsFree,
@@ -145,7 +145,7 @@ namespace Easy_learn.WebApi.Services.Repositories
             {
                 Id = c.Id,
                 Name = c.Name,
-                Short_Description = c.Short_Description,
+                ShortDescription = c.ShortDescription,
                 Status = c.Status.ToString(),
                 IsFree = c.IsFree,
                 Length_Course = c.Length,
@@ -176,14 +176,14 @@ namespace Easy_learn.WebApi.Services.Repositories
             if (!string.IsNullOrWhiteSpace(search))
             {
                 search = search.Trim();
-                query = query.Where(c => c.Name.Contains(search) || c.Short_Description.Contains(search));
+                query = query.Where(c => c.Name.Contains(search) || c.ShortDescription.Contains(search));
             }
 
             if (categoryId.HasValue && categoryId.Value > 0)
                 query = query.Where(c => c.CategoryId == categoryId.Value);
 
             if (!string.IsNullOrWhiteSpace(level))
-                query = query.Where(c => c.Level_Course == level);
+                query = query.Where(c => c.CourseLevel == level);
 
             if (priceType == "free")
                 query = query.Where(c => c.IsFree);
@@ -207,7 +207,7 @@ namespace Easy_learn.WebApi.Services.Repositories
                 {
                     Id = c.Id,
                     Name = c.Name,
-                    Short_Description = c.Short_Description,
+                    ShortDescription = c.ShortDescription,
                     Status = c.Status.ToString(),
                     IsFree = c.IsFree,
                     Length_Course = c.Length,

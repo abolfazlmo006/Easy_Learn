@@ -144,7 +144,7 @@ namespace Easy_learn.WebApi.Services
                 return response;
             }
             var course = await _unitOfWork.Course.GetById(Id);
-            course.Short_Description = dto.Short_Description;
+            course.ShortDescription = dto.ShortDescription;
             course.Price = dto.Price ?? course.Price;
             course.UpdateTime = DateTime.Now;
             // Non-admins cannot change moderation state; admins may transition it
@@ -153,7 +153,7 @@ namespace Easy_learn.WebApi.Services
             {
                 course.Status = CourseStatusExtensions.FromString(dto.Status, course.Status);
             }
-            course.Level_Course = dto.Level_Course;
+            course.CourseLevel = dto.CourseLevel;
             course.CategoryId = dto.CategoryId;
             course.Description = dto.Description;
             course.Image = dto.Image;

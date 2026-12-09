@@ -10,9 +10,9 @@ namespace Easy_Learn.Data.Configurations
         public void Configure(EntityTypeBuilder<CourseEntity> builder)
         {
             builder.Property(c => c.Name).HasMaxLength(200);
-            builder.Property(c => c.Short_Description).HasMaxLength(1000);
+            builder.Property(c => c.ShortDescription).HasMaxLength(1000);
             builder.Property(c => c.Description).HasMaxLength(4000);
-            builder.Property(c => c.Level_Course).HasMaxLength(100);
+            builder.Property(c => c.CourseLevel).HasMaxLength(100);
             builder.Property(c => c.RejectReason).HasMaxLength(1000);
             builder.Property(c => c.Image).HasMaxLength(1000);
 

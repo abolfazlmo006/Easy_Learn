@@ -38,7 +38,7 @@ namespace Easy_Learn.UI.ViewModels.AdminVM
         public string UserName { get; set; }
         public decimal TotalPrice { get; set; }
         public DateTime? BuyTime { get; set; }
-        public bool Finaly { get; set; }
+        public bool FinalPrice { get; set; }
     }
 
     public class AdminRecentUserVM

@@ -6,9 +6,9 @@ namespace Easy_Learn.UI.ViewModels.VideoVM
         public int CourseId { get; set; }
 
         [Required(ErrorMessage = "این فیلد الزامی است")]
-        public string Title_Video { get; set; }
+        public string VideoTitle { get; set; }
 
         public IFormFile? Video { get; set; }
-        public string OldAddress_Video { get; set; }
+        public string OldVideoAddress { get; set; }
     }
 }

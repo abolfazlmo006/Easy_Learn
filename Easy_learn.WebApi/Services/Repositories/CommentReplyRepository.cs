@@ -19,7 +19,7 @@ namespace Easy_learn.WebApi.Services.Repositories
                 {
                     Id = r.Id,
                     Title = r.Title,
-                    DateTime = r.ModifilyTime ?? r.CreateTime,
+                    DateTime = r.ModifiedAt ?? r.CreateTime,
                     Full_Name = r.User.Full_Name,
                     UserName = r.User.UserName,
                     CommentId = r.CommentId
@@ -36,7 +36,7 @@ namespace Easy_learn.WebApi.Services.Repositories
                 {
                     Id = r.Id,
                     Title = r.Title,
-                    DateTime = r.ModifilyTime ?? r.CreateTime,
+                    DateTime = r.ModifiedAt ?? r.CreateTime,
                     Full_Name = r.User.Full_Name,
                     UserName = r.User.UserName,
                     CommentId = r.CommentId

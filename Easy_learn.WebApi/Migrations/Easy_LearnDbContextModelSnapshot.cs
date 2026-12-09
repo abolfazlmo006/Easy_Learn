@@ -143,7 +143,7 @@ namespace Easy_learn.WebApi.Migrations
                     b.Property<bool>("IsSuccess")
                         .HasColumnType("bit");
 
-                    b.Property<DateTime?>("ModifilyTime")
+                    b.Property<DateTime?>("ModifiedAt")
                         .HasColumnType("datetime2");
 
                     b.Property<bool>("Private")
@@ -212,7 +212,7 @@ namespace Easy_learn.WebApi.Migrations
                     b.Property<DateTime>("CreateTime")
                         .HasColumnType("datetime2");
 
-                    b.Property<DateTime?>("ModifilyTime")
+                    b.Property<DateTime?>("ModifiedAt")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Title")
@@ -244,6 +244,11 @@ namespace Easy_learn.WebApi.Migrations
                     b.Property<int>("CategoryId")
                         .HasColumnType("int");
 
+                    b.Property<string>("CourseLevel")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<DateTime>("CreateTime")
                         .HasColumnType("datetime2");
 
@@ -269,11 +274,6 @@ namespace Easy_learn.WebApi.Migrations
                     b.Property<int>("Length")
                         .HasColumnType("int");
 
-                    b.Property<string>("Level_Course")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -288,7 +288,7 @@ namespace Easy_learn.WebApi.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
 
-                    b.Property<string>("Short_Description")
+                    b.Property<string>("ShortDescription")
                         .IsRequired()
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
@@ -413,10 +413,10 @@ namespace Easy_learn.WebApi.Migrations
                     b.Property<DateTime?>("BuyTime")
                         .HasColumnType("datetime2");
 
-                    b.Property<bool>("Finaly")
+                    b.Property<bool>("FinalPrice")
                         .HasColumnType("bit");
 
-                    b.Property<decimal>("Total_Price")
+                    b.Property<decimal>("TotalPrice")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
@@ -511,7 +511,7 @@ namespace Easy_learn.WebApi.Migrations
                     b.Property<DateTime>("CreatedTime")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("Descrption")
+                    b.Property<string>("Description")
                         .IsRequired()
                         .HasMaxLength(4000)
                         .HasColumnType("nvarchar(4000)");
@@ -662,18 +662,18 @@ namespace Easy_learn.WebApi.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("Address_Video")
-                        .IsRequired()
-                        .HasMaxLength(1000)
-                        .HasColumnType("nvarchar(1000)");
-
                     b.Property<int>("CourseId")
                         .HasColumnType("int");
 
                     b.Property<bool>("IsSuccess")
                         .HasColumnType("bit");
 
-                    b.Property<string>("Title_Video")
+                    b.Property<string>("VideoAddress")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("VideoTitle")
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");

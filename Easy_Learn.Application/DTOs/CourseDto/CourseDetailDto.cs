@@ -9,14 +9,14 @@ namespace Easy_Learn.Application.DTOs.CourseDto
     {
         public int Id { get; set; }
         public string Name { get; set; }
-        public string Short_Description { get; set; }
+        public string ShortDescription { get; set; }
         public string Description { get; set; }
         public decimal Price { get; set; }
         public List<VideosDto> Videos { get; set; }
         public int Number_Video { get; set; }
         public string Teacher_Name { get; set; }
         public string Status { get; set; }
-        public string Level_Course { get; set; }
+        public string CourseLevel { get; set; }
         public DateTime CreateTime { get; set; }
         public DateTime UpdateTime { get; set; }
         public List<CommentsDto>? Comments { get; set; }

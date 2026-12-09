@@ -14,15 +14,15 @@ namespace Easy_Learn.Domain.Entities
         public int Version { get; set; }
         public string UserId { get; set; } = null!; // required column
         public UserEntity User { get; set; } = null!; // required relationship
-        public bool Finaly { get; set; }
+        public bool FinalPrice { get; set; }
         /// <summary>
-        /// Read-only view over <see cref="Finaly"/>. The bit column stays the source of
+        /// Read-only view over <see cref="FinalPrice"/>. The bit column stays the source of
         /// truth; replacing it with a persisted status is a follow-up task.
         /// </summary>
         [NotMapped]
-        public OrderStatus Status => Finaly ? OrderStatus.Paid : OrderStatus.Pending;
+        public OrderStatus Status => FinalPrice ? OrderStatus.Paid : OrderStatus.Pending;
         public List<OrderDetailEntity>? OrderDetails { get; set; }
-        public decimal Total_Price { get; set; }
+        public decimal TotalPrice { get; set; }
         public DateTime? BuyTime { get; set; }
     }
 }

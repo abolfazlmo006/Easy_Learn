@@ -26,8 +26,8 @@ namespace Easy_learn.WebApi.Services.Repositories
             var videos = await _context.Videos.Where(x => x.CourseId == CourseId && x.IsSuccess).Select(v => new VideosDto()
             {
                 Id = v.Id,
-                Address_Video = v.Address_Video,
-                Title_Video = v.Title_Video
+                VideoAddress = v.VideoAddress,
+                VideoTitle = v.VideoTitle
             }).ToListAsync();
             return videos;
         }

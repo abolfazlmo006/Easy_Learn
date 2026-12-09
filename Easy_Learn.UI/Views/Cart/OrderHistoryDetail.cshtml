@@ -21,7 +21,7 @@
                         <div class="mb-4">
                             <div class="uds-order-meta">
                                 <span><i class="fas fa-calendar-check"></i><strong>تاریخ تکمیل:</strong> @(order.FinalyTime?.ToString("yyyy/MM/dd HH:mm") ?? "تکمیل نشده")</span>
-                                <span><i class="fas fa-coins"></i><strong>مبلغ کل:</strong> @order.Total_Price.ToString("N0") تومان</span>
+                                <span><i class="fas fa-coins"></i><strong>مبلغ کل:</strong> @order.TotalPrice.ToString("N0") تومان</span>
                             </div>
 
                             @if (order.CourseListDtos != null && order.CourseListDtos.Any())
@@ -39,7 +39,7 @@
                                         {
                                             <tr>
                                                 <td>@course.Name</td>
-                                                <td style="font-size:0.85rem;">@course.Short_Description</td>
+                                                <td style="font-size:0.85rem;">@course.ShortDescription</td>
                                                 <td>
                                                     @if (course.IsFree)
                                                     {

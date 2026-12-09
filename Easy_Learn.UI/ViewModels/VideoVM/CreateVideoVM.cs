@@ -5,6 +5,6 @@
         [Required(ErrorMessage = "این فیلد الزامی است")]
         public IFormFile Video { get; set; }
         [Required(ErrorMessage = "این فیلد الزامی است")]
-        public string Title_Video { get; set; }
+        public string VideoTitle { get; set; }
     }
 }

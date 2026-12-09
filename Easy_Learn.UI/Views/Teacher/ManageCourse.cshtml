@@ -173,12 +173,12 @@
                         <div class="video-item-header-modern" data-bs-toggle="collapse" data-bs-target="#video-@item.Id" aria-expanded="false">
                             <div class="d-flex align-center">
                                 <span class="video-item-number">@counter</span>
-                                <span class="video-item-title">@item.Title_Video</span>
+                                <span class="video-item-title">@item.VideoTitle</span>
                             </div>
                             <div class="d-flex align-center">
                                 <div class="video-item-actions">
                                     <a asp-controller="Teacher" asp-action="EditVideo" asp-route-CourseId="@ViewData["ID"]" asp-route-Id="@item.Id" class="btn-action btn-action-edit" title="ویرایش ویدیو"><i class="fas fa-pen"></i></a>
-                                    <a asp-controller="Teacher" asp-action="DeleteVideo" asp-route-Id="@ViewData["ID"]" asp-route-VideoId="@item.Id" asp-route-Video="@item.Address_Video" class="btn-action btn-action-delete" title="حذف ویدیو"><i class="fas fa-trash"></i></a>
+                                    <a asp-controller="Teacher" asp-action="DeleteVideo" asp-route-Id="@ViewData["ID"]" asp-route-VideoId="@item.Id" asp-route-Video="@item.VideoAddress" class="btn-action btn-action-delete" title="حذف ویدیو"><i class="fas fa-trash"></i></a>
                                 </div>
                                 <span class="video-item-chevron"><i class="fas fa-chevron-down"></i></span>
                             </div>
@@ -186,7 +186,7 @@
                         <div id="video-@item.Id" class="collapse">
                             <div class="video-item-body-modern">
                                 <video controls="controls" width="100%">
-                                    <source src="~/Videos/@item.Address_Video" type="video/mp4" />
+                                    <source src="~/Videos/@item.VideoAddress" type="video/mp4" />
                                 </video>
                             </div>
                         </div>

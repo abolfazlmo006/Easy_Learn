@@ -7,7 +7,7 @@ namespace Easy_Learn.UI.ViewModels.AdminVM
         public string FullName { get; set; }
         public decimal TotalPrice { get; set; }
         public DateTime? BuyTime { get; set; }
-        public bool Finaly { get; set; }
+        public bool FinalPrice { get; set; }
         public int ItemCount { get; set; }
     }
 
@@ -19,7 +19,7 @@ namespace Easy_Learn.UI.ViewModels.AdminVM
         public string Email { get; set; }
         public decimal TotalPrice { get; set; }
         public DateTime? BuyTime { get; set; }
-        public bool Finaly { get; set; }
+        public bool FinalPrice { get; set; }
         public List<AdminOrderItemVM> Items { get; set; } = new();
     }
 

@@ -5,7 +5,7 @@ namespace Easy_Learn.Domain.Entities
     public class RequestForTeacherEntity
     {
         public int Id { get; set; }
-        public string Descrption { get; set; } = null!; // required column
+        public string Description { get; set; } = null!; // required column
         public string Address_Resumes { get; set; } = null!; // required column
         public string Mobile { get; set; } = null!; // required column
         public string Email { get; set; } = null!; // required column

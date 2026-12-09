@@ -29,8 +29,8 @@ namespace Easy_learn.WebApi.Services
                         order = await _unitOfWork.Order.Add(new OrderEntity()
                         {
                             UserId = user.Id,
-                            Total_Price = 0m,
-                            Finaly = false
+                            TotalPrice = 0m,
+                            FinalPrice = false
                         });
                     }
                     if (order.OrderDetails != null)
@@ -52,7 +52,7 @@ namespace Easy_learn.WebApi.Services
                         OrderId = order.Id
                     });
 
-                    order.Total_Price += orderdetail.Course.Price;
+                    order.TotalPrice += orderdetail.Course.Price;
                     await _unitOfWork.Order.Update(order);
 
                 }

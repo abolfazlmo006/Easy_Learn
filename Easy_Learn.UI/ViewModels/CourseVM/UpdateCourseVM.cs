@@ -5,7 +5,7 @@
         [Required(ErrorMessage = "این فیلد الزامی است")]
         public string Name { get; set; }
         [Required(ErrorMessage = "این فیلد الزامی است")]
-        public string Short_Description { get; set; }
+        public string ShortDescription { get; set; }
         [Required(ErrorMessage = "این فیلد الزامی است")]
         public string Description { get; set; }
 
@@ -15,7 +15,7 @@
         // Server-controlled moderation state; only admins may change it.
         public string Status { get; set; }
         [Required(ErrorMessage = "این فیلد الزامی است")]
-        public string Level_Course { get; set; }
+        public string CourseLevel { get; set; }
         public bool IsFree { get; set; }
 
         public IFormFile? Image { get; set; }

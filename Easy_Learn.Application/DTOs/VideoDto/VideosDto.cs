@@ -3,7 +3,7 @@
     public class VideosDto
     {
         public int Id { get; set; }
-        public string Address_Video { get; set; }
-        public string Title_Video { get; set; }
+        public string VideoAddress { get; set; }
+        public string VideoTitle { get; set; }
     }
 }

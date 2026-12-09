@@ -10,7 +10,7 @@
 
             RuleFor(r => r.Mobile).NotEmpty().WithMessage("شماره موبایل اجباری است").NotNull().WithMessage("شماره موبایل اجباری است").MinimumLength(11).WithMessage("شماره موبایل باید 11 رقمی باشد").MaximumLength(11).WithMessage("شماره موبایل باید 11 رقمی باشد");
 
-            RuleFor(r => r.Descrption).NotEmpty().WithMessage("توضیحات اجباری است").NotNull().WithMessage("توضیحات اجباری است").MinimumLength(10).WithMessage("توضیحات باید بیشتر از 10 نویسه باشد").MaximumLength(3000).WithMessage("توضیحات نباید بیشتر از 3000 نویسه باشد");
+            RuleFor(r => r.Description).NotEmpty().WithMessage("توضیحات اجباری است").NotNull().WithMessage("توضیحات اجباری است").MinimumLength(10).WithMessage("توضیحات باید بیشتر از 10 نویسه باشد").MaximumLength(3000).WithMessage("توضیحات نباید بیشتر از 3000 نویسه باشد");
 
         }
     }

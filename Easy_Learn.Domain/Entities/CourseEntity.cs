@@ -15,7 +15,7 @@ namespace Easy_Learn.Domain.Entities
         public bool IsDeleted { get; set; }
         public DateTime? DeletedAt { get; set; }
         public string Name { get; set; } = null!; // required column
-        public string Short_Description { get; set; } = null!; // required column
+        public string ShortDescription { get; set; } = null!; // required column
         public string Description { get; set; } = null!; // required column
         public decimal Price { get; set; }
         public DateTime CreateTime { get; set; }
@@ -23,7 +23,7 @@ namespace Easy_Learn.Domain.Entities
         public int TeacherId { get; set; }
         public TeacherEntity Teacher { get; set; } = null!; // required relationship
         public CourseStatus Status { get; set; } = CourseStatus.Pending;
-        public string Level_Course { get; set; } = null!; // required column
+        public string CourseLevel { get; set; } = null!; // required column
         public List<CourseEntityUserEntity>? Students { get; set; }
         public List<VideoEntity>? Videos { get; set; }
         public List<PrerequisiteEntity>? Prerequisites { get; set; }

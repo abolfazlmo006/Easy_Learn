@@ -13,7 +13,7 @@ namespace Easy_learn.WebApi.Services.Repositories
         public async Task<OrderEntity> Buy(string UserName)
         {
             var order = await GetLastOrderByUser(UserName);
-            order.Finaly = true;
+            order.FinalPrice = true;
             order.BuyTime = DateTime.Now;
             await Update(order);
             return order;
@@ -21,7 +21,7 @@ namespace Easy_learn.WebApi.Services.Repositories
 
         public async Task<OrderEntity> GetLastOrderByUser(string UserName)
         {
-            var order = await _context.Orders.Include(o=> o.OrderDetails).FirstOrDefaultAsync(o => o.User.UserName == UserName && !o.Finaly);
+            var order = await _context.Orders.Include(o=> o.OrderDetails).FirstOrDefaultAsync(o => o.User.UserName == UserName && !o.FinalPrice);
 
             if (order == null)
             {
@@ -32,11 +32,11 @@ namespace Easy_learn.WebApi.Services.Repositories
 
         public async Task<GetOrderDetailDto> GetLastOrderByUserWithIncloude(string UserName)
         {
-            var order = await _context.Orders.Where(o=> !o.Finaly && o.User.UserName == UserName).Select(o => new GetOrderDetailDto()
+            var order = await _context.Orders.Where(o=> !o.FinalPrice && o.User.UserName == UserName).Select(o => new GetOrderDetailDto()
             {
                 Id = o.Id,
                 FinalyTime = o.BuyTime,
-                Total_Price = o.Total_Price,
+                TotalPrice = o.TotalPrice,
                 CourseListDtos = o.OrderDetails.Select(od => new CourseListDto()
                 {
                     Id = od.Id,
@@ -59,7 +59,7 @@ namespace Easy_learn.WebApi.Services.Repositories
             {
                 Id = o.Id,
                 FinalyTime = o.BuyTime,
-                Total_Price = o.Total_Price,
+                TotalPrice = o.TotalPrice,
                 CourseListDtos =  o.OrderDetails.Select(od => new CourseListDto()
                 {
                     Id = od.Id,
@@ -82,8 +82,8 @@ namespace Easy_learn.WebApi.Services.Repositories
                 BuyTime = o.BuyTime,
                 Id = o.Id,
                 Count_Course = o.OrderDetails.Count,
-                Finaly = o.Finaly,
-                Total_Price = o.Total_Price
+                FinalPrice = o.FinalPrice,
+                TotalPrice = o.TotalPrice
             }).ToListAsync();
 
             return orders;

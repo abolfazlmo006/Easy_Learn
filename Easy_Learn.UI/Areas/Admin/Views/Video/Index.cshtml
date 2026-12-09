@@ -18,7 +18,7 @@
                         <div class="video-item-header" data-bs-toggle="collapse" data-bs-target="#video-@item.Id" aria-expanded="false">
                             <div class="d-flex align-center gap-3">
                                 <i class="fas fa-play-circle" style="color:var(--primary);font-size:1.2rem;"></i>
-                                <span>@item.Title_Video</span>
+                                <span>@item.VideoTitle</span>
                             </div>
                             <div class="d-flex align-center gap-2">
                                 <a asp-area="Admin" asp-controller="Video" asp-action="Edit" asp-route-Id="@item.Id" class="btn-action btn-action-edit" title="ویرایش ویدیو"><i class="fas fa-pen"></i></a>
@@ -29,7 +29,7 @@
                         <div id="video-@item.Id" class="collapse">
                             <div class="video-item-body">
                                 <video controls="controls" width="100%" style="border-radius:var(--radius-sm);">
-                                    <source src="~/Videos/@item.Address_Video" type="video/mp4" />
+                                    <source src="~/Videos/@item.VideoAddress" type="video/mp4" />
                                 </video>
                             </div>
                         </div>

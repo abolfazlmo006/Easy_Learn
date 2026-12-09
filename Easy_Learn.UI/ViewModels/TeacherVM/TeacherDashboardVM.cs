@@ -30,13 +30,13 @@ namespace Easy_Learn.UI.ViewModels.TeacherVM
     {
         public int Id { get; set; }
         public string Name { get; set; }
-        public string Short_Description { get; set; }
+        public string ShortDescription { get; set; }
         public string Image { get; set; }
         public bool IsSuccess { get; set; }
         public bool IsFree { get; set; }
         public decimal Price { get; set; }
         public string Status { get; set; }
-        public string Level_Course { get; set; }
+        public string CourseLevel { get; set; }
         public DateTime CreateTime { get; set; }
         public decimal Revenue { get; set; }
         public int StudentCount { get; set; }
@@ -54,8 +54,8 @@ namespace Easy_Learn.UI.ViewModels.TeacherVM
     public class TeacherVideoVM
     {
         public int Id { get; set; }
-        public string Title_Video { get; set; }
-        public string Address_Video { get; set; }
+        public string VideoTitle { get; set; }
+        public string VideoAddress { get; set; }
         public bool IsSuccess { get; set; }
     }
 }

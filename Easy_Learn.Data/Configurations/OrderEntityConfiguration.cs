@@ -8,7 +8,7 @@ namespace Easy_Learn.Data.Configurations
     {
         public void Configure(EntityTypeBuilder<OrderEntity> builder)
         {
-            builder.Property(o => o.Total_Price).HasPrecision(18, 2);
+            builder.Property(o => o.TotalPrice).HasPrecision(18, 2);
 
             // Optimistic concurrency: checkout and order-line edits can run at the same
             // time. An int token works on SQLite as well as SQL Server.

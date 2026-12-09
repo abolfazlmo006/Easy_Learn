@@ -2,7 +2,7 @@
 {
     public class RequestForTeacherVM
     {
-        public string Descrption { get; set; }
+        public string Description { get; set; }
 
         public Uri Address_Resumes { get; set; }
 

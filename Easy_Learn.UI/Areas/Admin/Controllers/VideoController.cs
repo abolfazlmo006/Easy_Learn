@@ -63,8 +63,8 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
             return View(new EditVideoVM
             {
                 Id = video.Id,
-                Title_Video = video.Title_Video,
-                OldAddress_Video = video.Address_Video
+                VideoTitle = video.VideoTitle,
+                OldVideoAddress = video.VideoAddress
             });
         }
 
@@ -79,7 +79,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
 
             try
             {
-                var address = vM.OldAddress_Video;
+                var address = vM.OldVideoAddress;
                 if (vM.Video != null)
                 {
                     var ext = Path.GetExtension(vM.Video.FileName).ToLower();
@@ -102,15 +102,15 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
 
                 var response = await _client.VideoPUTAsync(id, new CreateVideoDto
                 {
-                    Title_Video = vM.Title_Video,
-                    Address_Video = address
+                    VideoTitle = vM.VideoTitle,
+                    VideoAddress = address
                 });
 
                 if (response.SuccessFul)
                 {
-                    if (vM.Video != null && !string.IsNullOrEmpty(vM.OldAddress_Video))
+                    if (vM.Video != null && !string.IsNullOrEmpty(vM.OldVideoAddress))
                     {
-                        var oldPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "Videos", vM.OldAddress_Video);
+                        var oldPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "Videos", vM.OldVideoAddress);
                         if (System.IO.File.Exists(oldPath))
                         {
                             System.IO.File.Delete(oldPath);

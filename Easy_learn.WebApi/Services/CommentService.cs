@@ -114,7 +114,7 @@ namespace Easy_learn.WebApi.Services
             }
 
             comment.Title = dto.Title;
-            comment.ModifilyTime = DateTime.Now;
+            comment.ModifiedAt = DateTime.Now;
             comment.IsSuccess = false;
 
             await _unitOfWork.Comment.Update(comment);
@@ -204,7 +204,7 @@ namespace Easy_learn.WebApi.Services
             }
 
             reply.Title = dto.Title;
-            reply.ModifilyTime = DateTime.Now;
+            reply.ModifiedAt = DateTime.Now;
             await _unitOfWork.CommentReply.Update(reply);
 
             response.Message = "پاسخ با موفقیت ویرایش شد";

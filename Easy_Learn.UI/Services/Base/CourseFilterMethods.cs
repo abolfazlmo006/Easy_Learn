@@ -36,7 +36,7 @@ namespace Easy_Learn.UI.Services.Base
                 {
                     Id = d.Id,
                     Name = d.Name,
-                    Short_Description = d.Short_Description,
+                    ShortDescription = d.ShortDescription,
                     Teacher_Name = d.Teacher_Name,
                     Status = d.Status,
                     Price = d.Price,

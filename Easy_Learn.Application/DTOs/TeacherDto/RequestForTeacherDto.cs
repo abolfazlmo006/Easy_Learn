@@ -4,7 +4,7 @@ namespace Easy_Learn.Application.DTOs.TeacherDto
 {
     public class RequestForTeacherDto
     {
-        public string Descrption { get; set; }
+        public string Description { get; set; }
         [Url]
         public string Address_Resumes { get; set; }
         public string Mobile { get; set; }

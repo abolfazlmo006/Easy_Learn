@@ -40,9 +40,9 @@ namespace Easy_learn.WebApi.Services
                     Id = o.Id,
                     UserName = o.User.UserName,
                     FullName = o.User.Full_Name,
-                    TotalPrice = o.Total_Price,
+                    TotalPrice = o.TotalPrice,
                     BuyTime = o.BuyTime,
-                    Finaly = o.Finaly,
+                    FinalPrice = o.FinalPrice,
                     ItemCount = o.OrderDetails.Count
                 })
                 .ToListAsync();
@@ -66,9 +66,9 @@ namespace Easy_learn.WebApi.Services
                     o.User.UserName,
                     o.User.Full_Name,
                     ItemCount = o.OrderDetails.Count,
-                    o.Total_Price,
+                    o.TotalPrice,
                     o.BuyTime,
-                    o.Finaly
+                    o.FinalPrice
                 })
                 .ToListAsync();
 
@@ -80,9 +80,9 @@ namespace Easy_learn.WebApi.Services
                   .Append(CsvField(r.UserName)).Append(',')
                   .Append(CsvField(r.Full_Name)).Append(',')
                   .Append(r.ItemCount).Append(',')
-                  .Append(r.Total_Price).Append(',')
+                  .Append(r.TotalPrice).Append(',')
                   .Append(r.BuyTime?.ToString("yyyy-MM-dd HH:mm") ?? "").Append(',')
-                  .AppendLine(r.Finaly ? "Paid" : "Pending");
+                  .AppendLine(r.FinalPrice ? "Paid" : "Pending");
             }
 
             return sb.ToString();
@@ -102,11 +102,11 @@ namespace Easy_learn.WebApi.Services
 
             if (status == "paid")
             {
-                query = query.Where(o => o.Finaly);
+                query = query.Where(o => o.FinalPrice);
             }
             else if (status == "pending")
             {
-                query = query.Where(o => !o.Finaly);
+                query = query.Where(o => !o.FinalPrice);
             }
 
             if (fromDate.HasValue)
@@ -149,9 +149,9 @@ namespace Easy_learn.WebApi.Services
                     UserName = o.User.UserName,
                     FullName = o.User.Full_Name,
                     Email = o.User.Email,
-                    TotalPrice = o.Total_Price,
+                    TotalPrice = o.TotalPrice,
                     BuyTime = o.BuyTime,
-                    Finaly = o.Finaly,
+                    FinalPrice = o.FinalPrice,
                     Items = o.OrderDetails.Select(d => new AdminOrderItemDto
                     {
                         CourseId = d.CourseId,

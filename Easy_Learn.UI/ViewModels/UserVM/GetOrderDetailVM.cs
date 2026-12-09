@@ -8,7 +8,7 @@ namespace Easy_Learn.UI.ViewModels.UserVM
 
         public ICollection<CourseListVM> CourseListDtos { get; set; }
 
-        public decimal Total_Price { get; set; }
+        public decimal TotalPrice { get; set; }
 
         public DateTimeOffset? FinalyTime { get; set; }
     }

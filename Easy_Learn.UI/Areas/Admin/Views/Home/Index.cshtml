@@ -160,7 +160,7 @@
                                         <td class="ad-mono">@order.TotalPrice.ToString("N0")</td>
                                         <td class="ad-mono">@(order.BuyTime?.ToString("yyyy/MM/dd") ?? "—")</td>
                                         <td>
-                                            @if (order.Finaly)
+                                            @if (order.FinalPrice)
                                             {
                                                 <span class="ad-pill ad-pill-success">پرداخت‌شده</span>
                                             }
@@ -207,7 +207,7 @@
                                     </div>
                                     <div class="course-card-body">
                                         <div class="course-card-title">@item.Name</div>
-                                        <div class="course-card-desc bug-txt">@item.Short_Description</div>
+                                        <div class="course-card-desc bug-txt">@item.ShortDescription</div>
                                         <div class="course-card-footer">
                                             @if (!item.IsFree)
                                             {

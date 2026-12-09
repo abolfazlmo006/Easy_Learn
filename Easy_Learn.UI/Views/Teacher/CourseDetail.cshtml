@@ -15,7 +15,7 @@
         </div>
         <div class="ad-hero-main">
             <h1 class="ad-hero-title">@Model.Name</h1>
-            <p class="ad-hero-sub">@Model.Short_Description</p>
+            <p class="ad-hero-sub">@Model.ShortDescription</p>
         </div>
         <div class="ad-hero-actions">
             <a asp-action="Manage" class="ad-hero-btn"><i class="fas fa-arrow-right"></i> بازگشت</a>
@@ -96,7 +96,7 @@
                 <div class="ad-profile">
                     <dl class="ad-facts">
                         <div class="ad-fact"><dt>قیمت</dt><dd class="ad-mono">@(Model.IsFree ? "رایگان" : $"{Model.Price:N0} تومان")</dd></div>
-                        <div class="ad-fact"><dt>سطح</dt><dd>@Model.Level_Course</dd></div>
+                        <div class="ad-fact"><dt>سطح</dt><dd>@Model.CourseLevel</dd></div>
                         <div class="ad-fact"><dt>وضعیت</dt><dd>@CourseStatusDisplay.ToPersian(Model.Status)</dd></div>
                         <div class="ad-fact">
                             <dt>تایید ادمین</dt>
@@ -130,7 +130,7 @@
                             <div class="ad-index-item">
                                 <i class="fas fa-video"></i>
                                 <span class="ad-queue-text">
-                                    <span class="ad-queue-title">@video.Title_Video</span>
+                                    <span class="ad-queue-title">@video.VideoTitle</span>
                                     <span class="ad-queue-desc">@(video.IsSuccess ? "تاییدشده" : "در انتظار تایید")</span>
                                 </span>
                                 <span class="ad-pill @(video.IsSuccess ? "ad-pill-success" : "")">@(video.IsSuccess ? "تایید" : "در انتظار")</span>

@@ -183,11 +183,11 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
                 var vm = new UpdateCourseVM
                 {
                     Name = course.Name,
-                    Short_Description = course.Short_Description,
+                    ShortDescription = course.ShortDescription,
                     Description = course.Description,
                     Price = course.Price,
                     Status = course.Status,
-                    Level_Course = course.Level_Course,
+                    CourseLevel = course.CourseLevel,
                     IsFree = course.IsFree,
                     CategoryId = course.Category?.Id ?? 0,
                     OldImage = course.Image,

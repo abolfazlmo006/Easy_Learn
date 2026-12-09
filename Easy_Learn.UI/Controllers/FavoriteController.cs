@@ -37,7 +37,7 @@ namespace Easy_Learn.UI.Controllers
                         {
                             Id = course.Id,
                             Name = course.Name,
-                            Short_Description = course.Short_Description,
+                            ShortDescription = course.ShortDescription,
                             Image = course.Image,
                             Price = course.Price,
                             IsFree = course.IsFree

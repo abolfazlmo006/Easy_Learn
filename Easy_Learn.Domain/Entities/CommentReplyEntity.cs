@@ -11,7 +11,7 @@ namespace Easy_Learn.Domain.Entities
         public int Id { get; set; }
         public string Title { get; set; } = null!; // required column
         public DateTime CreateTime { get; set; }
-        public DateTime? ModifilyTime { get; set; }
+        public DateTime? ModifiedAt { get; set; }
         public int CommentId { get; set; }
         public CommentEntity Comment { get; set; } = null!; // required relationship
         public string UserId { get; set; } = null!; // required column

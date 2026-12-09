@@ -97,7 +97,7 @@ public sealed class DeletionPolicyTests : IDisposable
     public async Task HardDeletingOrder_CascadesItsOrderDetails()
     {
         var (user, course) = await SeedCourseWithChildrenAsync();
-        var order = new OrderEntity { UserId = user.Id, Total_Price = 10m };
+        var order = new OrderEntity { UserId = user.Id, TotalPrice = 10m };
         _context.Orders.Add(order);
         await _context.SaveChangesAsync();
         _context.OrderDetails.Add(new OrderDetailEntity { OrderId = order.Id, CourseId = course.Id });
@@ -193,7 +193,7 @@ public sealed class DeletionPolicyTests : IDisposable
 
         await act.Should().NotThrowAsync();
         (await _context.OrderDetails.AnyAsync(d => d.Id == orderDetailId)).Should().BeFalse();
-        (await _context.Orders.SingleAsync(o => o.Id == orderId)).Total_Price.Should().Be(0m);
+        (await _context.Orders.SingleAsync(o => o.Id == orderId)).TotalPrice.Should().Be(0m);
     }
 
     [Fact]
@@ -291,14 +291,14 @@ public sealed class DeletionPolicyTests : IDisposable
         var course = new CourseEntity
         {
             Name = "Course",
-            Short_Description = "short",
+            ShortDescription = "short",
             Description = "description",
             Price = 10m,
             CreateTime = DateTime.UtcNow,
             UpdateTime = DateTime.UtcNow,
             TeacherId = teacher.Id,
             CategoryId = category.Id,
-            Level_Course = "Beginner",
+            CourseLevel = "Beginner",
             Image = "image.png",
             RejectReason = string.Empty
         };
@@ -313,7 +313,7 @@ public sealed class DeletionPolicyTests : IDisposable
             CreateTime = DateTime.UtcNow
         });
 
-        var order = new OrderEntity { UserId = user.Id, Total_Price = 10m };
+        var order = new OrderEntity { UserId = user.Id, TotalPrice = 10m };
         _context.Orders.Add(order);
         await _context.SaveChangesAsync();
 

@@ -4,11 +4,11 @@
     {
         public int Id { get; set; }
 
-        public decimal Total_Price { get; set; }
+        public decimal TotalPrice { get; set; }
 
         public DateTimeOffset? BuyTime { get; set; }
 
-        public bool Finaly { get; set; }
+        public bool FinalPrice { get; set; }
 
         public int Count_Course { get; set; }
     }
