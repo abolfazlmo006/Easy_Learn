@@ -10,6 +10,10 @@ namespace Easy_Learn.Data.Configurations
         {
             builder.Property(o => o.Total_Price).HasPrecision(18, 2);
 
+            // Optimistic concurrency: checkout and order-line edits can run at the same
+            // time. An int token works on SQLite as well as SQL Server.
+            builder.Property(o => o.Version).IsConcurrencyToken();
+
             // Orders are listed per user and by purchase time.
             builder.HasIndex(o => new { o.UserId, o.BuyTime });
 

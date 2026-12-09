@@ -2,6 +2,7 @@
 using System.Net.Http.Headers;
 using System.Security.Claims;
 using Easy_Learn.UI.Services;
+using Easy_Learn.UI.Services.Base;
 
 namespace Easy_Learn.UI.Controllers
 {
@@ -570,6 +571,14 @@ namespace Easy_Learn.UI.Controllers
                     return View(vM);
                 }
 
+            }
+            catch (ApiException ex) when (ex.StatusCode == 409)
+            {
+                // Someone else changed this course while the form was open: keep the
+                // submitted values and explain how to retry instead of a generic error.
+                ViewBag.Message = "این دوره توسط کاربر دیگری تغییر کرده است؛ لطفاً صفحه را دوباره بارگذاری کرده و ویرایش را مجدداً انجام دهید";
+                ViewBag.category = categorymap;
+                return View(vM);
             }
             catch (Exception ex)
             {

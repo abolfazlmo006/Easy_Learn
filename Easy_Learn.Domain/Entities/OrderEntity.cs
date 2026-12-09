@@ -8,9 +8,10 @@ using Easy_Learn.Domain.Enums;
 
 namespace Easy_Learn.Domain.Entities
 {
-    public class OrderEntity
+    public class OrderEntity : IVersionedEntity
     {
         public int Id { get; set; }
+        public int Version { get; set; }
         public string UserId { get; set; }
         public UserEntity User { get; set; }
         public bool Finaly { get; set; }

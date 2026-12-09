@@ -77,5 +77,16 @@ namespace Easy_Learn.UI.Controllers
         {
             return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
         }
+
+        /// <summary>
+        /// Friendly page for an optimistic-concurrency conflict (API answered 409):
+        /// the user simply retries instead of seeing the generic error page.
+        /// </summary>
+        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+        public IActionResult ConcurrencyConflict()
+        {
+            Response.StatusCode = StatusCodes.Status409Conflict;
+            return View();
+        }
     }
 }

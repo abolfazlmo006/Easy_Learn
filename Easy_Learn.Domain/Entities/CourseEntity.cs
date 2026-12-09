@@ -8,9 +8,10 @@ using Easy_Learn.Domain.Enums;
 
 namespace Easy_Learn.Domain.Entities
 {
-    public class CourseEntity : ISoftDeletable
+    public class CourseEntity : ISoftDeletable, IVersionedEntity
     {
         public int Id { get; set; }
+        public int Version { get; set; }
         public bool IsDeleted { get; set; }
         public DateTime? DeletedAt { get; set; }
         public string Name { get; set; }

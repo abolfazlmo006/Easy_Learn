@@ -39,7 +39,18 @@ namespace Easy_Learn.UI.Controllers
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                     new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
 
-            var apiresponse = await _client.ChangePasswordAsync(map);
+            try
+            {
+                await _client.ChangePasswordAsync(map);
+            }
+            catch (Easy_Learn.UI.Services.Base.ApiException ex) when (ex.StatusCode == 409)
+            {
+                // The profile was modified elsewhere in the meantime; the validation
+                // summary on the view shows this instead of the generic error page.
+                ModelState.AddModelError(string.Empty,
+                    "اطلاعات حساب شما توسط کاربر دیگری تغییر کرده است؛ لطفاً صفحه را دوباره بارگذاری کرده و مجدداً تلاش کنید");
+                return View(vM);
+            }
 
             return RedirectToAction(nameof(Index));
         }

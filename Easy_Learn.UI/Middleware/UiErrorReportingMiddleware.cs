@@ -1,4 +1,5 @@
-﻿using System.Net.Http.Json;
+﻿using Easy_Learn.UI.Services.Base;
+using System.Net.Http.Json;
 using System.Text.Json;
 
 namespace Easy_Learn.UI.Middleware
@@ -34,6 +35,14 @@ namespace Easy_Learn.UI.Middleware
             }
             catch (Exception ex)
             {
+                // A 409 means someone else changed the data first: show the friendly retry
+                // page instead of the generic error page (and do not report it as a bug).
+                if (ex is ApiException { StatusCode: 409 })
+                {
+                    context.Response.Redirect("/Home/ConcurrencyConflict");
+                    return;
+                }
+
                 try
                 {
                     var url = $"{context.Request.Scheme}://{context.Request.Host}{context.Request.Path}{context.Request.QueryString}";

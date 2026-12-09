@@ -68,12 +68,14 @@ namespace Easy_Learn.Data
         public override int SaveChanges(bool acceptAllChangesOnSuccess)
         {
             ApplySoftDeletes();
+            ApplyConcurrencyTokens();
             return base.SaveChanges(acceptAllChangesOnSuccess);
         }
 
         public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
         {
             ApplySoftDeletes();
+            ApplyConcurrencyTokens();
             return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
         }
 
@@ -96,6 +98,27 @@ namespace Easy_Learn.Data
                 entry.State = EntityState.Modified;
                 entry.Entity.IsDeleted = true;
                 entry.Entity.DeletedAt = now;
+            }
+        }
+
+        /// <summary>
+        /// Central optimistic-concurrency policy: every modified <see cref="IVersionedEntity"/>
+        /// gets its token incremented. EF sends the *original* token in the UPDATE's WHERE
+        /// clause, so a row changed by someone else since it was read matches zero rows and
+        /// raises <see cref="DbUpdateConcurrencyException"/>. Runs after
+        /// <see cref="ApplySoftDeletes"/> so a soft delete also counts as a change.
+        /// </summary>
+        private void ApplyConcurrencyTokens()
+        {
+            foreach (var entry in ChangeTracker.Entries<IVersionedEntity>())
+            {
+                if (entry.State != EntityState.Modified)
+                {
+                    continue;
+                }
+
+                entry.Entity.Version++;
+                entry.Property(e => e.Version).IsModified = true;
             }
         }
     }

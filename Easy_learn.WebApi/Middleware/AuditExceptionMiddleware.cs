@@ -1,4 +1,5 @@
 ﻿using Easy_learn.WebApi.Services;
+using Microsoft.EntityFrameworkCore;
 using System.Diagnostics;
 using System.Text;
 
@@ -24,6 +25,18 @@ namespace Easy_learn.WebApi.Middleware
             try
             {
                 await _next(context);
+            }
+            catch (DbUpdateConcurrencyException ex)
+            {
+                // A stale write is a client conflict, not a server fault: answer 409 with a
+                // friendly message and keep it out of the AuditLog error stream.
+                // Task 3.8 will move this into the consolidated ProblemDetails mapping.
+                _logger.LogWarning(ex, "Concurrency conflict on {Method} {Path}", context.Request.Method, context.Request.Path);
+
+                context.Response.StatusCode = StatusCodes.Status409Conflict;
+                context.Response.ContentType = "application/json";
+                await context.Response.WriteAsync(
+                    "{\"successFul\":false,\"message\":\"اطلاعات این بخش توسط کاربر دیگری تغییر کرده است؛ لطفاً صفحه را دوباره بارگذاری کرده و مجدداً تلاش کنید\",\"errors\":null}");
             }
             catch (Exception ex)
             {

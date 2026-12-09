@@ -10,6 +10,10 @@ namespace Easy_Learn.Data.Configurations
         {
             builder.Property(u => u.Full_Name).HasMaxLength(200);
 
+            // Optimistic concurrency: a user edits the profile while an admin changes
+            // roles or activation. An int token is provider-agnostic (SQLite tests).
+            builder.Property(u => u.Version).IsConcurrencyToken();
+
             // Soft delete: a deleted user disappears from every UserManager/DbSet query,
             // so FindByNameAsync/FindByEmailAsync (and therefore login) cannot see it.
             // Admin/audit screens that need deleted rows call IgnoreQueryFilters().

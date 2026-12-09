@@ -18,6 +18,11 @@ namespace Easy_Learn.Data.Configurations
 
             builder.Property(c => c.Price).HasPrecision(18, 2);
 
+            // Optimistic concurrency: admins moderate a course while its teacher edits it.
+            // An int token (not SQL Server rowversion) keeps the behaviour provable on the
+            // SQLite test database; the DbContext increments it on every update.
+            builder.Property(c => c.Version).IsConcurrencyToken();
+
             // Status enums are stored by name in the existing nvarchar columns, so no
             // column type change is needed. The custom converter has the same string
             // provider type as HasConversion<string>(), but parses tolerantly on read so
