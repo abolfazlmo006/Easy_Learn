@@ -161,7 +161,7 @@ else if (ViewBag.Message != null)
                         <div class="col-12 col-md-4">
                             <div class="form-group">
                                 <label asp-for="Price"></label>
-                                <input asp-for="Price" class="form-control" placeholder="قیمت به تومان" />
+                                <input asp-for="Price" step="0.01" class="form-control" placeholder="قیمت به تومان" />
                                 <span asp-validation-for="Price" class="text-danger"></span>
                             </div>
                         </div>

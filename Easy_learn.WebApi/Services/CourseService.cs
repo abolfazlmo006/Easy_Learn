@@ -145,7 +145,7 @@ namespace Easy_learn.WebApi.Services
             }
             var course = await _unitOfWork.Course.GetById(Id);
             course.Short_Description = dto.Short_Description;
-            course.Price = dto.Price ?? 0m;
+            course.Price = dto.Price ?? course.Price;
             course.UpdateTime = DateTime.Now;
             // Non-admins cannot change moderation state; admins may transition it
             // from the admin edit form. Invalid values keep the stored status.

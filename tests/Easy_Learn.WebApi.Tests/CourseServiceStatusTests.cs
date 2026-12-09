@@ -77,6 +77,20 @@ public class CourseServiceStatusTests
         entity.Status.Should().Be(CourseStatus.Approved);
     }
 
+    [Fact]
+    public async Task Update_PriceOmitted_KeepsStoredPrice()
+    {
+        var (service, entity) = CreateUpdateService(CourseStatus.Pending);
+        entity.Price = 500m;
+        var dto = ValidUpdateDto("Pending");
+        dto.Price = null;
+
+        var response = await service.Update(dto, 7, canChangeStatus: false);
+
+        response.SuccessFul.Should().BeTrue();
+        entity.Price.Should().Be(500m);
+    }
+
     private static (CourseService Service, CourseEntity Entity) CreateUpdateService(CourseStatus stored)
     {
         var uow = new Mock<IUnitOfWork>();
