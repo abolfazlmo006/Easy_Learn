@@ -518,13 +518,6 @@ namespace Easy_learn.WebApi.Migrations
                         .IsUnique();
 
                     b.ToTable("Teachers");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            UserId = "18149c73-0fa1-4a70-bafe-cacc563aa858"
-                        });
                 });
 
             modelBuilder.Entity("Easy_Learn.Domain.Entities.UserEntity", b =>
@@ -597,26 +590,6 @@ namespace Easy_learn.WebApi.Migrations
                         .HasFilter("[NormalizedUserName] IS NOT NULL");
 
                     b.ToTable("AspNetUsers", (string)null);
-
-                    b.HasData(
-                        new
-                        {
-                            Id = "18149c73-0fa1-4a70-bafe-cacc563aa858",
-                            AccessFailedCount = 0,
-                            Age = 18,
-                            ConcurrencyStamp = "89b90e73-ff6b-4918-b687-30b296e0f35e",
-                            Email = "abolfazlmohamadi690@gmail.com",
-                            EmailConfirmed = true,
-                            Full_Name = "Abolfazl mohamadi",
-                            LockoutEnabled = false,
-                            NormalizedEmail = "ABOLFAZLMOHAMADI690@GMAIL.COM",
-                            NormalizedUserName = "@ABOLFAZLADMIN",
-                            PasswordHash = "AQAAAAIAAYagAAAAEMBVywOhhNxvCrHcvgXWh/2Hae/0UwxJI9UrL2QbNkTFIzKiybO6aqC/8Fo+hBPhRw==",
-                            PhoneNumberConfirmed = false,
-                            SecurityStamp = "995a8cbe-cf51-4c6d-90ed-a3ba7da54147",
-                            TwoFactorEnabled = false,
-                            UserName = "@AbolfazlAdmin"
-                        });
                 });
 
             modelBuilder.Entity("Easy_Learn.Domain.Entities.VideoEntity", b =>
@@ -673,29 +646,6 @@ namespace Easy_learn.WebApi.Migrations
                         .HasFilter("[NormalizedName] IS NOT NULL");
 
                     b.ToTable("AspNetRoles", (string)null);
-
-                    b.HasData(
-                        new
-                        {
-                            Id = "a9bd493c-5cf6-4001-bc7a-26344444ba4d",
-                            ConcurrencyStamp = "11111111-1111-1111-1111-111111111111",
-                            Name = "User",
-                            NormalizedName = "USER"
-                        },
-                        new
-                        {
-                            Id = "f9a5f5ac-92a0-41bb-8344-01f12b7f4626",
-                            ConcurrencyStamp = "22222222-2222-2222-2222-222222222222",
-                            Name = "Admin",
-                            NormalizedName = "ADMIN"
-                        },
-                        new
-                        {
-                            Id = "fe85e993-821b-47c7-807f-1ff608fe3c9b",
-                            ConcurrencyStamp = "33333333-3333-3333-3333-333333333333",
-                            Name = "Teacher",
-                            NormalizedName = "TEACHER"
-                        });
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -783,23 +733,6 @@ namespace Easy_learn.WebApi.Migrations
                     b.HasIndex("RoleId");
 
                     b.ToTable("AspNetUserRoles", (string)null);
-
-                    b.HasData(
-                        new
-                        {
-                            UserId = "18149c73-0fa1-4a70-bafe-cacc563aa858",
-                            RoleId = "f9a5f5ac-92a0-41bb-8344-01f12b7f4626"
-                        },
-                        new
-                        {
-                            UserId = "18149c73-0fa1-4a70-bafe-cacc563aa858",
-                            RoleId = "a9bd493c-5cf6-4001-bc7a-26344444ba4d"
-                        },
-                        new
-                        {
-                            UserId = "18149c73-0fa1-4a70-bafe-cacc563aa858",
-                            RoleId = "fe85e993-821b-47c7-807f-1ff608fe3c9b"
-                        });
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<string>", b =>

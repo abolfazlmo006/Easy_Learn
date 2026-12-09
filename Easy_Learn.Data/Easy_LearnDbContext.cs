@@ -1,5 +1,4 @@
 ﻿using Easy_Learn.Domain.Entities;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
@@ -45,71 +44,7 @@ namespace Easy_Learn.Data
                 relationship.DeleteBehavior = DeleteBehavior.NoAction;
             }
 
-            // Seed data is still inline; Task 2.2 moves it out.
-            builder.Entity<TeacherEntity>().HasData(new TeacherEntity() { UserId = "18149c73-0fa1-4a70-bafe-cacc563aa858" ,Id = 1
-            });
-            // Note: hasher = new PasswordHasher<UserEntity>() produces a different hash on each machine
-            // (HashPassword uses Environment.MachineName as salt), which makes every new Migration
-            // overwrite the admin password!
-            // So we use a fixed pre-computed hash instead (password: Abolfazl@123).
-            builder.Entity<UserEntity>()
-                .HasData(new UserEntity()
-                {
-                    Id = "18149c73-0fa1-4a70-bafe-cacc563aa858",
-                    Age = 18,
-                    UserName = "@AbolfazlAdmin",
-                    Full_Name = "Abolfazl mohamadi",
-                    NormalizedUserName = "@ABOLFAZLADMIN",
-                    Email = "abolfazlmohamadi690@gmail.com",
-                    NormalizedEmail = "ABOLFAZLMOHAMADI690@GMAIL.COM",
-                    EmailConfirmed = true,
-                    PasswordHash = "AQAAAAIAAYagAAAAEMBVywOhhNxvCrHcvgXWh/2Hae/0UwxJI9UrL2QbNkTFIzKiybO6aqC/8Fo+hBPhRw==",
-                    // Fixed values - exactly the ones in the initial seed and the real database;
-                    // if not pinned, Identity generates a random value each time and Migrations
-                    // update these columns for no reason.
-                    SecurityStamp = "995a8cbe-cf51-4c6d-90ed-a3ba7da54147",
-                    ConcurrencyStamp = "89b90e73-ff6b-4918-b687-30b296e0f35e"
-                });
-
-            builder.Entity<IdentityRole>().HasData(
-                new IdentityRole()
-                {
-                    Id = "a9bd493c-5cf6-4001-bc7a-26344444ba4d",
-                    Name = "User",
-                    NormalizedName = "USER",
-                    ConcurrencyStamp = "11111111-1111-1111-1111-111111111111"
-                }, new IdentityRole()
-                {
-                    Id = "f9a5f5ac-92a0-41bb-8344-01f12b7f4626",
-                    Name = "Admin",
-                    NormalizedName = "ADMIN",
-                    ConcurrencyStamp = "22222222-2222-2222-2222-222222222222"
-                },
-                new IdentityRole()
-                {
-                    Id = "fe85e993-821b-47c7-807f-1ff608fe3c9b",
-                    Name = "Teacher",
-                    NormalizedName = "TEACHER",
-                    ConcurrencyStamp = "33333333-3333-3333-3333-333333333333"
-                });
-
-            builder.Entity<IdentityUserRole<string>>().HasData(
-                new IdentityUserRole<string>()
-                {
-                    RoleId = "f9a5f5ac-92a0-41bb-8344-01f12b7f4626",
-                    UserId = "18149c73-0fa1-4a70-bafe-cacc563aa858"
-                },
-                new IdentityUserRole<string>()
-                {
-                    RoleId = "a9bd493c-5cf6-4001-bc7a-26344444ba4d",
-                    UserId = "18149c73-0fa1-4a70-bafe-cacc563aa858"
-                },
-                new IdentityUserRole<string>()
-                {
-                    UserId = "18149c73-0fa1-4a70-bafe-cacc563aa858",
-                    RoleId = "fe85e993-821b-47c7-807f-1ff608fe3c9b"
-                });
-
+            // Seed data lives in EasyLearnSeeder (Easy_Learn.Data/Persistence), not in the model.
             base.OnModelCreating(builder);
         }
 

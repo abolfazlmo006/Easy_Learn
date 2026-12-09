@@ -4,6 +4,7 @@
 		<TargetFramework>net10.0</TargetFramework>
 		<Nullable>enable</Nullable>
 		<ImplicitUsings>enable</ImplicitUsings>
+		<UserSecretsId>easylearn-webapi-1b40982c-cfe4-45f0-861a-a341a383d2ce</UserSecretsId>
 	</PropertyGroup>
 
 	<ItemGroup>

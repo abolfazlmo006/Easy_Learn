@@ -1,5 +1,6 @@
 ﻿global using Easy_learn.WebApi.Services;
 using Easy_Learn.Application.Mapping_Profile;
+using Easy_Learn.Data.Persistence;
 using Easy_learn.WebApi.Filters;
 using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -78,6 +79,7 @@ builder.Services.AddScoped<IAdminCourseService, AdminCourseService>();
 builder.Services.AddScoped<IAdminQuestionService, AdminQuestionService>();
 builder.Services.AddScoped<ITeacherDashboardService, TeacherDashboardService>();
 builder.Services.AddScoped<IUserManagementService, UserManagementService>();
+builder.Services.AddScoped<IDataSeeder, EasyLearnSeeder>();
 
 
 builder.Services.AddSwaggerGen(options =>
@@ -126,6 +128,13 @@ builder.Services.AddCors(o =>
 });
 
 var app = builder.Build();
+
+// Seed development data (idempotent) and validate the Production seed configuration.
+using (var scope = app.Services.CreateScope())
+{
+    var seeder = scope.ServiceProvider.GetRequiredService<IDataSeeder>();
+    await seeder.SeedAsync(app.Environment.EnvironmentName);
+}
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
