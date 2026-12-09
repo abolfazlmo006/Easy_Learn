@@ -15,4 +15,9 @@
     <ProjectReference Include="..\Easy_Learn.Domain\Easy_Learn.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Authorization policies live in Application; these types ship with the ASP.NET Core shared framework. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
 </Project>

@@ -6,7 +6,7 @@ namespace Easy_learn.WebApi.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Policy = PolicyNames.AdminOnly)]
     public class CategoryController : ControllerBase
     {
         private readonly ICategoryService _categoryService;

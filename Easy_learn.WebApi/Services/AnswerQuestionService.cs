@@ -8,11 +8,13 @@ namespace Easy_learn.WebApi.Services
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
         private readonly UserManager<UserEntity> _userManager;
-        public AnswerQuestionService(IUnitOfWork unitOfWork, UserManager<UserEntity> userManager, IMapper mapper)
+        private readonly ICurrentUser _currentUser;
+        public AnswerQuestionService(IUnitOfWork unitOfWork, UserManager<UserEntity> userManager, IMapper mapper, ICurrentUser currentUser)
         {
             _unitOfWork = unitOfWork;
             _userManager = userManager;
             _mapper = mapper;
+            _currentUser = currentUser;
         }
 
         public async Task<Response> Add(CreateAnswerQuestionDto dto, string userName)
@@ -55,15 +57,28 @@ namespace Easy_learn.WebApi.Services
             return response;
         }
 
-        public async Task Delete(int Id,string UserName)
+        public async Task<Response> Delete(int Id)
         {
-            var user = await _userManager.FindByNameAsync(UserName);
-            var role = await _userManager.IsInRoleAsync(user, "Admin");
+            var response = new Response();
             var answer = await _unitOfWork.AnswerQuestion.GetById(Id);
-            if (answer.UserId == user.Id || role)
+            if (answer == null)
             {
-                await _unitOfWork.AnswerQuestion.Delete(Id);
+                response.Message = "پاسخ یافت نشد";
+                response.SuccessFul = false;
+                response.ErrorType = ResponseErrorType.NotFound;
+                return response;
             }
+            if (!_currentUser.IsInRole(RoleNames.Admin) && answer.UserId != _currentUser.UserId)
+            {
+                response.Message = "شما اجازه حذف این پاسخ را ندارید";
+                response.SuccessFul = false;
+                response.ErrorType = ResponseErrorType.Forbidden;
+                return response;
+            }
+            await _unitOfWork.AnswerQuestion.Delete(Id);
+            response.Message = "عملیات حذف پاسخ سوال با موفقیت انجام شد";
+            response.SuccessFul = true;
+            return response;
         }
 
         public async Task<List<GetAnswerQuestionListDto>> GetAnswersForUser(string userName)
@@ -88,8 +103,16 @@ namespace Easy_learn.WebApi.Services
             var answer = await _unitOfWork.AnswerQuestion.GetById(dto.Id);
             if (answer == null)
             {
-                response.Message = "عملیات ویرایش پاسخ سوال با شکست مواجه شد";
+                response.Message = "پاسخ یافت نشد";
                 response.SuccessFul = false;
+                response.ErrorType = ResponseErrorType.NotFound;
+                return response;
+            }
+            if (!_currentUser.IsInRole(RoleNames.Admin) && answer.UserId != _currentUser.UserId)
+            {
+                response.Message = "شما اجازه ویرایش این پاسخ را ندارید";
+                response.SuccessFul = false;
+                response.ErrorType = ResponseErrorType.Forbidden;
                 return response;
             }
             answer.Description = dto.Description;

@@ -8,7 +8,11 @@
     {
         None = 0,
         Validation = 1,
-        Concurrency = 2
+        Concurrency = 2,
+        /// <summary>The caller is authenticated but not allowed to touch this resource (HTTP 403).</summary>
+        Forbidden = 3,
+        /// <summary>The requested resource does not exist (HTTP 404).</summary>
+        NotFound = 4
     }
 
     public class Response

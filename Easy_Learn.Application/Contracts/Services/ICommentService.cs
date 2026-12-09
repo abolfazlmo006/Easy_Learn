@@ -10,7 +10,7 @@ namespace Easy_Learn.Application.Contracts.Services
         Task<List<CommentsDto>> GetByCourse(int CourseId , string? UserName);
         Task<List<CommentsDto>> GetByUser(string UserName);
         Task<List<CommentsDto>> GetByAdmin();
-        Task Verify(int CommentId);
+        Task<Response> Verify(int CommentId);
 
         // Reply methods
         Task<Response> AddReply(CreateCommentReplyDto dto, string userName);

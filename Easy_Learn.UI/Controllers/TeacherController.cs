@@ -6,7 +6,7 @@ using Easy_Learn.UI.Services.Base;
 
 namespace Easy_Learn.UI.Controllers
 {
-    [Authorize(Roles = "Teacher")]
+    [Authorize(Policy = PolicyNames.TeacherOnly)]
     public class TeacherController : Controller
     {
         private readonly IClient _client;

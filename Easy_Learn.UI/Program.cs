@@ -50,6 +50,26 @@ builder.Services.AddAutoMapper(cfg => { }, Assembly.GetExecutingAssembly());
 
 builder.Services.AddControllersWithViews();
 
+// Policy names mirror the API's policies; the UI is a separate BFF and cannot
+// reference Easy_Learn.Application (architecture constraint).
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy(PolicyNames.AdminOnly, policy => policy
+        .RequireAuthenticatedUser()
+        .RequireRole("Admin"));
+    options.AddPolicy(PolicyNames.TeacherOnly, policy => policy
+        .RequireAuthenticatedUser()
+        .RequireRole("Teacher"));
+    options.AddPolicy(PolicyNames.TeacherOrAdmin, policy => policy
+        .RequireAuthenticatedUser()
+        .RequireRole("Teacher", "Admin"));
+    options.AddPolicy(PolicyNames.AuthenticatedUser, policy => policy
+        .RequireAuthenticatedUser());
+    options.AddPolicy(PolicyNames.CommentModerator, policy => policy
+        .RequireAuthenticatedUser()
+        .RequireRole("Admin", "Teacher"));
+});
+
 
 
 var app = builder.Build();

@@ -7,7 +7,7 @@ namespace Easy_learn.WebApi.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Policy = PolicyNames.AdminOnly)]
     public class UserManagementController : ControllerBase
     {
         private readonly IUserManagementService _userManagementService;

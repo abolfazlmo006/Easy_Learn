@@ -23,7 +23,7 @@ namespace Easy_learn.WebApi.Controllers
 
         // GET: api/<CommentController>
         [HttpGet("GetByAdmin")]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Policy = PolicyNames.AdminOnly)]
         public async Task<ActionResult<List<CommentsDto>>> GetByAdmin()
         {
             var comments = await _commentService.GetByAdmin();
@@ -74,12 +74,15 @@ namespace Easy_learn.WebApi.Controllers
             return Ok(result);
         }
         [HttpGet("Verify/{CommentId}")]
-        [Authorize]
-        public async Task<ActionResult> Verify(int CommentId)
+        [Authorize(Policy = PolicyNames.CommentModerator)]
+        public async Task<ActionResult<Response>> Verify(int CommentId)
         {
-            await _commentService.Verify(CommentId);
-
-            return NoContent();
+            var result = await _commentService.Verify(CommentId);
+            if (result.SuccessFul)
+            {
+                return NoContent();
+            }
+            return this.ToActionResult(result);
         }
 
         // Reply endpoints

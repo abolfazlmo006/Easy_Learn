@@ -124,12 +124,25 @@ namespace Easy_learn.WebApi.Services
             return response;
         }
 
-        public async Task Verify(int CommentId)
+        public async Task<Response> Verify(int CommentId)
         {
+            var response = new Response();
             var builder = await _unitOfWork.Comment.GetById(CommentId);
-            if (builder == null) throw new InvalidOperationException("Comment not found");
+            if (builder == null)
+            {
+                response.Message = "نظر یافت نشد";
+                response.SuccessFul = false;
+                response.ErrorType = ResponseErrorType.NotFound;
+                return response;
+            }
             var product = await _unitOfWork.Course.GetById(builder.CourseId);
-            if (product == null) throw new InvalidOperationException("Course not found");
+            if (product == null)
+            {
+                response.Message = "دوره یافت نشد";
+                response.SuccessFul = false;
+                response.ErrorType = ResponseErrorType.NotFound;
+                return response;
+            }
             var message = $"نظر برای محصول '<a href=\"/details/{product.Id}\">{product.Name}</a>' توسط ادمین تایید شد";
             await _unitOfWork.Comment.Verify(CommentId);
             await _unitOfWork.Notification.Add(new NotificationEntity()
@@ -139,6 +152,9 @@ namespace Easy_learn.WebApi.Services
                 Title = "نظر شما تایید شد",
                 Message = message
             });
+            response.Message = "نظر با موفقیت تایید شد";
+            response.SuccessFul = true;
+            return response;
         }
 
         // Reply Methods

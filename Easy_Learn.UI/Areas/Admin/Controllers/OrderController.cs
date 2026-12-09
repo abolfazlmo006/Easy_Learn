@@ -9,7 +9,7 @@ using System.Text;
 namespace Easy_Learn.UI.Areas.Admin.Controllers
 {
     [Area("Admin")]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Policy = PolicyNames.AdminOnly)]
     public class OrderController : Controller
     {
         private readonly IClient _client;

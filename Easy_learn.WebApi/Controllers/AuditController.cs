@@ -18,7 +18,7 @@ namespace Easy_learn.WebApi.Controllers
         /// <summary>
         /// Latest user action and error logs - admin only (paged version)
         /// </summary>
-        [Authorize(Roles = "Admin")]
+        [Authorize(Policy = PolicyNames.AdminOnly)]
         [HttpGet("Logs")]
         public async Task<ActionResult<PagedDto<AuditLogEntity>>> Logs(
             [FromQuery] int page = 1,
@@ -32,7 +32,7 @@ namespace Easy_learn.WebApi.Controllers
         }
 
         /// <summary>Full details of a log record - admin only</summary>
-        [Authorize(Roles = "Admin")]
+        [Authorize(Policy = PolicyNames.AdminOnly)]
         [HttpGet("Log/{id}")]
         public async Task<ActionResult<AuditLogEntity>> Log(long id)
         {
@@ -42,7 +42,7 @@ namespace Easy_learn.WebApi.Controllers
         }
 
         /// <summary>Filtered audit logs exported as CSV - admin only</summary>
-        [Authorize(Roles = "Admin")]
+        [Authorize(Policy = PolicyNames.AdminOnly)]
         [HttpGet("Logs/Export")]
         public async Task<ActionResult> ExportLogs(
             [FromQuery] string type = null,

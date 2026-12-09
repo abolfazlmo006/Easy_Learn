@@ -7,7 +7,7 @@ namespace Easy_learn.WebApi.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize(Roles = "User")]
+    [Authorize(Policy = PolicyNames.AuthenticatedUser)]
     public class OrderController : ControllerBase
     {
         private readonly IOrderService _orderService;

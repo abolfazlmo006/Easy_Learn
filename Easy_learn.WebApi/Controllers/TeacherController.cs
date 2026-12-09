@@ -22,7 +22,7 @@ namespace Easy_learn.WebApi.Controllers
 
         /// <summary>Aggregated statistics for the teacher dashboard</summary>
         [HttpGet("Dashboard")]
-        [Authorize(Roles = "Teacher")]
+        [Authorize(Policy = PolicyNames.TeacherOnly)]
         public async Task<ActionResult<TeacherDashboardDto>> Dashboard()
         {
             return Ok(await _dashboardService.GetDashboardAsync(User.Identity.Name));
@@ -30,7 +30,7 @@ namespace Easy_learn.WebApi.Controllers
 
         /// <summary>Details of one of the teacher's own courses</summary>
         [HttpGet("CourseDetail/{id:int}")]
-        [Authorize(Roles = "Teacher")]
+        [Authorize(Policy = PolicyNames.TeacherOnly)]
         public async Task<ActionResult<TeacherCourseDetailDto>> CourseDetail(int id)
         {
             var result = await _dashboardService.GetCourseDetailAsync(id, User.Identity.Name);
@@ -43,7 +43,7 @@ namespace Easy_learn.WebApi.Controllers
 
         /// <summary>Question inbox for the teacher's courses</summary>
         [HttpGet("Questions")]
-        [Authorize(Roles = "Teacher")]
+        [Authorize(Policy = PolicyNames.TeacherOnly)]
         public async Task<ActionResult<PagedDto<TeacherQuestionDto>>> Questions(
             [FromQuery] int page = 1, [FromQuery] int pageSize = 10)
         {
@@ -52,7 +52,7 @@ namespace Easy_learn.WebApi.Controllers
 
         /// <summary>Comments on the teacher's courses</summary>
         [HttpGet("Comments")]
-        [Authorize(Roles = "Teacher")]
+        [Authorize(Policy = PolicyNames.TeacherOnly)]
         public async Task<ActionResult<PagedDto<TeacherCommentDto>>> Comments(
             [FromQuery] int page = 1, [FromQuery] int pageSize = 10)
         {
@@ -61,7 +61,7 @@ namespace Easy_learn.WebApi.Controllers
 
         /// <summary>Sales and revenue of the teacher's courses</summary>
         [HttpGet("Sales")]
-        [Authorize(Roles = "Teacher")]
+        [Authorize(Policy = PolicyNames.TeacherOnly)]
         public async Task<ActionResult<TeacherSalesDto>> Sales(
             [FromQuery] int page = 1, [FromQuery] int pageSize = 10)
         {
@@ -69,7 +69,7 @@ namespace Easy_learn.WebApi.Controllers
         }
 
         [HttpPost("RequestForTeacher")]
-        [Authorize(Roles = "User")]
+        [Authorize(Policy = PolicyNames.AuthenticatedUser)]
         public async Task<ActionResult> RequestForTeacher(RequestForTeacherDto dto)
         {
             var user = await _userManager.FindByNameAsync(User.Identity.Name);
@@ -83,7 +83,7 @@ namespace Easy_learn.WebApi.Controllers
         }
 
         [HttpPost("VerifyRequestForTeacher/{RequestForTeacher_Id}")]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Policy = PolicyNames.AdminOnly)]
         public async Task<ActionResult> VerifyRequestForTeacher(int RequestForTeacher_Id)
         {
             await _service.VerifyRequestForTeacher(RequestForTeacher_Id);
@@ -92,7 +92,7 @@ namespace Easy_learn.WebApi.Controllers
         }
 
         [HttpPost("RejectRequestForTeacher/{RequestForTeacher_Id}")]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Policy = PolicyNames.AdminOnly)]
         public async Task<ActionResult<Response>> RejectRequestForTeacher(int RequestForTeacher_Id, [FromQuery] string reason)
         {
             if (string.IsNullOrWhiteSpace(reason) || reason.Trim().Length < 5)
@@ -109,7 +109,7 @@ namespace Easy_learn.WebApi.Controllers
         }
 
         [HttpGet("GetRequestForTeacher")]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Policy = PolicyNames.AdminOnly)]
         public async Task<ActionResult<List<GetRequestForTeacherDto>>> GetRequestForTeacher()
         {
             var result = await _service.GetRequestForTeacher();

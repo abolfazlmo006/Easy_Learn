@@ -6,7 +6,7 @@ namespace Easy_learn.WebApi.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize(Roles = "User")]
+    [Authorize(Policy = PolicyNames.AuthenticatedUser)]
     public class NotificationController : ControllerBase
     {
         private readonly INotificationService _notificationService;

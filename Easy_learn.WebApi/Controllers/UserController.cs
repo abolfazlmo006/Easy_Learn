@@ -26,7 +26,7 @@ namespace Easy_learn.WebApi.Controllers
             return Ok(result);
         }
 
-        [Authorize(Roles = "User")]
+        [Authorize(Policy = PolicyNames.AuthenticatedUser)]
         [HttpPut("ChangePassword")]
         public async Task<ActionResult<Response>> ChangePassword(ChangePasswordDto dto)
         {
@@ -34,7 +34,7 @@ namespace Easy_learn.WebApi.Controllers
             // 409 on an Identity concurrency failure, 400 on correctable errors.
             return this.ToActionResult(result);
         }
-        [Authorize(Roles = "User")]
+        [Authorize(Policy = PolicyNames.AuthenticatedUser)]
         [HttpGet("Profile")]
         public async Task<ActionResult<ProfileUserDto>> Profile()
         {

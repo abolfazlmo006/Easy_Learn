@@ -33,14 +33,18 @@ namespace Easy_learn.WebApi.Controllers
         public async Task<ActionResult<Response>> Update([FromBody] UpdateAnswerQuestionDto dto)
         {
             var result = await _answerQuestionService.Update(dto);
-            return Ok(result);
+            return this.ToActionResult(result);
         }
 
         [HttpDelete("{Id:int}")]
         public async Task<ActionResult<Response>> Delete(int Id)
         {
-            await _answerQuestionService.Delete(Id,User.Identity.Name);
-            return NoContent();
+            var result = await _answerQuestionService.Delete(Id);
+            if (result.SuccessFul)
+            {
+                return NoContent();
+            }
+            return this.ToActionResult(result);
         }
     }
 }

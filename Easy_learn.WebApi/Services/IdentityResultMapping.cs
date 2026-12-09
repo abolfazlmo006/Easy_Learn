@@ -20,7 +20,7 @@ namespace Easy_learn.WebApi.Services
                 : ResponseErrorType.Validation;
         }
 
-        /// <summary>Maps the failure kind carried by <see cref="Response"/> to 200/400/409.</summary>
+        /// <summary>Maps the failure kind carried by <see cref="Response"/> to 200/400/403/404/409.</summary>
         public static ActionResult<Response> ToActionResult(this ControllerBase controller, Response response)
         {
             if (response.ErrorType == ResponseErrorType.Concurrency)
@@ -31,6 +31,16 @@ namespace Easy_learn.WebApi.Services
             if (response.ErrorType == ResponseErrorType.Validation)
             {
                 return controller.BadRequest(response);
+            }
+
+            if (response.ErrorType == ResponseErrorType.Forbidden)
+            {
+                return controller.StatusCode(StatusCodes.Status403Forbidden, response);
+            }
+
+            if (response.ErrorType == ResponseErrorType.NotFound)
+            {
+                return controller.NotFound(response);
             }
 
             return controller.Ok(response);

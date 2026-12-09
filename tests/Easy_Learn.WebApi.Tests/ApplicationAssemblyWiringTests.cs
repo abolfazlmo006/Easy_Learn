@@ -54,7 +54,7 @@ public class ApplicationAssemblyWiringTests : IClassFixture<EasyLearnApiFactory>
     [Fact]
     public async Task InvalidDto_Returns400_Not200()
     {
-        // CategoryController's POST is [Authorize(Roles = "Admin")]; authenticate a
+        // CategoryController's POST requires the AdminOnly policy; authenticate a
         // fake admin so the request reaches the ValidationFilter instead of a 401.
         var client = _factory.WithWebHostBuilder(builder =>
         {

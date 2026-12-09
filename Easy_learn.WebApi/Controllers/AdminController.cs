@@ -8,7 +8,7 @@ namespace Easy_learn.WebApi.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Policy = PolicyNames.AdminOnly)]
     public class AdminController : ControllerBase
     {
         private readonly IAdminDashboardService _dashboardService;

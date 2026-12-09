@@ -62,7 +62,7 @@ namespace Easy_learn.WebApi.Controllers
 
         // POST api/<CourseController>
         [HttpPost]
-        [Authorize(Roles = "Teacher,Admin")]
+        [Authorize(Policy = PolicyNames.TeacherOrAdmin)]
         public async Task<ActionResult<Response>> Post([FromBody] CreateCourseDto dto)
         {
             var result = await _courseSerivce.Add(dto, User.Identity.Name);
@@ -71,16 +71,16 @@ namespace Easy_learn.WebApi.Controllers
 
         // PUT api/<CourseController>/5
         [HttpPut("{id}")]
-        [Authorize(Roles = "Teacher,Admin")]
+        [Authorize(Policy = PolicyNames.TeacherOrAdmin)]
         public async Task<ActionResult<Response>> Put(int id, [FromBody] UpdateCourseDto dto)
         {
             var result = await _courseSerivce.Update(dto, id, User.IsInRole(RoleNames.Admin));
-            return Ok(result);
+            return this.ToActionResult(result);
         }
 
         // DELETE api/<CourseController>/5
         [HttpDelete("{id}")]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Policy = PolicyNames.AdminOnly)]
         public async Task<ActionResult> Delete(int id)
         {
             await _courseSerivce.Delete(id);
@@ -88,7 +88,7 @@ namespace Easy_learn.WebApi.Controllers
         }
 
         [HttpGet("GetByAdmin")]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Policy = PolicyNames.AdminOnly)]
         public async Task<ActionResult<List<CourseDetailDto>>> GetByAdmin()
         {
             var courses = await _courseSerivce.GetByAdmin();
@@ -97,7 +97,7 @@ namespace Easy_learn.WebApi.Controllers
         }
 
         [HttpPost("Verify/{CourseId}")]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Policy = PolicyNames.AdminOnly)]
         public async Task<ActionResult> Verify(int CourseId)
         {
             await _courseSerivce.Verify(CourseId);
@@ -106,7 +106,7 @@ namespace Easy_learn.WebApi.Controllers
         }
 
         [HttpGet("GetByUser")]
-        [Authorize(Roles = "User")]
+        [Authorize(Policy = PolicyNames.AuthenticatedUser)]
         public async Task<ActionResult<List<CourseDetailDto>>> GetByUser()
         {
             var result = await _courseSerivce.GetByUser(User.Identity.Name);
@@ -114,7 +114,7 @@ namespace Easy_learn.WebApi.Controllers
         }
 
         [HttpGet("GetByTeacher")]
-        [Authorize(Roles = "Teacher")]
+        [Authorize(Policy = PolicyNames.TeacherOnly)]
         public async Task<ActionResult<List<CourseListDto>>> GetByTeacher()
         {
             var result = await _courseSerivce.GetByTeacher(User.Identity.Name);

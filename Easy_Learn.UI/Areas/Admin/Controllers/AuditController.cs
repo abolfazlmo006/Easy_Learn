@@ -7,7 +7,7 @@ using System.Security.Claims;
 namespace Easy_Learn.UI.Areas.Admin.Controllers
 {
     [Area("Admin")]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Policy = PolicyNames.AdminOnly)]
     public class AuditController : Controller
     {
         private readonly IAuditApiClient _auditApiClient;

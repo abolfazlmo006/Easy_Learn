@@ -26,7 +26,7 @@ namespace Easy_learn.WebApi.Controllers
 
         // POST api/<VideoController>
         [HttpPost("{CourseId}")]
-        [Authorize(Roles = "Teacher")]
+        [Authorize(Policy = PolicyNames.TeacherOnly)]
         public async Task<ActionResult<Response>> Post([FromBody] CreateVideoDto dto , int CourseId)
         {
             var result = await _videoService.Add(dto, CourseId);
@@ -36,7 +36,7 @@ namespace Easy_learn.WebApi.Controllers
 
         // PUT api/<VideoController>/5
         [HttpPut("{Id}")]
-        [Authorize(Roles = "Teacher,Admin")]
+        [Authorize(Policy = PolicyNames.TeacherOrAdmin)]
         public async Task<ActionResult<Response>> Put(int Id, [FromBody] CreateVideoDto dto)
         {
             var result = await _videoService.Update(dto,Id);
@@ -46,14 +46,14 @@ namespace Easy_learn.WebApi.Controllers
 
         // DELETE api/<VideoController>/5
         [HttpDelete("{Id}")]
-        [Authorize(Roles = "Teacher")]
+        [Authorize(Policy = PolicyNames.TeacherOnly)]
         public async Task Delete(int Id)
         {
             await _videoService.Delete(Id);
         }
 
         [HttpGet("GetByAdmin")]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Policy = PolicyNames.AdminOnly)]
         public async Task<ActionResult<List<VideosDto>>> GetByAdmin()
         {
             var result = await _videoService.GetByAdmin();
@@ -62,7 +62,7 @@ namespace Easy_learn.WebApi.Controllers
         }
 
         [HttpGet("Verify/{Id}")]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Policy = PolicyNames.AdminOnly)]
         public async Task Verify(int Id)
         {
             await _videoService.Verify(Id);

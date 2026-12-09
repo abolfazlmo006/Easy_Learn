@@ -8,11 +8,13 @@ namespace Easy_learn.WebApi.Services
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
         private readonly UserManager<UserEntity> _userManager;
-        public CourseService(IUnitOfWork unitOfWork, IMapper mapper, UserManager<UserEntity> userManager)
+        private readonly ICurrentUser _currentUser;
+        public CourseService(IUnitOfWork unitOfWork, IMapper mapper, UserManager<UserEntity> userManager, ICurrentUser currentUser)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
             _userManager = userManager;
+            _currentUser = currentUser;
         }
 
         public async Task<Response> Add(CreateCourseDto dto ,string UserName)
@@ -144,6 +146,27 @@ namespace Easy_learn.WebApi.Services
                 return response;
             }
             var course = await _unitOfWork.Course.GetById(Id);
+            if (course == null)
+            {
+                response.Message = "دوره یافت نشد";
+                response.SuccessFul = false;
+                response.ErrorType = ResponseErrorType.NotFound;
+                return response;
+            }
+            // Admins may edit any course; a teacher may only edit their own.
+            if (!canChangeStatus)
+            {
+                var teacherId = string.IsNullOrWhiteSpace(_currentUser.UserName)
+                    ? null
+                    : await _unitOfWork.User.GetWithIncludeId(_currentUser.UserName!, "Teacher");
+                if (teacherId is null or 0 || teacherId != course.TeacherId)
+                {
+                    response.Message = "شما اجازه ویرایش این دوره را ندارید";
+                    response.SuccessFul = false;
+                    response.ErrorType = ResponseErrorType.Forbidden;
+                    return response;
+                }
+            }
             course.ShortDescription = dto.ShortDescription;
             course.Price = dto.Price ?? course.Price;
             course.UpdateTime = DateTime.Now;

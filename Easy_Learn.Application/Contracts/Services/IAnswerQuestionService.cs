@@ -4,7 +4,7 @@ namespace Easy_Learn.Application.Contracts.Services
 {
     public interface IAnswerQuestionService
     {
-        Task Delete(int Id,string UserName);
+        Task<Response> Delete(int Id);
         Task<Response> Add(CreateAnswerQuestionDto dto, string userName);
         Task<Response> Update(UpdateAnswerQuestionDto dto);
         Task<List<GetAnswerQuestionListDto>> GetAnswersForUser(string userName);

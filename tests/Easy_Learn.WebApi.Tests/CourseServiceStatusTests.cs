@@ -38,7 +38,7 @@ public class CourseServiceStatusTests
         mapper.Setup(m => m.Map<CourseEntity>(It.IsAny<CreateCourseDto>()))
             .Returns(new CourseEntity { Status = CourseStatus.Approved });
 
-        var service = new CourseService(uow.Object, mapper.Object, null!);
+        var service = new CourseService(uow.Object, mapper.Object, null!, Mock.Of<ICurrentUser>());
         var dto = StatusEnumTests.ValidCourseDto();
         dto.Status = "Approved";
 
@@ -96,16 +96,22 @@ public class CourseServiceStatusTests
         var uow = new Mock<IUnitOfWork>();
         var courses = new Mock<ICourseRepository>();
         var prerequisites = new Mock<IPrerequisiteRepository>();
+        var users = new Mock<IUserRepository>();
 
-        var entity = new CourseEntity { Id = 7, Status = stored };
+        var entity = new CourseEntity { Id = 7, Status = stored, TeacherId = 1 };
         courses.Setup(c => c.GetById(7)).ReturnsAsync(entity);
         courses.Setup(c => c.Update(It.IsAny<CourseEntity>())).Returns(Task.CompletedTask);
         prerequisites.Setup(p => p.DeleteByCourse(7)).Returns(Task.CompletedTask);
+        users.Setup(u => u.GetWithIncludeId("teacher", "Teacher")).ReturnsAsync(1);
 
         uow.SetupGet(u => u.Course).Returns(courses.Object);
         uow.SetupGet(u => u.Prerequisite).Returns(prerequisites.Object);
+        uow.SetupGet(u => u.User).Returns(users.Object);
 
-        return (new CourseService(uow.Object, Mock.Of<IMapper>(), null!), entity);
+        var currentUser = new Mock<ICurrentUser>();
+        currentUser.SetupGet(c => c.UserName).Returns("teacher");
+
+        return (new CourseService(uow.Object, Mock.Of<IMapper>(), null!, currentUser.Object), entity);
     }
 
     private static UpdateCourseDto ValidUpdateDto(string status) => new()
