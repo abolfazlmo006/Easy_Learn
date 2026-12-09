@@ -8,7 +8,7 @@
 
         public DateTimeOffset? BuyTime { get; set; }
 
-        public bool FinalPrice { get; set; }
+        public bool IsPaid { get; set; }
 
         public int Count_Course { get; set; }
     }

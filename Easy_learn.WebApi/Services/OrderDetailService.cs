@@ -30,7 +30,7 @@ namespace Easy_learn.WebApi.Services
                         {
                             UserId = user.Id,
                             TotalPrice = 0m,
-                            FinalPrice = false
+                            IsPaid = false
                         });
                     }
                     if (order.OrderDetails != null)

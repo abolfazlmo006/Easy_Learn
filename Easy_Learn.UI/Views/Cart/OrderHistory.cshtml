@@ -35,7 +35,7 @@
                                         <td>@(item.BuyTime?.ToString("yyyy/MM/dd") ?? "-")</td>
                                         <td>@item.TotalPrice.ToString("N0") تومان</td>
                                         <td>
-                                            @if (item.FinalPrice)
+                                            @if (item.IsPaid)
                                             {
                                                 <span class="uds-badge uds-badge-success">تکمیل شده</span>
                                             }

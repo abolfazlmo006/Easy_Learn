@@ -33,7 +33,7 @@ namespace Easy_learn.WebApi.Migrations
             migrationBuilder.RenameColumn(
                 name: "Finaly",
                 table: "Orders",
-                newName: "FinalPrice");
+                newName: "IsPaid");
 
             migrationBuilder.RenameColumn(
                 name: "Short_Description",
@@ -80,7 +80,7 @@ namespace Easy_learn.WebApi.Migrations
                 newName: "Total_Price");
 
             migrationBuilder.RenameColumn(
-                name: "FinalPrice",
+                name: "IsPaid",
                 table: "Orders",
                 newName: "Finaly");
 

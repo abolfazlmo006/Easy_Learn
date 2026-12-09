@@ -29,7 +29,7 @@
                 <span class="ad-rail-label">قلم کالا</span>
             </div>
             <div class="ad-rail-item">
-                <span class="ad-rail-num">@(Model.FinalPrice ? "پرداخت‌شده" : "در انتظار")</span>
+                <span class="ad-rail-num">@(Model.IsPaid ? "پرداخت‌شده" : "در انتظار")</span>
                 <span class="ad-rail-label">وضعیت</span>
             </div>
             <div class="ad-rail-item">
@@ -101,7 +101,7 @@
                         <div class="ad-fact">
                             <dt>وضعیت</dt>
                             <dd>
-                                @if (Model.FinalPrice)
+                                @if (Model.IsPaid)
                                 {
                                     <span class="ad-pill ad-pill-success">پرداخت‌شده</span>
                                 }

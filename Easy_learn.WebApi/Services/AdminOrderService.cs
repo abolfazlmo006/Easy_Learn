@@ -42,7 +42,7 @@ namespace Easy_learn.WebApi.Services
                     FullName = o.User.Full_Name,
                     TotalPrice = o.TotalPrice,
                     BuyTime = o.BuyTime,
-                    FinalPrice = o.FinalPrice,
+                    IsPaid = o.IsPaid,
                     ItemCount = o.OrderDetails.Count
                 })
                 .ToListAsync();
@@ -68,7 +68,7 @@ namespace Easy_learn.WebApi.Services
                     ItemCount = o.OrderDetails.Count,
                     o.TotalPrice,
                     o.BuyTime,
-                    o.FinalPrice
+                    o.IsPaid
                 })
                 .ToListAsync();
 
@@ -82,7 +82,7 @@ namespace Easy_learn.WebApi.Services
                   .Append(r.ItemCount).Append(',')
                   .Append(r.TotalPrice).Append(',')
                   .Append(r.BuyTime?.ToString("yyyy-MM-dd HH:mm") ?? "").Append(',')
-                  .AppendLine(r.FinalPrice ? "Paid" : "Pending");
+                  .AppendLine(r.IsPaid ? "Paid" : "Pending");
             }
 
             return sb.ToString();
@@ -102,11 +102,11 @@ namespace Easy_learn.WebApi.Services
 
             if (status == "paid")
             {
-                query = query.Where(o => o.FinalPrice);
+                query = query.Where(o => o.IsPaid);
             }
             else if (status == "pending")
             {
-                query = query.Where(o => !o.FinalPrice);
+                query = query.Where(o => !o.IsPaid);
             }
 
             if (fromDate.HasValue)
@@ -151,7 +151,7 @@ namespace Easy_learn.WebApi.Services
                     Email = o.User.Email,
                     TotalPrice = o.TotalPrice,
                     BuyTime = o.BuyTime,
-                    FinalPrice = o.FinalPrice,
+                    IsPaid = o.IsPaid,
                     Items = o.OrderDetails.Select(d => new AdminOrderItemDto
                     {
                         CourseId = d.CourseId,

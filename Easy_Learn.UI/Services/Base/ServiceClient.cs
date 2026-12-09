@@ -5729,8 +5729,8 @@ namespace Easy_Learn.UI.Services.Base
         [Newtonsoft.Json.JsonProperty("buyTime", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public System.DateTimeOffset? BuyTime { get; set; } = default!;
 
-        [Newtonsoft.Json.JsonProperty("finalPrice", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public bool FinalPrice { get; set; } = default!;
+        [Newtonsoft.Json.JsonProperty("isPaid", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        public bool IsPaid { get; set; } = default!;
 
         [Newtonsoft.Json.JsonProperty("count_Course", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public int Count_Course { get; set; } = default!;

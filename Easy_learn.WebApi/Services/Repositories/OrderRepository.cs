@@ -13,7 +13,7 @@ namespace Easy_learn.WebApi.Services.Repositories
         public async Task<OrderEntity> Buy(string UserName)
         {
             var order = await GetLastOrderByUser(UserName);
-            order.FinalPrice = true;
+            order.IsPaid = true;
             order.BuyTime = DateTime.Now;
             await Update(order);
             return order;
@@ -21,7 +21,7 @@ namespace Easy_learn.WebApi.Services.Repositories
 
         public async Task<OrderEntity> GetLastOrderByUser(string UserName)
         {
-            var order = await _context.Orders.Include(o=> o.OrderDetails).FirstOrDefaultAsync(o => o.User.UserName == UserName && !o.FinalPrice);
+            var order = await _context.Orders.Include(o=> o.OrderDetails).FirstOrDefaultAsync(o => o.User.UserName == UserName && !o.IsPaid);
 
             if (order == null)
             {
@@ -32,7 +32,7 @@ namespace Easy_learn.WebApi.Services.Repositories
 
         public async Task<GetOrderDetailDto> GetLastOrderByUserWithIncloude(string UserName)
         {
-            var order = await _context.Orders.Where(o=> !o.FinalPrice && o.User.UserName == UserName).Select(o => new GetOrderDetailDto()
+            var order = await _context.Orders.Where(o=> !o.IsPaid && o.User.UserName == UserName).Select(o => new GetOrderDetailDto()
             {
                 Id = o.Id,
                 FinalyTime = o.BuyTime,
@@ -82,7 +82,7 @@ namespace Easy_learn.WebApi.Services.Repositories
                 BuyTime = o.BuyTime,
                 Id = o.Id,
                 Count_Course = o.OrderDetails.Count,
-                FinalPrice = o.FinalPrice,
+                IsPaid = o.IsPaid,
                 TotalPrice = o.TotalPrice
             }).ToListAsync();
 

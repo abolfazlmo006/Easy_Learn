@@ -416,7 +416,7 @@ namespace Easy_learn.WebApi.Migrations
                     b.Property<DateTime?>("BuyTime")
                         .HasColumnType("datetime2");
 
-                    b.Property<bool>("FinalPrice")
+                    b.Property<bool>("IsPaid")
                         .HasColumnType("bit");
 
                     b.Property<decimal>("TotalPrice")

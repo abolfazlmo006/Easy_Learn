@@ -53,7 +53,7 @@ namespace Easy_learn.WebApi.Services
                 .CountAsync(q => courseIds.Contains(q.CourseId) && !q.AnswersQuestion.Any());
             dto.CommentCount = await _context.Comments.CountAsync(c => courseIds.Contains(c.CourseId));
             dto.TotalRevenue = await _context.OrderDetails
-                .Where(d => courseIds.Contains(d.CourseId) && d.Order.FinalPrice)
+                .Where(d => courseIds.Contains(d.CourseId) && d.Order.IsPaid)
                 .Select(d => (decimal?)d.Course.Price)
                 .SumAsync() ?? 0m;
 
@@ -115,7 +115,7 @@ namespace Easy_learn.WebApi.Services
             if (course != null)
             {
                 course.Revenue = await _context.OrderDetails
-                    .Where(d => d.CourseId == courseId && d.Order.FinalPrice)
+                    .Where(d => d.CourseId == courseId && d.Order.IsPaid)
                     .Select(d => (decimal?)d.Course.Price)
                     .SumAsync() ?? 0m;
             }
@@ -224,18 +224,18 @@ namespace Easy_learn.WebApi.Services
             }
 
             dto.TotalRevenue = await _context.OrderDetails
-                .Where(d => courseIds.Contains(d.CourseId) && d.Order.FinalPrice)
+                .Where(d => courseIds.Contains(d.CourseId) && d.Order.IsPaid)
                 .Select(d => (decimal?)d.Course.Price)
                 .SumAsync() ?? 0m;
 
             dto.SaleCount = await _context.OrderDetails
-                .CountAsync(d => courseIds.Contains(d.CourseId) && d.Order.FinalPrice);
+                .CountAsync(d => courseIds.Contains(d.CourseId) && d.Order.IsPaid);
 
             dto.TotalItems = dto.SaleCount;
 
             dto.Items = await _context.OrderDetails
                 .AsNoTracking()
-                .Where(d => courseIds.Contains(d.CourseId) && d.Order.FinalPrice)
+                .Where(d => courseIds.Contains(d.CourseId) && d.Order.IsPaid)
                 .OrderByDescending(d => d.Order.BuyTime)
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)

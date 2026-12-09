@@ -160,7 +160,7 @@
                                         <td class="ad-mono">@order.TotalPrice.ToString("N0")</td>
                                         <td class="ad-mono">@(order.BuyTime?.ToString("yyyy/MM/dd") ?? "—")</td>
                                         <td>
-                                            @if (order.FinalPrice)
+                                            @if (order.IsPaid)
                                             {
                                                 <span class="ad-pill ad-pill-success">پرداخت‌شده</span>
                                             }

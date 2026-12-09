@@ -1,7 +1,7 @@
 namespace Easy_Learn.Domain.Enums
 {
     /// <summary>
-    /// Lifecycle of an order. The persisted flag is still <c>OrderEntity.FinalPrice</c>
+    /// Lifecycle of an order. The persisted flag is still <c>OrderEntity.IsPaid</c>
     /// (bit column), so this enum is exposed as a computed, non-mapped property.
     /// </summary>
     public enum OrderStatus

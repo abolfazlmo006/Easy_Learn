@@ -5,7 +5,7 @@
         public int Id { get; set; }
         public decimal TotalPrice { get; set; }
         public DateTime? BuyTime { get; set; }
-        public bool FinalPrice { get; set; }
+        public bool IsPaid { get; set; }
         public int Count_Course { get; set; }
     }
 }
