@@ -1,11 +1,15 @@
+using Easy_Learn.Application.Contracts.Services;
 using Easy_Learn.Data;
 using Easy_Learn.Domain.Entities;
+using Easy_learn.WebApi.Services;
+using Easy_learn.WebApi.Services.Repositories;
 using FluentAssertions;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Moq;
 
 namespace Easy_Learn.WebApi.Tests;
 
@@ -170,7 +174,102 @@ public sealed class DeletionPolicyTests : IDisposable
         _context.Model.FindEntityType(typeof(CommentEntity))!.GetDeclaredQueryFilters().Should().NotBeEmpty();
     }
 
+    // ------------------------------------------------------- review round 1 fixes
+
+    [Fact]
+    public async Task DeletingOrderDetail_ForSoftDeletedCourse_AdjustsPriceAndDoesNotThrow()
+    {
+        var (_, course) = await SeedCourseWithChildrenAsync();
+        var orderDetailId = (await _context.OrderDetails.SingleAsync()).Id;
+        var orderId = (await _context.Orders.SingleAsync()).Id;
+
+        _context.ChangeTracker.Clear();
+        var trackedCourse = await _context.Courses.SingleAsync(c => c.Id == course.Id);
+        _context.Courses.Remove(trackedCourse);
+        await _context.SaveChangesAsync();
+
+        var repository = new OrderDetailRepository(_context);
+        var act = () => repository.Delete(orderDetailId);
+
+        await act.Should().NotThrowAsync();
+        (await _context.OrderDetails.AnyAsync(d => d.Id == orderDetailId)).Should().BeFalse();
+        (await _context.Orders.SingleAsync(o => o.Id == orderId)).Total_Price.Should().Be(0m);
+    }
+
+    [Fact]
+    public async Task AdminCourseList_IncludesSoftDeletedCourses()
+    {
+        var (_, course) = await SeedCourseWithChildrenAsync();
+        await SoftDeleteCourseAsync(course);
+
+        var service = new AdminCourseService(_context, Mock.Of<IAuditService>());
+        var page = await service.GetPaged(1, 10, null, null);
+
+        page.Items.Should().ContainSingle(i => i.Id == course.Id && i.IsDeleted);
+    }
+
+    [Fact]
+    public async Task AdminCommentList_IncludesSoftDeletedComments()
+    {
+        var (user, course) = await SeedCourseWithChildrenAsync();
+        var comment = new CommentEntity { Title = "to delete", CourseId = course.Id, UserId = user.Id, CreateTime = DateTime.UtcNow };
+        _context.Comments.Add(comment);
+        await _context.SaveChangesAsync();
+
+        _context.ChangeTracker.Clear();
+        var tracked = await _context.Comments.SingleAsync(c => c.Id == comment.Id);
+        _context.Comments.Remove(tracked);
+        await _context.SaveChangesAsync();
+
+        var repository = new CommentRepository(_context);
+        var comments = await repository.GetCommentByAdmin();
+
+        comments.Should().ContainSingle(c => c.Id == comment.Id && c.IsDeleted);
+    }
+
+    [Fact]
+    public async Task CommentsOfSoftDeletedCourse_AreNotReturnedPublicly()
+    {
+        var (_, course) = await SeedCourseWithChildrenAsync();
+        var comment = await _context.Comments.SingleAsync();
+        comment.IsSuccess = true;
+        comment.Private = false;
+        await _context.SaveChangesAsync();
+
+        var repository = new CommentRepository(_context);
+        (await repository.GetCommentByCourse(course.Id, null)).Should().HaveCount(1);
+
+        await SoftDeleteCourseAsync(course);
+
+        (await repository.GetCommentByCourse(course.Id, null)).Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task CourseWithSoftDeletedTeacherUser_IsHiddenFromPublicListingProjection()
+    {
+        var (user, _) = await SeedCourseWithChildrenAsync();
+
+        (await _context.Courses.Select(c => c.Teacher.User.Full_Name).ToListAsync()).Should().Contain("owner");
+
+        _context.ChangeTracker.Clear();
+        var trackedUser = await _context.Users.SingleAsync(u => u.Id == user.Id);
+        _context.Users.Remove(trackedUser);
+        await _context.SaveChangesAsync();
+
+        // Public listings project Teacher.User, so the course drops out; the course row
+        // itself is untouched. This is the accepted Task 2.5 review decision.
+        (await _context.Courses.Select(c => c.Teacher.User.Full_Name).ToListAsync()).Should().BeEmpty();
+        (await _context.Courses.IgnoreQueryFilters().CountAsync()).Should().Be(1);
+    }
+
     // ------------------------------------------------------------------- helpers
+    private async Task SoftDeleteCourseAsync(CourseEntity course)
+    {
+        _context.ChangeTracker.Clear();
+        var tracked = await _context.Courses.SingleAsync(c => c.Id == course.Id);
+        _context.Courses.Remove(tracked);
+        await _context.SaveChangesAsync();
+    }
 
     private DeleteBehavior DeleteBehaviorFor<TDependent, TPrincipal>()
         => _context.Model.FindEntityType(typeof(TDependent))!

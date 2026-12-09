@@ -14,5 +14,6 @@ namespace Easy_Learn.Application.DTOs.AdminDto
         public string CategoryName { get; set; }
         public int StudentCount { get; set; }
         public int VideoCount { get; set; }
+        public bool IsDeleted { get; set; }
     }
 }

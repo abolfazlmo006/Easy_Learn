@@ -11,15 +11,27 @@
         public async Task Delete(int Id)
         {
             var orderDetail = await _context.OrderDetails.Include(o=> o.Order).SingleOrDefaultAsync(o => o.Id == Id);
+            if (orderDetail == null)
+            {
+                return;
+            }
 
-            var course = await _context.Courses.FirstOrDefaultAsync(c => c.Id == orderDetail.CourseId);
+            // The course may be soft-deleted, which the global query filter hides.
+            // The order line deliberately survives (OrderDetail -> Course is Restrict),
+            // so look it up without the filter and still guard against a missing row.
+            var course = await _context.Courses
+                .IgnoreQueryFilters()
+                .FirstOrDefaultAsync(c => c.Id == orderDetail.CourseId);
 
-            orderDetail.Order.Total_Price -= course.Price;
+            if (course != null)
+            {
+                orderDetail.Order.Total_Price -= course.Price;
 
-            _context.Orders.Update(orderDetail.Order);
+                _context.Orders.Update(orderDetail.Order);
 
-            await _context.SaveChangesAsync();
-           
+                await _context.SaveChangesAsync();
+            }
+
             await _context.OrderDetails.Where(o=> o.Id == Id).ExecuteDeleteAsync();
         }
 

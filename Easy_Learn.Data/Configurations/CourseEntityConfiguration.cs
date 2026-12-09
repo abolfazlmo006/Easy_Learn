@@ -33,6 +33,9 @@ namespace Easy_Learn.Data.Configurations
             builder.HasIndex(c => new { c.TeacherId, c.Status });
 
             // Soft delete: a deleted course is hidden from all normal queries.
+            // Note: public listings project through Teacher.User, and UserEntity is also
+            // filtered, so a course whose teacher user is soft-deleted disappears from
+            // those listings on purpose (Task 2.5 review decision, pinned by a test).
             builder.HasQueryFilter(c => !c.IsDeleted);
 
             // Lookup tables must never take courses with them: deleting a category or a

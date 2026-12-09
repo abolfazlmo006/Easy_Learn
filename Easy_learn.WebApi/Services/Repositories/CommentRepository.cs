@@ -25,7 +25,9 @@ namespace Easy_learn.WebApi.Services.Repositories
 
         public async Task<List<CommentsDto>> GetCommentByAdmin()
         {
-            return await _context.Comments.Select(c => new CommentsDto()
+            // Admin screen: include soft-deleted comments (and their soft-deleted authors)
+            // so they can be audited; the view marks them as deleted.
+            return await _context.Comments.IgnoreQueryFilters().Select(c => new CommentsDto()
             {
                 Id = c.Id,
                 DateTime = (DateTime)(c.ModifilyTime == null ? c.CreateTime : c.ModifilyTime),
@@ -34,6 +36,7 @@ namespace Easy_learn.WebApi.Services.Repositories
                 Private = c.Private,
                 Title = c.Title,
                 CourseId = c.CourseId,
+                IsDeleted = c.IsDeleted,
                 LikeCount = _context.CommentReactions.Count(r => r.CommentId == c.Id && r.IsLike),
                 DislikeCount = _context.CommentReactions.Count(r => r.CommentId == c.Id && !r.IsLike),
                 ReplyCount = _context.CommentReplies.Count(r => r.CommentId == c.Id)
@@ -42,7 +45,9 @@ namespace Easy_learn.WebApi.Services.Repositories
 
         public async Task<List<CommentsDto>> GetCommentByCourse(int CourseId , string UserName , string Role = null )
         {
-            var comments = await _context.Comments.Select(c => new CommentsDto()
+            // A comment of a soft-deleted course is not public: filter on the course
+            // explicitly instead of relying on a cross-entity global filter.
+            var comments = await _context.Comments.Where(c => !c.Course.IsDeleted).Select(c => new CommentsDto()
             {
                 Id = c.Id,
                 DateTime = (DateTime)(c.ModifilyTime == null ? c.CreateTime:c.ModifilyTime),
@@ -52,6 +57,7 @@ namespace Easy_learn.WebApi.Services.Repositories
                 Title = c.Title,
                 CourseId = c.CourseId,
                 UserName = c.User.UserName,
+                IsDeleted = c.IsDeleted,
                 LikeCount = _context.CommentReactions.Count(r => r.CommentId == c.Id && r.IsLike),
                 DislikeCount = _context.CommentReactions.Count(r => r.CommentId == c.Id && !r.IsLike),
                 ReplyCount = _context.CommentReplies.Count(r => r.CommentId == c.Id),
@@ -100,6 +106,7 @@ namespace Easy_learn.WebApi.Services.Repositories
                 Title = c.Title,
                 CourseId = c.CourseId,
                 UserName = c.User.UserName,
+                IsDeleted = c.IsDeleted,
                 LikeCount = _context.CommentReactions.Count(r => r.CommentId == c.Id && r.IsLike),
                 DislikeCount = _context.CommentReactions.Count(r => r.CommentId == c.Id && !r.IsLike),
                 ReplyCount = _context.CommentReplies.Count(r => r.CommentId == c.Id)

@@ -14,6 +14,7 @@ namespace Easy_Learn.UI.ViewModels.AdminVM
         public string CategoryName { get; set; }
         public int StudentCount { get; set; }
         public int VideoCount { get; set; }
+        public bool IsDeleted { get; set; }
 
         public bool IsPending => !IsSuccess && string.IsNullOrEmpty(RejectReason);
         public bool IsRejected => !IsSuccess && !string.IsNullOrEmpty(RejectReason);

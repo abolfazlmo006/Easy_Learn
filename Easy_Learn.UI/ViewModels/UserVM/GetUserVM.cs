@@ -10,6 +10,7 @@
         public bool EmailConfirmed { get; set; }
         public bool IsLocked { get; set; }
         public List<string> Roles { get; set; }
+        public bool IsDeleted { get; set; }
 
         /// <summary>
         /// Main role for the badge - priority Admin > Teacher > User.

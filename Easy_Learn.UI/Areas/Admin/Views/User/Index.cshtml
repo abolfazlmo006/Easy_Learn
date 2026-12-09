@@ -122,7 +122,12 @@
 
                             <tr class="@(isAdmin ? "user-admin-row" : "")">
                                 <td data-label="#">@i</td>
-                                <td data-label="نام"><b>@item.Full_Name @(isSelf ? "(شما)" : "")</b></td>
+                                <td data-label="نام"><b>@item.Full_Name @(isSelf ? "(شما)" : "")</b>
+                                    @if (item.IsDeleted)
+                                    {
+                                        <span class="badge badge-danger">حذف‌شده</span>
+                                    }
+                                </td>
                                 <td data-label="نام کاربری" style="direction:ltr;text-align:right;">@item.UserName</td>
                                 <td data-label="ایمیل" style="direction:ltr;text-align:right;">@item.Email</td>
                                 <td data-label="سن">@item.Age</td>

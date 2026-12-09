@@ -33,7 +33,8 @@ namespace Easy_learn.WebApi.Services
             if (pageSize > 100) pageSize = 100;
 
             // Start with users + their roles in one query (no N+1)
-            var query = _userManager.Users.AsNoTracking();
+            // Admin screen: include soft-deleted users so they stay auditable/manageable.
+            var query = _context.Users.IgnoreQueryFilters().AsNoTracking();
 
             if (!string.IsNullOrWhiteSpace(search))
             {
@@ -89,6 +90,7 @@ namespace Easy_learn.WebApi.Services
                 Email = u.Email,
                 Age = u.Age,
                 EmailConfirmed = u.EmailConfirmed,
+                IsDeleted = u.IsDeleted,
                 IsLocked = u.LockoutEnd.HasValue && u.LockoutEnd > DateTimeOffset.UtcNow,
                 // All roles - most important role first (Admin > Teacher > User)
                 Roles = roleMap

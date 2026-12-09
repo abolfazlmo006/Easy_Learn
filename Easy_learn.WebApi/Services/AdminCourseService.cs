@@ -26,7 +26,9 @@ namespace Easy_learn.WebApi.Services
             if (pageSize < 1) pageSize = 10;
             if (pageSize > 100) pageSize = 100;
 
-            var query = _context.Courses.AsNoTracking();
+            var query = _context.Courses
+                .IgnoreQueryFilters()
+                .AsNoTracking();
 
             if (!string.IsNullOrWhiteSpace(search))
             {
@@ -63,7 +65,8 @@ namespace Easy_learn.WebApi.Services
                     TeacherName = c.Teacher.User.Full_Name,
                     CategoryName = c.Category.Title,
                     StudentCount = c.Students.Count,
-                    VideoCount = c.Videos.Count
+                    VideoCount = c.Videos.Count,
+                    IsDeleted = c.IsDeleted
                 })
                 .ToListAsync();
 

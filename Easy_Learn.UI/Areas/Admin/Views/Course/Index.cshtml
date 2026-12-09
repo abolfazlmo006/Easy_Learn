@@ -106,6 +106,10 @@
                                     <td class="ad-mono">@(item.IsFree ? "رایگان" : $"{item.Price:N0}")</td>
                                     <td class="ad-mono">@item.StudentCount / @item.VideoCount</td>
                                     <td>
+                                        @if (item.IsDeleted)
+                                        {
+                                            <span class="ad-pill ad-pill-danger">حذف‌شده</span>
+                                        }
                                         @if (item.IsSuccess)
                                         {
                                             <span class="ad-pill ad-pill-success">تاییدشده</span>
