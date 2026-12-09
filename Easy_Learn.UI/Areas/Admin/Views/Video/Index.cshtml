@@ -3,6 +3,15 @@
     ViewData["Title"] = "مدیریت ویدیوها";
 }
 
+@if (TempData["Success"] != null)
+{
+    <div class="ad-alert ad-alert-success"><i class="fas fa-circle-check"></i> @TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="ad-alert"><i class="fas fa-triangle-exclamation"></i> @TempData["Error"]</div>
+}
+
 <div class="page-card">
     <div class="page-card-header">
         <span class="page-card-title"><i class="fas fa-video" style="color:var(--primary);margin-left:8px;"></i> مدیریت ویدیوها</span>

@@ -5,6 +5,23 @@
 var answerEditor;
 
 
+connection.on("ResponseDeleteAnswerError", function (message) {
+    Swal.fire({
+        title: "خطا!",
+        text: message || "حذف پاسخ با خطا مواجه شد.",
+        icon: "error",
+        customClass: {
+            popup: 'vazir',
+            header: 'vazir',
+            title: 'vazir',
+            content: 'vazir',
+            confirmButton: 'vazir',
+            cancelButton: 'vazir',
+            footer: 'vazir'
+        }
+    });
+});
+
 connection.on("ResponseDeleteAnswer", function () {
     Swal.fire({
         title: "حذف شد!",

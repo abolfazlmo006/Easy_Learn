@@ -8,6 +8,14 @@
 }
 
 <div class="cart-shell">
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success vazir">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger vazir">@TempData["Error"]</div>
+    }
     <div class="uds-cart">
         <div class="uds-cart-page-head">
             <div>

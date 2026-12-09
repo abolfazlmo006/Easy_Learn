@@ -34,7 +34,15 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                 new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
 
-            await _client.VerifyGET2Async(Id);
+            try
+            {
+                await _client.VerifyGET2Async(Id);
+                TempData["Success"] = "ویدیو تایید شد";
+            }
+            catch (ApiException ex)
+            {
+                TempData["Error"] = ex.ToUserMessage();
+            }
 
             return RedirectToAction(nameof(Index));
         }

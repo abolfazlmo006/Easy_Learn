@@ -12,11 +12,6 @@ namespace Easy_Learn.UI.Services
     {
         public static string ToUserMessage(this ApiException exception)
         {
-            if (exception.StatusCode == 409)
-            {
-                return "اطلاعات این بخش توسط کاربر دیگری تغییر کرده است؛ لطفاً صفحه را دوباره بارگذاری کرده و مجدداً تلاش کنید";
-            }
-
             var response = TryParse(exception.Response);
             if (response?.Errors is { Count: > 0 })
             {
@@ -26,6 +21,11 @@ namespace Easy_Learn.UI.Services
             if (!string.IsNullOrWhiteSpace(response?.Message))
             {
                 return response.Message;
+            }
+
+            if (exception.StatusCode == 409)
+            {
+                return "اطلاعات این بخش توسط کاربر دیگری تغییر کرده است؛ لطفاً صفحه را دوباره بارگذاری کرده و مجدداً تلاش کنید";
             }
 
             return exception.StatusCode switch

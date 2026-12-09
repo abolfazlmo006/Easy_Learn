@@ -98,7 +98,7 @@ namespace Easy_learn.WebApi.Controllers
         [HttpPost("RejectRequestForTeacher/{RequestForTeacher_Id}")]
         [Authorize(Policy = PolicyNames.AdminOnly)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
-        [ProducesResponseType(typeof(Response), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status403Forbidden)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status404NotFound)]
@@ -106,9 +106,10 @@ namespace Easy_learn.WebApi.Controllers
         {
             if (string.IsNullOrWhiteSpace(reason) || reason.Trim().Length < 5)
             {
-                return BadRequest(new Response
+                return this.ToActionResult(new Response
                 {
                     SuccessFul = false,
+                    ErrorType = ResponseErrorType.Validation,
                     Message = "دلیل رد باید حداقل ۵ نویسه باشد"
                 });
             }

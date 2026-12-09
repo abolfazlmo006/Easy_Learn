@@ -135,6 +135,18 @@ connection.on("ResponseEditComment", function (title, Id) {
     }
 });
 
+connection.on("ResponseDeleteCommentError", function (message) {
+    Swal.fire({
+        title: "خطا!",
+        text: message || "حذف نظر با خطا مواجه شد.",
+        icon: "error",
+        customClass: {
+            popup: 'vazir',
+            title: 'vazir'
+        }
+    });
+});
+
 connection.on("ResponseDeleteComment", function () {
     Swal.fire({
         title: "حذف شد!",
@@ -228,6 +240,18 @@ connection.on("ResponseAddReply", function (successful, message, errors) {
             }
         });
     }
+});
+
+connection.on("ResponseDeleteReplyError", function (message) {
+    Swal.fire({
+        title: "خطا!",
+        text: message || "حذف پاسخ با خطا مواجه شد.",
+        icon: "error",
+        customClass: {
+            popup: 'vazir',
+            title: 'vazir'
+        }
+    });
 });
 
 connection.on("ResponseDeleteReply", function () {

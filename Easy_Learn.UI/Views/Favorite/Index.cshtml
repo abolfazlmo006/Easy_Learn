@@ -4,6 +4,11 @@
     Layout = "~/Views/Shared/_LayoutUser.cshtml";
 }
 
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger vazir">@TempData["Error"]</div>
+}
+
 <div class="uds-page-card">
     <div class="uds-page-card-header">
         <div class="uds-page-card-title">
