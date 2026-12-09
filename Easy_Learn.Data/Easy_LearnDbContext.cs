@@ -1,5 +1,4 @@
 ﻿using Easy_Learn.Domain.Entities;
-using Easy_Learn.Domain.Enums;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -36,44 +35,17 @@ namespace Easy_Learn.Data
         protected override void OnModelCreating(ModelBuilder builder)
         {
 
+            builder.ApplyConfigurationsFromAssembly(typeof(Easy_LearnDbContext).Assembly);
+
+            // Model-wide: no foreign key may cascade. Kept here (not in a per-entity
+            // configuration) because it applies to every relationship; Task 2.5 will
+            // revisit this behavior.
             foreach (var relationship in builder.Model.GetEntityTypes().SelectMany(e => e.GetForeignKeys()))
             {
                 relationship.DeleteBehavior = DeleteBehavior.NoAction;
             }
 
-            builder.Entity<CourseEntityUserEntity>()
-                .HasKey(c => new
-                {
-                    c.CourseId,
-                    c.UserId
-                });
-
-            builder.Entity<FavoriteEntity>().HasKey(f => new
-            {
-                f.UserId,
-                f.CourseId
-            });
-
-            // Status enums are stored by name in the existing nvarchar columns, so no
-            // column type change is needed. The custom converter has the same string
-            // provider type as HasConversion<string>(), but parses tolerantly on read so
-            // an unexpected stored value can never throw. HasColumnType keeps
-            // nvarchar(max) even though the enum has a HasMaxLength hint.
-            builder.Entity<CourseEntity>()
-                .Property(c => c.Status)
-                .HasConversion(
-                    v => v.ToString(),
-                    v => CourseStatusExtensions.FromString(v))
-                .HasMaxLength(20)
-                .HasColumnType("nvarchar(max)");
-
-            builder.Entity<RequestForTeacherEntity>()
-                .Property(r => r.Status)
-                .HasConversion(
-                    v => v.ToString(),
-                    v => RequestStatusExtensions.FromString(v))
-                .HasMaxLength(20)
-                .HasColumnType("nvarchar(max)");
+            // Seed data is still inline; Task 2.2 moves it out.
             builder.Entity<TeacherEntity>().HasData(new TeacherEntity() { UserId = "18149c73-0fa1-4a70-bafe-cacc563aa858" ,Id = 1
             });
             // Note: hasher = new PasswordHasher<UserEntity>() produces a different hash on each machine
