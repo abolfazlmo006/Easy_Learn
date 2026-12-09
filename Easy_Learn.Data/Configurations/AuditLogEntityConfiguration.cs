@@ -13,6 +13,9 @@ namespace Easy_Learn.Data.Configurations
             builder.Property(a => a.Description).HasMaxLength(4000);
             builder.Property(a => a.IpAddress).HasMaxLength(100);
             builder.Property(a => a.Details).HasMaxLength(4000);
+
+            // Admin log pages filter by date range and sort by DateTime descending.
+            builder.HasIndex(a => a.DateTime);
         }
     }
 }

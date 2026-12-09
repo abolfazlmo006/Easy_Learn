@@ -27,6 +27,10 @@ namespace Easy_Learn.Data.Configurations
                     v => v.ToString(),
                     v => CourseStatusExtensions.FromString(v))
                 .HasMaxLength(20);
+
+            // Catalog lists filter by category and status; dashboards by teacher and status.
+            builder.HasIndex(c => new { c.CategoryId, c.Status });
+            builder.HasIndex(c => new { c.TeacherId, c.Status });
         }
     }
 }

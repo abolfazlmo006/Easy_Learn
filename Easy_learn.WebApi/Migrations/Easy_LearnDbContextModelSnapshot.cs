@@ -92,6 +92,8 @@ namespace Easy_learn.WebApi.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("DateTime");
+
                     b.ToTable("AuditLogs");
                 });
 
@@ -182,9 +184,10 @@ namespace Easy_learn.WebApi.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CommentId");
-
                     b.HasIndex("UserId");
+
+                    b.HasIndex("CommentId", "UserId")
+                        .IsUnique();
 
                     b.ToTable("CommentReactions");
                 });
@@ -291,9 +294,9 @@ namespace Easy_learn.WebApi.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CategoryId");
+                    b.HasIndex("CategoryId", "Status");
 
-                    b.HasIndex("TeacherId");
+                    b.HasIndex("TeacherId", "Status");
 
                     b.ToTable("Courses");
                 });
@@ -355,7 +358,7 @@ namespace Easy_learn.WebApi.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("UserId", "DateTime");
 
                     b.ToTable("Notifications");
                 });
@@ -407,7 +410,7 @@ namespace Easy_learn.WebApi.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("UserId", "BuyTime");
 
                     b.ToTable("Orders");
                 });

@@ -10,6 +10,9 @@ namespace Easy_Learn.Data.Configurations
         {
             builder.Property(n => n.Title).HasMaxLength(200);
             builder.Property(n => n.Message).HasMaxLength(4000);
+
+            // Notifications are always read or deleted per user, newest first.
+            builder.HasIndex(n => new { n.UserId, n.DateTime });
         }
     }
 }
