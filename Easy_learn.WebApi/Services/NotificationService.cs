@@ -34,7 +34,7 @@ namespace Easy_learn.WebApi.Services
             List<string> userIds;
             if (string.IsNullOrWhiteSpace(audience) || audience == "all")
             {
-                userIds = await _context.Users.Select(u => u.Id).ToListAsync();
+                userIds = await _context.Users.AsNoTracking().Select(u => u.Id).ToListAsync();
             }
             else
             {

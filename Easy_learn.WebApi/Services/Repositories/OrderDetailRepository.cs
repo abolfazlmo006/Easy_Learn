@@ -37,7 +37,7 @@
 
         public async Task<List<int>> GetCourseId(int orderId)
         {
-            var ids = await _context.OrderDetails.Where(o => o.OrderId == orderId).Select(o => o.CourseId).ToListAsync();
+            var ids = await _context.OrderDetails.AsNoTracking().Where(o => o.OrderId == orderId).Select(o => o.CourseId).ToListAsync();
 
             return ids;
         }

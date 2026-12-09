@@ -16,11 +16,11 @@ namespace Easy_learn.WebApi.Services.Repositories
             switch (include)
             {
                 case "Teacher":
-                    var u = await _context.Users.Where(u=> u.UserName == username).Select(u=> u.Teacher.Id)
+                    var u = await _context.Users.AsNoTracking().Where(u=> u.UserName == username).Select(u=> u.Teacher.Id)
                       .FirstOrDefaultAsync();
                     return u;
                 case "RequestForTeacher":
-                    var u3 = await _context.Users.Select(u => new
+                    var u3 = await _context.Users.AsNoTracking().Select(u => new
                     {
                         u.RequestForTeacher.Id,
                         u.UserName
@@ -34,7 +34,7 @@ namespace Easy_learn.WebApi.Services.Repositories
         public async Task<bool> IsStudent(string userId, int courseId)
         {
 
-            var result = await _context.CourseEntityUserEntities.FirstOrDefaultAsync(o=> o.CourseId == courseId && o.UserId == userId);
+            var result = await _context.CourseEntityUserEntities.AsNoTracking().FirstOrDefaultAsync(o=> o.CourseId == courseId && o.UserId == userId);
 
             return result == null ? false : true;
         }

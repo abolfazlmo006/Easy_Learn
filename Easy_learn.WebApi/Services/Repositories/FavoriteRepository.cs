@@ -17,7 +17,7 @@ namespace Easy_learn.WebApi.Services.Repositories
 
         public async Task<List<string>> GetByUser(string userId)
         {
-            var names = await _context.Favorites.Where(f => f.UserId == userId).Select(f=> f.Course.Name).ToListAsync();
+            var names = await _context.Favorites.AsNoTracking().Where(f => f.UserId == userId).Select(f=> f.Course.Name).ToListAsync();
             return names;
         }
     }

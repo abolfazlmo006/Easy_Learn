@@ -4,6 +4,7 @@ using Easy_Learn.Data.Persistence;
 using Easy_learn.WebApi.Filters;
 using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using PersianTranslation;
@@ -24,9 +25,20 @@ builder.Services.AddControllers(options => options.Filters.Add<ValidationFilter>
 // Register all FluentValidation validators from the Application assembly automatically
 builder.Services.AddValidatorsFromAssembly(typeof(AutoMapperProfile).Assembly);
 
-builder.Services.AddDbContextPool<Easy_LearnDbContext>(options=>
+builder.Services.AddDbContextPool<Easy_LearnDbContext>(options =>
 {
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"),b => b.MigrationsAssembly("Easy_learn.WebApi"));
+    options.UseSqlServer(
+            builder.Configuration.GetConnectionString("DefaultConnection"),
+            sql =>
+            {
+                sql.MigrationsAssembly("Easy_learn.WebApi");
+                // Transient SQL Server failures are retried. There are no user-initiated
+                // transactions today; any added later must run through the execution strategy.
+                sql.EnableRetryOnFailure();
+                // Multiple collection Includes execute as separate queries instead of one
+                // cartesian-product join (avoids row explosion on nested graphs).
+                sql.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery);
+            });
 });
 builder.Services.AddIdentity<UserEntity, IdentityRole>(options =>
 {

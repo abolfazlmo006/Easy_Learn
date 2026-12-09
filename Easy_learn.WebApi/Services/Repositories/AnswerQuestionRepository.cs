@@ -17,7 +17,7 @@ namespace Easy_learn.WebApi.Services.Repositories
 
         public async Task<List<GetAnswerQuestionListDto>> GetForQuestion(int QuestionCourseId)
         {
-            var answers = await _context.AnswerQuestions.Where(a => a.QuestionCourseId == QuestionCourseId).Select(a => new GetAnswerQuestionListDto()
+            var answers = await _context.AnswerQuestions.AsNoTracking().Where(a => a.QuestionCourseId == QuestionCourseId).Select(a => new GetAnswerQuestionListDto()
             {
                 CreatedTime = a.CreatedTime,
                 Id = a.Id,
@@ -31,7 +31,7 @@ namespace Easy_learn.WebApi.Services.Repositories
 
         public async Task<List<GetAnswerQuestionListDto>> GetForUser(string userId)
         {
-            var answers = await _context.AnswerQuestions.Where(a => a.UserId == userId).Select(a => new GetAnswerQuestionListDto()
+            var answers = await _context.AnswerQuestions.AsNoTracking().Where(a => a.UserId == userId).Select(a => new GetAnswerQuestionListDto()
             {
                 CreatedTime = a.CreatedTime,
                 Id = a.Id,

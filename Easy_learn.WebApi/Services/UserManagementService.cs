@@ -268,6 +268,7 @@ namespace Easy_learn.WebApi.Services
             if (toRemove.Contains("Teacher"))
             {
                 var teacher = await _context.Teachers
+                    .AsNoTracking()
                     .Include(t => t.Courses)
                     .FirstOrDefaultAsync(t => t.UserId == user.Id);
                 if (teacher?.Courses != null && teacher.Courses.Any())

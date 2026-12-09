@@ -18,7 +18,8 @@
 
         public async Task<List<TEntity>> GetAll()
         {
-            var Entities = await _context.Set<TEntity>().ToListAsync();
+            // Read-only listing: no caller mutates the returned entities.
+            var Entities = await _context.Set<TEntity>().AsNoTracking().ToListAsync();
             return Entities;
         }
 

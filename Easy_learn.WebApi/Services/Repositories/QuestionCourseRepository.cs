@@ -18,7 +18,7 @@ namespace Easy_learn.WebApi.Services.Repositories
 
         public async Task<GetQuestionCourseDetailDto> GetQuestionCourseDetail(int Id)
         {
-            var question = await _context.QuestionsCourse.Where(q => q.Id == Id).Select(q => new GetQuestionCourseDetailDto()
+            var question = await _context.QuestionsCourse.AsNoTracking().Where(q => q.Id == Id).Select(q => new GetQuestionCourseDetailDto()
             {
                 Id = q.Id,
                 CreatedTime = q.CreatedTime,
@@ -33,7 +33,7 @@ namespace Easy_learn.WebApi.Services.Repositories
 
         public async Task<List<GetQuestionCourseListDto>> GetQuestionCourseList(int CourseId)
         {
-            var questions = await  _context.QuestionsCourse.Where(q => q.CourseId == CourseId).Select(q=> new GetQuestionCourseListDto()
+            var questions = await  _context.QuestionsCourse.AsNoTracking().Where(q => q.CourseId == CourseId).Select(q=> new GetQuestionCourseListDto()
             {
                 Id = q.Id,
                 CreatedTime = q.CreatedTime,
@@ -48,7 +48,7 @@ namespace Easy_learn.WebApi.Services.Repositories
 
         public async Task<List<GetQuestionCourseListDto>> GetQuestionCourseListForUser(string UserId)
         {
-            var questions = await _context.QuestionsCourse.Where(q => q.UserId == UserId).Select(q => new GetQuestionCourseListDto()
+            var questions = await _context.QuestionsCourse.AsNoTracking().Where(q => q.UserId == UserId).Select(q => new GetQuestionCourseListDto()
             {
                Id = q.Id,
                 CreatedTime = q.CreatedTime,

@@ -18,7 +18,7 @@ namespace Easy_learn.WebApi.Services.Repositories
 
         public async Task<List<GetNotificationDto>> GetByUser(string UserId)
         {
-            var result = await _context.Notifications.Where(n => n.UserId == UserId).Select(n=> new GetNotificationDto()
+            var result = await _context.Notifications.AsNoTracking().Where(n => n.UserId == UserId).Select(n=> new GetNotificationDto()
             {
                 Id = n.Id,
                 DateTime = n.DateTime,

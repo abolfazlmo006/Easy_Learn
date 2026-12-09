@@ -32,7 +32,7 @@ namespace Easy_learn.WebApi.Services.Repositories
 
         public async Task<GetOrderDetailDto> GetLastOrderByUserWithIncloude(string UserName)
         {
-            var order = await _context.Orders.Where(o=> !o.IsPaid && o.User.UserName == UserName).Select(o => new GetOrderDetailDto()
+            var order = await _context.Orders.AsNoTracking().Where(o=> !o.IsPaid && o.User.UserName == UserName).Select(o => new GetOrderDetailDto()
             {
                 Id = o.Id,
                 FinalyTime = o.BuyTime,
@@ -55,7 +55,7 @@ namespace Easy_learn.WebApi.Services.Repositories
 
         public async Task<List<GetOrderDetailDto>> GetOrderByUserWithDetail(int OrderId, string UserName)
         {
-            var order = await _context.Orders.Where(o => o.Id == OrderId && o.User.UserName == UserName).Select(o => new GetOrderDetailDto()
+            var order = await _context.Orders.AsNoTracking().Where(o => o.Id == OrderId && o.User.UserName == UserName).Select(o => new GetOrderDetailDto()
             {
                 Id = o.Id,
                 FinalyTime = o.BuyTime,
@@ -77,7 +77,7 @@ namespace Easy_learn.WebApi.Services.Repositories
 
         public async Task<List<GetOrderListDto>> GetOrdersByUser(string UserName)
         {
-            var orders = await _context.Orders.Where(o => o.User.UserName == UserName).Select(o=> new GetOrderListDto()
+            var orders = await _context.Orders.AsNoTracking().Where(o => o.User.UserName == UserName).Select(o=> new GetOrderListDto()
             {
                 BuyTime = o.BuyTime,
                 Id = o.Id,

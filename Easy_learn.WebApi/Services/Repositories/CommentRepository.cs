@@ -76,10 +76,11 @@ namespace Easy_learn.WebApi.Services.Repositories
             // Get user reactions if user is logged in
             if (UserName != null)
             {
-                var user = await _context.Users.FirstOrDefaultAsync(u => u.UserName == UserName);
+                var user = await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.UserName == UserName);
                 if (user != null)
                 {
                     var userReactions = await _context.CommentReactions
+                        .AsNoTracking()
                         .Where(r => r.UserId == user.Id && comments.Select(c => c.Id).Contains(r.CommentId))
                         .ToListAsync();
 

@@ -29,7 +29,7 @@ namespace Easy_learn.WebApi.Services.Repositories
 
         public async Task<CourseDetailDto> Get(int Id)
         {
-            var course = await _context.Courses.Select(c=> new CourseDetailDto()
+            var course = await _context.Courses.AsNoTracking().Select(c=> new CourseDetailDto()
             {
                 Id = c.Id,
                 CreateTime = c.CreateTime,
@@ -56,7 +56,7 @@ namespace Easy_learn.WebApi.Services.Repositories
 
         public async Task<List<CourseDetailDto>> GetByAdmin()
         {
-            var course = await _context.Courses.Select(c => new CourseDetailDto()
+            var course = await _context.Courses.AsNoTracking().Select(c => new CourseDetailDto()
             {
                 Id = c.Id,
                 CreateTime = c.CreateTime,
@@ -83,7 +83,7 @@ namespace Easy_learn.WebApi.Services.Repositories
 
         public async Task<List<CourseListDto>> GetCourseByCategory(int CategoryId)
         {
-            var courses = await _context.Courses.Where(c => c.CategoryId == CategoryId && c.Status == CourseStatus.Approved).Select(c => new CourseListDto()
+            var courses = await _context.Courses.AsNoTracking().Where(c => c.CategoryId == CategoryId && c.Status == CourseStatus.Approved).Select(c => new CourseListDto()
             {
                 Id = c.Id,
                 IsSuccess = c.Status == CourseStatus.Approved,
@@ -103,7 +103,7 @@ namespace Easy_learn.WebApi.Services.Repositories
 
         public async Task<List<CourseListDto>> GetCourseByTeacher(int TeacherId)
         {
-            var courses = await _context.Courses.Where(c => c.TeacherId == TeacherId).Select(c => new CourseListDto()
+            var courses = await _context.Courses.AsNoTracking().Where(c => c.TeacherId == TeacherId).Select(c => new CourseListDto()
             {
                 Id = c.Id,
                 IsSuccess = c.Status == CourseStatus.Approved,
@@ -123,7 +123,7 @@ namespace Easy_learn.WebApi.Services.Repositories
 
         public async Task<List<CourseListDto>> GetCourseByUser(string UserId)
         {
-            var courses = await _context.CourseEntityUserEntities.Where(c=> c.UserId == UserId).Select(c => new CourseListDto()
+            var courses = await _context.CourseEntityUserEntities.AsNoTracking().Where(c=> c.UserId == UserId).Select(c => new CourseListDto()
             {
                 Id = c.CourseId,
                 IsSuccess = c.Course.Status == CourseStatus.Approved,
