@@ -1,4 +1,5 @@
 ﻿using Easy_learn.WebApi.Services;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Diagnostics;
 using System.Text;
@@ -95,10 +96,23 @@ namespace Easy_learn.WebApi.Middleware
                     // Logging must never break the error response
                 }
 
-                context.Response.StatusCode = 500;
-                context.Response.ContentType = "application/json";
-                await context.Response.WriteAsync(
-                    "{\"successFul\":false,\"message\":\"خطای غیرمنتظره در سرور رخ داد\",\"errors\":null}");
+                // RFC 9457 response. Task 3.8 will move this into an IExceptionHandler;
+                // keep the audit write above so that migration only has to move it.
+                if (!context.Response.HasStarted)
+                {
+                    var problem = new ProblemDetails
+                    {
+                        Status = StatusCodes.Status500InternalServerError,
+                        Title = "خطای غیرمنتظره در سرور رخ داد",
+                        Detail = "An unexpected error occurred while processing the request.",
+                        Instance = context.Request.Path,
+                        Type = "https://tools.ietf.org/html/rfc9110#section-15.6.1"
+                    };
+                    problem.Extensions["traceId"] = Activity.Current?.Id ?? context.TraceIdentifier;
+
+                    context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+                    await context.Response.WriteAsJsonAsync(problem, options: null, contentType: "application/problem+json");
+                }
             }
         }
     }

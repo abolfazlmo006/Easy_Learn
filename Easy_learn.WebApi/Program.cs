@@ -137,19 +137,31 @@ using (var scope = app.Services.CreateScope())
 }
 
 // Configure the HTTP request pipeline.
+// Order matters: the exception handler must be outermost so it can turn any later
+// failure (including one thrown by authentication or an endpoint) into a response.
+app.UseMiddleware<Easy_learn.WebApi.Middleware.AuditExceptionMiddleware>();
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
 
+app.UseHsts();
 app.UseHttpsRedirection();
+app.UseCors("CorsPolicy");
+// Rate limiter will go here, before authentication (added in a later task).
 app.UseAuthentication();
 app.UseAuthorization();
-app.UseCors("CorsPolicy");
-// Record every unhandled exception as an AuditLog - before MapControllers
-app.UseMiddleware<Easy_learn.WebApi.Middleware.AuditExceptionMiddleware>();
 app.UseSerilogRequestLogging(); // لاگ هر درخواست HTTP با مدت‌زمان پاسخ
+
+// Test-only endpoint: lets integration tests throw from inside the pipeline to verify
+// that the exception middleware returns a ProblemDetails response. Never enabled outside tests.
+if (app.Configuration.GetValue<bool>("Testing:EnableThrowEndpoint"))
+{
+    app.MapGet("/__test/throw", () => { throw new InvalidOperationException("Intentional test exception."); });
+}
+
 app.MapControllers();
 
 app.Run();
