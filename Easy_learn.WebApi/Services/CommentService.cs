@@ -1,6 +1,8 @@
 ﻿using Easy_Learn.Application.DTOs.CommentDto;
 using Easy_Learn.Application.DTOs.CommentDto.Validators;
 using Easy_Learn.Application.Contracts.Repositories;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
 
 namespace Easy_learn.WebApi.Services
 {
@@ -272,10 +274,51 @@ namespace Easy_learn.WebApi.Services
                 CreateTime = DateTime.Now
             };
 
-            await _unitOfWork.CommentReaction.Add(reaction);
+            try
+            {
+                await _unitOfWork.CommentReaction.Add(reaction);
+            }
+            catch (DbUpdateException ex) when (IsDuplicateReactionViolation(ex))
+            {
+                // A concurrent request inserted the same (CommentId, UserId) reaction
+                // between the check above and this insert, so the unique index rejected
+                // ours. Report the reaction that actually won the race as success.
+                var concurrent = await _unitOfWork.CommentReaction.GetUserReaction(userId, dto.CommentId);
+                if (concurrent == null)
+                {
+                    throw;
+                }
+
+                response.Message = concurrent.IsLike == dto.IsLike
+                    ? (dto.IsLike ? "لایک شد" : "دیسلایک شد")
+                    : "واکنش شما قبلاً ثبت شده است";
+                response.SuccessFul = true;
+                return response;
+            }
+
             response.Message = dto.IsLike ? "لایک شد" : "دیسلایک شد";
             response.SuccessFul = true;
             return response;
+        }
+
+        /// <summary>
+        /// True only for a unique-index violation on (CommentId, UserId). Other
+        /// <see cref="DbUpdateException"/>s must keep propagating.
+        /// </summary>
+        private static bool IsDuplicateReactionViolation(DbUpdateException exception)
+        {
+            for (Exception? current = exception; current != null; current = current.InnerException)
+            {
+                // SQL Server: 2601 = duplicate key row in a unique index,
+                // 2627 = unique constraint violation.
+                if (current is SqlException { Number: 2601 or 2627 })
+                {
+                    return true;
+                }
+            }
+
+            // Wrapped/proxied providers may hide SqlException; the index name is specific.
+            return exception.ToString().Contains("IX_CommentReactions_CommentId_UserId", StringComparison.Ordinal);
         }
 
         public async Task<Response> RemoveReaction(int commentId, string userId)
