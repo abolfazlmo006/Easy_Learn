@@ -11,7 +11,6 @@ namespace Easy_Learn.Data
 
         }
 
-        public DbSet<UserEntity> Users { get; set; }
         public DbSet<TeacherEntity> Teachers { get; set; }
         public DbSet<CourseEntity> Courses { get; set; }
         public DbSet<CommentEntity> Comments { get; set; }
