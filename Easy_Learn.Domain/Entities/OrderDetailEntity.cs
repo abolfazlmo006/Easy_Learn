@@ -4,13 +4,14 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Easy_Learn.Data.Entities
+namespace Easy_Learn.Domain.Entities
 {
-    public class FavoriteEntity
+    public class OrderDetailEntity
     {
+        public int Id { get; set; }
+        public int OrderId { get; set; }
+        public OrderEntity Order { get; set; }
         public int CourseId { get; set; }
         public CourseEntity Course { get; set; }
-        public string UserId { get; set; }
-        public UserEntity User { get; set; }
     }
 }

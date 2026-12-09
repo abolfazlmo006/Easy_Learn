@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Identity;
 
-namespace Easy_Learn.Data.Entities
+namespace Easy_Learn.Domain.Entities
 {
     public class UserEntity : IdentityUser 
     {

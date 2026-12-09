@@ -1,6 +1,6 @@
 ﻿using Easy_learn.WebApi.DTOs.UserDto;
 using Easy_learn.WebApi.Services.Base;
-using Easy_Learn.Data.Entities;
+using Easy_Learn.Domain.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Serilog;

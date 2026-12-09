@@ -1,5 +1,5 @@
 ﻿using Easy_Learn.Data;
-using Easy_Learn.Data.Entities;
+using Easy_Learn.Domain.Entities;
 using Easy_learn.WebApi.Contracts.Services;
 using Easy_learn.WebApi.DTOs.AdminDto;
 using Easy_learn.WebApi.Services.Base;

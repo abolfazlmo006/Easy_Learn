@@ -25,7 +25,7 @@ namespace Easy_learn.WebApi.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("Easy_Learn.Data.Entities.AnswerQuestionEntity", b =>
+            modelBuilder.Entity("Easy_Learn.Domain.Entities.AnswerQuestionEntity", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -56,7 +56,7 @@ namespace Easy_learn.WebApi.Migrations
                     b.ToTable("AnswerQuestions");
                 });
 
-            modelBuilder.Entity("Easy_Learn.Data.Entities.AuditLogEntity", b =>
+            modelBuilder.Entity("Easy_Learn.Domain.Entities.AuditLogEntity", b =>
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
@@ -92,7 +92,7 @@ namespace Easy_learn.WebApi.Migrations
                     b.ToTable("AuditLogs");
                 });
 
-            modelBuilder.Entity("Easy_Learn.Data.Entities.CategoryEntity", b =>
+            modelBuilder.Entity("Easy_Learn.Domain.Entities.CategoryEntity", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -113,7 +113,7 @@ namespace Easy_learn.WebApi.Migrations
                     b.ToTable("Categories");
                 });
 
-            modelBuilder.Entity("Easy_Learn.Data.Entities.CommentEntity", b =>
+            modelBuilder.Entity("Easy_Learn.Domain.Entities.CommentEntity", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -153,7 +153,7 @@ namespace Easy_learn.WebApi.Migrations
                     b.ToTable("Comments");
                 });
 
-            modelBuilder.Entity("Easy_Learn.Data.Entities.CommentReactionEntity", b =>
+            modelBuilder.Entity("Easy_Learn.Domain.Entities.CommentReactionEntity", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -183,7 +183,7 @@ namespace Easy_learn.WebApi.Migrations
                     b.ToTable("CommentReactions");
                 });
 
-            modelBuilder.Entity("Easy_Learn.Data.Entities.CommentReplyEntity", b =>
+            modelBuilder.Entity("Easy_Learn.Domain.Entities.CommentReplyEntity", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -217,7 +217,7 @@ namespace Easy_learn.WebApi.Migrations
                     b.ToTable("CommentReplies");
                 });
 
-            modelBuilder.Entity("Easy_Learn.Data.Entities.CourseEntity", b =>
+            modelBuilder.Entity("Easy_Learn.Domain.Entities.CourseEntity", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -286,7 +286,7 @@ namespace Easy_learn.WebApi.Migrations
                     b.ToTable("Courses");
                 });
 
-            modelBuilder.Entity("Easy_Learn.Data.Entities.CourseEntityUserEntity", b =>
+            modelBuilder.Entity("Easy_Learn.Domain.Entities.CourseEntityUserEntity", b =>
                 {
                     b.Property<int>("CourseId")
                         .HasColumnType("int");
@@ -301,7 +301,7 @@ namespace Easy_learn.WebApi.Migrations
                     b.ToTable("CourseEntityUserEntities");
                 });
 
-            modelBuilder.Entity("Easy_Learn.Data.Entities.FavoriteEntity", b =>
+            modelBuilder.Entity("Easy_Learn.Domain.Entities.FavoriteEntity", b =>
                 {
                     b.Property<string>("UserId")
                         .HasColumnType("nvarchar(450)");
@@ -316,7 +316,7 @@ namespace Easy_learn.WebApi.Migrations
                     b.ToTable("Favorites");
                 });
 
-            modelBuilder.Entity("Easy_Learn.Data.Entities.NotificationEntity", b =>
+            modelBuilder.Entity("Easy_Learn.Domain.Entities.NotificationEntity", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -346,7 +346,7 @@ namespace Easy_learn.WebApi.Migrations
                     b.ToTable("Notifications");
                 });
 
-            modelBuilder.Entity("Easy_Learn.Data.Entities.OrderDetailEntity", b =>
+            modelBuilder.Entity("Easy_Learn.Domain.Entities.OrderDetailEntity", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -369,7 +369,7 @@ namespace Easy_learn.WebApi.Migrations
                     b.ToTable("OrderDetails");
                 });
 
-            modelBuilder.Entity("Easy_Learn.Data.Entities.OrderEntity", b =>
+            modelBuilder.Entity("Easy_Learn.Domain.Entities.OrderEntity", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -397,7 +397,7 @@ namespace Easy_learn.WebApi.Migrations
                     b.ToTable("Orders");
                 });
 
-            modelBuilder.Entity("Easy_Learn.Data.Entities.PrerequisiteEntity", b =>
+            modelBuilder.Entity("Easy_Learn.Domain.Entities.PrerequisiteEntity", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -419,7 +419,7 @@ namespace Easy_learn.WebApi.Migrations
                     b.ToTable("Prerequisites");
                 });
 
-            modelBuilder.Entity("Easy_Learn.Data.Entities.QuestionCourseEntity", b =>
+            modelBuilder.Entity("Easy_Learn.Domain.Entities.QuestionCourseEntity", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -454,7 +454,7 @@ namespace Easy_learn.WebApi.Migrations
                     b.ToTable("QuestionsCourse");
                 });
 
-            modelBuilder.Entity("Easy_Learn.Data.Entities.RequestForTeacherEntity", b =>
+            modelBuilder.Entity("Easy_Learn.Domain.Entities.RequestForTeacherEntity", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -504,7 +504,7 @@ namespace Easy_learn.WebApi.Migrations
                     b.ToTable("RequestForTeachers");
                 });
 
-            modelBuilder.Entity("Easy_Learn.Data.Entities.TeacherEntity", b =>
+            modelBuilder.Entity("Easy_Learn.Domain.Entities.TeacherEntity", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -531,7 +531,7 @@ namespace Easy_learn.WebApi.Migrations
                         });
                 });
 
-            modelBuilder.Entity("Easy_Learn.Data.Entities.UserEntity", b =>
+            modelBuilder.Entity("Easy_Learn.Domain.Entities.UserEntity", b =>
                 {
                     b.Property<string>("Id")
                         .HasColumnType("nvarchar(450)");
@@ -623,7 +623,7 @@ namespace Easy_learn.WebApi.Migrations
                         });
                 });
 
-            modelBuilder.Entity("Easy_Learn.Data.Entities.VideoEntity", b =>
+            modelBuilder.Entity("Easy_Learn.Domain.Entities.VideoEntity", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -825,15 +825,15 @@ namespace Easy_learn.WebApi.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
-            modelBuilder.Entity("Easy_Learn.Data.Entities.AnswerQuestionEntity", b =>
+            modelBuilder.Entity("Easy_Learn.Domain.Entities.AnswerQuestionEntity", b =>
                 {
-                    b.HasOne("Easy_Learn.Data.Entities.QuestionCourseEntity", "QuestionCourse")
+                    b.HasOne("Easy_Learn.Domain.Entities.QuestionCourseEntity", "QuestionCourse")
                         .WithMany("AnswersQuestion")
                         .HasForeignKey("QuestionCourseId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
-                    b.HasOne("Easy_Learn.Data.Entities.UserEntity", "User")
+                    b.HasOne("Easy_Learn.Domain.Entities.UserEntity", "User")
                         .WithMany("AnswersQuestion")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.NoAction)
@@ -844,15 +844,15 @@ namespace Easy_learn.WebApi.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("Easy_Learn.Data.Entities.CommentEntity", b =>
+            modelBuilder.Entity("Easy_Learn.Domain.Entities.CommentEntity", b =>
                 {
-                    b.HasOne("Easy_Learn.Data.Entities.CourseEntity", "Course")
+                    b.HasOne("Easy_Learn.Domain.Entities.CourseEntity", "Course")
                         .WithMany("Comments")
                         .HasForeignKey("CourseId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
-                    b.HasOne("Easy_Learn.Data.Entities.UserEntity", "User")
+                    b.HasOne("Easy_Learn.Domain.Entities.UserEntity", "User")
                         .WithMany("Comments")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.NoAction)
@@ -863,15 +863,15 @@ namespace Easy_learn.WebApi.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("Easy_Learn.Data.Entities.CommentReactionEntity", b =>
+            modelBuilder.Entity("Easy_Learn.Domain.Entities.CommentReactionEntity", b =>
                 {
-                    b.HasOne("Easy_Learn.Data.Entities.CommentEntity", "Comment")
+                    b.HasOne("Easy_Learn.Domain.Entities.CommentEntity", "Comment")
                         .WithMany()
                         .HasForeignKey("CommentId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
-                    b.HasOne("Easy_Learn.Data.Entities.UserEntity", "User")
+                    b.HasOne("Easy_Learn.Domain.Entities.UserEntity", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.NoAction)
@@ -882,15 +882,15 @@ namespace Easy_learn.WebApi.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("Easy_Learn.Data.Entities.CommentReplyEntity", b =>
+            modelBuilder.Entity("Easy_Learn.Domain.Entities.CommentReplyEntity", b =>
                 {
-                    b.HasOne("Easy_Learn.Data.Entities.CommentEntity", "Comment")
+                    b.HasOne("Easy_Learn.Domain.Entities.CommentEntity", "Comment")
                         .WithMany()
                         .HasForeignKey("CommentId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
-                    b.HasOne("Easy_Learn.Data.Entities.UserEntity", "User")
+                    b.HasOne("Easy_Learn.Domain.Entities.UserEntity", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.NoAction)
@@ -901,15 +901,15 @@ namespace Easy_learn.WebApi.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("Easy_Learn.Data.Entities.CourseEntity", b =>
+            modelBuilder.Entity("Easy_Learn.Domain.Entities.CourseEntity", b =>
                 {
-                    b.HasOne("Easy_Learn.Data.Entities.CategoryEntity", "Category")
+                    b.HasOne("Easy_Learn.Domain.Entities.CategoryEntity", "Category")
                         .WithMany("Courses")
                         .HasForeignKey("CategoryId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
-                    b.HasOne("Easy_Learn.Data.Entities.TeacherEntity", "Teacher")
+                    b.HasOne("Easy_Learn.Domain.Entities.TeacherEntity", "Teacher")
                         .WithMany("Courses")
                         .HasForeignKey("TeacherId")
                         .OnDelete(DeleteBehavior.NoAction)
@@ -920,15 +920,15 @@ namespace Easy_learn.WebApi.Migrations
                     b.Navigation("Teacher");
                 });
 
-            modelBuilder.Entity("Easy_Learn.Data.Entities.CourseEntityUserEntity", b =>
+            modelBuilder.Entity("Easy_Learn.Domain.Entities.CourseEntityUserEntity", b =>
                 {
-                    b.HasOne("Easy_Learn.Data.Entities.CourseEntity", "Course")
+                    b.HasOne("Easy_Learn.Domain.Entities.CourseEntity", "Course")
                         .WithMany("Students")
                         .HasForeignKey("CourseId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
-                    b.HasOne("Easy_Learn.Data.Entities.UserEntity", "User")
+                    b.HasOne("Easy_Learn.Domain.Entities.UserEntity", "User")
                         .WithMany("Courses")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.NoAction)
@@ -939,15 +939,15 @@ namespace Easy_learn.WebApi.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("Easy_Learn.Data.Entities.FavoriteEntity", b =>
+            modelBuilder.Entity("Easy_Learn.Domain.Entities.FavoriteEntity", b =>
                 {
-                    b.HasOne("Easy_Learn.Data.Entities.CourseEntity", "Course")
+                    b.HasOne("Easy_Learn.Domain.Entities.CourseEntity", "Course")
                         .WithMany("Favorites")
                         .HasForeignKey("CourseId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
-                    b.HasOne("Easy_Learn.Data.Entities.UserEntity", "User")
+                    b.HasOne("Easy_Learn.Domain.Entities.UserEntity", "User")
                         .WithMany("Favorites")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.NoAction)
@@ -958,9 +958,9 @@ namespace Easy_learn.WebApi.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("Easy_Learn.Data.Entities.NotificationEntity", b =>
+            modelBuilder.Entity("Easy_Learn.Domain.Entities.NotificationEntity", b =>
                 {
-                    b.HasOne("Easy_Learn.Data.Entities.UserEntity", "User")
+                    b.HasOne("Easy_Learn.Domain.Entities.UserEntity", "User")
                         .WithMany("Notifications")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.NoAction)
@@ -969,15 +969,15 @@ namespace Easy_learn.WebApi.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("Easy_Learn.Data.Entities.OrderDetailEntity", b =>
+            modelBuilder.Entity("Easy_Learn.Domain.Entities.OrderDetailEntity", b =>
                 {
-                    b.HasOne("Easy_Learn.Data.Entities.CourseEntity", "Course")
+                    b.HasOne("Easy_Learn.Domain.Entities.CourseEntity", "Course")
                         .WithMany("OrderDetails")
                         .HasForeignKey("CourseId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
-                    b.HasOne("Easy_Learn.Data.Entities.OrderEntity", "Order")
+                    b.HasOne("Easy_Learn.Domain.Entities.OrderEntity", "Order")
                         .WithMany("OrderDetails")
                         .HasForeignKey("OrderId")
                         .OnDelete(DeleteBehavior.NoAction)
@@ -988,9 +988,9 @@ namespace Easy_learn.WebApi.Migrations
                     b.Navigation("Order");
                 });
 
-            modelBuilder.Entity("Easy_Learn.Data.Entities.OrderEntity", b =>
+            modelBuilder.Entity("Easy_Learn.Domain.Entities.OrderEntity", b =>
                 {
-                    b.HasOne("Easy_Learn.Data.Entities.UserEntity", "User")
+                    b.HasOne("Easy_Learn.Domain.Entities.UserEntity", "User")
                         .WithMany("Orders")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.NoAction)
@@ -999,9 +999,9 @@ namespace Easy_learn.WebApi.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("Easy_Learn.Data.Entities.PrerequisiteEntity", b =>
+            modelBuilder.Entity("Easy_Learn.Domain.Entities.PrerequisiteEntity", b =>
                 {
-                    b.HasOne("Easy_Learn.Data.Entities.CourseEntity", "Course")
+                    b.HasOne("Easy_Learn.Domain.Entities.CourseEntity", "Course")
                         .WithMany("Prerequisites")
                         .HasForeignKey("CourseId")
                         .OnDelete(DeleteBehavior.NoAction)
@@ -1010,15 +1010,15 @@ namespace Easy_learn.WebApi.Migrations
                     b.Navigation("Course");
                 });
 
-            modelBuilder.Entity("Easy_Learn.Data.Entities.QuestionCourseEntity", b =>
+            modelBuilder.Entity("Easy_Learn.Domain.Entities.QuestionCourseEntity", b =>
                 {
-                    b.HasOne("Easy_Learn.Data.Entities.CourseEntity", "Course")
+                    b.HasOne("Easy_Learn.Domain.Entities.CourseEntity", "Course")
                         .WithMany("QuestionsCourse")
                         .HasForeignKey("CourseId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
-                    b.HasOne("Easy_Learn.Data.Entities.UserEntity", "User")
+                    b.HasOne("Easy_Learn.Domain.Entities.UserEntity", "User")
                         .WithMany("QuestionsCourse")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.NoAction)
@@ -1029,31 +1029,31 @@ namespace Easy_learn.WebApi.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("Easy_Learn.Data.Entities.RequestForTeacherEntity", b =>
+            modelBuilder.Entity("Easy_Learn.Domain.Entities.RequestForTeacherEntity", b =>
                 {
-                    b.HasOne("Easy_Learn.Data.Entities.UserEntity", "User")
+                    b.HasOne("Easy_Learn.Domain.Entities.UserEntity", "User")
                         .WithOne("RequestForTeacher")
-                        .HasForeignKey("Easy_Learn.Data.Entities.RequestForTeacherEntity", "UserId")
+                        .HasForeignKey("Easy_Learn.Domain.Entities.RequestForTeacherEntity", "UserId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("Easy_Learn.Data.Entities.TeacherEntity", b =>
+            modelBuilder.Entity("Easy_Learn.Domain.Entities.TeacherEntity", b =>
                 {
-                    b.HasOne("Easy_Learn.Data.Entities.UserEntity", "User")
+                    b.HasOne("Easy_Learn.Domain.Entities.UserEntity", "User")
                         .WithOne("Teacher")
-                        .HasForeignKey("Easy_Learn.Data.Entities.TeacherEntity", "UserId")
+                        .HasForeignKey("Easy_Learn.Domain.Entities.TeacherEntity", "UserId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("Easy_Learn.Data.Entities.VideoEntity", b =>
+            modelBuilder.Entity("Easy_Learn.Domain.Entities.VideoEntity", b =>
                 {
-                    b.HasOne("Easy_Learn.Data.Entities.CourseEntity", "Course")
+                    b.HasOne("Easy_Learn.Domain.Entities.CourseEntity", "Course")
                         .WithMany("Videos")
                         .HasForeignKey("CourseId")
                         .OnDelete(DeleteBehavior.NoAction)
@@ -1073,7 +1073,7 @@ namespace Easy_learn.WebApi.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<string>", b =>
                 {
-                    b.HasOne("Easy_Learn.Data.Entities.UserEntity", null)
+                    b.HasOne("Easy_Learn.Domain.Entities.UserEntity", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -1082,7 +1082,7 @@ namespace Easy_learn.WebApi.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<string>", b =>
                 {
-                    b.HasOne("Easy_Learn.Data.Entities.UserEntity", null)
+                    b.HasOne("Easy_Learn.Domain.Entities.UserEntity", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -1097,7 +1097,7 @@ namespace Easy_learn.WebApi.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Easy_Learn.Data.Entities.UserEntity", null)
+                    b.HasOne("Easy_Learn.Domain.Entities.UserEntity", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -1106,19 +1106,19 @@ namespace Easy_learn.WebApi.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<string>", b =>
                 {
-                    b.HasOne("Easy_Learn.Data.Entities.UserEntity", null)
+                    b.HasOne("Easy_Learn.Domain.Entities.UserEntity", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Easy_Learn.Data.Entities.CategoryEntity", b =>
+            modelBuilder.Entity("Easy_Learn.Domain.Entities.CategoryEntity", b =>
                 {
                     b.Navigation("Courses");
                 });
 
-            modelBuilder.Entity("Easy_Learn.Data.Entities.CourseEntity", b =>
+            modelBuilder.Entity("Easy_Learn.Domain.Entities.CourseEntity", b =>
                 {
                     b.Navigation("Comments");
 
@@ -1135,22 +1135,22 @@ namespace Easy_learn.WebApi.Migrations
                     b.Navigation("Videos");
                 });
 
-            modelBuilder.Entity("Easy_Learn.Data.Entities.OrderEntity", b =>
+            modelBuilder.Entity("Easy_Learn.Domain.Entities.OrderEntity", b =>
                 {
                     b.Navigation("OrderDetails");
                 });
 
-            modelBuilder.Entity("Easy_Learn.Data.Entities.QuestionCourseEntity", b =>
+            modelBuilder.Entity("Easy_Learn.Domain.Entities.QuestionCourseEntity", b =>
                 {
                     b.Navigation("AnswersQuestion");
                 });
 
-            modelBuilder.Entity("Easy_Learn.Data.Entities.TeacherEntity", b =>
+            modelBuilder.Entity("Easy_Learn.Domain.Entities.TeacherEntity", b =>
                 {
                     b.Navigation("Courses");
                 });
 
-            modelBuilder.Entity("Easy_Learn.Data.Entities.UserEntity", b =>
+            modelBuilder.Entity("Easy_Learn.Domain.Entities.UserEntity", b =>
                 {
                     b.Navigation("AnswersQuestion");
 

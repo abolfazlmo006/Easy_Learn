@@ -17,6 +17,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Easy_Learn.WebApi.Tests", "
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Easy_Learn.UI.Tests", "tests\Easy_Learn.UI.Tests\Easy_Learn.UI.Tests.csproj", "{C4BFA8A4-1596-4067-B858-0E53D9876338}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Easy_Learn.Domain", "Easy_Learn.Domain\Easy_Learn.Domain.csproj", "{072B9CD5-5881-46A4-96B8-10ED02599654}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -99,6 +101,18 @@ Global
 		{C4BFA8A4-1596-4067-B858-0E53D9876338}.Release|x64.Build.0 = Release|Any CPU
 		{C4BFA8A4-1596-4067-B858-0E53D9876338}.Release|x86.ActiveCfg = Release|Any CPU
 		{C4BFA8A4-1596-4067-B858-0E53D9876338}.Release|x86.Build.0 = Release|Any CPU
+		{072B9CD5-5881-46A4-96B8-10ED02599654}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{072B9CD5-5881-46A4-96B8-10ED02599654}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{072B9CD5-5881-46A4-96B8-10ED02599654}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{072B9CD5-5881-46A4-96B8-10ED02599654}.Debug|x64.Build.0 = Debug|Any CPU
+		{072B9CD5-5881-46A4-96B8-10ED02599654}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{072B9CD5-5881-46A4-96B8-10ED02599654}.Debug|x86.Build.0 = Debug|Any CPU
+		{072B9CD5-5881-46A4-96B8-10ED02599654}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{072B9CD5-5881-46A4-96B8-10ED02599654}.Release|Any CPU.Build.0 = Release|Any CPU
+		{072B9CD5-5881-46A4-96B8-10ED02599654}.Release|x64.ActiveCfg = Release|Any CPU
+		{072B9CD5-5881-46A4-96B8-10ED02599654}.Release|x64.Build.0 = Release|Any CPU
+		{072B9CD5-5881-46A4-96B8-10ED02599654}.Release|x86.ActiveCfg = Release|Any CPU
+		{072B9CD5-5881-46A4-96B8-10ED02599654}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

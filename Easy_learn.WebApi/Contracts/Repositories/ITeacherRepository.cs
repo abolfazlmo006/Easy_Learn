@@ -1,4 +1,4 @@
-﻿global using Easy_Learn.Data.Entities;
+﻿global using Easy_Learn.Domain.Entities;
 using Easy_learn.WebApi.DTOs.TeacherDto;
 
 namespace Easy_learn.WebApi.Contracts.Repositories

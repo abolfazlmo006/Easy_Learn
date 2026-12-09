@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Easy_Learn.Data.Entities
+namespace Easy_Learn.Domain.Entities
 {
     /// <summary>
     /// Audit log - records important user actions for the admin report.

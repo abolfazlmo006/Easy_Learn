@@ -1,4 +1,4 @@
-﻿using Easy_Learn.Data.Entities;
+﻿using Easy_Learn.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
 using System.Text;
