@@ -1,4 +1,5 @@
 ﻿using Easy_Learn.Domain.Entities;
+using Easy_Learn.Domain.Enums;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -54,17 +55,23 @@ namespace Easy_Learn.Data
             });
 
             // Status enums are stored by name in the existing nvarchar columns, so no
-            // column type change is needed. HasColumnType keeps nvarchar(max) even
-            // though the enum has a HasMaxLength hint.
+            // column type change is needed. The custom converter has the same string
+            // provider type as HasConversion<string>(), but parses tolerantly on read so
+            // an unexpected stored value can never throw. HasColumnType keeps
+            // nvarchar(max) even though the enum has a HasMaxLength hint.
             builder.Entity<CourseEntity>()
                 .Property(c => c.Status)
-                .HasConversion<string>()
+                .HasConversion(
+                    v => v.ToString(),
+                    v => CourseStatusExtensions.FromString(v))
                 .HasMaxLength(20)
                 .HasColumnType("nvarchar(max)");
 
             builder.Entity<RequestForTeacherEntity>()
                 .Property(r => r.Status)
-                .HasConversion<string>()
+                .HasConversion(
+                    v => v.ToString(),
+                    v => RequestStatusExtensions.FromString(v))
                 .HasMaxLength(20)
                 .HasColumnType("nvarchar(max)");
             builder.Entity<TeacherEntity>().HasData(new TeacherEntity() { UserId = "18149c73-0fa1-4a70-bafe-cacc563aa858" ,Id = 1

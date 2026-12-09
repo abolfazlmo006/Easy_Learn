@@ -12,7 +12,10 @@ namespace Easy_learn.WebApi.DTOs.CourseDto.Validators
 
             RuleFor(c => c.Price).LessThan(10000000).WithMessage("قیمت دوره نباید بیشتر از 10 میلیون باشد");
 
-            RuleFor(c => c.Status).NotEmpty().WithMessage("وضعیت دوره اجباری است").NotNull().WithMessage("وضعیت دوره اجباری است").MinimumLength(7).WithMessage("وضعیت دوره باید بیشتر از 7 نویسه باشد").MaximumLength(20).WithMessage("وضعیت دوره نباید بیشتر از 20 نویسه باشد");
+            RuleFor(c => c.Status)
+                .NotEmpty().WithMessage("وضعیت دوره اجباری است")
+                .IsEnumName(typeof(CourseStatus), caseSensitive: false)
+                .WithMessage("وضعیت دوره باید یکی از Draft, Pending, Approved, Rejected باشد");
 
             RuleFor(c => c.Level_Course).NotEmpty().WithMessage("سطح دوره اجباری است").NotNull().WithMessage("سطح دوره اجباری است").MinimumLength(4).WithMessage("سطح دوره باید بیشتر از 4 نویسه باشد").MaximumLength(20).WithMessage("سطح دوره نباید بیشتر از 20 نویسه باشد");
 
