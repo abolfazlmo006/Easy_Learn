@@ -11,7 +11,7 @@
 
         public ICollection<string>? Prerequisite { get; set; }
 
-        public int? Price { get; set; }
+        public decimal? Price { get; set; }
         // Server-controlled moderation state; only admins may change it.
         public string Status { get; set; }
         [Required(ErrorMessage = "این فیلد الزامی است")]

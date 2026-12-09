@@ -29,7 +29,7 @@ namespace Easy_learn.WebApi.Services
                         order = await _unitOfWork.Order.Add(new OrderEntity()
                         {
                             UserId = user.Id,
-                            Total_Price = 0,
+                            Total_Price = 0m,
                             Finaly = false
                         });
                     }

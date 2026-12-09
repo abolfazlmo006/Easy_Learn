@@ -14,7 +14,7 @@ namespace Easy_Learn.Domain.Entities
         public string Name { get; set; }
         public string Short_Description { get; set; }
         public string Description { get; set; }
-        public int Price { get; set; }
+        public decimal Price { get; set; }
         public DateTime CreateTime { get; set; }
         public DateTime UpdateTime { get; set; }
         public int TeacherId { get; set; }

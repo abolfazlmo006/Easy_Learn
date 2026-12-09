@@ -25,7 +25,7 @@ namespace Easy_Learn.Application.DTOs.TeacherDto
 
     public class TeacherSalesDto
     {
-        public long TotalRevenue { get; set; }
+        public decimal TotalRevenue { get; set; }
         public int SaleCount { get; set; }
         public int Page { get; set; }
         public int PageSize { get; set; }
@@ -39,7 +39,7 @@ namespace Easy_Learn.Application.DTOs.TeacherDto
         public int CourseId { get; set; }
         public string CourseName { get; set; }
         public string StudentName { get; set; }
-        public int Price { get; set; }
+        public decimal Price { get; set; }
         public DateTime? BuyTime { get; set; }
     }
 }

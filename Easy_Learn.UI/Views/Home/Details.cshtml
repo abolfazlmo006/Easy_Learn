@@ -446,7 +446,7 @@
         <text>,
         "offers": {
             "@@type": "Offer",
-            "price": @Model.Price,
+            "price": @Model.Price.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture),
             "priceCurrency": "IRR",
             "availability": "https://schema.org/InStock"
         }

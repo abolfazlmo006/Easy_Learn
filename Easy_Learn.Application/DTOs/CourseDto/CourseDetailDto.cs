@@ -11,7 +11,7 @@ namespace Easy_Learn.Application.DTOs.CourseDto
         public string Name { get; set; }
         public string Short_Description { get; set; }
         public string Description { get; set; }
-        public int Price { get; set; }
+        public decimal Price { get; set; }
         public List<VideosDto> Videos { get; set; }
         public int Number_Video { get; set; }
         public string Teacher_Name { get; set; }

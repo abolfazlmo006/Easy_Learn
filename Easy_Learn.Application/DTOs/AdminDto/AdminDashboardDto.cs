@@ -20,7 +20,7 @@
 
         public int OrderCount { get; set; }
         public int PaidOrderCount { get; set; }
-        public long TotalRevenue { get; set; }
+        public decimal TotalRevenue { get; set; }
 
         public int TeacherRequestCount { get; set; }
 
@@ -32,14 +32,14 @@
     public class AdminSalesPointDto
     {
         public DateTime Date { get; set; }
-        public long Amount { get; set; }
+        public decimal Amount { get; set; }
     }
 
     public class AdminRecentOrderDto
     {
         public int Id { get; set; }
         public string UserName { get; set; }
-        public long TotalPrice { get; set; }
+        public decimal TotalPrice { get; set; }
         public DateTime? BuyTime { get; set; }
         public bool Finaly { get; set; }
     }

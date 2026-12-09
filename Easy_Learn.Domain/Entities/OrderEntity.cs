@@ -21,7 +21,7 @@ namespace Easy_Learn.Domain.Entities
         [NotMapped]
         public OrderStatus Status => Finaly ? OrderStatus.Paid : OrderStatus.Pending;
         public List<OrderDetailEntity>? OrderDetails { get; set; }
-        public int Total_Price { get; set; }
+        public decimal Total_Price { get; set; }
         public DateTime? BuyTime { get; set; }
     }
 }

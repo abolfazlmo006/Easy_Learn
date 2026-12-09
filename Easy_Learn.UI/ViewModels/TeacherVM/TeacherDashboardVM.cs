@@ -10,7 +10,7 @@ namespace Easy_Learn.UI.ViewModels.TeacherVM
         public int QuestionCount { get; set; }
         public int UnansweredQuestionCount { get; set; }
         public int CommentCount { get; set; }
-        public long TotalRevenue { get; set; }
+        public decimal TotalRevenue { get; set; }
         public List<TeacherCourseCardVM> RecentCourses { get; set; } = new();
     }
 
@@ -21,7 +21,7 @@ namespace Easy_Learn.UI.ViewModels.TeacherVM
         public string Image { get; set; }
         public bool IsSuccess { get; set; }
         public bool IsFree { get; set; }
-        public int Price { get; set; }
+        public decimal Price { get; set; }
         public int StudentCount { get; set; }
         public int VideoCount { get; set; }
     }
@@ -34,11 +34,11 @@ namespace Easy_Learn.UI.ViewModels.TeacherVM
         public string Image { get; set; }
         public bool IsSuccess { get; set; }
         public bool IsFree { get; set; }
-        public int Price { get; set; }
+        public decimal Price { get; set; }
         public string Status { get; set; }
         public string Level_Course { get; set; }
         public DateTime CreateTime { get; set; }
-        public long Revenue { get; set; }
+        public decimal Revenue { get; set; }
         public int StudentCount { get; set; }
         public List<TeacherStudentVM> Students { get; set; } = new();
         public List<TeacherVideoVM> Videos { get; set; } = new();

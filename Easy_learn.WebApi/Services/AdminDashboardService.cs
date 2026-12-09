@@ -45,7 +45,7 @@ namespace Easy_learn.WebApi.Services
                 PaidOrderCount = await _context.Orders.CountAsync(o => o.Finaly),
                 TotalRevenue = await _context.Orders
                     .Where(o => o.Finaly)
-                    .Select(o => (long?)o.Total_Price)
+                    .Select(o => (decimal?)o.Total_Price)
                     .SumAsync() ?? 0,
 
                 TeacherRequestCount = await _context.RequestForTeachers.CountAsync(),
@@ -82,14 +82,14 @@ namespace Easy_learn.WebApi.Services
                 .AsNoTracking()
                 .Where(o => o.Finaly && o.BuyTime != null && o.BuyTime >= start)
                 .GroupBy(o => o.BuyTime!.Value.Date)
-                .Select(g => new { Date = g.Key, Amount = g.Sum(x => (long)x.Total_Price) })
+                .Select(g => new { Date = g.Key, Amount = g.Sum(x => (decimal)x.Total_Price) })
                 .ToListAsync();
 
             dto.SalesLast7Days = Enumerable.Range(0, 7)
                 .Select(i =>
                 {
                     var date = start.AddDays(i);
-                    var amount = sales.FirstOrDefault(s => s.Date == date)?.Amount ?? 0;
+                    var amount = sales.FirstOrDefault(s => s.Date == date)?.Amount ?? 0m;
                     return new AdminSalesPointDto { Date = date, Amount = amount };
                 })
                 .ToList();

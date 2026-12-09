@@ -5477,7 +5477,7 @@ namespace Easy_Learn.UI.Services.Base
         [Newtonsoft.Json.JsonProperty("description", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public string? Description { get; set; } = default!;
         [Newtonsoft.Json.JsonProperty("price", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public int Price { get; set; } = default!;
+        public decimal Price { get; set; } = default!;
 
         [Newtonsoft.Json.JsonProperty("videos", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public System.Collections.Generic.ICollection<VideosDto>? Videos { get; set; } = default!;
@@ -5539,7 +5539,7 @@ namespace Easy_Learn.UI.Services.Base
         public string? Teacher_Name { get; set; } = default!;
 
         [Newtonsoft.Json.JsonProperty("price", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public int Price { get; set; } = default!;
+        public decimal Price { get; set; } = default!;
 
         [Newtonsoft.Json.JsonProperty("length_Course", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public int Length_Course { get; set; } = default!;
@@ -5605,7 +5605,7 @@ namespace Easy_Learn.UI.Services.Base
         public System.Collections.Generic.ICollection<string>? Prerequisite { get; set; } = default!;
 
         [Newtonsoft.Json.JsonProperty("price", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public int? Price { get; set; } = default!;
+        public decimal? Price { get; set; } = default!;
 
         [Newtonsoft.Json.JsonProperty("status", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public string? Status { get; set; } = default!;
@@ -5710,7 +5710,7 @@ namespace Easy_Learn.UI.Services.Base
         public System.Collections.Generic.ICollection<CourseListDto>? CourseListDtos { get; set; } = default!;
 
         [Newtonsoft.Json.JsonProperty("total_Price", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public int Total_Price { get; set; } = default!;
+        public decimal Total_Price { get; set; } = default!;
 
         [Newtonsoft.Json.JsonProperty("finalyTime", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public System.DateTimeOffset? FinalyTime { get; set; } = default!;
@@ -5724,7 +5724,7 @@ namespace Easy_Learn.UI.Services.Base
         public int Id { get; set; } = default!;
 
         [Newtonsoft.Json.JsonProperty("total_Price", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public int Total_Price { get; set; } = default!;
+        public decimal Total_Price { get; set; } = default!;
 
         [Newtonsoft.Json.JsonProperty("buyTime", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public System.DateTimeOffset? BuyTime { get; set; } = default!;
@@ -5982,7 +5982,7 @@ namespace Easy_Learn.UI.Services.Base
         public System.Collections.Generic.ICollection<string>? Prerequisite { get; set; } = default!;
 
         [Newtonsoft.Json.JsonProperty("price", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public int? Price { get; set; } = default!;
+        public decimal? Price { get; set; } = default!;
 
         [Newtonsoft.Json.JsonProperty("status", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public string? Status { get; set; } = default!;

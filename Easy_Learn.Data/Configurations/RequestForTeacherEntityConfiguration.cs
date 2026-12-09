@@ -9,12 +9,17 @@ namespace Easy_Learn.Data.Configurations
     {
         public void Configure(EntityTypeBuilder<RequestForTeacherEntity> builder)
         {
+            builder.Property(r => r.Descrption).HasMaxLength(4000);
+            builder.Property(r => r.Address_Resumes).HasMaxLength(1000);
+            builder.Property(r => r.Mobile).HasMaxLength(32);
+            builder.Property(r => r.Email).HasMaxLength(256);
+            builder.Property(r => r.RejectReason).HasMaxLength(1000);
+
             builder.Property(r => r.Status)
                 .HasConversion(
                     v => v.ToString(),
                     v => RequestStatusExtensions.FromString(v))
-                .HasMaxLength(20)
-                .HasColumnType("nvarchar(max)");
+                .HasMaxLength(20);
         }
     }
 }

@@ -2,6 +2,7 @@
 @{
     ViewData["Title"] = "ویرایش دوره";
     var categories = ViewBag.category as List<Easy_Learn.UI.ViewModels.CategoryVM.GetCategoryVM> ?? new();
+    var priceValue = (Model.Price ?? 0).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
 }
 
 <div class="ad-dash">
@@ -76,7 +77,7 @@
                             <div class="ad-form-row">
                                 <div class="ad-form-group">
                                     <label for="Price">قیمت (تومان)</label>
-                                    <input id="Price" name="Price" type="number" value="@Model.Price" class="form-control" min="0" />
+                                    <input id="Price" name="Price" type="number" value="@priceValue" class="form-control" min="0" />
                                 </div>
                                 <div class="ad-form-group">
                                     <label for="CategoryId">دسته‌بندی</label>

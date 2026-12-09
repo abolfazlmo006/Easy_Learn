@@ -54,8 +54,8 @@ namespace Easy_learn.WebApi.Services
             dto.CommentCount = await _context.Comments.CountAsync(c => courseIds.Contains(c.CourseId));
             dto.TotalRevenue = await _context.OrderDetails
                 .Where(d => courseIds.Contains(d.CourseId) && d.Order.Finaly)
-                .Select(d => (long?)d.Course.Price)
-                .SumAsync() ?? 0;
+                .Select(d => (decimal?)d.Course.Price)
+                .SumAsync() ?? 0m;
 
             dto.RecentCourses = await _context.Courses
                 .AsNoTracking()
@@ -116,8 +116,8 @@ namespace Easy_learn.WebApi.Services
             {
                 course.Revenue = await _context.OrderDetails
                     .Where(d => d.CourseId == courseId && d.Order.Finaly)
-                    .Select(d => (long?)d.Course.Price)
-                    .SumAsync() ?? 0;
+                    .Select(d => (decimal?)d.Course.Price)
+                    .SumAsync() ?? 0m;
             }
 
             return course;
@@ -225,8 +225,8 @@ namespace Easy_learn.WebApi.Services
 
             dto.TotalRevenue = await _context.OrderDetails
                 .Where(d => courseIds.Contains(d.CourseId) && d.Order.Finaly)
-                .Select(d => (long?)d.Course.Price)
-                .SumAsync() ?? 0;
+                .Select(d => (decimal?)d.Course.Price)
+                .SumAsync() ?? 0m;
 
             dto.SaleCount = await _context.OrderDetails
                 .CountAsync(d => courseIds.Contains(d.CourseId) && d.Order.Finaly);

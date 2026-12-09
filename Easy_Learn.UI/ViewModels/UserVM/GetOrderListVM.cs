@@ -4,7 +4,7 @@
     {
         public int Id { get; set; }
 
-        public int Total_Price { get; set; }
+        public decimal Total_Price { get; set; }
 
         public DateTimeOffset? BuyTime { get; set; }
 
