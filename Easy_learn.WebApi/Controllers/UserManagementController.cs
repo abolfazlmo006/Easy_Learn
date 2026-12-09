@@ -1,5 +1,5 @@
 ﻿using Easy_Learn.Domain.Entities;
-using Easy_learn.WebApi.Services.Base;
+using Easy_Learn.Application.Common;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 

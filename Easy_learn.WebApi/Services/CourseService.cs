@@ -1,4 +1,4 @@
-﻿using Easy_learn.WebApi.DTOs.CourseDto.Validators;
+﻿using Easy_Learn.Application.DTOs.CourseDto.Validators;
 using FluentValidation;
 
 namespace Easy_learn.WebApi.Services

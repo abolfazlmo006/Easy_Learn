@@ -1,6 +1,6 @@
-﻿using Easy_learn.WebApi.Contracts.Services;
-using Easy_learn.WebApi.DTOs.AdminDto;
-using Easy_learn.WebApi.DTOs.NotificationDto;
+﻿using Easy_Learn.Application.Contracts.Services;
+using Easy_Learn.Application.DTOs.AdminDto;
+using Easy_Learn.Application.DTOs.NotificationDto;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 

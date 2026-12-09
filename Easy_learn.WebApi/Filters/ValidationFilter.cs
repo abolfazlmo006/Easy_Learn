@@ -1,4 +1,4 @@
-﻿using Easy_learn.WebApi.Services.Base;
+﻿using Easy_Learn.Application.Common;
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;

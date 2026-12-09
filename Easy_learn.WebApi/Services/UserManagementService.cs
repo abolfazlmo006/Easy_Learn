@@ -1,5 +1,5 @@
-﻿using Easy_learn.WebApi.DTOs.UserDto;
-using Easy_learn.WebApi.Services.Base;
+﻿using Easy_Learn.Application.DTOs.UserDto;
+using Easy_Learn.Application.Common;
 using Easy_Learn.Domain.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;

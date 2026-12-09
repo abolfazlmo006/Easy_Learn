@@ -1,4 +1,4 @@
-﻿using Easy_learn.WebApi.DTOs.AnswerQuestionDto;
+﻿using Easy_Learn.Application.DTOs.AnswerQuestionDto;
 
 namespace Easy_learn.WebApi.Services.Repositories
 {

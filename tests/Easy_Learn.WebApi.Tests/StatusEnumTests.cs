@@ -1,6 +1,6 @@
 using Easy_Learn.Domain.Enums;
-using Easy_learn.WebApi.DTOs.CourseDto;
-using Easy_learn.WebApi.DTOs.CourseDto.Validators;
+using Easy_Learn.Application.DTOs.CourseDto;
+using Easy_Learn.Application.DTOs.CourseDto.Validators;
 using FluentAssertions;
 
 namespace Easy_Learn.WebApi.Tests;

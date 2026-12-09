@@ -1,4 +1,4 @@
-﻿using Easy_learn.WebApi.DTOs.VideoDto;
+﻿using Easy_Learn.Application.DTOs.VideoDto;
 
 namespace Easy_learn.WebApi.Services.Repositories
 {

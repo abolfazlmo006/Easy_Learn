@@ -1,8 +1,8 @@
 ﻿using Easy_Learn.Data;
 using Easy_Learn.Domain.Entities;
-using Easy_learn.WebApi.Contracts.Services;
-using Easy_learn.WebApi.DTOs.AdminDto;
-using Easy_learn.WebApi.Services.Base;
+using Easy_Learn.Application.Contracts.Services;
+using Easy_Learn.Application.DTOs.AdminDto;
+using Easy_Learn.Application.Common;
 using Microsoft.EntityFrameworkCore;
 using System.Text;
 

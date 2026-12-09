@@ -1,4 +1,4 @@
-﻿using Easy_learn.WebApi.DTOs.CommentDto;
+﻿using Easy_Learn.Application.DTOs.CommentDto;
 using Microsoft.EntityFrameworkCore;
 
 namespace Easy_learn.WebApi.Services.Repositories

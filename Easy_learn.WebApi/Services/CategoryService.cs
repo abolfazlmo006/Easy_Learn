@@ -1,5 +1,5 @@
-﻿using Easy_learn.WebApi.DTOs.Category;
-using Easy_learn.WebApi.DTOs.Category.Validators;
+﻿using Easy_Learn.Application.DTOs.Category;
+using Easy_Learn.Application.DTOs.Category.Validators;
 using Serilog;
 
 namespace Easy_learn.WebApi.Services

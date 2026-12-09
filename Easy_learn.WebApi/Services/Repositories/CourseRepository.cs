@@ -1,6 +1,6 @@
 ﻿global using Easy_Learn.Data;
 global using Microsoft.EntityFrameworkCore;
-using Easy_learn.WebApi.DTOs.Category;
+using Easy_Learn.Application.DTOs.Category;
 
 namespace Easy_learn.WebApi.Services.Repositories
 {

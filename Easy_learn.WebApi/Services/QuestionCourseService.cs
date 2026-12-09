@@ -1,5 +1,5 @@
-﻿using Easy_learn.WebApi.DTOs.QuestionCourseDto;
-using Easy_learn.WebApi.DTOs.QuestionCourseDto.Validators;
+﻿using Easy_Learn.Application.DTOs.QuestionCourseDto;
+using Easy_Learn.Application.DTOs.QuestionCourseDto.Validators;
 
 namespace Easy_learn.WebApi.Services
 {

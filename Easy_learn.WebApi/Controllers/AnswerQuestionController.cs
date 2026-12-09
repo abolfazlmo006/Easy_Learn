@@ -1,4 +1,4 @@
-﻿using Easy_learn.WebApi.DTOs.AnswerQuestionDto;
+﻿using Easy_Learn.Application.DTOs.AnswerQuestionDto;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 

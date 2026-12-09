@@ -1,4 +1,4 @@
-﻿global using Easy_learn.WebApi.Contracts.Repositories;
+﻿global using Easy_Learn.Application.Contracts.Repositories;
 
 namespace Easy_learn.WebApi.Services.Repositories
 {

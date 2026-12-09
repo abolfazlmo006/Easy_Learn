@@ -1,4 +1,4 @@
-﻿using Easy_learn.WebApi.DTOs.Order_OrderDetail_Dto;
+﻿using Easy_Learn.Application.DTOs.Order_OrderDetail_Dto;
 
 namespace Easy_learn.WebApi.Services.Repositories
 {

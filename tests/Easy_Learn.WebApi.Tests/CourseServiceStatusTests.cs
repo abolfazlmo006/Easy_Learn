@@ -1,9 +1,9 @@
 using AutoMapper;
 using Easy_Learn.Domain.Entities;
 using Easy_Learn.Domain.Enums;
-using Easy_learn.WebApi.Contracts;
-using Easy_learn.WebApi.Contracts.Repositories;
-using Easy_learn.WebApi.DTOs.CourseDto;
+using Easy_Learn.Application.Contracts;
+using Easy_Learn.Application.Contracts.Repositories;
+using Easy_Learn.Application.DTOs.CourseDto;
 using Easy_learn.WebApi.Services;
 using FluentAssertions;
 using Moq;

@@ -1,5 +1,5 @@
 ﻿
-using Easy_learn.WebApi.DTOs.NotificationDto;
+using Easy_Learn.Application.DTOs.NotificationDto;
 
 namespace Easy_learn.WebApi.Services
 {

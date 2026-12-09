@@ -1,11 +1,11 @@
 ﻿global using Easy_learn.WebApi.Services;
+using Easy_Learn.Application.Mapping_Profile;
 using Easy_learn.WebApi.Filters;
 using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using PersianTranslation;
-using System.Reflection;
 using System.Text;
 
 using Serilog;
@@ -20,8 +20,8 @@ builder.Host.UseSerilog((context, configuration) =>
 
 builder.Services.AddControllers(options => options.Filters.Add<ValidationFilter>());
 
-// Register all FluentValidation validators in the API assembly automatically
-builder.Services.AddValidatorsFromAssembly(typeof(Program).Assembly);
+// Register all FluentValidation validators from the Application assembly automatically
+builder.Services.AddValidatorsFromAssembly(typeof(AutoMapperProfile).Assembly);
 
 builder.Services.AddDbContextPool<Easy_LearnDbContext>(options=>
 {
@@ -55,7 +55,7 @@ builder.Services.AddIdentity<UserEntity, IdentityRole>(options =>
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 
-builder.Services.AddAutoMapper(cfg => { }, Assembly.GetExecutingAssembly());
+builder.Services.AddAutoMapper(cfg => { }, typeof(AutoMapperProfile).Assembly);
 
 builder.Services.AddScoped<ICourseService, CourseService>();
 builder.Services.AddScoped<ITeacherService, TeacherService>();

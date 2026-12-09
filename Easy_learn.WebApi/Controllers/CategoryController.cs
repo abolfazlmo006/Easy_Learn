@@ -1,4 +1,4 @@
-﻿using Easy_learn.WebApi.DTOs.Category;
+﻿using Easy_Learn.Application.DTOs.Category;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 

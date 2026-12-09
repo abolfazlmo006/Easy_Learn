@@ -1,4 +1,4 @@
-﻿global using Easy_learn.WebApi.Contracts.Services;
+﻿global using Easy_Learn.Application.Contracts.Services;
 global using Microsoft.AspNetCore.Identity;
 using Azure.Core;
 using Microsoft.AspNetCore.Authentication.JwtBearer;

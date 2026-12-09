@@ -1,4 +1,4 @@
-﻿using Easy_learn.WebApi.DTOs.NotificationDto;
+﻿using Easy_Learn.Application.DTOs.NotificationDto;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 

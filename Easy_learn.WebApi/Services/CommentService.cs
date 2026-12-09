@@ -1,6 +1,6 @@
-﻿using Easy_learn.WebApi.DTOs.CommentDto;
-using Easy_learn.WebApi.DTOs.CommentDto.Validators;
-using Easy_learn.WebApi.Contracts.Repositories;
+﻿using Easy_Learn.Application.DTOs.CommentDto;
+using Easy_Learn.Application.DTOs.CommentDto.Validators;
+using Easy_Learn.Application.Contracts.Repositories;
 
 namespace Easy_learn.WebApi.Services
 {

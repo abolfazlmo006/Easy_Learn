@@ -1,4 +1,4 @@
-﻿using Easy_learn.WebApi.DTOs.TeacherDto;
+﻿using Easy_Learn.Application.DTOs.TeacherDto;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;

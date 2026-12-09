@@ -1,4 +1,4 @@
-﻿using Easy_learn.WebApi.DTOs.Order_OrderDetail_Dto;
+﻿using Easy_Learn.Application.DTOs.Order_OrderDetail_Dto;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics.CodeAnalysis;

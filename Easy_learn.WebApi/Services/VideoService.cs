@@ -1,5 +1,5 @@
-﻿ using Easy_learn.WebApi.DTOs.VideoDto;
-using Easy_learn.WebApi.DTOs.VideoDto.Validators;
+﻿ using Easy_Learn.Application.DTOs.VideoDto;
+using Easy_Learn.Application.DTOs.VideoDto.Validators;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
 
 namespace Easy_learn.WebApi.Services
