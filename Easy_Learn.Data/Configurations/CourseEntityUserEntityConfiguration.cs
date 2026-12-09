@@ -13,6 +13,17 @@ namespace Easy_Learn.Data.Configurations
                 c.CourseId,
                 c.UserId
             });
+
+            // Enrollment is an owned join row: it follows the course and the user.
+            builder.HasOne(c => c.Course)
+                .WithMany(s => s.Students)
+                .HasForeignKey(c => c.CourseId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.HasOne(c => c.User)
+                .WithMany(u => u.Courses)
+                .HasForeignKey(c => c.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

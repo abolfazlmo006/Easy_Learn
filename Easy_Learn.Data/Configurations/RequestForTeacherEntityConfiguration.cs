@@ -20,6 +20,12 @@ namespace Easy_Learn.Data.Configurations
                     v => v.ToString(),
                     v => RequestStatusExtensions.FromString(v))
                 .HasMaxLength(20);
+
+            // User-owned request: removed with the user on a hard delete.
+            builder.HasOne(r => r.User)
+                .WithOne(u => u.RequestForTeacher)
+                .HasForeignKey<RequestForTeacherEntity>(r => r.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

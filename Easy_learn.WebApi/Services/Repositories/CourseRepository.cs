@@ -13,11 +13,18 @@ namespace Easy_learn.WebApi.Services.Repositories
         }
 
         public async Task Delete(int Id)
-        {   
-            await _context.Comments.Where(c => c.CourseId == Id).ExecuteDeleteAsync();
-            await _context.Videos.Where(c => c.CourseId == Id).ExecuteDeleteAsync();
-            await _context.Prerequisites.Where(c => c.CourseId == Id).ExecuteDeleteAsync();
-            await _context.Courses.Where(c=> c.Id == Id).ExecuteDeleteAsync();
+        {
+            // Soft delete: the DbContext turns Remove into IsDeleted/DeletedAt. Children
+            // (videos, prerequisites, comments, order lines) are kept for restore; a true
+            // hard delete is what triggers the cascade/restrict rules configured per entity.
+            var course = await _context.Courses.FindAsync(Id);
+            if (course == null)
+            {
+                return;
+            }
+
+            _context.Courses.Remove(course);
+            await _context.SaveChangesAsync();
         }
 
         public async Task<CourseDetailDto> Get(int Id)

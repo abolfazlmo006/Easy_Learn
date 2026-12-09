@@ -33,20 +33,70 @@ namespace Easy_Learn.Data
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
+            // Identity builds its own tables first; its relationships keep their cascade
+            // behavior (AspNetUserRoles -> AspNetUsers etc.), which the loop below skips.
+            base.OnModelCreating(builder);
 
-            builder.ApplyConfigurationsFromAssembly(typeof(Easy_LearnDbContext).Assembly);
-
-            // Model-wide: no foreign key may cascade. Kept here (not in a per-entity
-            // configuration) because it applies to every relationship; Task 2.5 will
-            // revisit this behavior.
-            foreach (var relationship in builder.Model.GetEntityTypes().SelectMany(e => e.GetForeignKeys()))
+            // Model-wide default for domain relationships: no foreign key may cascade
+            // unless a per-entity configuration explicitly opts in. The default keeps
+            // accidental data loss impossible; each aggregate opts in with a documented
+            // OnDelete(...) in Easy_Learn.Data/Configurations.
+            foreach (var entityType in builder.Model.GetEntityTypes())
             {
-                relationship.DeleteBehavior = DeleteBehavior.NoAction;
+                if (entityType.ClrType.Namespace?.StartsWith("Microsoft.AspNetCore.Identity", StringComparison.Ordinal) == true)
+                {
+                    continue;
+                }
+
+                foreach (var relationship in entityType.GetForeignKeys())
+                {
+                    relationship.DeleteBehavior = DeleteBehavior.NoAction;
+                }
             }
 
+            // Applied last so an explicit per-entity choice always wins over the default.
+            builder.ApplyConfigurationsFromAssembly(typeof(Easy_LearnDbContext).Assembly);
+
+            // Note: global query filters on User/Course/Comment make EF log
+            // PossibleIncorrectRequiredNavigationWithQueryFilterInteractionWarning for
+            // required dependents. That is expected here: dependents are only reachable
+            // through their principal, and we never disable the filters globally.
+
             // Seed data lives in EasyLearnSeeder (Easy_Learn.Data/Persistence), not in the model.
-            base.OnModelCreating(builder);
         }
 
+        public override int SaveChanges(bool acceptAllChangesOnSuccess)
+        {
+            ApplySoftDeletes();
+            return base.SaveChanges(acceptAllChangesOnSuccess);
+        }
+
+        public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+        {
+            ApplySoftDeletes();
+            return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+        }
+
+        /// <summary>
+        /// Central soft-delete policy: a tracked delete of an <see cref="ISoftDeletable"/>
+        /// aggregate becomes an update that sets IsDeleted/DeletedAt. Nothing in the
+        /// services sets these flags, and raw SQL (ExecuteDelete) still bypasses this -
+        /// repositories must use Remove for soft-deletable aggregates.
+        /// </summary>
+        private void ApplySoftDeletes()
+        {
+            var now = DateTime.UtcNow;
+            foreach (var entry in ChangeTracker.Entries<ISoftDeletable>())
+            {
+                if (entry.State != EntityState.Deleted)
+                {
+                    continue;
+                }
+
+                entry.State = EntityState.Modified;
+                entry.Entity.IsDeleted = true;
+                entry.Entity.DeletedAt = now;
+            }
+        }
     }
 }

@@ -13,6 +13,17 @@ namespace Easy_Learn.Data.Configurations
                 f.UserId,
                 f.CourseId
             });
+
+            // Pure join row: it carries no content of its own, so it follows its parents.
+            builder.HasOne(f => f.User)
+                .WithMany(u => u.Favorites)
+                .HasForeignKey(f => f.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.HasOne(f => f.Course)
+                .WithMany(c => c.Favorites)
+                .HasForeignKey(f => f.CourseId)
+                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

@@ -134,6 +134,12 @@ namespace Easy_learn.WebApi.Migrations
                     b.Property<DateTime>("CreateTime")
                         .HasColumnType("datetime2");
 
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("IsSuccess")
                         .HasColumnType("bit");
 
@@ -241,6 +247,9 @@ namespace Easy_learn.WebApi.Migrations
                     b.Property<DateTime>("CreateTime")
                         .HasColumnType("datetime2");
 
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasMaxLength(4000)
@@ -250,6 +259,9 @@ namespace Easy_learn.WebApi.Migrations
                         .IsRequired()
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
 
                     b.Property<bool>("IsFree")
                         .HasColumnType("bit");
@@ -566,6 +578,9 @@ namespace Easy_learn.WebApi.Migrations
                         .IsConcurrencyToken()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("Email")
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
@@ -577,6 +592,9 @@ namespace Easy_learn.WebApi.Migrations
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
 
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("bit");
@@ -793,13 +811,13 @@ namespace Easy_learn.WebApi.Migrations
                     b.HasOne("Easy_Learn.Domain.Entities.QuestionCourseEntity", "QuestionCourse")
                         .WithMany("AnswersQuestion")
                         .HasForeignKey("QuestionCourseId")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("Easy_Learn.Domain.Entities.UserEntity", "User")
                         .WithMany("AnswersQuestion")
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("QuestionCourse");
@@ -812,13 +830,13 @@ namespace Easy_learn.WebApi.Migrations
                     b.HasOne("Easy_Learn.Domain.Entities.CourseEntity", "Course")
                         .WithMany("Comments")
                         .HasForeignKey("CourseId")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("Easy_Learn.Domain.Entities.UserEntity", "User")
                         .WithMany("Comments")
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Course");
@@ -831,13 +849,13 @@ namespace Easy_learn.WebApi.Migrations
                     b.HasOne("Easy_Learn.Domain.Entities.CommentEntity", "Comment")
                         .WithMany()
                         .HasForeignKey("CommentId")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("Easy_Learn.Domain.Entities.UserEntity", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Comment");
@@ -850,13 +868,13 @@ namespace Easy_learn.WebApi.Migrations
                     b.HasOne("Easy_Learn.Domain.Entities.CommentEntity", "Comment")
                         .WithMany()
                         .HasForeignKey("CommentId")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("Easy_Learn.Domain.Entities.UserEntity", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Comment");
@@ -869,13 +887,13 @@ namespace Easy_learn.WebApi.Migrations
                     b.HasOne("Easy_Learn.Domain.Entities.CategoryEntity", "Category")
                         .WithMany("Courses")
                         .HasForeignKey("CategoryId")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("Easy_Learn.Domain.Entities.TeacherEntity", "Teacher")
                         .WithMany("Courses")
                         .HasForeignKey("TeacherId")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Category");
@@ -888,13 +906,13 @@ namespace Easy_learn.WebApi.Migrations
                     b.HasOne("Easy_Learn.Domain.Entities.CourseEntity", "Course")
                         .WithMany("Students")
                         .HasForeignKey("CourseId")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("Easy_Learn.Domain.Entities.UserEntity", "User")
                         .WithMany("Courses")
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Course");
@@ -907,13 +925,13 @@ namespace Easy_learn.WebApi.Migrations
                     b.HasOne("Easy_Learn.Domain.Entities.CourseEntity", "Course")
                         .WithMany("Favorites")
                         .HasForeignKey("CourseId")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("Easy_Learn.Domain.Entities.UserEntity", "User")
                         .WithMany("Favorites")
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Course");
@@ -926,7 +944,7 @@ namespace Easy_learn.WebApi.Migrations
                     b.HasOne("Easy_Learn.Domain.Entities.UserEntity", "User")
                         .WithMany("Notifications")
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("User");
@@ -937,13 +955,13 @@ namespace Easy_learn.WebApi.Migrations
                     b.HasOne("Easy_Learn.Domain.Entities.CourseEntity", "Course")
                         .WithMany("OrderDetails")
                         .HasForeignKey("CourseId")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("Easy_Learn.Domain.Entities.OrderEntity", "Order")
                         .WithMany("OrderDetails")
                         .HasForeignKey("OrderId")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Course");
@@ -956,7 +974,7 @@ namespace Easy_learn.WebApi.Migrations
                     b.HasOne("Easy_Learn.Domain.Entities.UserEntity", "User")
                         .WithMany("Orders")
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("User");
@@ -967,7 +985,7 @@ namespace Easy_learn.WebApi.Migrations
                     b.HasOne("Easy_Learn.Domain.Entities.CourseEntity", "Course")
                         .WithMany("Prerequisites")
                         .HasForeignKey("CourseId")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Course");
@@ -978,13 +996,13 @@ namespace Easy_learn.WebApi.Migrations
                     b.HasOne("Easy_Learn.Domain.Entities.CourseEntity", "Course")
                         .WithMany("QuestionsCourse")
                         .HasForeignKey("CourseId")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("Easy_Learn.Domain.Entities.UserEntity", "User")
                         .WithMany("QuestionsCourse")
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Course");
@@ -997,7 +1015,7 @@ namespace Easy_learn.WebApi.Migrations
                     b.HasOne("Easy_Learn.Domain.Entities.UserEntity", "User")
                         .WithOne("RequestForTeacher")
                         .HasForeignKey("Easy_Learn.Domain.Entities.RequestForTeacherEntity", "UserId")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("User");
@@ -1008,7 +1026,7 @@ namespace Easy_learn.WebApi.Migrations
                     b.HasOne("Easy_Learn.Domain.Entities.UserEntity", "User")
                         .WithOne("Teacher")
                         .HasForeignKey("Easy_Learn.Domain.Entities.TeacherEntity", "UserId")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("User");
@@ -1019,7 +1037,7 @@ namespace Easy_learn.WebApi.Migrations
                     b.HasOne("Easy_Learn.Domain.Entities.CourseEntity", "Course")
                         .WithMany("Videos")
                         .HasForeignKey("CourseId")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Course");

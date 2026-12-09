@@ -12,7 +12,15 @@ namespace Easy_learn.WebApi.Services.Repositories
 
         public async Task Delete(int Id)
         {
-            await _context.Comments.Where(c=> c.Id == Id).ExecuteDeleteAsync();
+            // Soft delete: the DbContext turns Remove into IsDeleted/DeletedAt.
+            var comment = await _context.Comments.FindAsync(Id);
+            if (comment == null)
+            {
+                return;
+            }
+
+            _context.Comments.Remove(comment);
+            await _context.SaveChangesAsync();
         }
 
         public async Task<List<CommentsDto>> GetCommentByAdmin()

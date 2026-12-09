@@ -6,9 +6,11 @@ using System.Threading.Tasks;
 
 namespace Easy_Learn.Domain.Entities
 {
-    public class CommentEntity
+    public class CommentEntity : ISoftDeletable
     {
         public int Id { get; set; }
+        public bool IsDeleted { get; set; }
+        public DateTime? DeletedAt { get; set; }
         public string Title { get; set; }
         public bool Private { get; set; }
         public bool IsSuccess { get; set; }

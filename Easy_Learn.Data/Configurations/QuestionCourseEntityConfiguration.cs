@@ -10,6 +10,18 @@ namespace Easy_Learn.Data.Configurations
         {
             builder.Property(q => q.Title).HasMaxLength(200);
             builder.Property(q => q.Description).HasMaxLength(4000);
+
+            // Authored content: a hard user delete must not erase questions silently.
+            builder.HasOne(q => q.User)
+                .WithMany(u => u.QuestionsCourse)
+                .HasForeignKey(q => q.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Owned by the course: hard cascade (also declared on CourseEntityConfiguration).
+            builder.HasOne(q => q.Course)
+                .WithMany(c => c.QuestionsCourse)
+                .HasForeignKey(q => q.CourseId)
+                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

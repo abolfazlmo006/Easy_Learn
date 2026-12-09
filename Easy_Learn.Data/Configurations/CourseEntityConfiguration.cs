@@ -31,6 +31,54 @@ namespace Easy_Learn.Data.Configurations
             // Catalog lists filter by category and status; dashboards by teacher and status.
             builder.HasIndex(c => new { c.CategoryId, c.Status });
             builder.HasIndex(c => new { c.TeacherId, c.Status });
+
+            // Soft delete: a deleted course is hidden from all normal queries.
+            builder.HasQueryFilter(c => !c.IsDeleted);
+
+            // Lookup tables must never take courses with them: deleting a category or a
+            // teacher is blocked while courses still reference it.
+            builder.HasOne(c => c.Category)
+                .WithMany(cat => cat.Courses)
+                .HasForeignKey(c => c.CategoryId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.HasOne(c => c.Teacher)
+                .WithMany(t => t.Courses)
+                .HasForeignKey(c => c.TeacherId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Owned children of a course: removed with it on a true hard delete.
+            builder.HasMany(c => c.Videos)
+                .WithOne(v => v.Course)
+                .HasForeignKey(v => v.CourseId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.HasMany(c => c.Prerequisites)
+                .WithOne(p => p.Course)
+                .HasForeignKey(p => p.CourseId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.HasMany(c => c.Students)
+                .WithOne(s => s.Course)
+                .HasForeignKey(s => s.CourseId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.HasMany(c => c.Favorites)
+                .WithOne(f => f.Course)
+                .HasForeignKey(f => f.CourseId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.HasMany(c => c.QuestionsCourse)
+                .WithOne(q => q.Course)
+                .HasForeignKey(q => q.CourseId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // Comments are content, not an owned child: a hard course delete must not
+            // silently erase discussion (and a soft delete keeps them for restore).
+            builder.HasMany(c => c.Comments)
+                .WithOne(cm => cm.Course)
+                .HasForeignKey(cm => cm.CourseId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

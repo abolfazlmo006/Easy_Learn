@@ -13,6 +13,12 @@ namespace Easy_Learn.Data.Configurations
 
             // Notifications are always read or deleted per user, newest first.
             builder.HasIndex(n => new { n.UserId, n.DateTime });
+
+            // User-owned, transient rows: removed with the user.
+            builder.HasOne(n => n.User)
+                .WithMany(u => u.Notifications)
+                .HasForeignKey(n => n.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

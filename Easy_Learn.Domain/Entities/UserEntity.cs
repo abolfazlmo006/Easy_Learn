@@ -2,9 +2,11 @@
 
 namespace Easy_Learn.Domain.Entities
 {
-    public class UserEntity : IdentityUser 
+    public class UserEntity : IdentityUser, ISoftDeletable
     {
         public string Full_Name { get; set; }
+        public bool IsDeleted { get; set; }
+        public DateTime? DeletedAt { get; set; }
         public int Age { get; set; }
         public TeacherEntity? Teacher { get; set; }
         public List<CourseEntityUserEntity>? Courses { get; set; }

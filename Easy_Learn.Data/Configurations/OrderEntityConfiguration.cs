@@ -12,6 +12,18 @@ namespace Easy_Learn.Data.Configurations
 
             // Orders are listed per user and by purchase time.
             builder.HasIndex(o => new { o.UserId, o.BuyTime });
+
+            // Financial record: a hard user delete must not erase order history.
+            builder.HasOne(o => o.User)
+                .WithMany(u => u.Orders)
+                .HasForeignKey(o => o.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Order lines are owned by the order: hard cascade.
+            builder.HasMany(o => o.OrderDetails)
+                .WithOne(d => d.Order)
+                .HasForeignKey(d => d.OrderId)
+                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }
