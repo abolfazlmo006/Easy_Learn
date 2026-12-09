@@ -2,7 +2,8 @@
 {
     /// <summary>
     /// Why a <see cref="Response"/> failed, so API controllers can pick the HTTP status:
-    /// a stale write is 409, everything else the user can correct is 400.
+    /// a stale write or duplicate is 409, invalid input is 422, a missing resource is 404,
+    /// a denied caller is 403 and a failed login is 401.
     /// </summary>
     public enum ResponseErrorType
     {
@@ -12,7 +13,13 @@
         /// <summary>The caller is authenticated but not allowed to touch this resource (HTTP 403).</summary>
         Forbidden = 3,
         /// <summary>The requested resource does not exist (HTTP 404).</summary>
-        NotFound = 4
+        NotFound = 4,
+        /// <summary>Authentication failed or is missing (HTTP 401).</summary>
+        Unauthorized = 5,
+        /// <summary>The request conflicts with the current state, e.g. a duplicate (HTTP 409).</summary>
+        Conflict = 6,
+        /// <summary>An unclassified server-side failure (HTTP 500).</summary>
+        Unexpected = 7
     }
 
     public class Response

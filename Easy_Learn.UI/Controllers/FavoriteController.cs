@@ -78,7 +78,14 @@ namespace Easy_Learn.UI.Controllers
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                 new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
 
-            await _client.FavoriteDELETEAsync(courseId);
+            try
+            {
+                await _client.FavoriteDELETEAsync(courseId);
+            }
+            catch (ApiException ex)
+            {
+                TempData["Error"] = ex.ToUserMessage();
+            }
             return RedirectToAction(nameof(Index));
         }
     }

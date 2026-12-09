@@ -23,13 +23,21 @@ namespace Easy_learn.WebApi.Controllers
         }
 
         [HttpPost]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
         public async Task<ActionResult<Response>> Add([FromBody] CreateAnswerQuestionDto dto)
         {
             var result = await _answerQuestionService.Add(dto, User.Identity.Name);
-            return Ok(result);
+            return this.ToActionResult(result);
         }
 
         [HttpPut]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
         public async Task<ActionResult<Response>> Update([FromBody] UpdateAnswerQuestionDto dto)
         {
             var result = await _answerQuestionService.Update(dto);
@@ -37,6 +45,10 @@ namespace Easy_learn.WebApi.Controllers
         }
 
         [HttpDelete("{Id:int}")]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status404NotFound)]
         public async Task<ActionResult<Response>> Delete(int Id)
         {
             var result = await _answerQuestionService.Delete(Id);

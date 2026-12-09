@@ -68,6 +68,7 @@ namespace Easy_learn.WebApi.Services
             {
                 response.Message = "ویدیوی وجود ندارد";
                 response.SuccessFul = false;
+                response.ErrorType = ResponseErrorType.NotFound;
                 return response;
             }
 

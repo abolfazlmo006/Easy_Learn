@@ -7,7 +7,7 @@ namespace Easy_learn.WebApi.Filters
 {
     /// <summary>
     /// For each action argument, runs its registered IValidator{T} if one exists
-    /// and returns a 400 with the standard Response shape on failure.
+    /// and returns a 422 with the standard Response shape on failure.
     /// </summary>
     public class ValidationFilter : IAsyncActionFilter
     {
@@ -41,9 +41,10 @@ namespace Easy_learn.WebApi.Filters
                     continue;
                 }
 
-                context.Result = new BadRequestObjectResult(new Response
+                context.Result = new UnprocessableEntityObjectResult(new Response
                 {
                     SuccessFul = false,
+                    ErrorType = ResponseErrorType.Validation,
                     Message = "اطلاعات ورودی معتبر نیست",
                     errors = result.Errors.Select(e => e.ErrorMessage).ToList()
                 });

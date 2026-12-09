@@ -18,7 +18,7 @@ namespace Easy_Learn.WebApi.Tests;
 /// <summary>
 /// Identity's EF store reports a swallowed DbUpdateConcurrencyException as
 /// IdentityResult with code "ConcurrencyFailure". These tests pin that such a
-/// result is surfaced as 409 (and ordinary validation errors as 400) instead of
+/// result is surfaced as 409 (and ordinary validation errors as 422) instead of
 /// a silent 200.
 /// </summary>
 public sealed class IdentityResultMappingTests
@@ -94,9 +94,14 @@ public sealed class IdentityResultMappingTests
     // ----------------------------------------------------------------- HTTP map
 
     [Theory]
-    [InlineData(ResponseErrorType.Concurrency, 409)]
-    [InlineData(ResponseErrorType.Validation, 400)]
     [InlineData(ResponseErrorType.None, 200)]
+    [InlineData(ResponseErrorType.Validation, 422)]
+    [InlineData(ResponseErrorType.Unauthorized, 401)]
+    [InlineData(ResponseErrorType.Forbidden, 403)]
+    [InlineData(ResponseErrorType.NotFound, 404)]
+    [InlineData(ResponseErrorType.Concurrency, 409)]
+    [InlineData(ResponseErrorType.Conflict, 409)]
+    [InlineData(ResponseErrorType.Unexpected, 500)]
     public void ErrorType_MapsToHttpStatus(ResponseErrorType errorType, int expectedStatus)
     {
         var controller = new UserController(Mock.Of<IUserService>());
@@ -105,6 +110,30 @@ public sealed class IdentityResultMappingTests
 
         var objectResult = action.Result.Should().BeAssignableTo<ObjectResult>().Subject;
         objectResult.StatusCode.Should().Be(expectedStatus);
+    }
+
+    [Theory]
+    [InlineData(200)]
+    [InlineData(201)]
+    public void SuccessStatusCode_IsPreserved(int successStatus)
+    {
+        var controller = new UserController(Mock.Of<IUserService>());
+
+        var action = controller.ToActionResult(new Response { SuccessFul = true }, successStatus);
+
+        var objectResult = action.Result.Should().BeAssignableTo<ObjectResult>().Subject;
+        objectResult.StatusCode.Should().Be(successStatus);
+    }
+
+    [Fact]
+    public void NoContentSuccess_Returns204WithoutBody()
+    {
+        var controller = new UserController(Mock.Of<IUserService>());
+
+        var action = controller.ToActionResult(new Response { SuccessFul = true }, 204);
+
+        var statusResult = action.Result.Should().BeAssignableTo<StatusCodeResult>().Subject;
+        statusResult.StatusCode.Should().Be(204);
     }
 
     // ---------------------------------------------------------------- helpers

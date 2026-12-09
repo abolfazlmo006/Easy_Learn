@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Easy_Learn.UI.Services;
+using Easy_Learn.UI.Services.Base;
+using Microsoft.AspNetCore.Mvc;
 using System.Net.Http.Headers;
 using System.Security.Claims;
 
@@ -29,7 +31,15 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                 new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
-            await _client.CommentDELETEAsync(Id);
+            try
+            {
+                await _client.CommentDELETEAsync(Id);
+                TempData["Success"] = "نظر حذف شد";
+            }
+            catch (ApiException ex)
+            {
+                TempData["Error"] = ex.ToUserMessage();
+            }
 
             return RedirectToAction(nameof(Index));
         }
@@ -38,7 +48,15 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                 new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
-            await _client.VerifyGETAsync(Id);
+            try
+            {
+                await _client.VerifyGETAsync(Id);
+                TempData["Success"] = "نظر تایید شد";
+            }
+            catch (ApiException ex)
+            {
+                TempData["Error"] = ex.ToUserMessage();
+            }
             return RedirectToAction(nameof(Index));
         }
     }

@@ -63,15 +63,25 @@ namespace Easy_learn.WebApi.Controllers
         // POST api/<CourseController>
         [HttpPost]
         [Authorize(Policy = PolicyNames.TeacherOrAdmin)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
         public async Task<ActionResult<Response>> Post([FromBody] CreateCourseDto dto)
         {
             var result = await _courseSerivce.Add(dto, User.Identity.Name);
-            return Ok(result);
+            return this.ToActionResult(result);
         }
 
         // PUT api/<CourseController>/5
         [HttpPut("{id}")]
         [Authorize(Policy = PolicyNames.TeacherOrAdmin)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status409Conflict)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
         public async Task<ActionResult<Response>> Put(int id, [FromBody] UpdateCourseDto dto)
         {
             var result = await _courseSerivce.Update(dto, id, User.IsInRole(RoleNames.Admin));

@@ -51,18 +51,25 @@ namespace Easy_learn.WebApi.Controllers
 
         [HttpPost]
         [Authorize]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
         public async Task<ActionResult<Response>> Post([FromBody] CreateQuestionCourseDto dto)
         {
             var result = await _questionCourseService.Add(dto, User.Identity.Name);
-            return Ok(result);
+            return this.ToActionResult(result);
         }
 
         [HttpPut]
         [Authorize]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
         public async Task<ActionResult<Response>> Put([FromBody] UpdateQuestionCourseDto dto)
         {
             var result = await _questionCourseService.Update(dto);
-            return Ok(result);
+            return this.ToActionResult(result);
         }
     }
 }

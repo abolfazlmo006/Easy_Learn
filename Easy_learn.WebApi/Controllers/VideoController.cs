@@ -1,4 +1,5 @@
 ﻿using Easy_Learn.Application.DTOs.VideoDto;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 // For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
@@ -27,21 +28,31 @@ namespace Easy_learn.WebApi.Controllers
         // POST api/<VideoController>
         [HttpPost("{CourseId}")]
         [Authorize(Policy = PolicyNames.TeacherOnly)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
         public async Task<ActionResult<Response>> Post([FromBody] CreateVideoDto dto , int CourseId)
         {
             var result = await _videoService.Add(dto, CourseId);
 
-            return Ok(result);
+            return this.ToActionResult(result);
         }
 
         // PUT api/<VideoController>/5
         [HttpPut("{Id}")]
         [Authorize(Policy = PolicyNames.TeacherOrAdmin)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
         public async Task<ActionResult<Response>> Put(int Id, [FromBody] CreateVideoDto dto)
         {
             var result = await _videoService.Update(dto,Id);
 
-            return Ok(result);
+            return this.ToActionResult(result);
         }
 
         // DELETE api/<VideoController>/5

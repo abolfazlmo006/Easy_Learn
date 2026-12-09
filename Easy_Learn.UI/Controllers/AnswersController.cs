@@ -2,6 +2,7 @@
 using System.Net.Http.Headers;
 using System.Security.Claims;
 using Easy_Learn.UI.Services;
+using Easy_Learn.UI.Services.Base;
 
 namespace Easy_Learn.UI.Controllers
 {
@@ -27,17 +28,25 @@ namespace Easy_Learn.UI.Controllers
             var map = _mapper.Map<CreateAnswerQuestionDto>(vM.CreateAnswerQuestionVM);
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                      new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
-            var apiresponse = await _client.AnswerQuestionPOSTAsync(map);
-            if (!apiresponse.SuccessFul)
+            try
             {
-                if (apiresponse.Errors != null)
+                var apiresponse = await _client.AnswerQuestionPOSTAsync(map);
+                if (!apiresponse.SuccessFul)
                 {
-                    ViewBag.Error = apiresponse.Errors;
+                    if (apiresponse.Errors != null)
+                    {
+                        ViewBag.Error = apiresponse.Errors;
+                    }
+                    else
+                    {
+                        ViewBag.Message = apiresponse.Message;
+                    }
+                    return RedirectToAction("Index","Questions",vM);
                 }
-                else
-                {
-                    ViewBag.Message = apiresponse.Message;
-                }
+            }
+            catch (ApiException ex)
+            {
+                TempData["Error"] = ex.ToUserMessage();
                 return RedirectToAction("Index","Questions",vM);
             }
 
@@ -91,27 +100,35 @@ namespace Easy_Learn.UI.Controllers
 
             var map = _mapper.Map<UpdateAnswerQuestionDto>(vM);
 
-            var apiresponse = await _client.AnswerQuestionPUTAsync(map);
+            try
+            {
+                var apiresponse = await _client.AnswerQuestionPUTAsync(map);
 
-            if (apiresponse.SuccessFul)
-            {
-                if (questionId != null)
+                if (apiresponse.SuccessFul)
                 {
-                    return Redirect($"Question/{questionId}");
-                }
-                return Redirect($"/user");
-            }
-            else
-            {
-                if (apiresponse.Errors != null)
-                {
-                    ViewBag.Error = apiresponse.Errors;
+                    if (questionId != null)
+                    {
+                        return Redirect($"Question/{questionId}");
+                    }
+                    return Redirect($"/user");
                 }
                 else
                 {
-                    ViewBag.Message = apiresponse.Message;
+                    if (apiresponse.Errors != null)
+                    {
+                        ViewBag.Error = apiresponse.Errors;
+                    }
+                    else
+                    {
+                        ViewBag.Message = apiresponse.Message;
+                    }
+                    return View();
                 }
-                return View();
+            }
+            catch (ApiException ex)
+            {
+                ViewBag.Message = ex.ToUserMessage();
+                return View(vM);
             }
         }
     }

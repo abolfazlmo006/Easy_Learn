@@ -22,6 +22,7 @@ namespace Easy_learn.WebApi.Services
             if (user == null)
             {
                 response.SuccessFul=false;
+                response.ErrorType = ResponseErrorType.Unauthorized;
                 response.Message = "افزودن سوال با شکست مواجه شد";
                 return response;
             }
@@ -80,6 +81,7 @@ namespace Easy_learn.WebApi.Services
             if (question == null)
             {
                 response.SuccessFul = false;
+                response.ErrorType = ResponseErrorType.NotFound;
                 response.Message = "ویرایش سوال با شکست مواجه شد";
                 return response;
             }

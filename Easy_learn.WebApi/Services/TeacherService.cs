@@ -67,6 +67,7 @@ namespace Easy_learn.WebApi.Services
             {
                 response.Message = "درخواست یافت نشد یا قبلاً تایید شده است";
                 response.SuccessFul = false;
+                response.ErrorType = ResponseErrorType.NotFound;
                 return response;
             }
 

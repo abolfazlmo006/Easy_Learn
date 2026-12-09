@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using System.Net.Http.Headers;
 using System.Security.Claims;
 using Easy_Learn.UI.Services;
+using Easy_Learn.UI.Services.Base;
 
 namespace Easy_Learn.UI.Controllers
 {
@@ -67,17 +68,25 @@ namespace Easy_Learn.UI.Controllers
             var map = _mapper.Map<UpdateCommentDto>(vM);
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                 new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
-            var apiresponse = await _client.CommentPUTAsync(Id, map);
-            if (!apiresponse.SuccessFul)
+            try
             {
-                if (apiresponse.Errors != null)
+                var apiresponse = await _client.CommentPUTAsync(Id, map);
+                if (!apiresponse.SuccessFul)
                 {
-                    ViewBag.Error = apiresponse.Errors;
+                    if (apiresponse.Errors != null)
+                    {
+                        ViewBag.Error = apiresponse.Errors;
+                    }
+                    else
+                    {
+                        ViewBag.Message = apiresponse.Message;
+                    }
                 }
-                else
-                {
-                    ViewBag.Message = apiresponse.Message;
-                }
+            }
+            catch (ApiException ex)
+            {
+                // 403 not the owner / 422 invalid text.
+                TempData["Error"] = ex.ToUserMessage();
             }
             if (courseId != null)
             {

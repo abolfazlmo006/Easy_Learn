@@ -462,7 +462,14 @@ namespace Easy_Learn.UI.Controllers
                 System.IO.File.Delete(filePath);
             }
 
-            await _client.VideoDELETEAsync(VideoId);
+            try
+            {
+                await _client.VideoDELETEAsync(VideoId);
+            }
+            catch (Easy_Learn.UI.Services.Base.ApiException ex)
+            {
+                TempData["Error"] = ex.ToUserMessage();
+            }
 
             return RedirectToAction(nameof(ManageCourse), new { Id = Id });
         }

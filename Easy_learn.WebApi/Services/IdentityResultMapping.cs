@@ -1,6 +1,5 @@
 using Easy_Learn.Application.Common;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Mvc;
 
 namespace Easy_learn.WebApi.Services
 {
@@ -18,32 +17,6 @@ namespace Easy_learn.WebApi.Services
             return result.Errors.Any(e => e.Code == nameof(IdentityErrorDescriber.ConcurrencyFailure))
                 ? ResponseErrorType.Concurrency
                 : ResponseErrorType.Validation;
-        }
-
-        /// <summary>Maps the failure kind carried by <see cref="Response"/> to 200/400/403/404/409.</summary>
-        public static ActionResult<Response> ToActionResult(this ControllerBase controller, Response response)
-        {
-            if (response.ErrorType == ResponseErrorType.Concurrency)
-            {
-                return controller.Conflict(response);
-            }
-
-            if (response.ErrorType == ResponseErrorType.Validation)
-            {
-                return controller.BadRequest(response);
-            }
-
-            if (response.ErrorType == ResponseErrorType.Forbidden)
-            {
-                return controller.StatusCode(StatusCodes.Status403Forbidden, response);
-            }
-
-            if (response.ErrorType == ResponseErrorType.NotFound)
-            {
-                return controller.NotFound(response);
-            }
-
-            return controller.Ok(response);
         }
     }
 }

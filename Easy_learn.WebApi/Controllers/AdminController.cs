@@ -2,6 +2,7 @@
 using Easy_Learn.Application.DTOs.AdminDto;
 using Easy_Learn.Application.DTOs.NotificationDto;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Easy_learn.WebApi.Controllers
@@ -67,6 +68,11 @@ namespace Easy_learn.WebApi.Controllers
 
         /// <summary>Reject a course with a reason</summary>
         [HttpPost("Course/{id:int}/Reject")]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status404NotFound)]
         public async Task<ActionResult<Response>> RejectCourse(int id, [FromQuery] string reason)
         {
             if (string.IsNullOrWhiteSpace(reason) || reason.Trim().Length < 5)
@@ -74,11 +80,12 @@ namespace Easy_learn.WebApi.Controllers
                 return BadRequest(new Response
                 {
                     SuccessFul = false,
+                    ErrorType = ResponseErrorType.Validation,
                     Message = "دلیل رد باید حداقل ۵ نویسه باشد"
                 });
             }
 
-            return Ok(await _courseService.Reject(id, reason.Trim(), User.Identity.Name));
+            return this.ToActionResult(await _courseService.Reject(id, reason.Trim(), User.Identity.Name));
         }
 
         /// <summary>Questions with paging and search</summary>
@@ -93,16 +100,24 @@ namespace Easy_learn.WebApi.Controllers
 
         /// <summary>Delete a question and all of its answers</summary>
         [HttpDelete("Question/{id:int}")]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status404NotFound)]
         public async Task<ActionResult<Response>> DeleteQuestion(int id)
         {
-            return Ok(await _questionService.DeleteQuestion(id, User.Identity.Name));
+            return this.ToActionResult(await _questionService.DeleteQuestion(id, User.Identity.Name));
         }
 
         /// <summary>Delete a single answer</summary>
         [HttpDelete("Answer/{id:int}")]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status404NotFound)]
         public async Task<ActionResult<Response>> DeleteAnswer(int id)
         {
-            return Ok(await _questionService.DeleteAnswer(id, User.Identity.Name));
+            return this.ToActionResult(await _questionService.DeleteAnswer(id, User.Identity.Name));
         }
 
         /// <summary>Order report exported as CSV with the same filters</summary>

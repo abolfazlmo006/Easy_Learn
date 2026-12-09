@@ -1,4 +1,6 @@
-﻿using System.Net.Http.Headers;
+﻿using Easy_Learn.UI.Services;
+using Easy_Learn.UI.Services.Base;
+using System.Net.Http.Headers;
 
 namespace Easy_Learn.UI.Hubs
 {
@@ -20,17 +22,25 @@ namespace Easy_Learn.UI.Hubs
             };
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                 new AuthenticationHeaderValue("Bearer", token);
-            var apiresponse = await _client.AnswerQuestionPOSTAsync(map);
-            
-            await Clients.Client(Context.ConnectionId).SendAsync("ResponseCreateAnswer", apiresponse.SuccessFul, apiresponse.Message, apiresponse.Errors);
-
-            if (apiresponse.SuccessFul)
+            try
             {
-                var a = await _client.QuestionCourseGETAsync(questionId);
-                var answer_last = a.AnswerQuestions.LastOrDefault();
+                var apiresponse = await _client.AnswerQuestionPOSTAsync(map);
 
-                await Clients.All.SendAsync("ResponseAllCreateAnswer", answer_last.Description, answer_last.Full_Name, answer_last.Id, answer_last.CreatedTime);
+                await Clients.Client(Context.ConnectionId).SendAsync("ResponseCreateAnswer", apiresponse.SuccessFul, apiresponse.Message, apiresponse.Errors);
 
+                if (apiresponse.SuccessFul)
+                {
+                    var a = await _client.QuestionCourseGETAsync(questionId);
+                    var answer_last = a.AnswerQuestions.LastOrDefault();
+
+                    await Clients.All.SendAsync("ResponseAllCreateAnswer", answer_last.Description, answer_last.Full_Name, answer_last.Id, answer_last.CreatedTime);
+
+                }
+            }
+            catch (ApiException ex)
+            {
+                var response = ex.ToResponse();
+                await Clients.Client(Context.ConnectionId).SendAsync("ResponseCreateAnswer", false, response.Message, response.Errors);
             }
         }
 
@@ -40,15 +50,17 @@ namespace Easy_Learn.UI.Hubs
                 new AuthenticationHeaderValue("Bearer", token);
             try
             {
-                var apiresponse = await _client.AnswerQuestionDELETEAsync(answerId);
+                await _client.AnswerQuestionDELETEAsync(answerId);
             }
-            finally
+            catch (ApiException ex)
             {
-                await Clients.Client(Context.ConnectionId).SendAsync("ResponseDeleteAnswer");
-
-                await Clients.All.SendAsync("ResponseAllDeleteAnswer", answerId);
-
+                await Clients.Client(Context.ConnectionId).SendAsync("ResponseDeleteAnswerError", ex.ToUserMessage());
+                return;
             }
+
+            await Clients.Client(Context.ConnectionId).SendAsync("ResponseDeleteAnswer");
+
+            await Clients.All.SendAsync("ResponseAllDeleteAnswer", answerId);
 
         }
     }

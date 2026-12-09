@@ -1,3 +1,5 @@
+using Easy_Learn.UI.Services;
+using Easy_Learn.UI.Services.Base;
 using Easy_Learn.UI.ViewModels.CategoryVM;
 using Microsoft.AspNetCore.Mvc;
 using System.Net.Http.Headers;
@@ -40,12 +42,20 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
                 new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
 
             var map = _mapper.Map<CreateCategoryDto>(vM);
-            var response = await _client.CategoryPOSTAsync(map);
 
-            if (response.SuccessFul)
-                return RedirectToAction(nameof(Index));
+            try
+            {
+                var response = await _client.CategoryPOSTAsync(map);
 
-            ViewBag.Message = response.Message;
+                if (response.SuccessFul)
+                    return RedirectToAction(nameof(Index));
+
+                ViewBag.Message = response.Message;
+            }
+            catch (ApiException ex)
+            {
+                ViewBag.Message = ex.ToUserMessage();
+            }
             return View(vM);
         }
 
@@ -71,7 +81,15 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
                 new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
 
             var map = _mapper.Map<UpdateCategoryDto>(vM);
-            await _client.CategoryPUTAsync(id, map);
+            try
+            {
+                await _client.CategoryPUTAsync(id, map);
+                TempData["Success"] = "دسته‌بندی با موفقیت ویرایش شد";
+            }
+            catch (ApiException ex)
+            {
+                TempData["Error"] = ex.ToUserMessage();
+            }
 
             return RedirectToAction(nameof(Index));
         }
@@ -81,7 +99,15 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                 new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
 
-            await _client.CategoryDELETEAsync(id);
+            try
+            {
+                await _client.CategoryDELETEAsync(id);
+                TempData["Success"] = "دسته‌بندی حذف شد";
+            }
+            catch (ApiException ex)
+            {
+                TempData["Error"] = ex.ToUserMessage();
+            }
             return RedirectToAction(nameof(Index));
         }
     }

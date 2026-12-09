@@ -1,6 +1,7 @@
 ﻿using Easy_Learn.Application.DTOs.CommentDto;
 using Easy_Learn.Domain.Entities;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Identity;
 
@@ -41,19 +42,27 @@ namespace Easy_learn.WebApi.Controllers
         // POST api/<CommentController>
         [HttpPost("{CourseId}")]
         [Authorize]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
         public async Task<ActionResult<Response>> Post(int CourseId, [FromBody] CreateCommentDto dto)
         {
             var result = await _commentService.Add(dto, User.Identity.Name, CourseId);
-            return Ok(result);
+            return this.ToActionResult(result);
         }
 
         // PUT api/<CommentController>/5
         [HttpPut("{id}")]
         [Authorize]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
         public async Task<ActionResult<Response>> Put(int id, [FromBody] UpdateCommentDto dto)
         {
             var result = await _commentService.Update(dto, User.Identity.Name, id);
-            return Ok(result);
+            return this.ToActionResult(result);
         }
 
         // DELETE api/<CommentController>/5
@@ -75,6 +84,10 @@ namespace Easy_learn.WebApi.Controllers
         }
         [HttpGet("Verify/{CommentId}")]
         [Authorize(Policy = PolicyNames.CommentModerator)]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status404NotFound)]
         public async Task<ActionResult<Response>> Verify(int CommentId)
         {
             var result = await _commentService.Verify(CommentId);
@@ -88,18 +101,27 @@ namespace Easy_learn.WebApi.Controllers
         // Reply endpoints
         [HttpPost("Reply")]
         [Authorize]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
         public async Task<ActionResult<Response>> AddReply([FromBody] CreateCommentReplyDto dto)
         {
             var result = await _commentService.AddReply(dto, User.Identity.Name);
-            return Ok(result);
+            return this.ToActionResult(result);
         }
 
         [HttpPut("Reply/{id}")]
         [Authorize]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
         public async Task<ActionResult<Response>> UpdateReply(int id, [FromBody] UpdateCommentReplyDto dto)
         {
             var result = await _commentService.UpdateReply(dto, User.Identity.Name, id);
-            return Ok(result);
+            return this.ToActionResult(result);
         }
 
         [HttpDelete("Reply/{id}")]
@@ -120,20 +142,27 @@ namespace Easy_learn.WebApi.Controllers
         // Reaction endpoints
         [HttpPost("Reaction")]
         [Authorize]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status409Conflict)]
         public async Task<ActionResult<Response>> AddReaction([FromBody] CreateCommentReactionDto dto)
         {
             var user = await _userManager.FindByNameAsync(User.Identity.Name);
             var result = await _commentService.AddReaction(dto, user.Id);
-            return Ok(result);
+            return this.ToActionResult(result);
         }
 
         [HttpDelete("Reaction/{commentId}")]
         [Authorize]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status404NotFound)]
         public async Task<ActionResult<Response>> RemoveReaction(int commentId)
         {
             var user = await _userManager.FindByNameAsync(User.Identity.Name);
             var result = await _commentService.RemoveReaction(commentId, user.Id);
-            return Ok(result);
+            return this.ToActionResult(result);
         }
 
         [HttpGet("Reaction/{commentId}")]

@@ -23,10 +23,12 @@ namespace Easy_learn.WebApi.Controllers
         }
 
         [HttpPost("{CourseId}")]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status401Unauthorized)]
         public async Task<ActionResult<Response>> Add(int CourseId)
         {
             var result = await _favoriteService.Add(CourseId, User.Identity.Name);
-            return result;
+            return this.ToActionResult(result);
         }
 
         [HttpDelete("{CourseId}")]

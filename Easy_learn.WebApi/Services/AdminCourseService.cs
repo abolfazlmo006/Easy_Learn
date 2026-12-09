@@ -29,6 +29,7 @@ namespace Easy_learn.WebApi.Services
             {
                 response.Message = "دوره‌ای با این مشخصات یافت نشد";
                 response.SuccessFul = false;
+                response.ErrorType = ResponseErrorType.NotFound;
                 return response;
             }
 

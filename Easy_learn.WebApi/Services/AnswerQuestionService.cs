@@ -23,6 +23,7 @@ namespace Easy_learn.WebApi.Services
             if (user == null)
             {
                 response.SuccessFul = false;
+                response.ErrorType = ResponseErrorType.Unauthorized;
                 response.Message = "عملیات ثبت پاسخ سوال با خطا مواجه شد";
                 return response;
             }

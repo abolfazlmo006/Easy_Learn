@@ -10,6 +10,7 @@ using System.Security.Claims;
 using System.Security.Policy;
 using System.Text.Encodings.Web;
 using Easy_Learn.UI.Services;
+using Easy_Learn.UI.Services.Base;
 
 namespace Easy_Learn.UI.Controllers
 {
@@ -45,7 +46,17 @@ namespace Easy_Learn.UI.Controllers
                 return View(vM);
             }
             var map = _mapper.Map<LoginDto>(vM);
-            var apiresponse = await _client.LoginAsync(map);
+            LoginResponse apiresponse;
+            try
+            {
+                apiresponse = await _client.LoginAsync(map);
+            }
+            catch (ApiException ex)
+            {
+                // 401/403: the API now reports a failed login with a real status.
+                ViewBag.Message = ex.ToUserMessage();
+                return View(vM);
+            }
             if (!apiresponse.SuccessFul)
             {
                 if (apiresponse.Errors != null)
@@ -93,7 +104,17 @@ namespace Easy_Learn.UI.Controllers
             }
 
             var map = _mapper.Map<RegisterDto>(vM);
-            var apiresponse = await _client.RegisterAsync(map);
+            Response apiresponse;
+            try
+            {
+                apiresponse = await _client.RegisterAsync(map);
+            }
+            catch (ApiException ex)
+            {
+                // 409 duplicate / 422 invalid data.
+                ViewBag.Message = ex.ToUserMessage();
+                return View(vM);
+            }
 
             if (!apiresponse.SuccessFul)
             {
@@ -124,7 +145,14 @@ namespace Easy_Learn.UI.Controllers
                 UserName = userName
             };
 
-            await _client.ConfirmEmailAsync(map);
+            try
+            {
+                await _client.ConfirmEmailAsync(map);
+            }
+            catch (ApiException ex)
+            {
+                TempData["Message"] = ex.ToUserMessage();
+            }
 
             return RedirectToAction("Login", "Authentication");
         }
@@ -155,7 +183,16 @@ namespace Easy_Learn.UI.Controllers
             }
 
 
-            var response = await _client.ForgotPasswordAsync(email);
+            Response response;
+            try
+            {
+                response = await _client.ForgotPasswordAsync(email);
+            }
+            catch (ApiException ex)
+            {
+                ViewBag.Message = ex.ToUserMessage();
+                return View();
+            }
 
             // If no user exists with this email, the API returns SuccessFul=true and a generic message for security
             // but does not send a token (Data); in that case sending the email is pointless.
@@ -194,7 +231,17 @@ namespace Easy_Learn.UI.Controllers
                 return View(vM);
 
             var map = _mapper.Map<ResetPasswordDto>(vM);
-            var response = await _client.ResetPasswordAsync(map);
+            Response response;
+            try
+            {
+                response = await _client.ResetPasswordAsync(map);
+            }
+            catch (ApiException ex)
+            {
+                // 404 unknown user / 422 invalid token or weak password.
+                ViewBag.Message = ex.ToUserMessage();
+                return View(vM);
+            }
             ViewBag.Errors = response.Errors;
             ViewBag.Message = response.Message;
             ViewBag.Success = response.SuccessFul;

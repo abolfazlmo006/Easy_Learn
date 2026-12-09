@@ -15,28 +15,33 @@ namespace Easy_learn.WebApi.Controllers
         }
 
         [HttpPost("Register")]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status409Conflict)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
         public async Task<ActionResult<Response>> Register(RegisterDto dto)
         {
             var result = await _userService.Register(dto);
-            return Ok(result);
+            return this.ToActionResult(result);
         }
 
         [HttpPost("Login")]
+        [ProducesResponseType(typeof(LoginResponse), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status403Forbidden)]
         public async Task<ActionResult<LoginResponse>> Login(LoginDto dto)
         {
             var result = await _userService.Login(dto);
-            return Ok(result);
+            return this.ToActionResult(result);
         }
 
         [HttpPut("ConfirmEmail")]
-        public async Task<ActionResult> ConfirmEmail([FromBody] ConfirmEmailDto dto)
+        [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
+        public async Task<ActionResult<Response>> ConfirmEmail([FromBody] ConfirmEmailDto dto)
         {
             var result = await _userService.ConfirmEmail(dto.UserName, dto.Token);
-            if (!result.SuccessFul)
-            {
-                return NotFound();
-            }
-            return Ok(result);
+            return this.ToActionResult(result);
         }
     }
 }

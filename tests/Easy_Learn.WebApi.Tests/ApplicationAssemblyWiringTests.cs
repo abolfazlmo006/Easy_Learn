@@ -55,7 +55,7 @@ public class ApplicationAssemblyWiringTests : IClassFixture<EasyLearnApiFactory>
     }
 
     [Fact]
-    public async Task InvalidDto_Returns400_FromFilterWithoutReachingService()
+    public async Task InvalidDto_Returns422_FromFilterWithoutReachingService()
     {
         var spy = new SpyCategoryService();
         var client = CreateAdminClient(services =>
@@ -67,7 +67,7 @@ public class ApplicationAssemblyWiringTests : IClassFixture<EasyLearnApiFactory>
         // Empty Title/Description violate CreateCategoryDtoValidator.
         var response = await client.PostAsJsonAsync("/api/Category", new { Title = "", Description = "" });
 
-        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        response.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
 
         // Exactly one validation path: the global ValidationFilter rejects the
         // request, so the service never sees the invalid DTO and the caller gets a

@@ -1,3 +1,5 @@
+using Easy_Learn.UI.Services;
+using Easy_Learn.UI.Services.Base;
 using Microsoft.AspNetCore.Mvc;
 using System.Net.Http.Headers;
 using System.Security.Claims;
@@ -42,7 +44,15 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                 new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
 
-            await _client.VideoDELETEAsync(id);
+            try
+            {
+                await _client.VideoDELETEAsync(id);
+                TempData["Success"] = "ویدیو حذف شد";
+            }
+            catch (ApiException ex)
+            {
+                TempData["Error"] = ex.ToUserMessage();
+            }
 
             return RedirectToAction(nameof(Index));
         }

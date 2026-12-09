@@ -71,7 +71,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
             }
             catch (ApiException ex)
             {
-                // 409 (stale write) or 400 (validation): show the API's message.
+                // 404/403/409/422: show the API's message.
                 TempData["Error"] = ex.ToUserMessage();
             }
 

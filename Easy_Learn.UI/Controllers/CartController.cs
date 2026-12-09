@@ -1,4 +1,6 @@
 ﻿global using Microsoft.AspNetCore.Authorization;
+using Easy_Learn.UI.Services;
+using Easy_Learn.UI.Services.Base;
 using Microsoft.AspNetCore.Mvc;
 using System.Net.Http.Headers;
 using System.Security.Claims;
@@ -30,7 +32,14 @@ namespace Easy_Learn.UI.Controllers
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                 new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
-            var apiresponse = await _client.OrderDetailPOSTAsync(Id);
+            try
+            {
+                await _client.OrderDetailPOSTAsync(Id);
+            }
+            catch (ApiException ex)
+            {
+                TempData["Error"] = ex.ToUserMessage();
+            }
             return Redirect("/ShowCart");
         }
 
@@ -39,7 +48,14 @@ namespace Easy_Learn.UI.Controllers
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                 new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
-            await _client.OrderDetailDELETEAsync(Id);
+            try
+            {
+                await _client.OrderDetailDELETEAsync(Id);
+            }
+            catch (ApiException ex)
+            {
+                TempData["Error"] = ex.ToUserMessage();
+            }
             return Redirect("/ShowCart");
         }
 
@@ -48,7 +64,15 @@ namespace Easy_Learn.UI.Controllers
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                 new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
-            var apiresponse = await _client.BuyAsync();
+            try
+            {
+                await _client.BuyAsync();
+                TempData["Success"] = "خرید با موفقیت انجام شد";
+            }
+            catch (ApiException ex)
+            {
+                TempData["Error"] = ex.ToUserMessage();
+            }
             return Redirect("/ShowCart");
         }
 

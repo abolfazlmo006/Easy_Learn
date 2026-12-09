@@ -1,5 +1,7 @@
 global using AutoMapper;
 using Easy_Learn.UI.Models;
+using Easy_Learn.UI.Services;
+using Easy_Learn.UI.Services.Base;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
@@ -68,7 +70,15 @@ namespace Easy_Learn.UI.Controllers
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                     new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
 
-            await _client.RequestForTeacherAsync(map);
+            try
+            {
+                await _client.RequestForTeacherAsync(map);
+            }
+            catch (ApiException ex)
+            {
+                ModelState.AddModelError(string.Empty, ex.ToUserMessage());
+                return View(vM);
+            }
 
             return RedirectToAction(nameof(Index));
         }

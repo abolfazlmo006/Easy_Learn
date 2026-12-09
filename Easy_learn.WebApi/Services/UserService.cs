@@ -59,6 +59,7 @@ namespace Easy_learn.WebApi.Services
             {
                 response.Message = "کاربری با این مشخصات یافت نشد";
                 response.SuccessFul = false;
+                response.ErrorType = ResponseErrorType.NotFound;
                 return response;
             }
 
@@ -67,6 +68,7 @@ namespace Easy_learn.WebApi.Services
             {
                 response.Message = "تایید ایمیل با خطا مواجه شد";
                 response.SuccessFul = false;
+                response.ErrorType = ResponseErrorType.Validation;
                 return response;
             }
 
@@ -132,6 +134,7 @@ namespace Easy_learn.WebApi.Services
                 var response = new LoginResponse();
                 response.Message = "اطلاعات اشتباه است";
                 response.SuccessFul = false;
+                response.ErrorType = ResponseErrorType.Unauthorized;
                 await _auditService.LogAsync(dto.UserName, "Login-Failed", "نام کاربری یا رمز عبور اشتباه بود");
                 return response;
             }
@@ -141,6 +144,7 @@ namespace Easy_learn.WebApi.Services
                 var response = new LoginResponse();
                 response.Message = "لطفاً ایمیل خود را تایید کنید";
                 response.SuccessFul = false;
+                response.ErrorType = ResponseErrorType.Forbidden;
                 await _auditService.LogAsync(dto.UserName, "Login-Failed", "ایمیل تایید نشده بود");
                 return response;
             }
@@ -167,6 +171,7 @@ namespace Easy_learn.WebApi.Services
             {
                 response.Message = "کاربری با این مشخصات قبلاً ثبت شده است";
                 response.SuccessFul = false;
+                response.ErrorType = ResponseErrorType.Conflict;
                 return response;
             }
             var userEntity = _mapper.Map<UserEntity>(dto);
@@ -176,6 +181,9 @@ namespace Easy_learn.WebApi.Services
                 response.errors = result.Errors.Select(e => e.Description).ToList();
                 response.Message = "ثبت نام با خطا مواجه شد";
                 response.SuccessFul = false;
+                response.ErrorType = result.Errors.Any(e => e.Code is "DuplicateUserName" or "DuplicateEmail")
+                    ? ResponseErrorType.Conflict
+                    : ResponseErrorType.Validation;
                 await _auditService.LogAsync(dto.UserName, "Register-Failed", string.Join(" | ", response.errors));
                 return response;
             }
@@ -204,6 +212,7 @@ namespace Easy_learn.WebApi.Services
             {
                 response.Message = "کاربری با این مشخصات یافت نشد";
                 response.SuccessFul = false;
+                response.ErrorType = ResponseErrorType.NotFound;
                 return response;
             }
             var result = await _userManager.ResetPasswordAsync(user, dto.Token, dto.Password);
@@ -212,6 +221,7 @@ namespace Easy_learn.WebApi.Services
                 response.errors = result.Errors.Select(result => result.Description).ToList();
                 response.Message = "عملیات بازنشانی رمز عبور با شکست مواجه شد";
                 response.SuccessFul = false;
+                response.ErrorType = ResponseErrorType.Validation;
                 await _auditService.LogAsync(user.UserName, "ResetPassword-Failed", string.Join(" | ", response.errors));
                 return response;
             }

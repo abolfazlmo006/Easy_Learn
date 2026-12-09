@@ -14,20 +14,28 @@ namespace Easy_learn.WebApi.Controllers
             _userService = userService;
         }
         [HttpGet("ForgotPassword/{Email}")]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
         public async Task<ActionResult<Response>> ForgotPassword(string Email)
         {
             var result = await _userService.ForgotPassword(Email);
-            return Ok(result);
+            return this.ToActionResult(result);
         }
         [HttpPost("ResetPassword")]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
         public async Task<ActionResult<Response>> ResetPassword([FromBody] ResetPasswordDto dto)
         {
             var result = await _userService.ResetPassword(dto);
-            return Ok(result);
+            return this.ToActionResult(result);
         }
 
         [Authorize(Policy = PolicyNames.AuthenticatedUser)]
         [HttpPut("ChangePassword")]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status409Conflict)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
         public async Task<ActionResult<Response>> ChangePassword(ChangePasswordDto dto)
         {
             var result = await _userService.ChangePassword(dto, User.Identity.Name);

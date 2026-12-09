@@ -2,6 +2,7 @@
 using System.Net.Http.Headers;
 using System.Security.Claims;
 using Easy_Learn.UI.Services;
+using Easy_Learn.UI.Services.Base;
 
 namespace Easy_Learn.UI.Controllers
 {
@@ -42,18 +43,26 @@ namespace Easy_Learn.UI.Controllers
             var map = _mapper.Map<CreateQuestionCourseDto>(vM);
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                     new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
-            var apiresponse = await _client.QuestionCoursePOSTAsync(map);
-            if (!apiresponse.SuccessFul)
+            try
             {
-                if (apiresponse.Errors != null)
+                var apiresponse = await _client.QuestionCoursePOSTAsync(map);
+                if (!apiresponse.SuccessFul)
                 {
-                    ViewBag.Error = apiresponse.Errors;
-                }
-                else
-                {
-                    ViewBag.Message = apiresponse.Message;
-                }
+                    if (apiresponse.Errors != null)
+                    {
+                        ViewBag.Error = apiresponse.Errors;
+                    }
+                    else
+                    {
+                        ViewBag.Message = apiresponse.Message;
+                    }
 
+                    return View(vM);
+                }
+            }
+            catch (ApiException ex)
+            {
+                ViewBag.Message = ex.ToUserMessage();
                 return View(vM);
             }
 
@@ -109,19 +118,27 @@ namespace Easy_Learn.UI.Controllers
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                 new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
 
-            var apiresponse = await _client.QuestionCoursePUTAsync(map);
-
-            if (!apiresponse.SuccessFul)
+            try
             {
-                if (apiresponse.Errors != null)
-                {
-                    ViewBag.Error = apiresponse.Errors;
-                }
-                else
-                {
-                    ViewBag.Message = apiresponse.Message;
-                }
+                var apiresponse = await _client.QuestionCoursePUTAsync(map);
 
+                if (!apiresponse.SuccessFul)
+                {
+                    if (apiresponse.Errors != null)
+                    {
+                        ViewBag.Error = apiresponse.Errors;
+                    }
+                    else
+                    {
+                        ViewBag.Message = apiresponse.Message;
+                    }
+
+                    return View(vM);
+                }
+            }
+            catch (ApiException ex)
+            {
+                ViewBag.Message = ex.ToUserMessage();
                 return View(vM);
             }
 

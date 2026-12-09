@@ -26,6 +26,7 @@
             {
                 response.Message = "عملیات با شکست مواجه شد";
                 response.SuccessFul = false;
+                response.ErrorType = ResponseErrorType.Forbidden;
                 return response;
             }
             map.TeacherId = (int)TeacherId;

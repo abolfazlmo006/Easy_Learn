@@ -24,17 +24,28 @@ namespace Easy_learn.WebApi.Controllers
         }
 
         [HttpPost]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status500InternalServerError)]
         public async Task<ActionResult<Response>> Add(CreateCategoryDto dto)
         {
             var result = await _categoryService.Add(dto);
-            return Ok(result);
+            return this.ToActionResult(result);
         }
 
         [HttpPut("{Id}")]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status500InternalServerError)]
         public async Task<ActionResult<Response>> Update(UpdateCategoryDto dto , int Id)
         {
             var result = await _categoryService.Update(dto, Id);
-            return Ok(result);
+            return this.ToActionResult(result);
         }
 
         [HttpDelete("{Id}")]

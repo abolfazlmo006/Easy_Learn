@@ -17,6 +17,7 @@
             if (user == null)
             {
                 response.SuccessFul = false;
+                response.ErrorType = ResponseErrorType.Unauthorized;
                 response.Message = "چنین کاربری پیدا نشد";
                 return response;
             }

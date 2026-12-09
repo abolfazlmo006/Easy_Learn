@@ -41,10 +41,13 @@ namespace Easy_learn.WebApi.Controllers
         }
 
         [HttpPost("Buy")]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status500InternalServerError)]
         public async Task<ActionResult<Response>> Buy()
         {
             var result = await _orderService.Buy(User.Identity.Name);
-            return result;
+            return this.ToActionResult(result);
         }
     }
 }

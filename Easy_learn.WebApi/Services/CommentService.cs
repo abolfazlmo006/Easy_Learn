@@ -93,6 +93,7 @@ namespace Easy_learn.WebApi.Services
             {
                 response.Message = "عملیات ویرایش نظر با خطا مواجه شد";
                 response.SuccessFul = false;
+                response.ErrorType = ResponseErrorType.Forbidden;
                 return response;
             }
 
@@ -164,6 +165,7 @@ namespace Easy_learn.WebApi.Services
             {
                 response.Message = "متن پاسخ نمی‌تواند خالی باشد";
                 response.SuccessFul = false;
+                response.ErrorType = ResponseErrorType.Validation;
                 return response;
             }
 
@@ -174,6 +176,7 @@ namespace Easy_learn.WebApi.Services
             {
                 response.Message = "نظر یافت نشد";
                 response.SuccessFul = false;
+                response.ErrorType = ResponseErrorType.NotFound;
                 return response;
             }
 
@@ -199,6 +202,7 @@ namespace Easy_learn.WebApi.Services
             {
                 response.Message = "متن پاسخ نمی‌تواند خالی باشد";
                 response.SuccessFul = false;
+                response.ErrorType = ResponseErrorType.Validation;
                 return response;
             }
 
@@ -209,6 +213,7 @@ namespace Easy_learn.WebApi.Services
             {
                 response.Message = "پاسخ یافت نشد";
                 response.SuccessFul = false;
+                response.ErrorType = ResponseErrorType.NotFound;
                 return response;
             }
 
@@ -216,6 +221,7 @@ namespace Easy_learn.WebApi.Services
             {
                 response.Message = "شما مجاز به ویرایش این پاسخ نیستید";
                 response.SuccessFul = false;
+                response.ErrorType = ResponseErrorType.Forbidden;
                 return response;
             }
 
@@ -258,6 +264,7 @@ namespace Easy_learn.WebApi.Services
             {
                 response.Message = "کامنت یافت نشد";
                 response.SuccessFul = false;
+                response.ErrorType = ResponseErrorType.NotFound;
                 return response;
             }
 

@@ -1,4 +1,6 @@
-﻿using Easy_Learn.UI.ViewModels.AdminVM;
+﻿using Easy_Learn.UI.Services;
+using Easy_Learn.UI.Services.Base;
+using Easy_Learn.UI.ViewModels.AdminVM;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System.Net.Http.Headers;
@@ -64,8 +66,15 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                 new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
-            await _client.VerifyRequestForTeacherAsync(Id);
-            TempData["Success"] = "درخواست تدریس تایید شد";
+            try
+            {
+                await _client.VerifyRequestForTeacherAsync(Id);
+                TempData["Success"] = "درخواست تدریس تایید شد";
+            }
+            catch (ApiException ex)
+            {
+                TempData["Error"] = ex.ToUserMessage();
+            }
             return RedirectToAction("Requests");
         }
 
@@ -82,8 +91,15 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
                 return RedirectToAction("Requests");
             }
 
-            var response = await _client.RejectRequestForTeacherAsync(Id, reason.Trim());
-            TempData[response.SuccessFul ? "Success" : "Error"] = response.Message;
+            try
+            {
+                var response = await _client.RejectRequestForTeacherAsync(Id, reason.Trim());
+                TempData[response.SuccessFul ? "Success" : "Error"] = response.Message;
+            }
+            catch (ApiException ex)
+            {
+                TempData["Error"] = ex.ToUserMessage();
+            }
             return RedirectToAction("Requests");
         }
 

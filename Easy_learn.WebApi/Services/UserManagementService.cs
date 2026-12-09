@@ -44,6 +44,7 @@ namespace Easy_learn.WebApi.Services
             {
                 response.Message = "کاربری با این مشخصات یافت نشد";
                 response.SuccessFul = false;
+                response.ErrorType = ResponseErrorType.NotFound;
                 return response;
             }
 
@@ -52,6 +53,7 @@ namespace Easy_learn.WebApi.Services
             {
                 response.Message = "امکان تغییر وضعیت تایید ایمیل حساب خودتان وجود ندارد";
                 response.SuccessFul = false;
+                response.ErrorType = ResponseErrorType.Forbidden;
                 return response;
             }
 
@@ -83,6 +85,7 @@ namespace Easy_learn.WebApi.Services
             {
                 response.Message = "کاربری با این مشخصات یافت نشد";
                 response.SuccessFul = false;
+                response.ErrorType = ResponseErrorType.NotFound;
                 return response;
             }
 
@@ -91,6 +94,7 @@ namespace Easy_learn.WebApi.Services
             {
                 response.Message = "امکان حذف حساب خودتان وجود ندارد";
                 response.SuccessFul = false;
+                response.ErrorType = ResponseErrorType.Forbidden;
                 return response;
             }
 
@@ -99,6 +103,7 @@ namespace Easy_learn.WebApi.Services
             {
                 response.Message = "حساب مدیر اصلی قابل حذف نیست";
                 response.SuccessFul = false;
+                response.ErrorType = ResponseErrorType.Forbidden;
                 await _auditService.LogAsync(adminUserName, "User-Delete-Failed", "تلاش برای حذف حساب مدیر اصلی");
                 return response;
             }
@@ -157,6 +162,7 @@ namespace Easy_learn.WebApi.Services
             {
                 response.Message = "کاربری با این مشخصات یافت نشد";
                 response.SuccessFul = false;
+                response.ErrorType = ResponseErrorType.NotFound;
                 return response;
             }
 
@@ -164,6 +170,7 @@ namespace Easy_learn.WebApi.Services
             {
                 response.Message = "امکان تغییر نقش حساب خودتان وجود ندارد";
                 response.SuccessFul = false;
+                response.ErrorType = ResponseErrorType.Forbidden;
                 return response;
             }
 
@@ -171,6 +178,7 @@ namespace Easy_learn.WebApi.Services
             {
                 response.Message = "نقش حساب مدیر اصلی قابل تغییر نیست";
                 response.SuccessFul = false;
+                response.ErrorType = ResponseErrorType.Forbidden;
                 return response;
             }
 
@@ -197,6 +205,7 @@ namespace Easy_learn.WebApi.Services
                 {
                     response.Message = "این کاربر دوره دارد؛ ابتدا دوره‌ها را منتقل یا حذف کنید";
                     response.SuccessFul = false;
+                    response.ErrorType = ResponseErrorType.Conflict;
                     return response;
                 }
             }
@@ -254,6 +263,7 @@ namespace Easy_learn.WebApi.Services
             {
                 response.Message = "کاربری با این مشخصات یافت نشد";
                 response.SuccessFul = false;
+                response.ErrorType = ResponseErrorType.NotFound;
                 return response;
             }
 
@@ -261,6 +271,7 @@ namespace Easy_learn.WebApi.Services
             {
                 response.Message = "امکان قفل‌کردن حساب خودتان وجود ندارد";
                 response.SuccessFul = false;
+                response.ErrorType = ResponseErrorType.Forbidden;
                 return response;
             }
 
@@ -268,6 +279,7 @@ namespace Easy_learn.WebApi.Services
             {
                 response.Message = "حساب مدیر اصلی قابل قفل‌کردن نیست";
                 response.SuccessFul = false;
+                response.ErrorType = ResponseErrorType.Forbidden;
                 return response;
             }
 

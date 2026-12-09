@@ -46,6 +46,7 @@ namespace Easy_learn.WebApi.Services
                             {
                                 response.Message = "این دوره در سبد خرید شما وجود دارد!!";
                                 response.SuccessFul = false;
+                                response.ErrorType = ResponseErrorType.Conflict;
                                 return response;
                             }
                         }
@@ -71,6 +72,7 @@ namespace Easy_learn.WebApi.Services
 
                     response.Message = "عملیات با شکست مواجه شد";
                     response.SuccessFul = false;
+                    response.ErrorType = ResponseErrorType.Unexpected;
                     return response;
                 }
 

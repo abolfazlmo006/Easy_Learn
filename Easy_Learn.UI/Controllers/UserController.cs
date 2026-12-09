@@ -51,7 +51,7 @@ namespace Easy_Learn.UI.Controllers
             }
             catch (Easy_Learn.UI.Services.Base.ApiException ex)
             {
-                // The API answers 409 for a stale write and 400 for wrong/weak
+                // The API answers 409 for a stale write and 422 for wrong/weak
                 // passwords; the validation summary on the view shows the message.
                 ModelState.AddModelError(string.Empty, ex.ToUserMessage());
                 return View(vM);
@@ -132,7 +132,14 @@ namespace Easy_Learn.UI.Controllers
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                     new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
 
-            await _client.DeleteAllForUserAsync();
+            try
+            {
+                await _client.DeleteAllForUserAsync();
+            }
+            catch (Easy_Learn.UI.Services.Base.ApiException ex)
+            {
+                TempData["Error"] = ex.ToUserMessage();
+            }
             return RedirectToAction(nameof(Notifications));
         }
     }

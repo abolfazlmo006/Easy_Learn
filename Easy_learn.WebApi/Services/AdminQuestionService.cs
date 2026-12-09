@@ -27,7 +27,7 @@ namespace Easy_learn.WebApi.Services
 
             if (question == null)
             {
-                return new Response { SuccessFul = false, Message = "پرسشی با این مشخصات یافت نشد" };
+                return new Response { SuccessFul = false, ErrorType = ResponseErrorType.NotFound, Message = "پرسشی با این مشخصات یافت نشد" };
             }
 
             // The repository removes answers first because the FK is NoAction.
@@ -43,7 +43,7 @@ namespace Easy_learn.WebApi.Services
 
             if (answer == null)
             {
-                return new Response { SuccessFul = false, Message = "پاسخی با این مشخصات یافت نشد" };
+                return new Response { SuccessFul = false, ErrorType = ResponseErrorType.NotFound, Message = "پاسخی با این مشخصات یافت نشد" };
             }
 
             await _unitOfWork.AnswerQuestion.Delete(id);

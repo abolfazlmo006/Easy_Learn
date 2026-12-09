@@ -32,6 +32,7 @@ namespace Easy_learn.WebApi.Services
                 response.errors = new List<string> { e.Message };
                 response.Message = "عملیات افزودن دسته بندی با شکست مواجه شد";
                 response.SuccessFul = false;
+                response.ErrorType = ResponseErrorType.Unexpected;
                 return response;
             }
 
@@ -62,6 +63,7 @@ namespace Easy_learn.WebApi.Services
                 {
                     response.Message = "عملیات ویرایش دسته بندی با شکست مواجه شد";
                     response.SuccessFul = false;
+                    response.ErrorType = ResponseErrorType.NotFound;
                     return response;
                 }
                 category.Title = dto.Title;
@@ -75,6 +77,7 @@ namespace Easy_learn.WebApi.Services
                 response.errors = new List<string> { e.Message };
                 response.Message = "عملیات ویرایش دسته بندی با شکست مواجه شد";
                 response.SuccessFul = false;
+                response.ErrorType = ResponseErrorType.Unexpected;
                 return response;
             }
 

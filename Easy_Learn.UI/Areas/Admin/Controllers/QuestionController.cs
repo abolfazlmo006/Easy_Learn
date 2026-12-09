@@ -84,8 +84,15 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                 new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
 
-            var response = await _client.AdminDeleteQuestionAsync(id);
-            TempData[response.SuccessFul ? "Success" : "Error"] = response.Message;
+            try
+            {
+                var response = await _client.AdminDeleteQuestionAsync(id);
+                TempData[response.SuccessFul ? "Success" : "Error"] = response.Message;
+            }
+            catch (ApiException ex)
+            {
+                TempData["Error"] = ex.ToUserMessage();
+            }
             return RedirectToAction(nameof(Index));
         }
 
@@ -96,8 +103,15 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                 new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
 
-            var response = await _client.AdminDeleteAnswerAsync(id);
-            TempData[response.SuccessFul ? "Success" : "Error"] = response.Message;
+            try
+            {
+                var response = await _client.AdminDeleteAnswerAsync(id);
+                TempData[response.SuccessFul ? "Success" : "Error"] = response.Message;
+            }
+            catch (ApiException ex)
+            {
+                TempData["Error"] = ex.ToUserMessage();
+            }
             return RedirectToAction(nameof(Details), new { id = questionId });
         }
     }

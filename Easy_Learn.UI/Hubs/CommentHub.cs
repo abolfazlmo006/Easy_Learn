@@ -1,4 +1,6 @@
 ﻿global using Microsoft.AspNetCore.SignalR;
+using Easy_Learn.UI.Services;
+using Easy_Learn.UI.Services.Base;
 using System.Net.Http.Headers;
 
 namespace Easy_Learn.UI.Hubs
@@ -20,8 +22,16 @@ namespace Easy_Learn.UI.Hubs
             };
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                      new AuthenticationHeaderValue("Bearer",token);
-            var apiresponse = await _client.CommentPOSTAsync(Id, map);
-            await Clients.Client(Context.ConnectionId).SendAsync("ResponseCreateComment", apiresponse.SuccessFul,apiresponse.Message,apiresponse.Errors);
+            try
+            {
+                var apiresponse = await _client.CommentPOSTAsync(Id, map);
+                await Clients.Client(Context.ConnectionId).SendAsync("ResponseCreateComment", apiresponse.SuccessFul, apiresponse.Message, apiresponse.Errors);
+            }
+            catch (ApiException ex)
+            {
+                var response = ex.ToResponse();
+                await Clients.Client(Context.ConnectionId).SendAsync("ResponseCreateComment", false, response.Message, response.Errors);
+            }
         }
 
         public async Task UpdateComment(string token,string comment, int Id)
@@ -32,9 +42,16 @@ namespace Easy_Learn.UI.Hubs
             };
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                 new AuthenticationHeaderValue("Bearer", token);
-            var apiresponse = await _client.CommentPUTAsync(Id, map);
-
-            await Clients.Client(Context.ConnectionId).SendAsync("ResponseUpdateComment", apiresponse.SuccessFul, apiresponse.Message, apiresponse.Errors);
+            try
+            {
+                var apiresponse = await _client.CommentPUTAsync(Id, map);
+                await Clients.Client(Context.ConnectionId).SendAsync("ResponseUpdateComment", apiresponse.SuccessFul, apiresponse.Message, apiresponse.Errors);
+            }
+            catch (ApiException ex)
+            {
+                var response = ex.ToResponse();
+                await Clients.Client(Context.ConnectionId).SendAsync("ResponseUpdateComment", false, response.Message, response.Errors);
+            }
         }
 
         public async Task EditComment(string token, int Id)
@@ -56,7 +73,15 @@ namespace Easy_Learn.UI.Hubs
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                 new AuthenticationHeaderValue("Bearer", token);
-            await _client.CommentDELETEAsync(Id);
+            try
+            {
+                await _client.CommentDELETEAsync(Id);
+            }
+            catch (ApiException ex)
+            {
+                await Clients.Client(Context.ConnectionId).SendAsync("ResponseDeleteCommentError", ex.ToUserMessage());
+                return;
+            }
 
             await Clients.Client(Context.ConnectionId).SendAsync("ResponseDeleteComment");
         }
@@ -66,15 +91,31 @@ namespace Easy_Learn.UI.Hubs
             var dto = new CreateCommentReplyDto { Title = title, CommentId = commentId };
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                 new AuthenticationHeaderValue("Bearer", token);
-            var response = await _client.ReplyPOSTAsync(dto);
-            await Clients.Client(Context.ConnectionId).SendAsync("ResponseAddReply", response.SuccessFul, response.Message, response.Errors);
+            try
+            {
+                var response = await _client.ReplyPOSTAsync(dto);
+                await Clients.Client(Context.ConnectionId).SendAsync("ResponseAddReply", response.SuccessFul, response.Message, response.Errors);
+            }
+            catch (ApiException ex)
+            {
+                var response = ex.ToResponse();
+                await Clients.Client(Context.ConnectionId).SendAsync("ResponseAddReply", false, response.Message, response.Errors);
+            }
         }
 
         public async Task DeleteReply(string token, int replyId)
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                 new AuthenticationHeaderValue("Bearer", token);
-            await _client.ReplyDELETEAsync(replyId);
+            try
+            {
+                await _client.ReplyDELETEAsync(replyId);
+            }
+            catch (ApiException ex)
+            {
+                await Clients.Client(Context.ConnectionId).SendAsync("ResponseDeleteReplyError", ex.ToUserMessage());
+                return;
+            }
             await Clients.Client(Context.ConnectionId).SendAsync("ResponseDeleteReply");
         }
 
@@ -83,8 +124,15 @@ namespace Easy_Learn.UI.Hubs
             var dto = new CreateCommentReactionDto { CommentId = commentId, IsLike = isLike };
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                 new AuthenticationHeaderValue("Bearer", token);
-            var response = await _client.ReactionPOSTAsync(dto);
-            await Clients.Client(Context.ConnectionId).SendAsync("ResponseAddReaction", response.SuccessFul, response.Message, commentId, isLike);
+            try
+            {
+                var response = await _client.ReactionPOSTAsync(dto);
+                await Clients.Client(Context.ConnectionId).SendAsync("ResponseAddReaction", response.SuccessFul, response.Message, commentId, isLike);
+            }
+            catch (ApiException ex)
+            {
+                await Clients.Client(Context.ConnectionId).SendAsync("ResponseAddReaction", false, ex.ToUserMessage(), commentId, isLike);
+            }
         }
 
         public async Task AddToCart(string token, int Id)
@@ -92,9 +140,15 @@ namespace Easy_Learn.UI.Hubs
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                 new AuthenticationHeaderValue("Bearer", token);
 
-            var apiresponse = await _client.OrderDetailPOSTAsync(Id);
-
-            await Clients.Client(Context.ConnectionId).SendAsync("ResponseAddToCart", apiresponse.SuccessFul, apiresponse.Message);
+            try
+            {
+                var apiresponse = await _client.OrderDetailPOSTAsync(Id);
+                await Clients.Client(Context.ConnectionId).SendAsync("ResponseAddToCart", apiresponse.SuccessFul, apiresponse.Message);
+            }
+            catch (ApiException ex)
+            {
+                await Clients.Client(Context.ConnectionId).SendAsync("ResponseAddToCart", false, ex.ToUserMessage());
+            }
         }
     }
 }

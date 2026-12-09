@@ -40,6 +40,7 @@ namespace Easy_learn.WebApi.Services
                 };
                 response.Message = "عملیات با شکست مواجه شد";
                 response.SuccessFul = false;
+                response.ErrorType = ResponseErrorType.Unexpected;
                 return response;
             }
 

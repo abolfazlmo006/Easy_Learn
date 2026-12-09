@@ -64,8 +64,15 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                 new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
 
-            await _client.VerifyPOSTAsync(id);
-            TempData["Success"] = "دوره تایید شد";
+            try
+            {
+                await _client.VerifyPOSTAsync(id);
+                TempData["Success"] = "دوره تایید شد";
+            }
+            catch (ApiException ex)
+            {
+                TempData["Error"] = ex.ToUserMessage();
+            }
             return RedirectToAction(nameof(Index));
         }
 
@@ -282,7 +289,14 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                 new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
-            await _client.VerifyPOSTAsync(Id);
+            try
+            {
+                await _client.VerifyPOSTAsync(Id);
+            }
+            catch (ApiException ex)
+            {
+                TempData["Error"] = ex.ToUserMessage();
+            }
             return RedirectToAction("Index", "Home", new { area = "Admin" });
         }
 
@@ -290,7 +304,14 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                 new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
-            await _client.CourseDELETEAsync(id);
+            try
+            {
+                await _client.CourseDELETEAsync(id);
+            }
+            catch (ApiException ex)
+            {
+                TempData["Error"] = ex.ToUserMessage();
+            }
             return RedirectToAction("Index", "Home", new { area = "Admin" });
         }
     }

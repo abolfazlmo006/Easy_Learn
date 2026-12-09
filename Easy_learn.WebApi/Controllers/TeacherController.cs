@@ -70,14 +70,18 @@ namespace Easy_learn.WebApi.Controllers
 
         [HttpPost("RequestForTeacher")]
         [Authorize(Policy = PolicyNames.AuthenticatedUser)]
-        public async Task<ActionResult> RequestForTeacher(RequestForTeacherDto dto)
+        [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
+        public async Task<ActionResult<Response>> RequestForTeacher(RequestForTeacherDto dto)
         {
             var user = await _userManager.FindByNameAsync(User.Identity.Name);
             var Roles = await _userManager.GetRolesAsync(user);
             if (Roles.Count == 1)
             {
                 var result = await _service.RequestForTeacher(dto, User.Identity.Name);
-                return Ok(result);
+                return this.ToActionResult(result);
             }
             return Forbid();
         }
@@ -93,6 +97,11 @@ namespace Easy_learn.WebApi.Controllers
 
         [HttpPost("RejectRequestForTeacher/{RequestForTeacher_Id}")]
         [Authorize(Policy = PolicyNames.AdminOnly)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status404NotFound)]
         public async Task<ActionResult<Response>> RejectRequestForTeacher(int RequestForTeacher_Id, [FromQuery] string reason)
         {
             if (string.IsNullOrWhiteSpace(reason) || reason.Trim().Length < 5)
@@ -105,7 +114,7 @@ namespace Easy_learn.WebApi.Controllers
             }
 
             var result = await _service.RejectRequestForTeacher(RequestForTeacher_Id, reason.Trim());
-            return Ok(result);
+            return this.ToActionResult(result);
         }
 
         [HttpGet("GetRequestForTeacher")]

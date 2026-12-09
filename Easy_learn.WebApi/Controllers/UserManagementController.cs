@@ -1,6 +1,7 @@
 ﻿using Easy_Learn.Domain.Entities;
 using Easy_Learn.Application.Common;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Easy_learn.WebApi.Controllers
@@ -31,6 +32,12 @@ namespace Easy_learn.WebApi.Controllers
         }
 
         [HttpPut("ToggleConfirm/{userId}")]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status409Conflict)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
         public async Task<ActionResult<Response>> ToggleConfirm(string userId)
         {
             var result = await _userManagementService.ToggleEmailConfirm(userId, User.Identity.Name);
@@ -51,6 +58,12 @@ namespace Easy_learn.WebApi.Controllers
 
         /// <summary>Replace the user roles (User/Teacher/Admin)</summary>
         [HttpPut("Roles")]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status409Conflict)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
         public async Task<ActionResult<Response>> UpdateRoles([FromBody] UpdateUserRolesDto dto)
         {
             var result = await _userManagementService.UpdateRoles(dto, User.Identity.Name);
@@ -59,6 +72,12 @@ namespace Easy_learn.WebApi.Controllers
 
         /// <summary>Lock or unlock the user account</summary>
         [HttpPut("ToggleLock/{userId}")]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status409Conflict)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
         public async Task<ActionResult<Response>> ToggleLock(string userId)
         {
             var result = await _userManagementService.ToggleLock(userId, User.Identity.Name);
@@ -66,6 +85,11 @@ namespace Easy_learn.WebApi.Controllers
         }
 
         [HttpDelete("{userId}")]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status409Conflict)]
         public async Task<ActionResult<Response>> Delete(string userId)
         {
             var result = await _userManagementService.Delete(userId, User.Identity.Name);
