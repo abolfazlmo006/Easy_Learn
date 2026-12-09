@@ -48,7 +48,7 @@ public class CommentReactionRaceTests
         uow.SetupGet(u => u.Comment).Returns(comments.Object);
         uow.SetupGet(u => u.CommentReaction).Returns(reactions.Object);
 
-        var service = new CommentService(uow.Object, null!, null!);
+        var service = new CommentService(uow.Object, null!, null!, Mock.Of<ICurrentUser>());
 
         var response = await service.AddReaction(
             new CreateCommentReactionDto { CommentId = CommentId, IsLike = true }, UserId);
@@ -77,7 +77,7 @@ public class CommentReactionRaceTests
         uow.SetupGet(u => u.Comment).Returns(comments.Object);
         uow.SetupGet(u => u.CommentReaction).Returns(reactions.Object);
 
-        var service = new CommentService(uow.Object, null!, null!);
+        var service = new CommentService(uow.Object, null!, null!, Mock.Of<ICurrentUser>());
 
         var act = () => service.AddReaction(
             new CreateCommentReactionDto { CommentId = CommentId, IsLike = true }, UserId);

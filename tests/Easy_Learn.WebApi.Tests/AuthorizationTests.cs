@@ -1,29 +1,31 @@
+using System.IdentityModel.Tokens.Jwt;
 using System.Net;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Security.Claims;
-using System.Text.Encodings.Web;
+using System.Text;
 using Easy_Learn.Application.Contracts;
 using Easy_Learn.Application.Contracts.Repositories;
 using Easy_Learn.Application.DTOs.AnswerQuestionDto;
 using Easy_Learn.Application.DTOs.CourseDto;
 using Easy_Learn.Domain.Entities;
 using Easy_Learn.Domain.Enums;
+using Easy_learn.WebApi.Services;
 using FluentAssertions;
-using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
 using Moq;
 
 namespace Easy_Learn.WebApi.Tests;
 
 /// <summary>
 /// Policy authorization and resource ownership over the real HTTP pipeline.
-/// The only replaced dependency is <see cref="IUnitOfWork"/>: authorization,
-/// controllers, services and the current-user helper stay production code.
+/// Requests carry a JWT produced by <see cref="JwtTokenFactory"/> - the same method
+/// the login endpoint uses - so the identity shape (including <c>sub</c>) is the
+/// production one. The only replaced dependency is <see cref="IUnitOfWork"/>.
 /// </summary>
 public class AuthorizationTests : IClassFixture<EasyLearnApiFactory>
 {
@@ -48,9 +50,24 @@ public class AuthorizationTests : IClassFixture<EasyLearnApiFactory>
     }
 
     [Fact]
+    public void IssuedToken_CarriesUserId_SoCurrentUserCanResolveIt()
+    {
+        // The token factory is the same code path as login; the assertion pins the
+        // sub claim that ownership checks depend on.
+        var token = JwtTokenFactory.Create(
+            new UserEntity { Id = "owner-id", UserName = "owner" },
+            [RoleNames.User],
+            _factory.Services.GetRequiredService<IConfiguration>());
+
+        var parsed = new System.IdentityModel.Tokens.Jwt.JwtSecurityTokenHandler().ReadJwtToken(token);
+
+        parsed.Claims.Should().Contain(c => c.Type == "sub" && c.Value == "owner-id");
+    }
+
+    [Fact]
     public async Task NormalUser_OnAdminEndpoint_Gets403()
     {
-        var client = CreateClient("alice", [RoleNames.User]);
+        var client = CreateClient(NewUser("alice"), [RoleNames.User]);
 
         var response = await client.PostAsJsonAsync("/api/Category", new { Title = "", Description = "" });
 
@@ -58,78 +75,154 @@ public class AuthorizationTests : IClassFixture<EasyLearnApiFactory>
     }
 
     [Fact]
+    public async Task Owner_CanUpdateOwnAnswer()
+    {
+        var answers = AnswerRepository(ownerUserId: "owner-id");
+        var client = CreateClient(NewUser("owner"), [RoleNames.User], UnitOfWork(answers));
+
+        var response = await client.PutAsJsonAsync("/api/AnswerQuestion", ValidUpdateAnswer());
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        answers.Verify(a => a.Update(It.IsAny<AnswerQuestionEntity>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task Owner_CanDeleteOwnAnswer()
+    {
+        var answers = AnswerRepository(ownerUserId: "owner-id");
+        var client = CreateClient(NewUser("owner"), [RoleNames.User], UnitOfWork(answers));
+
+        var response = await client.DeleteAsync("/api/AnswerQuestion/5");
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        answers.Verify(a => a.Delete(5), Times.Once);
+    }
+
+    [Fact]
+    public async Task User_CannotUpdateAnotherUsersAnswer()
+    {
+        var answers = AnswerRepository(ownerUserId: "owner-id");
+        var client = CreateClient(NewUser("intruder"), [RoleNames.User], UnitOfWork(answers));
+
+        var response = await client.PutAsJsonAsync("/api/AnswerQuestion", ValidUpdateAnswer());
+
+        response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        answers.Verify(a => a.Update(It.IsAny<AnswerQuestionEntity>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task MissingUserIdClaim_DeniesOwnership_FailsClosed()
+    {
+        // A token without sub/NameIdentifier must not be treated as the owner.
+        var answers = AnswerRepository(ownerUserId: "owner-id");
+        var client = CreateClientWithoutUserId("owner", [RoleNames.User], UnitOfWork(answers));
+
+        var response = await client.DeleteAsync("/api/AnswerQuestion/5");
+
+        response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        answers.Verify(a => a.Delete(5), Times.Never);
+    }
+
+    [Fact]
+    public async Task User_CannotDeleteAnotherUsersAnswer()
+    {
+        var answers = AnswerRepository(ownerUserId: "owner-id");
+        var client = CreateClient(NewUser("intruder"), [RoleNames.User], UnitOfWork(answers));
+
+        var response = await client.DeleteAsync("/api/AnswerQuestion/5");
+
+        response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        answers.Verify(a => a.Delete(5), Times.Never);
+    }
+
+    [Fact]
     public async Task Teacher_CannotUpdateAnotherTeachersCourse()
     {
+        var client = CreateClient(NewUser("teacher1"), [RoleNames.Teacher], UnitOfWork(courseTeacherId: 2));
+
+        var response = await client.PutAsJsonAsync("/api/Course/7", ValidUpdateCourseDto());
+
+        response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public async Task CourseOwner_CanUpdateOwnCourse()
+    {
         var courses = new Mock<ICourseRepository>();
-        courses.Setup(c => c.GetById(7)).ReturnsAsync(new CourseEntity
+        var uow = UnitOfWork(courseTeacherId: 1, courses: courses);
+
+        var client = CreateClient(NewUser("teacher1"), [RoleNames.Teacher], uow);
+
+        var response = await client.PutAsJsonAsync("/api/Course/7", ValidUpdateCourseDto());
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        courses.Verify(c => c.Update(It.IsAny<CourseEntity>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task Admin_CanUpdateAnyCourse()
+    {
+        var courses = new Mock<ICourseRepository>();
+        var client = CreateClient(NewUser("admin"), [RoleNames.Admin], UnitOfWork(courseTeacherId: 2, courses: courses));
+
+        var response = await client.PutAsJsonAsync("/api/Course/7", ValidUpdateCourseDto());
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        courses.Verify(c => c.Update(It.IsAny<CourseEntity>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task Teacher_CannotVerifyCommentOnAnotherTeachersCourse()
+    {
+        var comments = new Mock<ICommentRepository>();
+        comments.Setup(c => c.GetById(9)).ReturnsAsync(new CommentEntity
         {
-            Id = 7,
-            TeacherId = 2, // owned by another teacher
-            Status = CourseStatus.Pending
+            Id = 9,
+            CourseId = 3,
+            UserId = "student-id",
+            Title = "comment"
+        });
+
+        var courses = new Mock<ICourseRepository>();
+        courses.Setup(c => c.GetById(3)).ReturnsAsync(new CourseEntity
+        {
+            Id = 3,
+            Name = "another teacher's course",
+            TeacherId = 2
         });
 
         var users = new Mock<IUserRepository>();
         users.Setup(u => u.GetWithIncludeId("teacher1", "Teacher")).ReturnsAsync(1);
 
         var uow = new Mock<IUnitOfWork>();
+        uow.SetupGet(u => u.Comment).Returns(comments.Object);
         uow.SetupGet(u => u.Course).Returns(courses.Object);
         uow.SetupGet(u => u.User).Returns(users.Object);
 
-        var client = CreateClient("teacher1", [RoleNames.Teacher], services =>
-        {
-            services.RemoveAll<IUnitOfWork>();
-            services.AddSingleton(uow.Object);
-        });
+        var client = CreateClient(NewUser("teacher1"), [RoleNames.Teacher], uow);
 
-        var response = await client.PutAsJsonAsync("/api/Course/7", ValidUpdateCourseDto());
+        var response = await client.GetAsync("/api/Comment/Verify/9");
 
         response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
-        courses.Verify(c => c.Update(It.IsAny<CourseEntity>()), Times.Never);
-    }
-
-    [Fact]
-    public async Task User_CannotUpdateAnotherUsersAnswer()
-    {
-        var uow = AnswerUnitOfWork(ownerUserId: "owner");
-        var client = CreateClient("intruder", [RoleNames.User], ReplaceUnitOfWork(uow));
-
-        var response = await client.PutAsJsonAsync("/api/AnswerQuestion", new UpdateAnswerQuestionDto
-        {
-            Id = 5,
-            Description = "an edited description long enough"
-        });
-
-        response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
-        uow.Verify(u => u.AnswerQuestion.Update(It.IsAny<AnswerQuestionEntity>()), Times.Never);
-    }
-
-    [Fact]
-    public async Task User_CannotDeleteAnotherUsersAnswer()
-    {
-        var uow = AnswerUnitOfWork(ownerUserId: "owner");
-        var client = CreateClient("intruder", [RoleNames.User], ReplaceUnitOfWork(uow));
-
-        var response = await client.DeleteAsync("/api/AnswerQuestion/5");
-
-        response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
-        uow.Verify(u => u.AnswerQuestion.Delete(5), Times.Never);
-    }
-
-    [Fact]
-    public async Task Owner_CanDeleteOwnAnswer()
-    {
-        var uow = AnswerUnitOfWork(ownerUserId: "owner");
-        var client = CreateClient("owner", [RoleNames.User], ReplaceUnitOfWork(uow));
-
-        var response = await client.DeleteAsync("/api/AnswerQuestion/5");
-
-        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
-        uow.Verify(u => u.AnswerQuestion.Delete(5), Times.Once);
+        comments.Verify(c => c.Verify(9), Times.Never);
     }
 
     // ------------------------------------------------------------------ helpers
 
-    private static Mock<IUnitOfWork> AnswerUnitOfWork(string ownerUserId)
+    private static UserEntity NewUser(string userName) => new()
+    {
+        Id = userName == "owner" ? "owner-id" : $"{userName}-id",
+        UserName = userName,
+        Full_Name = userName
+    };
+
+    private static UpdateAnswerQuestionDto ValidUpdateAnswer() => new()
+    {
+        Id = 5,
+        Description = "an edited description long enough"
+    };
+
+    private static Mock<IAnswerQuestionRepository> AnswerRepository(string ownerUserId)
     {
         var answers = new Mock<IAnswerQuestionRepository>();
         answers.Setup(a => a.GetById(5)).ReturnsAsync(new AnswerQuestionEntity
@@ -140,33 +233,51 @@ public class AuthorizationTests : IClassFixture<EasyLearnApiFactory>
         });
         answers.Setup(a => a.Update(It.IsAny<AnswerQuestionEntity>())).Returns(Task.CompletedTask);
         answers.Setup(a => a.Delete(5)).Returns(Task.CompletedTask);
+        return answers;
+    }
 
+    private static Mock<IUnitOfWork> UnitOfWork(Mock<IAnswerQuestionRepository> answers)
+    {
         var uow = new Mock<IUnitOfWork>();
         uow.SetupGet(u => u.AnswerQuestion).Returns(answers.Object);
         return uow;
     }
 
-    private static Action<IServiceCollection> ReplaceUnitOfWork(Mock<IUnitOfWork> uow) => services =>
+    private static Mock<IUnitOfWork> UnitOfWork(int courseTeacherId, Mock<ICourseRepository>? courses = null)
     {
-        services.RemoveAll<IUnitOfWork>();
-        services.AddSingleton(uow.Object);
-    };
+        courses ??= new Mock<ICourseRepository>();
+        courses.Setup(c => c.GetById(7)).ReturnsAsync(new CourseEntity
+        {
+            Id = 7,
+            TeacherId = courseTeacherId,
+            Status = CourseStatus.Pending
+        });
+        courses.Setup(c => c.Update(It.IsAny<CourseEntity>())).Returns(Task.CompletedTask);
 
-    private HttpClient CreateClient(string user, string[] roles, Action<IServiceCollection>? configure = null)
+        var users = new Mock<IUserRepository>();
+        users.Setup(u => u.GetWithIncludeId("teacher1", "Teacher")).ReturnsAsync(1);
+
+        var prerequisites = new Mock<IPrerequisiteRepository>();
+        prerequisites.Setup(p => p.DeleteByCourse(7)).Returns(Task.CompletedTask);
+
+        var uow = new Mock<IUnitOfWork>();
+        uow.SetupGet(u => u.Course).Returns(courses.Object);
+        uow.SetupGet(u => u.User).Returns(users.Object);
+        uow.SetupGet(u => u.Prerequisite).Returns(prerequisites.Object);
+        return uow;
+    }
+
+    private HttpClient CreateClient(UserEntity user, string[] roles, Mock<IUnitOfWork>? uow = null)
     {
         var factory = _factory.WithWebHostBuilder(builder =>
         {
             builder.ConfigureTestServices(services =>
             {
-                services.AddAuthentication(options =>
+                if (uow is not null)
                 {
-                    options.DefaultAuthenticateScheme = HeaderTestAuthHandler.SchemeName;
-                    options.DefaultChallengeScheme = HeaderTestAuthHandler.SchemeName;
-                    options.DefaultScheme = HeaderTestAuthHandler.SchemeName;
-                }).AddScheme<AuthenticationSchemeOptions, HeaderTestAuthHandler>(
-                    HeaderTestAuthHandler.SchemeName, _ => { });
-
-                configure?.Invoke(services);
+                    services.RemoveAll<IUnitOfWork>();
+                    services.AddSingleton(uow.Object);
+                }
             });
         });
 
@@ -174,8 +285,47 @@ public class AuthorizationTests : IClassFixture<EasyLearnApiFactory>
         {
             BaseAddress = new Uri("https://localhost")
         });
-        client.DefaultRequestHeaders.Add("X-Test-User", user);
-        client.DefaultRequestHeaders.Add("X-Test-Roles", string.Join(',', roles));
+
+        var token = JwtTokenFactory.Create(
+            user,
+            roles,
+            _factory.Services.GetRequiredService<IConfiguration>());
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        return client;
+    }
+
+    private HttpClient CreateClientWithoutUserId(string user, string[] roles, Mock<IUnitOfWork> uow)
+    {
+        var factory = _factory.WithWebHostBuilder(builder =>
+        {
+            builder.ConfigureTestServices(services =>
+            {
+                services.RemoveAll<IUnitOfWork>();
+                services.AddSingleton(uow.Object);
+            });
+        });
+
+        var client = factory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            BaseAddress = new Uri("https://localhost")
+        });
+
+        var configuration = _factory.Services.GetRequiredService<IConfiguration>();
+        var claims = new List<Claim> { new(ClaimTypes.Name, user) };
+        claims.AddRange(roles.Select(role => new Claim(ClaimTypes.Role, role)));
+
+        var key = new Microsoft.IdentityModel.Tokens.SymmetricSecurityKey(
+            Encoding.UTF8.GetBytes(configuration["JWT:Secret"]!));
+        var token = new JwtSecurityToken(
+            issuer: configuration["JWT:ValidIssuer"],
+            audience: configuration["JWT:ValidAudience"],
+            expires: DateTime.UtcNow.AddDays(1),
+            claims: claims,
+            signingCredentials: new Microsoft.IdentityModel.Tokens.SigningCredentials(
+                key, Microsoft.IdentityModel.Tokens.SecurityAlgorithms.HmacSha256));
+
+        client.DefaultRequestHeaders.Authorization =
+            new AuthenticationHeaderValue("Bearer", new JwtSecurityTokenHandler().WriteToken(token));
         return client;
     }
 
@@ -191,44 +341,4 @@ public class AuthorizationTests : IClassFixture<EasyLearnApiFactory>
         CategoryId = 1,
         Prerequisite = []
     };
-
-    /// <summary>
-    /// Test-only authentication: the caller's identity and roles come from request
-    /// headers, so each test can act as a different user. Never registered outside tests.
-    /// </summary>
-    private sealed class HeaderTestAuthHandler : AuthenticationHandler<AuthenticationSchemeOptions>
-    {
-        public const string SchemeName = "Test";
-
-        public HeaderTestAuthHandler(
-            IOptionsMonitor<AuthenticationSchemeOptions> options,
-            ILoggerFactory logger,
-            UrlEncoder encoder)
-            : base(options, logger, encoder)
-        {
-        }
-
-        protected override Task<AuthenticateResult> HandleAuthenticateAsync()
-        {
-            var user = Request.Headers["X-Test-User"].ToString();
-            if (string.IsNullOrEmpty(user))
-            {
-                return Task.FromResult(AuthenticateResult.NoResult());
-            }
-
-            var claims = new List<Claim>
-            {
-                new(ClaimTypes.Name, user),
-                new(ClaimTypes.NameIdentifier, user)
-            };
-
-            var roles = Request.Headers["X-Test-Roles"].ToString()
-                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-            claims.AddRange(roles.Select(role => new Claim(ClaimTypes.Role, role)));
-
-            var identity = new ClaimsIdentity(claims, SchemeName);
-            var ticket = new AuthenticationTicket(new ClaimsPrincipal(identity), SchemeName);
-            return Task.FromResult(AuthenticateResult.Success(ticket));
-        }
-    }
 }

@@ -145,29 +145,8 @@ namespace Easy_learn.WebApi.Services
                 return response;
             }
 
-            var roleClaim = new List<Claim>();
             var roles = await _userManager.GetRolesAsync(user);
-
-            for (int i = 0; i < roles.Count; i++)
-            {
-                roleClaim.Add(new Claim(ClaimTypes.Role, roles[i]));
-            }
-
-            var authClaims = new List<Claim>
-            {
-                new Claim(ClaimTypes.Name, dto.UserName),
-                new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
-            }.Union(roleClaim);
-            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(
-                _configuration["JWT:Secret"] ?? throw new InvalidOperationException("Secret not configured")));
-
-            var token = new JwtSecurityToken(
-                issuer: _configuration["JWT:ValidIssuer"],
-                audience: _configuration["JWT:ValidAudience"],
-                expires: DateTime.UtcNow.AddDays(30),
-                claims: authClaims,
-                signingCredentials: new SigningCredentials(key, SecurityAlgorithms.HmacSha256)
-                );
+            var token = JwtTokenFactory.Create(user, roles, _configuration);
 
             await _auditService.LogAsync(user.UserName, "Login", "ورود موفق به حساب کاربری");
 
@@ -175,7 +154,7 @@ namespace Easy_learn.WebApi.Services
             {
                 Message = "ورود با موفقیت انجام شد",
                 SuccessFul = true,
-                Data = new JwtSecurityTokenHandler().WriteToken(token),
+                Data = token,
                 FullName = user.Full_Name
             };
         }

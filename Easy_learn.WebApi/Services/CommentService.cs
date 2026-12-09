@@ -11,11 +11,13 @@ namespace Easy_learn.WebApi.Services
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
         private readonly UserManager<UserEntity> _userManager;
-        public CommentService(IUnitOfWork unitOfWork, IMapper mapper, UserManager<UserEntity> userManager)
+        private readonly ICurrentUser _currentUser;
+        public CommentService(IUnitOfWork unitOfWork, IMapper mapper, UserManager<UserEntity> userManager, ICurrentUser currentUser)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
             _userManager = userManager;
+            _currentUser = currentUser;
         }
 
         public async Task<Response> Add(CreateCommentDto dto, string UserName, int CourseId)
@@ -142,6 +144,20 @@ namespace Easy_learn.WebApi.Services
                 response.SuccessFul = false;
                 response.ErrorType = ResponseErrorType.NotFound;
                 return response;
+            }
+            // Admins may moderate any comment; a teacher only comments on their own courses.
+            if (!_currentUser.IsInRole(RoleNames.Admin))
+            {
+                var teacherId = string.IsNullOrWhiteSpace(_currentUser.UserName)
+                    ? null
+                    : await _unitOfWork.User.GetWithIncludeId(_currentUser.UserName!, "Teacher");
+                if (teacherId is null or 0 || teacherId != product.TeacherId)
+                {
+                    response.Message = "شما اجازه تایید این نظر را ندارید";
+                    response.SuccessFul = false;
+                    response.ErrorType = ResponseErrorType.Forbidden;
+                    return response;
+                }
             }
             var message = $"نظر برای محصول '<a href=\"/details/{product.Id}\">{product.Name}</a>' توسط ادمین تایید شد";
             await _unitOfWork.Comment.Verify(CommentId);

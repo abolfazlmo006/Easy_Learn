@@ -68,7 +68,9 @@ namespace Easy_learn.WebApi.Services
                 response.ErrorType = ResponseErrorType.NotFound;
                 return response;
             }
-            if (!_currentUser.IsInRole(RoleNames.Admin) && answer.UserId != _currentUser.UserId)
+            // Fail closed: a missing user-id claim must never make an ownership comparison pass.
+            var userId = _currentUser.UserId;
+            if (!_currentUser.IsInRole(RoleNames.Admin) && (userId is null || answer.UserId != userId))
             {
                 response.Message = "شما اجازه حذف این پاسخ را ندارید";
                 response.SuccessFul = false;
@@ -108,7 +110,9 @@ namespace Easy_learn.WebApi.Services
                 response.ErrorType = ResponseErrorType.NotFound;
                 return response;
             }
-            if (!_currentUser.IsInRole(RoleNames.Admin) && answer.UserId != _currentUser.UserId)
+            // Fail closed: a missing user-id claim must never make an ownership comparison pass.
+            var userId = _currentUser.UserId;
+            if (!_currentUser.IsInRole(RoleNames.Admin) && (userId is null || answer.UserId != userId))
             {
                 response.Message = "شما اجازه ویرایش این پاسخ را ندارید";
                 response.SuccessFul = false;
