@@ -1,5 +1,4 @@
 ﻿using Easy_Learn.Application.DTOs.CommentDto;
-using Easy_Learn.Application.DTOs.CommentDto.Validators;
 using Easy_Learn.Application.Contracts.Repositories;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
@@ -23,16 +22,6 @@ namespace Easy_learn.WebApi.Services
         public async Task<Response> Add(CreateCommentDto dto, string UserName, int CourseId)
         {
             var response = new Response();
-            var Validator = new CreateCommentDtoValidator();
-            var ValidationResult = await Validator.ValidateAsync(dto);
-
-            if (!ValidationResult.IsValid)
-            {
-                response.errors = ValidationResult.Errors.Select(e => e.ErrorMessage).ToList();
-                response.Message = "عملیات افزودن نظر با خطا مواجه شد";
-                response.SuccessFul = false;
-                return response;
-            }
 
             var map = _mapper.Map<CommentEntity>(dto);
 
@@ -97,16 +86,6 @@ namespace Easy_learn.WebApi.Services
         public async Task<Response> Update(UpdateCommentDto dto, string UserName, int Id)
         {
             var response = new Response();
-            var Validator = new UpdateCommentDtoValidator();
-            var ValidationResult = await Validator.ValidateAsync(dto);
-
-            if (!ValidationResult.IsValid)
-            {
-                response.errors = ValidationResult.Errors.Select(e => e.ErrorMessage).ToList();
-                response.Message = "عملیات ویرایش نظر با خطا مواجه شد";
-                response.SuccessFul = false;
-                return response;
-            }
             var comment = await _unitOfWork.Comment.GetById(Id);
             var user = await _userManager.FindByNameAsync(UserName);
 

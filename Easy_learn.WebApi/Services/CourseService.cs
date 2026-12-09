@@ -1,7 +1,4 @@
-﻿using Easy_Learn.Application.DTOs.CourseDto.Validators;
-using FluentValidation;
-
-namespace Easy_learn.WebApi.Services
+﻿namespace Easy_learn.WebApi.Services
 {
     public class CourseService : ICourseService
     {
@@ -20,16 +17,6 @@ namespace Easy_learn.WebApi.Services
         public async Task<Response> Add(CreateCourseDto dto ,string UserName)
         {
             var response = new Response();
-            var validator = new CreateCourseDtoValidator();
-            var validationresult = await validator.ValidateAsync(dto);
-
-            if (!validationresult.IsValid)
-            {
-                response.errors = validationresult.Errors.Select(e => e.ErrorMessage).ToList();
-                response.Message = "عملیات با شکست مواجه شد";
-                response.SuccessFul = false;
-                return response;
-            }
             var map = _mapper.Map<CourseEntity>(dto);
             // Moderation state is server-controlled: every new course starts pending
             // admin review, regardless of any Status sent by the client.
@@ -142,16 +129,6 @@ namespace Easy_learn.WebApi.Services
         public async Task<Response> Update(UpdateCourseDto dto , int Id, bool canChangeStatus)
         {
             var response = new Response();
-            var validator = new UpdateCourseDtoValidator();
-            var validationresult = await validator.ValidateAsync(dto);
-
-            if (!validationresult.IsValid)
-            {
-                response.errors = validationresult.Errors.Select(e => e.ErrorMessage).ToList();
-                response.Message = "عملیات با شکست مواجه شد";
-                response.SuccessFul = false;
-                return response;
-            }
             var course = await _unitOfWork.Course.GetById(Id);
             if (course == null)
             {

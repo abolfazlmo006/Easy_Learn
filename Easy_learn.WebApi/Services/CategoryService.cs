@@ -1,5 +1,4 @@
 ﻿using Easy_Learn.Application.DTOs.Category;
-using Easy_Learn.Application.DTOs.Category.Validators;
 using Serilog;
 
 namespace Easy_learn.WebApi.Services
@@ -20,16 +19,6 @@ namespace Easy_learn.WebApi.Services
         public async Task<Response> Add(CreateCategoryDto dto)
         {
             var response = new Response();
-            var validator = new CreateCategoryDtoValidator();
-            var validationresult = await validator.ValidateAsync(dto);
-            if (!validationresult.IsValid)
-            {
-                response.errors = validationresult.Errors.Select(e => e.ErrorMessage).ToList();
-                response.Message = "عملیات افزودن دسته بندی با شکست مواجه شد";
-                response.SuccessFul = false;
-                return response;
-            }
-
             try
             {
                 var map = _mapper.Map<CategoryEntity>(dto);
@@ -66,16 +55,6 @@ namespace Easy_learn.WebApi.Services
         public async Task<Response> Update(UpdateCategoryDto dto , int Id)
         {
             var response = new Response();
-            var validator = new UpdateCategoryDtoValidator();
-            var validationresult = await validator.ValidateAsync(dto);
-            if (!validationresult.IsValid)
-            {
-                response.errors = validationresult.Errors.Select(e => e.ErrorMessage).ToList();
-                response.Message = "عملیات ویرایش دسته بندی با شکست مواجه شد";
-                response.SuccessFul = false;
-                return response;
-            }
-
             try
             {
                 var category = await _unitOfWork.Category.GetById(Id);

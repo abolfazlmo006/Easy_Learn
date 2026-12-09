@@ -1,5 +1,4 @@
 ﻿using Easy_Learn.Application.DTOs.TeacherDto;
-using Easy_Learn.Application.DTOs.TeacherDto.Validators;
 
 namespace Easy_learn.WebApi.Services
 {
@@ -29,15 +28,6 @@ namespace Easy_learn.WebApi.Services
         public async Task<Response> RequestForTeacher(RequestForTeacherDto dto ,string UseName)
         {
             var response = new Response();
-            var validator = new RequestForTeacherDtoValidator();
-            var validationResult = await validator.ValidateAsync(dto);
-            if (!validationResult.IsValid)
-            {
-                response.errors = validationResult.Errors.Select(e => e.ErrorMessage).ToList();
-                response.Message = "عملیات درخواست با شکست مواجه شد";
-                response.SuccessFul = false;
-                return response;
-            }
             var map = _mapper.Map<RequestForTeacherEntity>(dto);
             var user = await _userManager.FindByNameAsync(UseName);
 

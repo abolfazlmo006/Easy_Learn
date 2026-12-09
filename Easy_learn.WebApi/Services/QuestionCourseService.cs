@@ -1,5 +1,4 @@
 ﻿using Easy_Learn.Application.DTOs.QuestionCourseDto;
-using Easy_Learn.Application.DTOs.QuestionCourseDto.Validators;
 
 namespace Easy_learn.WebApi.Services
 {
@@ -19,16 +18,6 @@ namespace Easy_learn.WebApi.Services
         {
             var response = new Response();
 
-            var validator = new CreateQuestionCourseDtoValidator();
-            var validationresult = await validator.ValidateAsync(dto);
-            
-            if (!validationresult.IsValid)
-            {
-                response.errors = validationresult.Errors.Select(e=> e.ErrorMessage).ToList();
-                response.SuccessFul = false;
-                response.Message = "افزودن سوال با شکست مواجه شد";
-                return response;
-            }
             var user = await _userManager.FindByNameAsync(userName);
             if (user == null)
             {
@@ -87,16 +76,6 @@ namespace Easy_learn.WebApi.Services
         public async Task<Response> Update(UpdateQuestionCourseDto dto)
         {
             var response = new Response();
-            var validator = new UpdateQuestionCourseDtoValidator();
-            var validationresult = await validator.ValidateAsync(dto);
-            if (!validationresult.IsValid)
-            {
-                response.errors = validationresult.Errors.Select(e => e.ErrorMessage).ToList();
-                response.SuccessFul = false;
-                response.Message = "ویرایش سوال با شکست مواجه شد";
-                return response;
-            }
-
             var question = await _unitOfWork.QuestionCourse.GetById(dto.Id);
             if (question == null)
             {

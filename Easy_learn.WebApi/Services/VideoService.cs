@@ -1,5 +1,4 @@
 ﻿ using Easy_Learn.Application.DTOs.VideoDto;
-using Easy_Learn.Application.DTOs.VideoDto.Validators;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
 
 namespace Easy_learn.WebApi.Services
@@ -17,15 +16,6 @@ namespace Easy_learn.WebApi.Services
         public async Task<Response> Add(CreateVideoDto dto , int CourseId)
         {
             var response = new Response();
-            var validate = new CreateVideoDtoValidator();
-            var validationresult = await validate.ValidateAsync(dto);
-            if (!validationresult.IsValid)
-            {
-                response.errors = validationresult.Errors.Select(e=> e.ErrorMessage).ToList();
-                response.Message = "عملیات افزودن ویدیو با شکست مواجه شد";
-                response.SuccessFul = false;
-                return response;
-            }
 
             var course = await _unitOfWork.Course.GetById(CourseId);
             course.UpdateTime = DateTime.Now;
@@ -71,16 +61,6 @@ namespace Easy_learn.WebApi.Services
         public async Task<Response> Update(CreateVideoDto dto, int Id)
         {
             var response = new Response();
-            var validate = new CreateVideoDtoValidator();
-            var validationresult = await validate.ValidateAsync(dto);
-            if (!validationresult.IsValid)
-            {
-                response.errors = validationresult.Errors.Select(e => e.ErrorMessage).ToList();
-                response.Message = "عملیات ویرایش ویدیو با شکست مواجه شد";
-                response.SuccessFul = false;
-                return response;
-            }
-
             var video = await _unitOfWork.Video.GetById(Id);
             
 
