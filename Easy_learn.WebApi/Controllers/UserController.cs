@@ -31,7 +31,8 @@ namespace Easy_learn.WebApi.Controllers
         public async Task<ActionResult<Response>> ChangePassword(ChangePasswordDto dto)
         {
             var result = await _userService.ChangePassword(dto, User.Identity.Name);
-            return Ok(result);
+            // 409 on an Identity concurrency failure, 400 on correctable errors.
+            return this.ToActionResult(result);
         }
         [Authorize(Roles = "User")]
         [HttpGet("Profile")]

@@ -39,6 +39,8 @@ namespace Easy_learn.WebApi.Services
                 response.errors = result.Errors.Select(e => e.Description).ToList();
                 response.Message = "عملیات تغییر رمز عبور با شکست مواجه شد";
                 response.SuccessFul = false;
+                // Identity turns a DbUpdateConcurrencyException into ConcurrencyFailure.
+                response.ErrorType = result.ToResponseErrorType();
                 await _auditService.LogAsync(userName, "ChangePassword-Failed", string.Join(" | ", response.errors));
                 return response;
             }

@@ -34,7 +34,7 @@ namespace Easy_learn.WebApi.Controllers
         public async Task<ActionResult<Response>> ToggleConfirm(string userId)
         {
             var result = await _userManagementService.ToggleEmailConfirm(userId, User.Identity.Name);
-            return Ok(result);
+            return this.ToActionResult(result);
         }
 
         /// <summary>Details of a user with roles and lock state</summary>
@@ -54,7 +54,7 @@ namespace Easy_learn.WebApi.Controllers
         public async Task<ActionResult<Response>> UpdateRoles([FromBody] UpdateUserRolesDto dto)
         {
             var result = await _userManagementService.UpdateRoles(dto, User.Identity.Name);
-            return Ok(result);
+            return this.ToActionResult(result);
         }
 
         /// <summary>Lock or unlock the user account</summary>
@@ -62,14 +62,14 @@ namespace Easy_learn.WebApi.Controllers
         public async Task<ActionResult<Response>> ToggleLock(string userId)
         {
             var result = await _userManagementService.ToggleLock(userId, User.Identity.Name);
-            return Ok(result);
+            return this.ToActionResult(result);
         }
 
         [HttpDelete("{userId}")]
         public async Task<ActionResult<Response>> Delete(string userId)
         {
             var result = await _userManagementService.Delete(userId, User.Identity.Name);
-            return Ok(result);
+            return this.ToActionResult(result);
         }
     }
 }

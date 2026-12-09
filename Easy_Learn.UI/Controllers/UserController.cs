@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using Easy_Learn.UI.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Net.Http.Headers;
 using System.Security.Claims;
@@ -41,14 +42,18 @@ namespace Easy_Learn.UI.Controllers
 
             try
             {
-                await _client.ChangePasswordAsync(map);
+                var response = await _client.ChangePasswordAsync(map);
+                if (!response.SuccessFul)
+                {
+                    ModelState.AddModelError(string.Empty, response.Message ?? "تغییر رمز عبور با خطا مواجه شد");
+                    return View(vM);
+                }
             }
-            catch (Easy_Learn.UI.Services.Base.ApiException ex) when (ex.StatusCode == 409)
+            catch (Easy_Learn.UI.Services.Base.ApiException ex)
             {
-                // The profile was modified elsewhere in the meantime; the validation
-                // summary on the view shows this instead of the generic error page.
-                ModelState.AddModelError(string.Empty,
-                    "اطلاعات حساب شما توسط کاربر دیگری تغییر کرده است؛ لطفاً صفحه را دوباره بارگذاری کرده و مجدداً تلاش کنید");
+                // The API answers 409 for a stale write and 400 for wrong/weak
+                // passwords; the validation summary on the view shows the message.
+                ModelState.AddModelError(string.Empty, ex.ToUserMessage());
                 return View(vM);
             }
 

@@ -137,6 +137,7 @@ namespace Easy_learn.WebApi.Services
                 response.errors = result.Errors.Select(e => e.Description).ToList();
                 response.Message = "عملیات تغییر وضعیت تایید ایمیل با شکست مواجه شد";
                 response.SuccessFul = false;
+                response.ErrorType = result.ToResponseErrorType();
                 await _auditService.LogAsync(adminUserName, "User-ConfirmToggle-Failed", $"{user.UserName}: {response.Message}");
                 return response;
             }
@@ -183,6 +184,7 @@ namespace Easy_learn.WebApi.Services
                 response.errors = result.Errors.Select(e => e.Description).ToList();
                 response.Message = "عملیات حذف کاربر با شکست مواجه شد";
                 response.SuccessFul = false;
+                response.ErrorType = result.ToResponseErrorType();
                 await _auditService.LogAsync(adminUserName, "User-Delete-Failed", $"{user.UserName}: {string.Join(" | ", response.errors)}");
                 return response;
             }
@@ -295,6 +297,7 @@ namespace Easy_learn.WebApi.Services
                     response.errors = addResult.Errors.Select(e => e.Description).ToList();
                     response.Message = "افزودن نقش با شکست مواجه شد";
                     response.SuccessFul = false;
+                    response.ErrorType = addResult.ToResponseErrorType();
                     await _auditService.LogAsync(adminUserName, "User-RolesUpdate-Failed", $"{user.UserName}: {string.Join(" | ", response.errors)}");
                     return response;
                 }
@@ -308,6 +311,7 @@ namespace Easy_learn.WebApi.Services
                     response.errors = removeResult.Errors.Select(e => e.Description).ToList();
                     response.Message = "حذف نقش با شکست مواجه شد";
                     response.SuccessFul = false;
+                    response.ErrorType = removeResult.ToResponseErrorType();
                     await _auditService.LogAsync(adminUserName, "User-RolesUpdate-Failed", $"{user.UserName}: {string.Join(" | ", response.errors)}");
                     return response;
                 }
@@ -345,17 +349,31 @@ namespace Easy_learn.WebApi.Services
             }
 
             var isLocked = user.LockoutEnd.HasValue && user.LockoutEnd > DateTimeOffset.UtcNow;
+            IdentityResult result;
             if (isLocked)
             {
-                await _userManager.SetLockoutEndDateAsync(user, null);
+                result = await _userManager.SetLockoutEndDateAsync(user, null);
                 response.Message = $"قفل حساب {user.UserName} باز شد";
             }
             else
             {
                 user.LockoutEnabled = true;
-                await _userManager.UpdateAsync(user);
-                await _userManager.SetLockoutEndDateAsync(user, DateTimeOffset.UtcNow.AddYears(100));
+                result = await _userManager.UpdateAsync(user);
+                if (result.Succeeded)
+                {
+                    result = await _userManager.SetLockoutEndDateAsync(user, DateTimeOffset.UtcNow.AddYears(100));
+                }
                 response.Message = $"حساب {user.UserName} قفل شد";
+            }
+
+            if (!result.Succeeded)
+            {
+                response.errors = result.Errors.Select(e => e.Description).ToList();
+                response.Message = "عملیات تغییر وضعیت قفل حساب با شکست مواجه شد";
+                response.SuccessFul = false;
+                response.ErrorType = result.ToResponseErrorType();
+                await _auditService.LogAsync(adminUserName, "User-LockToggle-Failed", $"{user.UserName}: {string.Join(" | ", response.errors)}");
+                return response;
             }
 
             response.SuccessFul = true;

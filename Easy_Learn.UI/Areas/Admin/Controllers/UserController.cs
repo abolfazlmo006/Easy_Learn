@@ -64,9 +64,17 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                 new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
 
-            var response = await _client.ToggleConfirmPUTAsync(id);
+            try
+            {
+                var response = await _client.ToggleConfirmPUTAsync(id);
+                TempData[response.SuccessFul ? "Success" : "Error"] = response.Message;
+            }
+            catch (ApiException ex)
+            {
+                // 409 (stale write) or 400 (validation): show the API's message.
+                TempData["Error"] = ex.ToUserMessage();
+            }
 
-            TempData[response.SuccessFul ? "Success" : "Error"] = response.Message;
             return RedirectToAction(nameof(Index));
         }
 
@@ -77,9 +85,16 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                 new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
 
-            var response = await _client.UserManagementDELETEAsync(id);
+            try
+            {
+                var response = await _client.UserManagementDELETEAsync(id);
+                TempData[response.SuccessFul ? "Success" : "Error"] = response.Message;
+            }
+            catch (ApiException ex)
+            {
+                TempData["Error"] = ex.ToUserMessage();
+            }
 
-            TempData[response.SuccessFul ? "Success" : "Error"] = response.Message;
             return RedirectToAction(nameof(Index));
         }
 
@@ -114,13 +129,21 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                 new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
 
-            var response = await _client.UpdateUserRolesAsync(new UpdateUserRolesVM
+            try
             {
-                UserId = id,
-                Roles = roles ?? new List<string>()
-            });
+                var response = await _client.UpdateUserRolesAsync(new UpdateUserRolesVM
+                {
+                    UserId = id,
+                    Roles = roles ?? new List<string>()
+                });
 
-            TempData[response.SuccessFul ? "Success" : "Error"] = response.Message;
+                TempData[response.SuccessFul ? "Success" : "Error"] = response.Message;
+            }
+            catch (ApiException ex)
+            {
+                TempData["Error"] = ex.ToUserMessage();
+            }
+
             return RedirectToAction(nameof(Details), new { id });
         }
 
@@ -131,9 +154,16 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                 new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
 
-            var response = await _client.ToggleUserLockAsync(id);
+            try
+            {
+                var response = await _client.ToggleUserLockAsync(id);
+                TempData[response.SuccessFul ? "Success" : "Error"] = response.Message;
+            }
+            catch (ApiException ex)
+            {
+                TempData["Error"] = ex.ToUserMessage();
+            }
 
-            TempData[response.SuccessFul ? "Success" : "Error"] = response.Message;
             return RedirectToAction(nameof(Details), new { id });
         }
     }
