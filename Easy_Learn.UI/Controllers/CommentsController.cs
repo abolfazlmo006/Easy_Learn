@@ -1,6 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using System.Net.Http.Headers;
 using System.Security.Claims;
 using Easy_Learn.UI.Services;
 using Easy_Learn.UI.Services.Base;
@@ -24,8 +23,6 @@ namespace Easy_Learn.UI.Controllers
         
         public async Task<ActionResult> Delete(int Id ,int? courseId = null)
         {
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
             try
             {
                 await _client.CommentDELETEAsync(Id, HttpContext.RequestAborted);
@@ -48,9 +45,6 @@ namespace Easy_Learn.UI.Controllers
             ViewData["CourseId"] = courseId;
             ViewData["CommentId"] = Id;
 
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
-
             var comment = (await _client.GetByUserAsync(HttpContext.RequestAborted)).FirstOrDefault(o => o.Id == Id);
 
             var map = new UpdateCommentVM
@@ -66,8 +60,6 @@ namespace Easy_Learn.UI.Controllers
         public async Task<ActionResult> Edit(int Id, UpdateCommentVM vM, int? courseId = null)
         {
             var map = _mapper.Map<UpdateCommentDto>(vM);
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
             try
             {
                 var apiresponse = await _client.CommentPUTAsync(Id, map, HttpContext.RequestAborted);

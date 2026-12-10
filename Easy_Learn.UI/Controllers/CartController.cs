@@ -2,7 +2,6 @@
 using Easy_Learn.UI.Services;
 using Easy_Learn.UI.Services.Base;
 using Microsoft.AspNetCore.Mvc;
-using System.Net.Http.Headers;
 using System.Security.Claims;
 
 namespace Easy_Learn.UI.Controllers
@@ -20,8 +19,6 @@ namespace Easy_Learn.UI.Controllers
         [Route("ShowCart")]
         public async Task<ActionResult> ShowCart()
         {
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
             var apiresponse = await _client.GetOrderAsync(HttpContext.RequestAborted);
             var map = _mapper.Map<GetOrderDetailVM>(apiresponse);
             return View(map);
@@ -30,8 +27,6 @@ namespace Easy_Learn.UI.Controllers
         [HttpPost, Route("AddToCart/{Id:int}")]
         public async Task<ActionResult> AddToCart(int Id)
         {
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
             try
             {
                 await _client.OrderDetailPOSTAsync(Id, HttpContext.RequestAborted);
@@ -46,8 +41,6 @@ namespace Easy_Learn.UI.Controllers
         [HttpGet]
         public async Task<ActionResult> Delete(int Id)
         {
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
             try
             {
                 await _client.OrderDetailDELETEAsync(Id, HttpContext.RequestAborted);
@@ -62,8 +55,6 @@ namespace Easy_Learn.UI.Controllers
 
         public async Task<ActionResult> Pay()
         {
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
             try
             {
                 await _client.BuyAsync(HttpContext.RequestAborted);
@@ -79,8 +70,6 @@ namespace Easy_Learn.UI.Controllers
         [Route("OrderHistory")]
         public async Task<ActionResult> OrderHistory()
         {
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
             var apiresponse = await _client.GetOrderHistoriesAsync(HttpContext.RequestAborted);
             var map = _mapper.Map<List<GetOrderListVM>>(apiresponse);
             return View(map);
@@ -89,8 +78,6 @@ namespace Easy_Learn.UI.Controllers
         [Route("OrderHistoryDetail/{orderId:int}")]
         public async Task<ActionResult> OrderHistoryDetail(int orderId)
         {
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
             var apiresponse = await _client.GetOrderHistoryDetailAsync(orderId, HttpContext.RequestAborted);
             ViewData["OrderId"] = orderId;
             ViewData["TotalPrice"] = apiresponse?.FirstOrDefault()?.TotalPrice ?? 0m;

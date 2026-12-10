@@ -3,7 +3,6 @@ using Easy_Learn.UI.Services.Base;
 using Easy_Learn.UI.ViewModels.AdminVM;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using System.Net.Http.Headers;
 using System.Security.Claims;
 
 namespace Easy_Learn.UI.Areas.Admin.Controllers
@@ -23,9 +22,6 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         // GET: HomeController
         public async Task<ActionResult> Index()
         {
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
-
             var dashboard = new AdminDashboardVM();
             try
             {
@@ -52,8 +48,6 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
 
         public async Task<ActionResult> Requests()
         {
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
             var apiresponse = await _client.GetRequestForTeacherAsync();
             var map = _mapper.Map<List<GetRequestForTeacherVM>>(apiresponse);
 
@@ -64,8 +58,6 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public async Task<ActionResult> VerifyRequestTeacher(int Id)
         {
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
             try
             {
                 await _client.VerifyRequestForTeacherAsync(Id);
@@ -82,9 +74,6 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public async Task<ActionResult> RejectRequestTeacher(int Id, string reason)
         {
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
-
             if (string.IsNullOrWhiteSpace(reason) || reason.Trim().Length < 5)
             {
                 TempData["Error"] = "دلیل رد باید حداقل ۵ نویسه باشد";

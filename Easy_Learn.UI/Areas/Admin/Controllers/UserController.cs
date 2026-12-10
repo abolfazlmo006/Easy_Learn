@@ -2,7 +2,6 @@
 using Easy_Learn.UI.Services.Base;
 using Easy_Learn.UI.ViewModels.UserVM;
 using Microsoft.AspNetCore.Mvc;
-using System.Net.Http.Headers;
 using System.Security.Claims;
 
 namespace Easy_Learn.UI.Areas.Admin.Controllers
@@ -28,9 +27,6 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
             string role = null,
             string status = null)
         {
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
-
             PagedVM<GetUserDto> paged;
             try
             {
@@ -61,9 +57,6 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public async Task<ActionResult> ToggleConfirm(string id)
         {
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
-
             try
             {
                 var response = await _client.ToggleConfirmPUTAsync(id);
@@ -82,9 +75,6 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public async Task<ActionResult> Delete(string id)
         {
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
-
             try
             {
                 var response = await _client.UserManagementDELETEAsync(id);
@@ -101,9 +91,6 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         /// <summary>User details: roles, lock state and email</summary>
         public async Task<ActionResult> Details(string id)
         {
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
-
             try
             {
                 var user = await _client.UserManagementGetByIdAsync(id);
@@ -126,9 +113,6 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public async Task<ActionResult> UpdateRoles(string id, List<string> roles)
         {
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
-
             try
             {
                 var response = await _client.UpdateUserRolesAsync(new UpdateUserRolesVM
@@ -151,9 +135,6 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public async Task<ActionResult> ToggleLock(string id)
         {
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
-
             try
             {
                 var response = await _client.ToggleUserLockAsync(id);

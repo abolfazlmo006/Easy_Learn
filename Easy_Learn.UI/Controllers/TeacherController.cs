@@ -1,5 +1,4 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using System.Net.Http.Headers;
 using System.Security.Claims;
 using Easy_Learn.UI.Services;
 using Easy_Learn.UI.Services.Base;
@@ -21,9 +20,6 @@ namespace Easy_Learn.UI.Controllers
 
         public async Task<ActionResult> Index()
         {
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                   new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
-
             var dashboard = new TeacherDashboardVM();
             try
             {
@@ -40,9 +36,6 @@ namespace Easy_Learn.UI.Controllers
 
         public async Task<ActionResult> CourseDetail(int id)
         {
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                   new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
-
             try
             {
                 var course = await _client.TeacherCourseDetailAsync(id);
@@ -63,9 +56,6 @@ namespace Easy_Learn.UI.Controllers
 
         public async Task<ActionResult> Questions(int page = 1, int pageSize = 10)
         {
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                   new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
-
             PagedVM<TeacherQuestionVM> paged;
             try
             {
@@ -84,9 +74,6 @@ namespace Easy_Learn.UI.Controllers
 
         public async Task<ActionResult> Answer(int id)
         {
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                   new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
-
             try
             {
                 var question = await _client.TeacherQuestionDetailAsync(id);
@@ -109,9 +96,6 @@ namespace Easy_Learn.UI.Controllers
         [ValidateAntiForgeryToken]
         public async Task<ActionResult> Answer(int id, string description)
         {
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                   new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
-
             if (string.IsNullOrWhiteSpace(description) || description.Trim().Length < 5)
             {
                 TempData["Error"] = "متن پاسخ باید حداقل ۵ نویسه باشد";
@@ -134,9 +118,6 @@ namespace Easy_Learn.UI.Controllers
 
         public async Task<ActionResult> Comments(int page = 1, int pageSize = 10)
         {
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                   new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
-
             PagedVM<TeacherCommentVM> paged;
             try
             {
@@ -155,9 +136,6 @@ namespace Easy_Learn.UI.Controllers
 
         public async Task<ActionResult> Sales(int page = 1, int pageSize = 10)
         {
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                   new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
-
             var sales = new TeacherSalesVM();
             try
             {
@@ -223,9 +201,6 @@ namespace Easy_Learn.UI.Controllers
                 var map = _mapper.Map<CreateCourseDto>(vM);
                 map.Image = Path.GetFileName(vM.Image.FileName);
                 map.Prerequisite = vM.TodoItems;
-                _client.HttpClient.DefaultRequestHeaders.Authorization =
-                   new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
-
                 var apiresponse = await _client.CoursePOSTAsync(map, HttpContext.RequestAborted);
                 if (apiresponse.SuccessFul)
                 {
@@ -266,9 +241,6 @@ namespace Easy_Learn.UI.Controllers
 
         public async Task<ActionResult> Manage()
         {
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                   new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
-
             var apiresponse = await _client.GetByTeacherAsync(HttpContext.RequestAborted);
             var map = _mapper.Map<List<CourseListVM>>(apiresponse);
 
@@ -348,9 +320,6 @@ namespace Easy_Learn.UI.Controllers
                     }
                 }
 
-                _client.HttpClient.DefaultRequestHeaders.Authorization =
-                    new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
-
                 var dto = new CreateVideoDto
                 {
                     VideoTitle = vM.VideoTitle,
@@ -407,8 +376,6 @@ namespace Easy_Learn.UI.Controllers
                     ModelState.AddModelError("Video", "فرمت های قابل قبول (mp4,mkv)");
                     return View(vM);
                 }
-                _client.HttpClient.DefaultRequestHeaders.Authorization =
-                   new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
                 var map = _mapper.Map<CreateVideoDto>(vM);
                 map.VideoAddress = Path.GetFileName(vM.Video.FileName);
 
@@ -450,9 +417,6 @@ namespace Easy_Learn.UI.Controllers
         [Route("Teacher/ManageCourse/{Id:int}/DeleteVideo/{VideoId:int}/{Video}")]
         public async Task<ActionResult> DeleteVideo(int Id, int VideoId, string Video)
         {
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                   new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
-
             string filePath = Path.Combine(Directory.GetCurrentDirectory(),
                 "wwwroot",
                 "Videos",
@@ -531,9 +495,6 @@ namespace Easy_Learn.UI.Controllers
                 }
 
                 map.Prerequisite = vM.TodoItems;
-
-                _client.HttpClient.DefaultRequestHeaders.Authorization =
-                   new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
 
                 var apiresponse = await _client.CoursePUTAsync(Id, map, HttpContext.RequestAborted);
 

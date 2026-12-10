@@ -2,7 +2,6 @@ using Easy_Learn.UI.Services;
 using Easy_Learn.UI.ViewModels.AdminVM;
 using Easy_Learn.UI.ViewModels.CourseVM;
 using Microsoft.AspNetCore.Mvc;
-using System.Net.Http.Headers;
 using System.Security.Claims;
 
 namespace Easy_Learn.UI.Areas.Admin.Controllers
@@ -23,9 +22,6 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
 
         public async Task<ActionResult> Index(int page = 1, int pageSize = 10, string search = null, string status = null)
         {
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
-
             PagedVM<AdminCourseListVM> paged;
             try
             {
@@ -61,9 +57,6 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public async Task<ActionResult> VerifyCourse(int id)
         {
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
-
             try
             {
                 await _client.VerifyPOSTAsync(id);
@@ -80,9 +73,6 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public async Task<ActionResult> Reject(int id, string reason)
         {
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
-
             if (string.IsNullOrWhiteSpace(reason) || reason.Trim().Length < 5)
             {
                 TempData["Error"] = "دلیل رد باید حداقل ۵ نویسه باشد";
@@ -136,9 +126,6 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
                 map.Image = Path.GetFileName(vM.Image.FileName);
                 map.Prerequisite = vM.TodoItems;
 
-                _client.HttpClient.DefaultRequestHeaders.Authorization =
-                    new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
-
                 var apiresponse = await _client.CoursePOSTAsync(map);
                 if (apiresponse.SuccessFul)
                 {
@@ -170,9 +157,6 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
 
         public async Task<ActionResult> Edit(int id)
         {
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
-
             try
             {
                 var courses = await _client.GetByAdmin2Async();
@@ -244,9 +228,6 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
                 }
                 map.Prerequisite = vM.TodoItems;
 
-                _client.HttpClient.DefaultRequestHeaders.Authorization =
-                    new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
-
                 var apiresponse = await _client.CoursePUTAsync(id, map);
                 if (apiresponse.SuccessFul)
                 {
@@ -287,8 +268,6 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
 
         public async Task<ActionResult> Verify(int Id)
         {
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
             try
             {
                 await _client.VerifyPOSTAsync(Id);
@@ -302,8 +281,6 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
 
         public async Task<ActionResult> Delete(int id)
         {
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
             try
             {
                 await _client.CourseDELETEAsync(id);

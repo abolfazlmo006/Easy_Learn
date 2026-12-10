@@ -2,7 +2,6 @@ using Easy_Learn.UI.Services;
 using Easy_Learn.UI.Services.Base;
 using Easy_Learn.UI.ViewModels.AdminVM;
 using Microsoft.AspNetCore.Mvc;
-using System.Net.Http.Headers;
 using System.Security.Claims;
 
 namespace Easy_Learn.UI.Areas.Admin.Controllers
@@ -22,9 +21,6 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
 
         public async Task<ActionResult> Index(int page = 1, int pageSize = 10, string search = null)
         {
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
-
             PagedVM<AdminQuestionListVM> paged;
             try
             {
@@ -56,9 +52,6 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
 
         public async Task<ActionResult> Details(int id)
         {
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
-
             try
             {
                 var question = await _client.AdminQuestionDetailAsync(id);
@@ -81,9 +74,6 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public async Task<ActionResult> DeleteQuestion(int id)
         {
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
-
             try
             {
                 var response = await _client.AdminDeleteQuestionAsync(id);
@@ -100,9 +90,6 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public async Task<ActionResult> DeleteAnswer(int id, int questionId)
         {
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
-
             try
             {
                 var response = await _client.AdminDeleteAnswerAsync(id);

@@ -1,7 +1,6 @@
 using Easy_Learn.UI.Services;
 using Easy_Learn.UI.Services.Base;
 using Microsoft.AspNetCore.Mvc;
-using System.Net.Http.Headers;
 using System.Security.Claims;
 
 namespace Easy_Learn.UI.Areas.Admin.Controllers
@@ -20,9 +19,6 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
 
         public async Task<ActionResult> Index()
         {
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
-
             var apiresponse = await _client.GetByAdmin3Async();
             var map = _mapper.Map<List<VideosVM>>(apiresponse);
 
@@ -31,9 +27,6 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
 
         public async Task<ActionResult> Verify(int Id)
         {
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
-
             try
             {
                 await _client.VerifyGET2Async(Id);
@@ -49,9 +42,6 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
 
         public async Task<ActionResult> Delete(int id)
         {
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
-
             try
             {
                 await _client.VideoDELETEAsync(id);
@@ -67,9 +57,6 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
 
         public async Task<ActionResult> Edit(int id)
         {
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
-
             var videos = await _client.GetByAdmin3Async();
             var video = videos?.FirstOrDefault(v => v.Id == id);
             if (video == null)
@@ -114,9 +101,6 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
                         vM.Video.CopyTo(stream);
                     }
                 }
-
-                _client.HttpClient.DefaultRequestHeaders.Authorization =
-                    new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
 
                 var response = await _client.VideoPUTAsync(id, new CreateVideoDto
                 {

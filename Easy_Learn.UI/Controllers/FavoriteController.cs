@@ -1,5 +1,4 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using System.Net.Http.Headers;
 using System.Security.Claims;
 using Easy_Learn.UI.Services;
 
@@ -20,9 +19,6 @@ namespace Easy_Learn.UI.Controllers
 
         public async Task<ActionResult> Index()
         {
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
-
             var courseIds = await _client.GetByUser3Async(HttpContext.RequestAborted);
             var courses = new List<CourseListVM>();
 
@@ -58,9 +54,6 @@ namespace Easy_Learn.UI.Controllers
         [ValidateAntiForgeryToken]
         public async Task<ActionResult> Toggle(int courseId)
         {
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
-
             try
             {
                 await _client.FavoritePOSTAsync(courseId, HttpContext.RequestAborted);
@@ -75,9 +68,6 @@ namespace Easy_Learn.UI.Controllers
 
         public async Task<ActionResult> Remove(int courseId)
         {
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
-
             try
             {
                 await _client.FavoriteDELETEAsync(courseId, HttpContext.RequestAborted);

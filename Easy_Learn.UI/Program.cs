@@ -1,6 +1,7 @@
 ﻿using Easy_Learn.UI.Contracts;
 using Easy_Learn.UI.Hubs;
 using Easy_Learn.UI.Services;
+using Easy_Learn.UI.Services.Auth;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Routing;
@@ -53,13 +54,17 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
 var ad = new Uri(builder.Configuration.GetSection("BaseAddress").Value);
 builder.Services.AddSignalR();
 
+// DelegatingHandlers are transient: one instance per outgoing request, created
+// from the request scope, so it can safely depend on the scoped ITokenStore.
+builder.Services.AddTransient<BearerTokenHandler>();
 builder.Services.AddHttpClient<IClient, Client>(
     c =>
     {
         c.BaseAddress = ad;
         // Without this setting HttpClient waits up to 100 seconds and the user feels like "nothing comes back"
         c.Timeout = TimeSpan.FromSeconds(30);
-    });
+    })
+    .AddHttpMessageHandler<BearerTokenHandler>();
 
 builder.Services.AddSingleton<ILocalStorageService, LocalStorageService>();
 builder.Services.AddSingleton<IMessageSender, MessageSender>();

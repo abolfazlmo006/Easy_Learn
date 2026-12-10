@@ -5,7 +5,6 @@ using Easy_Learn.UI.Services.Base;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
-using System.Net.Http.Headers;
 using System.Security.Claims;
 
 namespace Easy_Learn.UI.Controllers
@@ -32,8 +31,6 @@ namespace Easy_Learn.UI.Controllers
         [Route("Details/{Id:int}")]
         public async Task<ActionResult<CourseDetailVM>> Details(int Id)
         {
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                    new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
             var apiresponse = await _client.CourseGETAsync(Id, HttpContext.RequestAborted);
             var map = _mapper.Map<CourseDetailVM>(apiresponse);
 
@@ -66,9 +63,6 @@ namespace Easy_Learn.UI.Controllers
             }
 
             var map = _mapper.Map<RequestForTeacherDto>(vM);
-
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                    new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
 
             try
             {

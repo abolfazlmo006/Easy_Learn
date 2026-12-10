@@ -1,6 +1,5 @@
 ﻿using Easy_Learn.UI.Services;
 using Easy_Learn.UI.Services.Base;
-using System.Net.Http.Headers;
 
 namespace Easy_Learn.UI.Hubs
 {
@@ -24,9 +23,6 @@ namespace Easy_Learn.UI.Hubs
                 await Clients.Client(Context.ConnectionId).SendAsync("ResponseAddToCart", false, SessionExpiredMessage);
                 return;
             }
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", token);
-
             try
             {
                 var apiresponse = await _client.OrderDetailPOSTAsync(Id, Context.ConnectionAborted);

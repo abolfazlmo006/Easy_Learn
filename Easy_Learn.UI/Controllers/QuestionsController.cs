@@ -1,5 +1,4 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using System.Net.Http.Headers;
 using System.Security.Claims;
 using Easy_Learn.UI.Services;
 using Easy_Learn.UI.Services.Base;
@@ -41,8 +40,6 @@ namespace Easy_Learn.UI.Controllers
         {
             vM.CourseId = Id;
             var map = _mapper.Map<CreateQuestionCourseDto>(vM);
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                    new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
             try
             {
                 var apiresponse = await _client.QuestionCoursePOSTAsync(map, HttpContext.RequestAborted);
@@ -72,8 +69,6 @@ namespace Easy_Learn.UI.Controllers
         [Authorize]
         public async Task<ActionResult> Delete(int Id,int? courseId = null)
         {
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                    new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
             try
             {
                 await _client.QuestionCourseDELETEAsync(Id, HttpContext.RequestAborted);
@@ -93,9 +88,6 @@ namespace Easy_Learn.UI.Controllers
         [Authorize]
         public async Task<ActionResult> Edit(int Id)
         {
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                    new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
-
             var question = await _client.QuestionCourseGETAsync(Id, HttpContext.RequestAborted);
 
             var map = new UpdateQuestionCourseVM
@@ -114,9 +106,6 @@ namespace Easy_Learn.UI.Controllers
         public async Task<ActionResult> Edit(UpdateQuestionCourseVM vM)
         {
             var map = _mapper.Map<UpdateQuestionCourseDto>(vM);
-
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
 
             try
             {

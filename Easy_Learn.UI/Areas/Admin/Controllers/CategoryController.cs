@@ -2,7 +2,6 @@ using Easy_Learn.UI.Services;
 using Easy_Learn.UI.Services.Base;
 using Easy_Learn.UI.ViewModels.CategoryVM;
 using Microsoft.AspNetCore.Mvc;
-using System.Net.Http.Headers;
 using System.Security.Claims;
 
 namespace Easy_Learn.UI.Areas.Admin.Controllers
@@ -37,9 +36,6 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         {
             if (!ModelState.IsValid)
                 return View(vM);
-
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
 
             var map = _mapper.Map<CreateCategoryDto>(vM);
 
@@ -77,9 +73,6 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
             if (!ModelState.IsValid)
                 return View(vM);
 
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
-
             var map = _mapper.Map<UpdateCategoryDto>(vM);
             try
             {
@@ -96,9 +89,6 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
 
         public async Task<ActionResult> Delete(int id)
         {
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
-
             try
             {
                 await _client.CategoryDELETEAsync(id);

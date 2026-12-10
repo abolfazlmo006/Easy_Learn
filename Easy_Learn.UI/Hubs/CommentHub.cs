@@ -1,7 +1,6 @@
 ﻿global using Microsoft.AspNetCore.SignalR;
 using Easy_Learn.UI.Services;
 using Easy_Learn.UI.Services.Base;
-using System.Net.Http.Headers;
 
 namespace Easy_Learn.UI.Hubs
 {
@@ -29,8 +28,6 @@ namespace Easy_Learn.UI.Hubs
                 await Clients.Client(Context.ConnectionId).SendAsync("ResponseCreateComment", false, SessionExpiredMessage, (IEnumerable<string>?)null);
                 return;
             }
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                     new AuthenticationHeaderValue("Bearer", token);
             try
             {
                 var apiresponse = await _client.CommentPOSTAsync(Id, map, Context.ConnectionAborted);
@@ -55,8 +52,6 @@ namespace Easy_Learn.UI.Hubs
                 await Clients.Client(Context.ConnectionId).SendAsync("ResponseUpdateComment", false, SessionExpiredMessage, (IEnumerable<string>?)null);
                 return;
             }
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", token);
             try
             {
                 var apiresponse = await _client.CommentPUTAsync(Id, map, Context.ConnectionAborted);
@@ -77,9 +72,6 @@ namespace Easy_Learn.UI.Hubs
                 await Clients.Client(Context.ConnectionId).SendAsync("ResponseEditComment", "", Id);
                 return;
             }
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", token);
-
             var comment = (await _client.GetByUserAsync(Context.ConnectionAborted)).FirstOrDefault(o => o.Id == Id);
             if (comment == null)
             {
@@ -98,8 +90,6 @@ namespace Easy_Learn.UI.Hubs
                 await Clients.Client(Context.ConnectionId).SendAsync("ResponseDeleteCommentError", SessionExpiredMessage);
                 return;
             }
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", token);
             try
             {
                 await _client.CommentDELETEAsync(Id, Context.ConnectionAborted);
@@ -122,8 +112,6 @@ namespace Easy_Learn.UI.Hubs
                 await Clients.Client(Context.ConnectionId).SendAsync("ResponseAddReply", false, SessionExpiredMessage, (IEnumerable<string>?)null);
                 return;
             }
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", token);
             try
             {
                 var response = await _client.ReplyPOSTAsync(dto, Context.ConnectionAborted);
@@ -144,8 +132,6 @@ namespace Easy_Learn.UI.Hubs
                 await Clients.Client(Context.ConnectionId).SendAsync("ResponseDeleteReplyError", SessionExpiredMessage);
                 return;
             }
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", token);
             try
             {
                 await _client.ReplyDELETEAsync(replyId, Context.ConnectionAborted);
@@ -167,8 +153,6 @@ namespace Easy_Learn.UI.Hubs
                 await Clients.Client(Context.ConnectionId).SendAsync("ResponseAddReaction", false, SessionExpiredMessage, commentId, isLike);
                 return;
             }
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", token);
             try
             {
                 var response = await _client.ReactionPOSTAsync(dto, Context.ConnectionAborted);
@@ -188,9 +172,6 @@ namespace Easy_Learn.UI.Hubs
                 await Clients.Client(Context.ConnectionId).SendAsync("ResponseAddToCart", false, SessionExpiredMessage);
                 return;
             }
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", token);
-
             try
             {
                 var apiresponse = await _client.OrderDetailPOSTAsync(Id, Context.ConnectionAborted);

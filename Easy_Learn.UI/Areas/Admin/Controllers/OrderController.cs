@@ -2,7 +2,6 @@ using Easy_Learn.UI.Services;
 using Easy_Learn.UI.Services.Base;
 using Easy_Learn.UI.ViewModels.AdminVM;
 using Microsoft.AspNetCore.Mvc;
-using System.Net.Http.Headers;
 using System.Security.Claims;
 using System.Text;
 
@@ -29,9 +28,6 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
             DateTime? fromDate = null,
             DateTime? toDate = null)
         {
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
-
             PagedVM<AdminOrderListVM> paged;
             try
             {
@@ -73,9 +69,6 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
             DateTime? fromDate = null,
             DateTime? toDate = null)
         {
-            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
-
             try
             {
                 var csv = await _client.AdminOrdersExportAsync(search, status, fromDate, toDate);
@@ -92,9 +85,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         }
 
         public async Task<ActionResult> Details(int id)
-        {            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
-
+        {
             try
             {
                 var order = await _client.AdminOrderAsync(id);

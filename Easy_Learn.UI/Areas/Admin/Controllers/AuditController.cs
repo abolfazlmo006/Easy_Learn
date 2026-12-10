@@ -28,12 +28,10 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
             int range = 0,
             string q = null)
         {
-            var jwt = HttpContext.GetAccessToken();
-
             PagedVM<AuditLogVM> paged;
             try
             {
-                paged = await _auditApiClient.GetLogsAsync(jwt, page, pageSize, type, user, range, q);
+                paged = await _auditApiClient.GetLogsAsync(page, pageSize, type, user, range, q);
             }
             catch (Exception ex)
             {
@@ -58,11 +56,9 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         // GET: Admin/Audit/Export - filtered logs as CSV
         public async Task<ActionResult> Export(string type = null, string user = null, int range = 0, string q = null)
         {
-            var jwt = HttpContext.GetAccessToken();
-
             try
             {
-                var csv = await _auditApiClient.ExportLogsAsync(jwt, type, user, range, q);
+                var csv = await _auditApiClient.ExportLogsAsync(type, user, range, q);
                 // BOM so Excel renders Persian text correctly
                 var bytes = System.Text.Encoding.UTF8.GetBytes("\uFEFF" + csv);
                 return File(bytes, "text/csv", $"audit-{DateTime.Now:yyyyMMdd-HHmm}.csv");
@@ -77,12 +73,10 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
 
         // GET: Admin/Audit/Details/5 - full details of an error (stack trace / curl)
         public async Task<ActionResult> Details(long id)        {
-            var jwt = HttpContext.GetAccessToken();
-
             AuditLogVM log;
             try
             {
-                log = await _auditApiClient.GetLogByIdAsync(jwt, id);
+                log = await _auditApiClient.GetLogByIdAsync(id);
             }
             catch (Exception)
             {

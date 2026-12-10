@@ -1,5 +1,4 @@
 using System.Collections.Concurrent;
-using System.Net.Http.Headers;
 using System.Security.Claims;
 
 namespace Easy_Learn.UI.Services
@@ -44,9 +43,6 @@ namespace Easy_Learn.UI.Services
                 var token = _tokenStore.Get();
                 if (string.IsNullOrEmpty(token))
                     return 0;
-
-                _client.HttpClient.DefaultRequestHeaders.Authorization =
-                    new AuthenticationHeaderValue("Bearer", token);
 
                 var items = await _client.GetByUser4Async();
                 var count = items?.Count ?? 0;
