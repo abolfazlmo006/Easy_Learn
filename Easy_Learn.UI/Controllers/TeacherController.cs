@@ -3,6 +3,7 @@ using System.Security.Claims;
 using Easy_Learn.UI.Helpers;
 using Easy_Learn.UI.Services;
 using Easy_Learn.UI.Services.Base;
+using Easy_Learn.UI.ViewModels.Common;
 
 namespace Easy_Learn.UI.Controllers
 {
@@ -69,8 +70,8 @@ namespace Easy_Learn.UI.Controllers
                 paged = new PagedVM<TeacherQuestionVM>();
             }
 
-            SetPagination(paged.Page, paged.PageSize, paged.TotalCount);
-            return View(paged.Items ?? new List<TeacherQuestionVM>());
+            SetPaginationRouteValues(paged.PageSize);
+            return View(new PagedViewModel<TeacherQuestionVM>(paged.Items, paged.Page, paged.PageSize, paged.TotalCount));
         }
 
         public async Task<ActionResult> Answer(int id)
@@ -131,8 +132,8 @@ namespace Easy_Learn.UI.Controllers
                 paged = new PagedVM<TeacherCommentVM>();
             }
 
-            SetPagination(paged.Page, paged.PageSize, paged.TotalCount);
-            return View(paged.Items ?? new List<TeacherCommentVM>());
+            SetPaginationRouteValues(paged.PageSize);
+            return View(new PagedViewModel<TeacherCommentVM>(paged.Items, paged.Page, paged.PageSize, paged.TotalCount));
         }
 
         public async Task<ActionResult> Sales(int page = 1, int pageSize = 10)
@@ -148,20 +149,12 @@ namespace Easy_Learn.UI.Controllers
                 ViewBag.Error = "دریافت گزارش فروش از سرور با خطا مواجه شد";
             }
 
-            SetPagination(sales.Page, sales.PageSize, sales.TotalItems);
+            SetPaginationRouteValues(sales.PageSize);
             return View(sales);
         }
 
-        private void SetPagination(int page, int pageSize, int totalCount)
+        private void SetPaginationRouteValues(int pageSize)
         {
-            var totalPages = pageSize > 0 ? (int)Math.Ceiling((double)totalCount / pageSize) : 0;
-            ViewBag.Page = page;
-            ViewBag.PageSize = pageSize;
-            ViewBag.TotalCount = totalCount;
-            ViewBag.TotalPages = totalPages;
-            ViewBag.HasPrevious = page > 1;
-            ViewBag.HasNext = page < totalPages;
-
             ViewData["RouteValues"] = new Dictionary<string, string>
             {
                 ["pageSize"] = pageSize.ToString()

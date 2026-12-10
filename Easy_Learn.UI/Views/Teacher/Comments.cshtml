@@ -1,8 +1,8 @@
-@model List<Easy_Learn.UI.ViewModels.TeacherVM.TeacherCommentVM>
+@model Easy_Learn.UI.ViewModels.Common.PagedViewModel<Easy_Learn.UI.ViewModels.TeacherVM.TeacherCommentVM>
 @{
     ViewData["Title"] = "دیدگاه‌های دوره‌ها";
     Layout = "~/Views/Shared/_LayoutTeacher.cshtml";
-    var pending = Model.Count(c => !c.IsSuccess);
+    var pending = Model.Items.Count(c => !c.IsSuccess);
 }
 
 <div class="ad-dash">
@@ -28,7 +28,7 @@
         </div>
         <div class="ad-hero-rail">
             <div class="ad-rail-item">
-                <span class="ad-rail-num">@Model.Count</span>
+                <span class="ad-rail-num">@Model.Items.Count</span>
                 <span class="ad-rail-label">کل دیدگاه‌ها</span>
             </div>
             <div class="ad-rail-item">
@@ -36,11 +36,11 @@
                 <span class="ad-rail-label">در انتظار تایید</span>
             </div>
             <div class="ad-rail-item">
-                <span class="ad-rail-num">@Model.Sum(c => c.LikeCount)</span>
+                <span class="ad-rail-num">@Model.Items.Sum(c => c.LikeCount)</span>
                 <span class="ad-rail-label">پسند</span>
             </div>
             <div class="ad-rail-item">
-                <span class="ad-rail-num">@Model.Select(c => c.CourseId).Distinct().Count()</span>
+                <span class="ad-rail-num">@Model.Items.Select(c => c.CourseId).Distinct().Count()</span>
                 <span class="ad-rail-label">دوره‌ی درگیر</span>
             </div>
         </div>
@@ -49,10 +49,10 @@
     <section class="ad-sheet">
         <header class="ad-sheet-head">
             <h2 class="ad-sheet-title"><span class="ad-mark"></span> همه‌ی دیدگاه‌ها</h2>
-            <span class="ad-sheet-meta">@Model.Count مورد</span>
+            <span class="ad-sheet-meta">@Model.Items.Count مورد</span>
         </header>
 
-        @if (Model.Any())
+        @if (Model.Items.Any())
         {
             <div class="ad-table-wrap">
                 <table class="ad-table">
@@ -71,7 +71,7 @@
                         @{
                             var i = 1;
                         }
-                        @foreach (var item in Model)
+                        @foreach (var item in Model.Items)
                         {
                             <tr>
                                 <td class="ad-mono">@i</td>
@@ -96,7 +96,7 @@
                     </tbody>
                 </table>
             </div>
-            <partial name="_Pagination" model="null" />
+            <partial name="_Pagination" model="Model" />
         }
         else
         {

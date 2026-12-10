@@ -1,4 +1,4 @@
-@model List<Easy_Learn.UI.ViewModels.AdminVM.AdminOrderListVM>
+@model Easy_Learn.UI.ViewModels.Common.PagedViewModel<Easy_Learn.UI.ViewModels.AdminVM.AdminOrderListVM>
 @{
     ViewData["Title"] = "مدیریت سفارش‌ها";
     var currentSearch = ViewBag.Search as string ?? "";
@@ -27,7 +27,7 @@
     <section class="ad-sheet">
         <header class="ad-sheet-head">
             <h2 class="ad-sheet-title"><span class="ad-mark"></span> سفارش‌ها</h2>
-            <span class="ad-sheet-meta">@(ViewBag.TotalCount ?? 0) سفارش</span>
+            <span class="ad-sheet-meta">@Model.TotalCount سفارش</span>
         </header>
 
         <div class="ad-sheet-body">
@@ -73,7 +73,7 @@
             </form>
 
             <!-- Table -->
-            @if (Model != null && Model.Any())
+            @if (Model.Items.Any())
             {
                 <div class="ad-table-wrap">
                     <table class="ad-table">
@@ -89,7 +89,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach (var item in Model)
+                            @foreach (var item in Model.Items)
                             {
                                 <tr>
                                     <td class="ad-mono">@item.Id</td>
@@ -122,7 +122,7 @@
                     </table>
                 </div>
 
-                <partial name="_Pagination" model="null" />
+                <partial name="_Pagination" model="Model" />
             }
             else
             {

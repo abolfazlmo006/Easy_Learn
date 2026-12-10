@@ -1,6 +1,7 @@
 using Easy_Learn.UI.Helpers;
 using Easy_Learn.UI.Services;
 using Easy_Learn.UI.ViewModels.AdminVM;
+using Easy_Learn.UI.ViewModels.Common;
 using Easy_Learn.UI.ViewModels.CourseVM;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
@@ -35,12 +36,6 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
                 ViewBag.Error = "دریافت لیست دوره‌ها از سرور با خطا مواجه شد";
             }
 
-            ViewBag.Page = paged.Page;
-            ViewBag.PageSize = paged.PageSize;
-            ViewBag.TotalCount = paged.TotalCount;
-            ViewBag.TotalPages = paged.TotalPages;
-            ViewBag.HasPrevious = paged.HasPrevious;
-            ViewBag.HasNext = paged.HasNext;
             ViewBag.Search = search ?? "";
             ViewBag.Status = status ?? "";
 
@@ -51,7 +46,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
                 ["status"] = status ?? ""
             };
 
-            return View(paged.Items ?? new List<AdminCourseListVM>());
+            return View(new PagedViewModel<AdminCourseListVM>(paged.Items, paged.Page, paged.PageSize, paged.TotalCount));
         }
 
         [HttpPost]

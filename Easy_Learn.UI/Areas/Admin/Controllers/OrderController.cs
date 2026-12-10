@@ -1,6 +1,7 @@
 using Easy_Learn.UI.Services;
 using Easy_Learn.UI.Services.Base;
 using Easy_Learn.UI.ViewModels.AdminVM;
+using Easy_Learn.UI.ViewModels.Common;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 using System.Text;
@@ -40,12 +41,6 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
                 ViewBag.Error = "دریافت لیست سفارش‌ها از سرور با خطا مواجه شد";
             }
 
-            ViewBag.Page = paged.Page;
-            ViewBag.PageSize = paged.PageSize;
-            ViewBag.TotalCount = paged.TotalCount;
-            ViewBag.TotalPages = paged.TotalPages;
-            ViewBag.HasPrevious = paged.HasPrevious;
-            ViewBag.HasNext = paged.HasNext;
             ViewBag.Search = search ?? "";
             ViewBag.Status = status ?? "";
             ViewBag.FromDate = fromDate?.ToString("yyyy-MM-dd") ?? "";
@@ -60,7 +55,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
                 ["toDate"] = toDate?.ToString("yyyy-MM-dd") ?? ""
             };
 
-            return View(paged.Items ?? new List<AdminOrderListVM>());
+            return View(new PagedViewModel<AdminOrderListVM>(paged.Items, paged.Page, paged.PageSize, paged.TotalCount));
         }
 
         public async Task<ActionResult> Export(

@@ -1,4 +1,4 @@
-﻿@model List<Easy_Learn.UI.ViewModels.UserVM.GetUserVM>
+﻿@model Easy_Learn.UI.ViewModels.Common.PagedViewModel<Easy_Learn.UI.ViewModels.UserVM.GetUserVM>
 @{
     ViewData["Title"] = "مدیریت کاربران";
     var currentSearch = ViewBag.Search as string ?? "";
@@ -8,7 +8,7 @@
     // fixed parameters for the pagination links
     ViewData["RouteValues"] = new Dictionary<string, string>
     {
-        ["pageSize"] = (ViewBag.PageSize ?? 10).ToString(),
+        ["pageSize"] = Model.PageSize.ToString(),
         ["search"] = currentSearch,
         ["role"] = currentRole,
         ["status"] = currentStatus
@@ -30,7 +30,7 @@
 <div class="page-card">
     <div class="page-card-header">
         <span class="page-card-title"><i class="fas fa-users" style="color:var(--primary);margin-left:8px;"></i> مدیریت کاربران</span>
-        <span class="badge badge-primary" id="user-count-badge">@ViewBag.TotalCount کاربر</span>
+        <span class="badge badge-primary" id="user-count-badge">@Model.TotalCount کاربر</span>
     </div>
     <div class="page-card-body">
 
@@ -94,7 +94,7 @@
         </form>
 
         <!-- ===== Table ===== -->
-        @if (Model != null && Model.Any())
+        @if (Model.Items.Any())
         {
             <div class="table-responsive">
                 <table class="data-table">
@@ -112,10 +112,10 @@
                     </thead>
                     <tbody>
                         @{
-                            var i = (ViewBag.Page - 1) * ViewBag.PageSize + 1;
+                            var i = (Model.Page - 1) * Model.PageSize + 1;
                             var currentUserName = User.Identity.Name;
                         }
-                        @foreach (var item in Model)
+                        @foreach (var item in Model.Items)
                         {
                             var isSelf = item.UserName == currentUserName;
                             var isAdmin = item.MainRole == "Admin";
@@ -191,7 +191,7 @@
                 </table>
             </div>
 
-            <partial name="_Pagination" model="null" />
+            <partial name="_Pagination" model="Model" />
         }
         else
         {

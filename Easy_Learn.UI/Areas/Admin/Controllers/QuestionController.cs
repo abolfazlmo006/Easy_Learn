@@ -1,6 +1,7 @@
 using Easy_Learn.UI.Services;
 using Easy_Learn.UI.Services.Base;
 using Easy_Learn.UI.ViewModels.AdminVM;
+using Easy_Learn.UI.ViewModels.Common;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 
@@ -33,12 +34,6 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
                 ViewBag.Error = "دریافت لیست پرسش‌ها از سرور با خطا مواجه شد";
             }
 
-            ViewBag.Page = paged.Page;
-            ViewBag.PageSize = paged.PageSize;
-            ViewBag.TotalCount = paged.TotalCount;
-            ViewBag.TotalPages = paged.TotalPages;
-            ViewBag.HasPrevious = paged.HasPrevious;
-            ViewBag.HasNext = paged.HasNext;
             ViewBag.Search = search ?? "";
 
             ViewData["RouteValues"] = new Dictionary<string, string>
@@ -47,7 +42,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
                 ["search"] = search ?? ""
             };
 
-            return View(paged.Items ?? new List<AdminQuestionListVM>());
+            return View(new PagedViewModel<AdminQuestionListVM>(paged.Items, paged.Page, paged.PageSize, paged.TotalCount));
         }
 
         public async Task<ActionResult> Details(int id)

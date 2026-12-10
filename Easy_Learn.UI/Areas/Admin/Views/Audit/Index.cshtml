@@ -1,9 +1,9 @@
-﻿@model List<Easy_Learn.UI.ViewModels.AuditLogVM>
+﻿@model Easy_Learn.UI.ViewModels.Common.PagedViewModel<Easy_Learn.UI.ViewModels.AuditLogVM>
 @{
     ViewData["Title"] = "گزارش عملیات";
     var limit = ViewBag.Limit ?? 200;
-    var count = Model?.Count ?? 0;
-    var errorCount = Model?.Count(x => x.IsError) ?? 0;
+    var count = Model.Items.Count;
+    var errorCount = Model.Items.Count(x => x.IsError);
 
     // shared scope for the form and chips - declared outside the blocks
     var currentType = ViewBag.Type as string ?? "";
@@ -62,7 +62,7 @@
                     <i class="fas fa-bug"></i> @errorCount خطا
                 </a>
             }
-            <span class="badge badge-success" id="audit-count-badge">@ViewBag.TotalCount رکورد</span>
+            <span class="badge badge-success" id="audit-count-badge">@Model.TotalCount رکورد</span>
         </div>
     </div>
     <div class="page-card-body">
@@ -138,7 +138,7 @@
             // fixed parameters for pagination
             ViewData["RouteValues"] = new Dictionary<string, string>
             {
-                ["pageSize"] = (ViewBag.PageSize ?? 20).ToString(),
+                ["pageSize"] = Model.PageSize.ToString(),
                 ["type"] = currentType,
                 ["user"] = ViewBag.User as string ?? "",
                 ["range"] = currentRange.ToString(),
@@ -185,7 +185,7 @@
 
         <!-- ===== Table ===== -->
         <div id="audit-table-zone">
-        @if (Model != null && Model.Any())
+        @if (Model.Items.Any())
         {
             <div class="table-responsive">
                 <table class="data-table">
@@ -201,7 +201,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach (var item in Model)
+                        @foreach (var item in Model.Items)
                         {
                             <tr class="@(item.IsError ? "audit-error-row" : "")">
                                 <td data-label="#">@item.Id</td>
@@ -233,7 +233,7 @@
                 </table>
             </div>
 
-            <partial name="_Pagination" model="null" />
+            <partial name="_Pagination" model="Model" />
         }
         else
         {

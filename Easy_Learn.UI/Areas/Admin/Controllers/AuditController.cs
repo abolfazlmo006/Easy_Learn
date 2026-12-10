@@ -1,5 +1,6 @@
 ﻿using Easy_Learn.UI.Services;
 using Easy_Learn.UI.ViewModels;
+using Easy_Learn.UI.ViewModels.Common;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
@@ -40,17 +41,11 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
                 ViewBag.Error = "دریافت گزارش از سرور با خطا مواجه شد";
             }
 
-            ViewBag.Page = paged.Page;
-            ViewBag.PageSize = paged.PageSize;
-            ViewBag.TotalCount = paged.TotalCount;
-            ViewBag.TotalPages = paged.TotalPages;
-            ViewBag.HasPrevious = paged.HasPrevious;
-            ViewBag.HasNext = paged.HasNext;
             ViewBag.Type = type;
             ViewBag.User = user;
             ViewBag.Range = range;
             ViewBag.Q = q;
-            return View(paged.Items ?? new List<AuditLogVM>());
+            return View(new PagedViewModel<AuditLogVM>(paged.Items, paged.Page, paged.PageSize, paged.TotalCount));
         }
 
         // GET: Admin/Audit/Export - filtered logs as CSV
@@ -82,7 +77,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
             {
                 _errorReporter.Report(ex, "گزارش عملیات — جزئیات", $"id={id}");
                 ViewBag.Error = "دریافت جزییات از سرور با خطا مواجه شد";
-                return View("Index", new List<AuditLogVM>());
+                return View("Index", new PagedViewModel<AuditLogVM>());
             }
 
             if (log == null) return NotFound();

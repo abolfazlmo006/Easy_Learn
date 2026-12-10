@@ -1,4 +1,5 @@
 @model Easy_Learn.UI.ViewModels.TeacherVM.TeacherSalesVM
+@using Easy_Learn.UI.ViewModels.Common
 @{
     ViewData["Title"] = "درآمد و فروش";
     Layout = "~/Views/Shared/_LayoutTeacher.cshtml";
@@ -84,7 +85,7 @@
                     </tbody>
                 </table>
             </div>
-            <partial name="_Pagination" model="null" />
+            <partial name="_Pagination" model="@(new PagedViewModel { Page = Model.Page, PageSize = Model.PageSize, TotalCount = Model.TotalItems })" />
         }
         else
         {

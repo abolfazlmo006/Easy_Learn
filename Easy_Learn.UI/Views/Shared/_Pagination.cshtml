@@ -1,4 +1,6 @@
-﻿@functions {
+﻿@model Easy_Learn.UI.ViewModels.Common.PagedViewModel
+
+@functions {
     // convert numbers to Persian - no dependency
     static string ToPersian(int n) => n.ToString().Replace("0", "۰").Replace("1", "۱").Replace("2", "۲")
         .Replace("3", "۳").Replace("4", "۴").Replace("5", "۵").Replace("6", "۶")
@@ -6,12 +8,11 @@
 }
 
 @{
-    // contract: every view calls this partial with these variables already set:
-    // ViewBag.Page, ViewBag.TotalPages, ViewBag.HasPrevious, ViewBag.HasNext
-    // and ViewData["RouteValues"] = dictionary of current filters
+    // contract: every list view passes a PagedViewModel with the current page
+    // state, and sets ViewData["RouteValues"] to the dictionary of current filters.
     var routeValues = ViewData["RouteValues"] as Dictionary<string, string> ?? new Dictionary<string, string>();
-    int currentPage = ViewBag.Page ?? 1;
-    int totalPages = ViewBag.TotalPages ?? 1;
+    int currentPage = Model?.Page ?? 1;
+    int totalPages = Model?.TotalPages ?? 1;
 
     string UrlFor(int p)
     {
@@ -32,7 +33,7 @@
     <nav class="ux-pagination" aria-label="صفحه‌بندی">
         <span class="ux-page-info">صفحه @ToPersian(currentPage) از @ToPersian(totalPages)</span>
         <div class="ux-page-btns">
-            @if (ViewBag.HasPrevious == true)
+            @if (Model?.HasPrevious == true)
             {
                 <a href="@UrlFor(currentPage - 1)" class="ux-page-btn" title="قبلی">
                     <i class="fas fa-chevron-right"></i>
@@ -62,7 +63,7 @@
                 <a href="@UrlFor(totalPages)" class="ux-page-btn">@ToPersian(totalPages)</a>
             }
 
-            @if (ViewBag.HasNext == true)
+            @if (Model?.HasNext == true)
             {
                 <a href="@UrlFor(currentPage + 1)" class="ux-page-btn" title="بعدی">
                     <i class="fas fa-chevron-left"></i>

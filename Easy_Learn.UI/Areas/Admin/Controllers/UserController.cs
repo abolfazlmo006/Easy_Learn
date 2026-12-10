@@ -1,6 +1,7 @@
 ﻿using Easy_Learn.UI.Services;
 using Easy_Learn.UI.Services.Base;
 using Easy_Learn.UI.ViewModels.UserVM;
+using Easy_Learn.UI.ViewModels.Common;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 
@@ -41,16 +42,10 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
 
             var map = _mapper.Map<List<GetUserVM>>(paged.Items ?? new List<GetUserDto>());
 
-            ViewBag.Page = paged.Page;
-            ViewBag.PageSize = paged.PageSize;
-            ViewBag.TotalCount = paged.TotalCount;
-            ViewBag.TotalPages = paged.TotalPages;
-            ViewBag.HasPrevious = paged.HasPrevious;
-            ViewBag.HasNext = paged.HasNext;
             ViewBag.Search = search;
             ViewBag.Role = role;
             ViewBag.Status = status;
-            return View(map);
+            return View(new PagedViewModel<GetUserVM>(map, paged.Page, paged.PageSize, paged.TotalCount));
         }
 
         [HttpPost]
