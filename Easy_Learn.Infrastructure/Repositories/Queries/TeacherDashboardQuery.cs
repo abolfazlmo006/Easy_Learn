@@ -21,46 +21,37 @@ namespace Easy_Learn.Infrastructure.Repositories.Queries
 
         public async Task<TeacherDashboardDto> GetDashboardAsync(string userName, CancellationToken cancellationToken = default)
         {
-            var dto = new TeacherDashboardDto();
-
-            var teacherId = await _context.Teachers
+            // One projection computes every counter as a correlated aggregate, so the
+            // dashboard costs a single round trip instead of one per counter. The
+            // recent-course list is a second (bounded) query.
+            var dto = await _context.Teachers
                 .AsNoTracking()
                 .Where(t => t.User.UserName == userName)
-                .Select(t => (int?)t.Id)
+                .Select(t => new TeacherDashboardDto
+                {
+                    CourseCount = t.Courses.Count(),
+                    ApprovedCourseCount = t.Courses.Count(c => c.Status == CourseStatus.Approved),
+                    PendingCourseCount = t.Courses.Count(c => c.Status != CourseStatus.Approved),
+                    VideoCount = t.Courses.SelectMany(c => c.Videos).Count(),
+                    StudentCount = t.Courses.SelectMany(c => c.Students).Select(s => s.UserId).Distinct().Count(),
+                    QuestionCount = t.Courses.SelectMany(c => c.QuestionsCourse).Count(),
+                    UnansweredQuestionCount = t.Courses.SelectMany(c => c.QuestionsCourse).Count(q => !q.AnswersQuestion.Any()),
+                    CommentCount = t.Courses.SelectMany(c => c.Comments).Count(),
+                    TotalRevenue = t.Courses.SelectMany(c => c.OrderDetails)
+                        .Where(d => d.Order.IsPaid)
+                        .Select(d => (decimal?)d.Course.Price)
+                        .Sum() ?? 0m
+                })
                 .FirstOrDefaultAsync(cancellationToken);
 
-            if (teacherId == null)
+            if (dto == null)
             {
-                return dto;
+                return new TeacherDashboardDto();
             }
-
-            var courseIds = await _context.Courses
-                .AsNoTracking()
-                .Where(c => c.TeacherId == teacherId)
-                .Select(c => c.Id)
-                .ToListAsync(cancellationToken);
-
-            dto.CourseCount = courseIds.Count;
-            dto.ApprovedCourseCount = await _context.Courses.CountAsync(c => c.TeacherId == teacherId && c.Status == CourseStatus.Approved, cancellationToken);
-            dto.PendingCourseCount = await _context.Courses.CountAsync(c => c.TeacherId == teacherId && c.Status != CourseStatus.Approved, cancellationToken);
-            dto.VideoCount = await _context.Videos.CountAsync(v => courseIds.Contains(v.CourseId), cancellationToken);
-            dto.StudentCount = await _context.CourseEntityUserEntities
-                .Where(e => courseIds.Contains(e.CourseId))
-                .Select(e => e.UserId)
-                .Distinct()
-                .CountAsync(cancellationToken);
-            dto.QuestionCount = await _context.QuestionsCourse.CountAsync(q => courseIds.Contains(q.CourseId), cancellationToken);
-            dto.UnansweredQuestionCount = await _context.QuestionsCourse
-                .CountAsync(q => courseIds.Contains(q.CourseId) && !q.AnswersQuestion.Any(), cancellationToken);
-            dto.CommentCount = await _context.Comments.CountAsync(c => courseIds.Contains(c.CourseId), cancellationToken);
-            dto.TotalRevenue = await _context.OrderDetails
-                .Where(d => courseIds.Contains(d.CourseId) && d.Order.IsPaid)
-                .Select(d => (decimal?)d.Course.Price)
-                .SumAsync(cancellationToken) ?? 0m;
 
             dto.RecentCourses = await _context.Courses
                 .AsNoTracking()
-                .Where(c => c.TeacherId == teacherId)
+                .Where(c => c.Teacher.User.UserName == userName)
                 .OrderByDescending(c => c.UpdateTime)
                 .Take(6)
                 .Select(c => new TeacherCourseCardDto
