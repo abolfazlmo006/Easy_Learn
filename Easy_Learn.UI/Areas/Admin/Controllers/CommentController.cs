@@ -21,7 +21,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         public async Task<ActionResult> Index()
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
             var apirespone = await _client.GetByAdminAsync();
             var map = _mapper.Map<List<CommentsVM>>(apirespone);
             return View(map);
@@ -30,7 +30,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         public async Task<ActionResult> Delete(int Id)
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
             try
             {
                 await _client.CommentDELETEAsync(Id);
@@ -47,7 +47,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         public async Task<ActionResult> Verify(int Id)
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
             try
             {
                 await _client.VerifyGETAsync(Id);

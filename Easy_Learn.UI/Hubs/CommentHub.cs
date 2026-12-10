@@ -7,21 +7,30 @@ namespace Easy_Learn.UI.Hubs
 {
     public class CommentHub : Hub
     {
+        private const string SessionExpiredMessage = "نشست شما منقضی شده است. لطفاً دوباره وارد شوید.";
         private readonly IClient _client;
         public CommentHub(IClient client, IMapper mapper)
         {
             _client = client;
         }
 
-        public async Task CreateComment(string token,string comment , bool Private,int Id)
+        private string? AccessToken => Context.GetHttpContext()?.GetAccessToken();
+
+        public async Task CreateComment(string comment, bool Private, int Id)
         {
             var map = new CreateCommentDto()
             {
                 Title = comment,
                 Private = Private
             };
+            var token = AccessToken;
+            if (string.IsNullOrEmpty(token))
+            {
+                await Clients.Client(Context.ConnectionId).SendAsync("ResponseCreateComment", false, SessionExpiredMessage, (IEnumerable<string>?)null);
+                return;
+            }
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                     new AuthenticationHeaderValue("Bearer",token);
+                     new AuthenticationHeaderValue("Bearer", token);
             try
             {
                 var apiresponse = await _client.CommentPOSTAsync(Id, map, Context.ConnectionAborted);
@@ -34,12 +43,18 @@ namespace Easy_Learn.UI.Hubs
             }
         }
 
-        public async Task UpdateComment(string token,string comment, int Id)
+        public async Task UpdateComment(string comment, int Id)
         {
             var map = new UpdateCommentDto()
             {
                 Title = comment
             };
+            var token = AccessToken;
+            if (string.IsNullOrEmpty(token))
+            {
+                await Clients.Client(Context.ConnectionId).SendAsync("ResponseUpdateComment", false, SessionExpiredMessage, (IEnumerable<string>?)null);
+                return;
+            }
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                 new AuthenticationHeaderValue("Bearer", token);
             try
@@ -54,8 +69,14 @@ namespace Easy_Learn.UI.Hubs
             }
         }
 
-        public async Task EditComment(string token, int Id)
+        public async Task EditComment(int Id)
         {
+            var token = AccessToken;
+            if (string.IsNullOrEmpty(token))
+            {
+                await Clients.Client(Context.ConnectionId).SendAsync("ResponseEditComment", "", Id);
+                return;
+            }
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                 new AuthenticationHeaderValue("Bearer", token);
 
@@ -69,8 +90,14 @@ namespace Easy_Learn.UI.Hubs
             await Clients.Client(Context.ConnectionId).SendAsync("ResponseEditComment", comment.Title, comment.Id);
         }
 
-        public async Task DeleteComment(string token, int Id)
+        public async Task DeleteComment(int Id)
         {
+            var token = AccessToken;
+            if (string.IsNullOrEmpty(token))
+            {
+                await Clients.Client(Context.ConnectionId).SendAsync("ResponseDeleteCommentError", SessionExpiredMessage);
+                return;
+            }
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                 new AuthenticationHeaderValue("Bearer", token);
             try
@@ -86,9 +113,15 @@ namespace Easy_Learn.UI.Hubs
             await Clients.Client(Context.ConnectionId).SendAsync("ResponseDeleteComment");
         }
 
-        public async Task AddReply(string token, string title, int commentId)
+        public async Task AddReply(string title, int commentId)
         {
             var dto = new CreateCommentReplyDto { Title = title, CommentId = commentId };
+            var token = AccessToken;
+            if (string.IsNullOrEmpty(token))
+            {
+                await Clients.Client(Context.ConnectionId).SendAsync("ResponseAddReply", false, SessionExpiredMessage, (IEnumerable<string>?)null);
+                return;
+            }
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                 new AuthenticationHeaderValue("Bearer", token);
             try
@@ -103,8 +136,14 @@ namespace Easy_Learn.UI.Hubs
             }
         }
 
-        public async Task DeleteReply(string token, int replyId)
+        public async Task DeleteReply(int replyId)
         {
+            var token = AccessToken;
+            if (string.IsNullOrEmpty(token))
+            {
+                await Clients.Client(Context.ConnectionId).SendAsync("ResponseDeleteReplyError", SessionExpiredMessage);
+                return;
+            }
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                 new AuthenticationHeaderValue("Bearer", token);
             try
@@ -119,9 +158,15 @@ namespace Easy_Learn.UI.Hubs
             await Clients.Client(Context.ConnectionId).SendAsync("ResponseDeleteReply");
         }
 
-        public async Task AddReaction(string token, int commentId, bool isLike)
+        public async Task AddReaction(int commentId, bool isLike)
         {
             var dto = new CreateCommentReactionDto { CommentId = commentId, IsLike = isLike };
+            var token = AccessToken;
+            if (string.IsNullOrEmpty(token))
+            {
+                await Clients.Client(Context.ConnectionId).SendAsync("ResponseAddReaction", false, SessionExpiredMessage, commentId, isLike);
+                return;
+            }
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                 new AuthenticationHeaderValue("Bearer", token);
             try
@@ -135,8 +180,14 @@ namespace Easy_Learn.UI.Hubs
             }
         }
 
-        public async Task AddToCart(string token, int Id)
+        public async Task AddToCart(int Id)
         {
+            var token = AccessToken;
+            if (string.IsNullOrEmpty(token))
+            {
+                await Clients.Client(Context.ConnectionId).SendAsync("ResponseAddToCart", false, SessionExpiredMessage);
+                return;
+            }
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                 new AuthenticationHeaderValue("Bearer", token);
 

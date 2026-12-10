@@ -24,7 +24,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         public async Task<ActionResult> Index()
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
 
             var dashboard = new AdminDashboardVM();
             try
@@ -53,7 +53,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         public async Task<ActionResult> Requests()
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
             var apiresponse = await _client.GetRequestForTeacherAsync();
             var map = _mapper.Map<List<GetRequestForTeacherVM>>(apiresponse);
 
@@ -65,7 +65,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         public async Task<ActionResult> VerifyRequestTeacher(int Id)
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
             try
             {
                 await _client.VerifyRequestForTeacherAsync(Id);
@@ -83,7 +83,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         public async Task<ActionResult> RejectRequestTeacher(int Id, string reason)
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
 
             if (string.IsNullOrWhiteSpace(reason) || reason.Trim().Length < 5)
             {

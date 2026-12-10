@@ -22,7 +22,7 @@ namespace Easy_Learn.UI.Controllers
         public async Task<ActionResult> Index()
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                   new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                   new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
 
             var dashboard = new TeacherDashboardVM();
             try
@@ -41,7 +41,7 @@ namespace Easy_Learn.UI.Controllers
         public async Task<ActionResult> CourseDetail(int id)
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                   new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                   new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
 
             try
             {
@@ -64,7 +64,7 @@ namespace Easy_Learn.UI.Controllers
         public async Task<ActionResult> Questions(int page = 1, int pageSize = 10)
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                   new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                   new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
 
             PagedVM<TeacherQuestionVM> paged;
             try
@@ -85,7 +85,7 @@ namespace Easy_Learn.UI.Controllers
         public async Task<ActionResult> Answer(int id)
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                   new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                   new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
 
             try
             {
@@ -110,7 +110,7 @@ namespace Easy_Learn.UI.Controllers
         public async Task<ActionResult> Answer(int id, string description)
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                   new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                   new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
 
             if (string.IsNullOrWhiteSpace(description) || description.Trim().Length < 5)
             {
@@ -135,7 +135,7 @@ namespace Easy_Learn.UI.Controllers
         public async Task<ActionResult> Comments(int page = 1, int pageSize = 10)
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                   new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                   new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
 
             PagedVM<TeacherCommentVM> paged;
             try
@@ -156,7 +156,7 @@ namespace Easy_Learn.UI.Controllers
         public async Task<ActionResult> Sales(int page = 1, int pageSize = 10)
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                   new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                   new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
 
             var sales = new TeacherSalesVM();
             try
@@ -224,7 +224,7 @@ namespace Easy_Learn.UI.Controllers
                 map.Image = Path.GetFileName(vM.Image.FileName);
                 map.Prerequisite = vM.TodoItems;
                 _client.HttpClient.DefaultRequestHeaders.Authorization =
-                   new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                   new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
 
                 var apiresponse = await _client.CoursePOSTAsync(map, HttpContext.RequestAborted);
                 if (apiresponse.SuccessFul)
@@ -267,7 +267,7 @@ namespace Easy_Learn.UI.Controllers
         public async Task<ActionResult> Manage()
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                   new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                   new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
 
             var apiresponse = await _client.GetByTeacherAsync(HttpContext.RequestAborted);
             var map = _mapper.Map<List<CourseListVM>>(apiresponse);
@@ -349,7 +349,7 @@ namespace Easy_Learn.UI.Controllers
                 }
 
                 _client.HttpClient.DefaultRequestHeaders.Authorization =
-                    new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                    new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
 
                 var dto = new CreateVideoDto
                 {
@@ -408,7 +408,7 @@ namespace Easy_Learn.UI.Controllers
                     return View(vM);
                 }
                 _client.HttpClient.DefaultRequestHeaders.Authorization =
-                   new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                   new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
                 var map = _mapper.Map<CreateVideoDto>(vM);
                 map.VideoAddress = Path.GetFileName(vM.Video.FileName);
 
@@ -451,7 +451,7 @@ namespace Easy_Learn.UI.Controllers
         public async Task<ActionResult> DeleteVideo(int Id, int VideoId, string Video)
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                   new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                   new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
 
             string filePath = Path.Combine(Directory.GetCurrentDirectory(),
                 "wwwroot",
@@ -533,7 +533,7 @@ namespace Easy_Learn.UI.Controllers
                 map.Prerequisite = vM.TodoItems;
 
                 _client.HttpClient.DefaultRequestHeaders.Authorization =
-                   new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                   new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
 
                 var apiresponse = await _client.CoursePUTAsync(Id, map, HttpContext.RequestAborted);
 

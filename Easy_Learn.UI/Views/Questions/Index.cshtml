@@ -67,7 +67,7 @@
                         <p class="ck-preview-placeholder">پاسخ شما اینجا نمایش داده می‌شود...</p>
                     </div>
                 </div>
-                <button type="button" onclick="CreateAnswer(event,'@User.FindFirstValue(ClaimTypes.NameIdentifier)',@Model.Id)" class="qd-submit-btn">
+                <button type="button" onclick="CreateAnswer(event,@Model.Id)" class="qd-submit-btn">
                     <i class="fas fa-paper-plane"></i>
                     <span>ارسال پاسخ</span>
                 </button>
@@ -94,7 +94,7 @@
                                     <a asp-controller="Answers" asp-action="Edit" asp-route-Id="@item.Id" asp-route-questionId="@Model.Id" class="qd-action-btn qd-action-edit" title="ویرایش">
                                         <i class="fas fa-pen"></i>
                                     </a>
-                                    <a onclick="DeleteAnswer(event,'@User.FindFirstValue(ClaimTypes.NameIdentifier)',@item.Id)" class="qd-action-btn qd-action-delete" title="حذف">
+                                    <a onclick="DeleteAnswer(event,@item.Id)" class="qd-action-btn qd-action-delete" title="حذف">
                                         <i class="fas fa-trash"></i>
                                     </a>
                                 </div>

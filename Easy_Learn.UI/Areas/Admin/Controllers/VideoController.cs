@@ -21,7 +21,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         public async Task<ActionResult> Index()
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
 
             var apiresponse = await _client.GetByAdmin3Async();
             var map = _mapper.Map<List<VideosVM>>(apiresponse);
@@ -32,7 +32,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         public async Task<ActionResult> Verify(int Id)
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
 
             try
             {
@@ -50,7 +50,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         public async Task<ActionResult> Delete(int id)
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
 
             try
             {
@@ -68,7 +68,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         public async Task<ActionResult> Edit(int id)
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
 
             var videos = await _client.GetByAdmin3Async();
             var video = videos?.FirstOrDefault(v => v.Id == id);
@@ -116,7 +116,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
                 }
 
                 _client.HttpClient.DefaultRequestHeaders.Authorization =
-                    new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                    new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
 
                 var response = await _client.VideoPUTAsync(id, new CreateVideoDto
                 {

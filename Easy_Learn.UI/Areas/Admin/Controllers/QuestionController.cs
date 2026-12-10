@@ -23,7 +23,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         public async Task<ActionResult> Index(int page = 1, int pageSize = 10, string search = null)
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
 
             PagedVM<AdminQuestionListVM> paged;
             try
@@ -57,7 +57,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         public async Task<ActionResult> Details(int id)
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
 
             try
             {
@@ -82,7 +82,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         public async Task<ActionResult> DeleteQuestion(int id)
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
 
             try
             {
@@ -101,7 +101,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         public async Task<ActionResult> DeleteAnswer(int id, int questionId)
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
 
             try
             {

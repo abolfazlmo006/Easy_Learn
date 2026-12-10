@@ -33,7 +33,7 @@ namespace Easy_Learn.UI.Controllers
         public async Task<ActionResult<CourseDetailVM>> Details(int Id)
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                    new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                    new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
             var apiresponse = await _client.CourseGETAsync(Id, HttpContext.RequestAborted);
             var map = _mapper.Map<CourseDetailVM>(apiresponse);
 
@@ -68,7 +68,7 @@ namespace Easy_Learn.UI.Controllers
             var map = _mapper.Map<RequestForTeacherDto>(vM);
 
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                    new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                    new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
 
             try
             {

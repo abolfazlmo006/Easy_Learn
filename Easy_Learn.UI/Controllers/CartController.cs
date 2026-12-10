@@ -21,7 +21,7 @@ namespace Easy_Learn.UI.Controllers
         public async Task<ActionResult> ShowCart()
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
             var apiresponse = await _client.GetOrderAsync(HttpContext.RequestAborted);
             var map = _mapper.Map<GetOrderDetailVM>(apiresponse);
             return View(map);
@@ -31,7 +31,7 @@ namespace Easy_Learn.UI.Controllers
         public async Task<ActionResult> AddToCart(int Id)
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
             try
             {
                 await _client.OrderDetailPOSTAsync(Id, HttpContext.RequestAborted);
@@ -47,7 +47,7 @@ namespace Easy_Learn.UI.Controllers
         public async Task<ActionResult> Delete(int Id)
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
             try
             {
                 await _client.OrderDetailDELETEAsync(Id, HttpContext.RequestAborted);
@@ -63,7 +63,7 @@ namespace Easy_Learn.UI.Controllers
         public async Task<ActionResult> Pay()
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
             try
             {
                 await _client.BuyAsync(HttpContext.RequestAborted);
@@ -80,7 +80,7 @@ namespace Easy_Learn.UI.Controllers
         public async Task<ActionResult> OrderHistory()
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
             var apiresponse = await _client.GetOrderHistoriesAsync(HttpContext.RequestAborted);
             var map = _mapper.Map<List<GetOrderListVM>>(apiresponse);
             return View(map);
@@ -90,7 +90,7 @@ namespace Easy_Learn.UI.Controllers
         public async Task<ActionResult> OrderHistoryDetail(int orderId)
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
             var apiresponse = await _client.GetOrderHistoryDetailAsync(orderId, HttpContext.RequestAborted);
             ViewData["OrderId"] = orderId;
             ViewData["TotalPrice"] = apiresponse?.FirstOrDefault()?.TotalPrice ?? 0m;

@@ -30,7 +30,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
             DateTime? toDate = null)
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
 
             PagedVM<AdminOrderListVM> paged;
             try
@@ -74,7 +74,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
             DateTime? toDate = null)
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
 
             try
             {
@@ -93,7 +93,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
 
         public async Task<ActionResult> Details(int id)
         {            _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
 
             try
             {

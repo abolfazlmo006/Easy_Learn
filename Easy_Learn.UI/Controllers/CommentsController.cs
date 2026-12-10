@@ -25,7 +25,7 @@ namespace Easy_Learn.UI.Controllers
         public async Task<ActionResult> Delete(int Id ,int? courseId = null)
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
             try
             {
                 await _client.CommentDELETEAsync(Id, HttpContext.RequestAborted);
@@ -49,7 +49,7 @@ namespace Easy_Learn.UI.Controllers
             ViewData["CommentId"] = Id;
 
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
 
             var comment = (await _client.GetByUserAsync(HttpContext.RequestAborted)).FirstOrDefault(o => o.Id == Id);
 
@@ -67,7 +67,7 @@ namespace Easy_Learn.UI.Controllers
         {
             var map = _mapper.Map<UpdateCommentDto>(vM);
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
             try
             {
                 var apiresponse = await _client.CommentPUTAsync(Id, map, HttpContext.RequestAborted);

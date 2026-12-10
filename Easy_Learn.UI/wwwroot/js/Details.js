@@ -371,7 +371,7 @@ function updateReactionUI(commentId, isLike) {
 
 connection.start();
 
-function create(event, token, id) {
+function create(event, id) {
     let private = document.getElementById("CreateCommentVM_Private").checked;
     let createEl = document.getElementById("create-comment-editor");
     let title = (typeof createEditor !== 'undefined' && createEditor) ? createEditor.getData() : (createEl ? createEl.value : "");
@@ -380,11 +380,11 @@ function create(event, token, id) {
     } else {
         document.getElementById("titleError").textContent = "";
         event.preventDefault();
-        connection.invoke("CreateComment", token, title, private, id);
+        connection.invoke("CreateComment", title, private, id);
     }
 }
 
-function update(event, token) {
+function update(event) {
     let updateEl = document.getElementById("edit-comment-editor");
     let title = (typeof updateEditor !== 'undefined' && updateEditor) ? updateEditor.getData() : (updateEl ? updateEl.value : "");
     let commentId = Number(document.getElementById("commentId").value);
@@ -393,13 +393,13 @@ function update(event, token) {
     } else {
         document.getElementById("titleErrorEdit").textContent = "";
         event.preventDefault();
-        connection.invoke("UpdateComment", token, title, commentId);
+        connection.invoke("UpdateComment", title, commentId);
     }
 }
 
-function edit(event, token, commentId) {
+function edit(event, commentId) {
     event.preventDefault();
-    connection.invoke("EditComment", token, commentId);
+    connection.invoke("EditComment", commentId);
 }
 
 function cancelEdit(event) {
@@ -421,7 +421,7 @@ function cancelEdit(event) {
     }
 }
 
-function Delete(event, token, commentId) {
+function Delete(event, commentId) {
     Swal.fire({
         title: "مطمئن هستید؟",
         text: "آیا می خواهید این نظر حذف شود؟",
@@ -443,15 +443,15 @@ function Delete(event, token, commentId) {
     }).then((result) => {
         if (result.isConfirmed) {
             event.preventDefault();
-            connection.invoke("DeleteComment", token, Number(commentId));
+            connection.invoke("DeleteComment", Number(commentId));
         }
     });
 }
 
 
-function AddToCart(event, token, courseId) {
+function AddToCart(event, courseId) {
     event.preventDefault();
-    connection.invoke("AddToCart", token, Number(courseId));
+    connection.invoke("AddToCart", Number(courseId));
 }
 
 // Toggle reply form visibility
@@ -465,7 +465,7 @@ function toggleReplyForm(commentId) {
 }
 
 // Submit reply
-function submitReply(event, token, commentId) {
+function submitReply(event, commentId) {
     const replyText = document.getElementById(`reply-text-${commentId}`).value;
     if (replyText.trim() === "") {
         Swal.fire({
@@ -479,11 +479,11 @@ function submitReply(event, token, commentId) {
         return;
     }
     event.preventDefault();
-    connection.invoke("AddReply", token, replyText, commentId);
+    connection.invoke("AddReply", replyText, commentId);
 }
 
 // Delete reply
-function deleteReply(event, token, replyId) {
+function deleteReply(event, replyId) {
     Swal.fire({
         title: "مطمئن هستید؟",
         text: "آیا می خواهید این پاسخ حذف شود؟",
@@ -498,13 +498,13 @@ function deleteReply(event, token, replyId) {
     }).then((result) => {
         if (result.isConfirmed) {
             event.preventDefault();
-            connection.invoke("DeleteReply", token, Number(replyId));
+            connection.invoke("DeleteReply", Number(replyId));
         }
     });
 }
 
 // Add reaction (like/dislike)
-function addReaction(event, token, commentId, isLike) {
+function addReaction(event, commentId, isLike) {
     event.preventDefault();
-    connection.invoke("AddReaction", token, Number(commentId), isLike);
+    connection.invoke("AddReaction", Number(commentId), isLike);
 }

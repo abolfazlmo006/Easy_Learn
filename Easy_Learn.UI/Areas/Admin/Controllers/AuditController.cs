@@ -28,7 +28,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
             int range = 0,
             string q = null)
         {
-            var jwt = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var jwt = HttpContext.GetAccessToken();
 
             PagedVM<AuditLogVM> paged;
             try
@@ -58,7 +58,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         // GET: Admin/Audit/Export - filtered logs as CSV
         public async Task<ActionResult> Export(string type = null, string user = null, int range = 0, string q = null)
         {
-            var jwt = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var jwt = HttpContext.GetAccessToken();
 
             try
             {
@@ -77,7 +77,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
 
         // GET: Admin/Audit/Details/5 - full details of an error (stack trace / curl)
         public async Task<ActionResult> Details(long id)        {
-            var jwt = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var jwt = HttpContext.GetAccessToken();
 
             AuditLogVM log;
             try

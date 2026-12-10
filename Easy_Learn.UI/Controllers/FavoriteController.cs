@@ -21,7 +21,7 @@ namespace Easy_Learn.UI.Controllers
         public async Task<ActionResult> Index()
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
 
             var courseIds = await _client.GetByUser3Async(HttpContext.RequestAborted);
             var courses = new List<CourseListVM>();
@@ -59,7 +59,7 @@ namespace Easy_Learn.UI.Controllers
         public async Task<ActionResult> Toggle(int courseId)
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
 
             try
             {
@@ -76,7 +76,7 @@ namespace Easy_Learn.UI.Controllers
         public async Task<ActionResult> Remove(int courseId)
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
 
             try
             {

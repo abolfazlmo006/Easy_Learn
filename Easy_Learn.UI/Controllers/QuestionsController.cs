@@ -42,7 +42,7 @@ namespace Easy_Learn.UI.Controllers
             vM.CourseId = Id;
             var map = _mapper.Map<CreateQuestionCourseDto>(vM);
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                    new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                    new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
             try
             {
                 var apiresponse = await _client.QuestionCoursePOSTAsync(map, HttpContext.RequestAborted);
@@ -73,7 +73,7 @@ namespace Easy_Learn.UI.Controllers
         public async Task<ActionResult> Delete(int Id,int? courseId = null)
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                    new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                    new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
             try
             {
                 await _client.QuestionCourseDELETEAsync(Id, HttpContext.RequestAborted);
@@ -94,7 +94,7 @@ namespace Easy_Learn.UI.Controllers
         public async Task<ActionResult> Edit(int Id)
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                    new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                    new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
 
             var question = await _client.QuestionCourseGETAsync(Id, HttpContext.RequestAborted);
 
@@ -116,7 +116,7 @@ namespace Easy_Learn.UI.Controllers
             var map = _mapper.Map<UpdateQuestionCourseDto>(vM);
 
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
 
             try
             {

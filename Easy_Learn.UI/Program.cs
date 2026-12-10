@@ -16,7 +16,19 @@ builder.Host.UseSerilog((context, configuration) =>
 // Add services to the container.
 builder.Services.Configure<CookiePolicyOptions>(options =>
 {
-    options.MinimumSameSitePolicy = SameSiteMode.None;
+    // SameSite=None is only needed for cross-site embeds; the UI is same-origin.
+    options.MinimumSameSitePolicy = SameSiteMode.Lax;
+});
+
+// The API access token lives server-side in the session, never in the auth ticket.
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromHours(8);
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
 });
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
@@ -24,7 +36,12 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
                 {
                     option.LoginPath = "/Authentication/Login";
                     option.LogoutPath = "/Authentication/Logout";
-                    option.ExpireTimeSpan = TimeSpan.FromDays(30);
+                    // Short-lived, sliding ticket; the API token has its own lifetime.
+                    option.ExpireTimeSpan = TimeSpan.FromHours(8);
+                    option.SlidingExpiration = true;
+                    option.Cookie.HttpOnly = true;
+                    option.Cookie.SameSite = SameSiteMode.Lax;
+                    option.Cookie.SecurePolicy = CookieSecurePolicy.Always;
                 });
 
 var ad = new Uri(builder.Configuration.GetSection("BaseAddress").Value);
@@ -41,6 +58,7 @@ builder.Services.AddHttpClient<IClient, Client>(
 builder.Services.AddSingleton<ILocalStorageService, LocalStorageService>();
 builder.Services.AddSingleton<IMessageSender, MessageSender>();
 builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<Easy_Learn.UI.Services.ITokenStore, Easy_Learn.UI.Services.SessionTokenStore>();
 builder.Services.AddSingleton<Easy_Learn.UI.Services.IUiErrorReporter, Easy_Learn.UI.Services.UiErrorReporter>();
 builder.Services.AddScoped<Easy_Learn.UI.Services.INotificationBadgeService, Easy_Learn.UI.Services.NotificationBadgeService>();
 builder.Services.AddScoped<Easy_Learn.UI.Services.IAuditApiClient, Easy_Learn.UI.Services.AuditApiClient>();
@@ -91,6 +109,8 @@ app.UseSerilogRequestLogging(); // لاگ هر درخواست HTTP با مدت�
 app.UseMiddleware<Easy_Learn.UI.Middleware.UiErrorReportingMiddleware>();
 
 app.UseRouting();
+
+app.UseSession();
 
 app.UseAuthentication();
 app.UseAuthorization();

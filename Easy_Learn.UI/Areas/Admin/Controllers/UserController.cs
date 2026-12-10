@@ -29,7 +29,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
             string status = null)
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
 
             PagedVM<GetUserDto> paged;
             try
@@ -62,7 +62,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         public async Task<ActionResult> ToggleConfirm(string id)
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
 
             try
             {
@@ -83,7 +83,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         public async Task<ActionResult> Delete(string id)
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
 
             try
             {
@@ -102,7 +102,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         public async Task<ActionResult> Details(string id)
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
 
             try
             {
@@ -127,7 +127,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         public async Task<ActionResult> UpdateRoles(string id, List<string> roles)
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
 
             try
             {
@@ -152,7 +152,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         public async Task<ActionResult> ToggleLock(string id)
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
 
             try
             {

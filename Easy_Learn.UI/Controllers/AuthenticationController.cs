@@ -20,12 +20,14 @@ namespace Easy_Learn.UI.Controllers
         private readonly IClient _client;
         private readonly JwtSecurityTokenHandler _jwtSecurityTokenHandler;
         private readonly IMessageSender _messageSender;
-        public AuthenticationController(IMapper mapper, IClient client, IMessageSender messageSender)
+        private readonly ITokenStore _tokenStore;
+        public AuthenticationController(IMapper mapper, IClient client, IMessageSender messageSender, ITokenStore tokenStore)
         {
             _mapper = mapper;
             _client = client;
             _jwtSecurityTokenHandler = new JwtSecurityTokenHandler();
             _messageSender = messageSender;
+            _tokenStore = tokenStore;
         }
 
         public IActionResult Login()
@@ -72,11 +74,13 @@ namespace Easy_Learn.UI.Controllers
             if (apiresponse.Data != string.Empty)
             {
                 var tokenContent = _jwtSecurityTokenHandler.ReadJwtToken(apiresponse.Data);
-                var claims = tokenContent.Claims.ToList();
-                claims.Add(new Claim(ClaimTypes.NameIdentifier, apiresponse.Data));
-                claims.Add(new Claim(ClaimTypes.GivenName, apiresponse.FullName));
+
+                // Minimal claims only: the raw JWT stays server-side in the session.
+                var claims = AuthenticationClaims.Build(tokenContent, apiresponse.FullName);
                 var user = new ClaimsPrincipal(new ClaimsIdentity(claims,
                     CookieAuthenticationDefaults.AuthenticationScheme));
+
+                _tokenStore.Set(apiresponse.Data);
 
                 await HttpContext.SignInAsync(
                     CookieAuthenticationDefaults.AuthenticationScheme, user);
@@ -160,7 +164,8 @@ namespace Easy_Learn.UI.Controllers
         [ValidateAntiForgeryToken]
         public async Task<ActionResult> Logout()
         {
-            await HttpContext.SignOutAsync();
+            _tokenStore.Clear();
+            await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
             return RedirectToAction("Login", "Authentication");
         }
 

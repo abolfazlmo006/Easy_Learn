@@ -6,6 +6,7 @@ namespace Easy_Learn.UI.Hubs
 {
     public class CartHub : Hub
     {
+        private const string SessionExpiredMessage = "نشست شما منقضی شده است. لطفاً دوباره وارد شوید.";
         private readonly IClient _client;
 
         public CartHub(IClient client)
@@ -13,8 +14,16 @@ namespace Easy_Learn.UI.Hubs
             _client = client;
         }
 
-        public async Task AddToCart(string token, int Id)
+        private string? AccessToken => Context.GetHttpContext()?.GetAccessToken();
+
+        public async Task AddToCart(int Id)
         {
+            var token = AccessToken;
+            if (string.IsNullOrEmpty(token))
+            {
+                await Clients.Client(Context.ConnectionId).SendAsync("ResponseAddToCart", false, SessionExpiredMessage);
+                return;
+            }
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                 new AuthenticationHeaderValue("Bearer", token);
 

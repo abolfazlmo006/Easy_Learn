@@ -66,7 +66,7 @@
                 }
                 else if (User.Identity.IsAuthenticated)
                 {
-                    <button class="hero-btn hero-btn-primary" onclick="AddToCart(event,'@User.FindFirstValue(ClaimTypes.NameIdentifier)',@Model.Id)">
+                    <button class="hero-btn hero-btn-primary" onclick="AddToCart(event,@Model.Id)">
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <circle cx="9" cy="21" r="1"/>
                             <circle cx="20" cy="21" r="1"/>
@@ -351,7 +351,7 @@
                                     <label for="CreateCommentVM_Private">فقط مدرس دوره می‌تواند این نظر را بخواند</label>
                                 </div>
                                 <div class="reply-form-actions" style="margin-top:1rem;">
-                                    <button onclick="create(event,'@User.FindFirstValue(ClaimTypes.NameIdentifier)',@Model.Id)" class="btn-comment btn-comment-primary">ارسال</button>
+                                    <button onclick="create(event,@Model.Id)" class="btn-comment btn-comment-primary">ارسال</button>
                                 </div>
 
                                 <div class="ck-preview-panel" id="comment-create-preview">
@@ -372,7 +372,7 @@
                                 <textarea placeholder="نظر خود را اینجا بنویسید..." asp-for="UpdateCommentVM.Title" id="edit-comment-editor"></textarea>
                                 <span class="text-danger" id="titleErrorEdit"></span>
                                 <div class="reply-form-actions" style="margin-top:1rem;">
-                                    <button onclick="update(event,'@User.FindFirstValue(ClaimTypes.NameIdentifier)')" class="btn-comment btn-comment-primary">ثبت</button>
+                                    <button onclick="update(event)" class="btn-comment btn-comment-primary">ثبت</button>
                                     <button type="button" onclick="cancelEdit(event)" class="btn-comment btn-comment-secondary">انصراف</button>
                                 </div>
 

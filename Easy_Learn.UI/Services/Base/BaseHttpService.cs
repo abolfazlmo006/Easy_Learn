@@ -5,13 +5,13 @@ namespace Easy_Learn.UI.Services.Base
 {
     public class BaseHttpService
     {
-        private readonly ILocalStorageService _localStorageService;
+        private readonly ITokenStore _tokenStore;
         private readonly IClient _client;
 
-        public BaseHttpService(IClient client, ILocalStorageService localStorageService)
+        public BaseHttpService(IClient client, ITokenStore tokenStore)
         {
             _client = client;
-            _localStorageService = localStorageService;
+            _tokenStore = tokenStore;
         }
 
         protected Response<Guid> ConvertApiExceptions<Guid>(ApiException ex)
@@ -31,9 +31,10 @@ namespace Easy_Learn.UI.Services.Base
         }
         protected void AddBearerToken()
         {
-            if (_localStorageService.Exists("token"))
+            var token = _tokenStore.Get();
+            if (!string.IsNullOrEmpty(token))
             {
-                _client.HttpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _localStorageService.GetStorageValue<string>("token"));
+                _client.HttpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
             }
         }
     }

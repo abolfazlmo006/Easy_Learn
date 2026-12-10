@@ -19,13 +19,15 @@ namespace Easy_Learn.UI.Services
     {
         private readonly IClient _client;
         private readonly ILogger<NotificationBadgeService> _logger;
+        private readonly ITokenStore _tokenStore;
         private static readonly ConcurrentDictionary<string, (int Count, DateTime At)> _cache = new();
         private static readonly TimeSpan CacheTtl = TimeSpan.FromSeconds(60);
 
-        public NotificationBadgeService(IClient client, ILogger<NotificationBadgeService> logger)
+        public NotificationBadgeService(IClient client, ILogger<NotificationBadgeService> logger, ITokenStore tokenStore)
         {
             _client = client;
             _logger = logger;
+            _tokenStore = tokenStore;
         }
 
         public async Task<int> GetUnreadCountAsync(ClaimsPrincipal user)
@@ -39,8 +41,12 @@ namespace Easy_Learn.UI.Services
 
             try
             {
+                var token = _tokenStore.Get();
+                if (string.IsNullOrEmpty(token))
+                    return 0;
+
                 _client.HttpClient.DefaultRequestHeaders.Authorization =
-                    new AuthenticationHeaderValue("Bearer", userId);
+                    new AuthenticationHeaderValue("Bearer", token);
 
                 var items = await _client.GetByUser4Async();
                 var count = items?.Count ?? 0;

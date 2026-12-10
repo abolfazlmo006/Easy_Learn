@@ -121,17 +121,17 @@ connection.on("ResponseAllCreateAnswer", function (description, full_name, id, d
 
 connection.start()
 
-function CreateAnswer(event, token, questionId) {
+function CreateAnswer(event, questionId) {
     event.preventDefault();
     var text = answerEditor ? answerEditor.getData() : document.getElementById("Description").value;
     if (text.trim() == "") {
         document.getElementById("answerError").textContent = "فیلد الزامی است";
     } else {
-        connection.invoke("CreateAnswer", token, text, questionId);
+        connection.invoke("CreateAnswer", text, questionId);
     }
 }
 
-function DeleteAnswer(event, token, answerId) {
+function DeleteAnswer(event, answerId) {
     Swal.fire({
         title: "مطمئن هستید؟",
         text: "آیا می خواهید این پاسخ حذف شود؟",
@@ -153,7 +153,7 @@ function DeleteAnswer(event, token, answerId) {
     }).then((result) => {
         if (result.isConfirmed) {
             event.preventDefault();
-            connection.invoke("DeleteAnswer", token, answerId);
+            connection.invoke("DeleteAnswer", answerId);
         }
     });
 }

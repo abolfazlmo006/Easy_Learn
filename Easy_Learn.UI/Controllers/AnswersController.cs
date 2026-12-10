@@ -27,7 +27,7 @@ namespace Easy_Learn.UI.Controllers
             vM.CreateAnswerQuestionVM.QuestionCourseId = Id;
             var map = _mapper.Map<CreateAnswerQuestionDto>(vM.CreateAnswerQuestionVM);
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                     new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                     new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
             try
             {
                 var apiresponse = await _client.AnswerQuestionPOSTAsync(map, HttpContext.RequestAborted);
@@ -57,7 +57,7 @@ namespace Easy_Learn.UI.Controllers
         public async Task<ActionResult> Delete(int Id,int? questionId = null)
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                     new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                     new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
             try
             {
                 var apiresponse = await _client.AnswerQuestionDELETEAsync(Id, HttpContext.RequestAborted);
@@ -78,7 +78,7 @@ namespace Easy_Learn.UI.Controllers
             ViewData["questionId"] = questionId;
 
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                     new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                     new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
 
             var answer = (await _client.GetForUserAsync(HttpContext.RequestAborted)).FirstOrDefault(o => o.Id == Id);
 
@@ -96,7 +96,7 @@ namespace Easy_Learn.UI.Controllers
         public async Task<ActionResult> Edit(UpdateAnswerQuestionVM vM, int? questionId = null)
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                     new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                     new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
 
             var map = _mapper.Map<UpdateAnswerQuestionDto>(vM);
 

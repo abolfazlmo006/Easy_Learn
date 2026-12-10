@@ -20,7 +20,7 @@ namespace Easy_Learn.UI.Controllers
         public async Task<ActionResult> Index()
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                    new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                    new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
             var apiresponse = await _client.ProfileAsync(HttpContext.RequestAborted);
             var map = _mapper.Map<ProfileUserVM>(apiresponse);
             return View(map);
@@ -38,7 +38,7 @@ namespace Easy_Learn.UI.Controllers
             var map = _mapper.Map<ChangePasswordDto>(vM);
 
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                    new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                    new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
 
             try
             {
@@ -62,7 +62,7 @@ namespace Easy_Learn.UI.Controllers
         public async Task<ActionResult> Edit()
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                    new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                    new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
 
             var apiresponse = await _client.ProfileAsync(HttpContext.RequestAborted);
             var map = _mapper.Map<ProfileUserVM>(apiresponse);
@@ -75,7 +75,7 @@ namespace Easy_Learn.UI.Controllers
         public async Task<ActionResult> Edit(ProfileUserVM vM)
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                    new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                    new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
 
             if (!ModelState.IsValid)
             {
@@ -90,7 +90,7 @@ namespace Easy_Learn.UI.Controllers
         public async Task<ActionResult> Comments()
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                    new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                    new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
 
             var apiresponse = await _client.GetByUserAsync(HttpContext.RequestAborted);
             var map = _mapper.Map<List<CommentsVM>>(apiresponse);
@@ -101,7 +101,7 @@ namespace Easy_Learn.UI.Controllers
         public async Task<ActionResult> Questions()
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                    new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                    new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
 
             var apiresponse = await _client.GetForUser2Async(HttpContext.RequestAborted);
             var apiresponse2 = await _client.GetForUserAsync(HttpContext.RequestAborted);
@@ -115,7 +115,7 @@ namespace Easy_Learn.UI.Controllers
         public async Task<ActionResult> Notifications()
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                    new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                    new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
 
             var apiresponse = await _client.GetByUser4Async(HttpContext.RequestAborted);
 
@@ -130,7 +130,7 @@ namespace Easy_Learn.UI.Controllers
         public async Task<ActionResult> DeleteAllNotifications()
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
-                    new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
+                    new AuthenticationHeaderValue("Bearer", HttpContext.GetAccessToken());
 
             try
             {
