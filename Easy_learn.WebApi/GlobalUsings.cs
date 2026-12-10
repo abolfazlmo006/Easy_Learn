@@ -11,4 +11,6 @@ global using Easy_Learn.Application.Contracts.Services;
 global using Easy_Learn.Application.DTOs.CourseDto;
 global using Easy_Learn.Application.DTOs.UserDto;
 global using Easy_Learn.Domain.Entities;
+global using Easy_Learn.Infrastructure.Repositories;
+global using Easy_Learn.Infrastructure.Services;
 global using FluentValidation;

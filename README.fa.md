@@ -64,10 +64,13 @@
   ├─ Easy_Learn.UI  (ASP.NET Core MVC، احراز هویت کوکی، Hubهای SignalR)
   │        │  HttpClient تایپ‌شده‌ی ساخته‌شده با NSwag (JWT Bearer)
   │        ▼
-  ├─ Easy_learn.WebApi  (کنترلرها → سرویس‌ها → UnitOfWork / ریپازیتوری‌ها)
+  ├─ Easy_learn.WebApi  (کنترلرها، Middleware، ریشه‌ی ترکیب)
   │        │
   │        ▼
-  └─ Easy_Learn.Data  (DbContext و موجودیت‌های EF Core)
+  ├─ Easy_Learn.Infrastructure  (DbContext، ریپازیتوری‌ها، مهاجرت‌های EF Core)
+  │        │
+  │        ▼
+  └─ Easy_Learn.Application → Easy_Learn.Domain  (DTOها، قراردادها، موجودیت‌ها)
            │
            ▼
         SQL Server
@@ -75,8 +78,10 @@
 
 | پروژه | نقش |
 |---|---|
-| `Easy_Learn.Data` | موجودیت‌ها و `Easy_LearnDbContext` (Identity + مدل دامنه) |
-| `Easy_learn.WebApi` | REST API: کنترلرها، DTOها، اعتبارسنج‌ها، سرویس‌ها، ریپازیتوری‌ها، مهاجرت‌ها |
+| `Easy_Learn.Domain` | موجودیت‌ها و Enumها |
+| `Easy_Learn.Application` | DTOها، اعتبارسنج‌ها، قراردادها، پروفایل AutoMapper، سیاست‌های دسترسی |
+| `Easy_Learn.Infrastructure` | `Easy_LearnDbContext`، تنظیمات موجودیت‌ها، ریپازیتوری‌ها، `UnitOfWork`، مهاجرت‌ها، ابزارهای JWT/ایمیل |
+| `Easy_learn.WebApi` | REST API: کنترلرها، Middleware، فیلترها، سرویس‌های سطح اپلیکیشن، `Program.cs` |
 | `Easy_Learn.UI` | رابط کاربری MVC: کنترلرها، Viewهای Razor، ViewModelها، کلاینت تایپ‌شده‌ی API، Hubها |
 | `PersianTranslation` | `IdentityErrorDescriber` فارسی برای پیام‌های Identity |
 
@@ -108,18 +113,25 @@
 
 ```
 Easy_Learn/
-├── Easy_Learn.Data/
-│   ├── Easy_LearnDbContext.cs
-│   └── Entities/                  # ۱۹ موجودیت دامنه
-├── Easy_learn.WebApi/
-│   ├── Controllers/               # کنترلرهای API
+├── Easy_Learn.Domain/
+│   ├── Entities/                  # ۱۹ موجودیت دامنه
+│   └── Enums/
+├── Easy_Learn.Application/
+│   ├── Authorization/Policies/    # سیاست‌های دسترسی
+│   ├── Common/                    # DTOهای مشترک (صفحه‌بندی، پاسخ)
 │   ├── Contracts/                 # اینترفیس ریپازیتوری و سرویس
 │   ├── DTOs/                      # DTOهای ورودی/خروجی + FluentValidation
-│   ├── Filters/                   # فیلتر اکشن سراسری FluentValidation
-│   ├── Mapping Profile/           # پروفایل AutoMapper
-│   ├── Middleware/                # AuditExceptionHandler
+│   └── Mapping Profile/           # پروفایل AutoMapper
+├── Easy_Learn.Infrastructure/
 │   ├── Migrations/                # مهاجرت‌های EF Core
-│   ├── Services/                  # سرویس‌های کسب‌وکار، ریپازیتوری‌ها، UnitOfWork
+│   ├── Persistence/               # DbContext، تنظیمات موجودیت‌ها، Seeder
+│   ├── Repositories/              # پیاده‌سازی ریپازیتوری‌ها + UnitOfWork
+│   └── Services/                  # JWT token factory، ارسال ایمیل، Audit
+├── Easy_learn.WebApi/
+│   ├── Controllers/               # کنترلرهای API
+│   ├── Filters/                   # فیلتر اکشن سراسری FluentValidation
+│   ├── Middleware/                # AuditExceptionHandler
+│   ├── Services/                  # سرویس‌های سطح اپلیکیشن
 │   └── Program.cs                 # DI، Identity، JWT، Swagger، CORS، Serilog
 ├── Easy_Learn.UI/
 │   ├── Areas/Admin/               # ناحیه‌ی مدیریت (کنترلر + View)
@@ -270,10 +282,10 @@ dotnet restore
 مقدار `BaseAddress` باید با آدرس API یکسان باشد.
 
 ### ۴. ساخت / به‌روزرسانی پایگاه داده
-مهاجرت‌ها در پروژه‌ی API قرار دارند و `Easy_Learn.Data` را هدف می‌گیرند:
+مهاجرت‌ها در `Easy_Learn.Infrastructure` قرار دارند و پروژه‌ی API به‌عنوان Startup Project استفاده می‌شود:
 
 ```bash
-dotnet ef database update --project Easy_Learn.Data --startup-project Easy_learn.WebApi
+dotnet ef database update --project Easy_Learn.Infrastructure --startup-project Easy_learn.WebApi
 ```
 
 ### ۵. اجرای هر دو پروژه

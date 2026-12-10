@@ -7,6 +7,7 @@ using Easy_Learn.Application.DTOs.UserDto;
 using Easy_Learn.Domain.Entities;
 using Easy_learn.WebApi.Controllers;
 using Easy_learn.WebApi.Services;
+using Easy_Learn.Infrastructure.Services;
 using FluentAssertions;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;

@@ -1,7 +1,7 @@
-using Easy_Learn.Data;
+using Easy_Learn.Infrastructure.Persistence;
 using Easy_Learn.Domain.Entities;
 using Easy_Learn.Domain.Enums;
-using Easy_learn.WebApi.Services.Repositories;
+using Easy_Learn.Infrastructure.Repositories;
 using FluentAssertions;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;

@@ -1,10 +1,10 @@
 ﻿global using Easy_learn.WebApi.Services;
 using Easy_Learn.Application.Contracts.Queries;
 using Easy_Learn.Application.Mapping_Profile;
-using Easy_Learn.Data.Persistence;
+using Easy_Learn.Infrastructure.Persistence;
 using Easy_learn.WebApi.Filters;
 using Easy_learn.WebApi.Middleware;
-using Easy_learn.WebApi.Services.Repositories.Queries;
+using Easy_Learn.Infrastructure.Repositories.Queries;
 using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
@@ -42,7 +42,6 @@ builder.Services.AddDbContextPool<Easy_LearnDbContext>(options =>
             builder.Configuration.GetConnectionString("DefaultConnection"),
             sql =>
             {
-                sql.MigrationsAssembly("Easy_learn.WebApi");
                 // Transient SQL Server failures are retried. There are no user-initiated
                 // transactions today; any added later must run through the execution strategy.
                 sql.EnableRetryOnFailure();

@@ -1,4 +1,4 @@
-using Easy_Learn.Data.Persistence;
+using Easy_Learn.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;

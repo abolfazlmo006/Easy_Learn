@@ -1,4 +1,4 @@
-using Easy_Learn.Data.Persistence;
+using Easy_Learn.Infrastructure.Persistence;
 using FluentAssertions;
 
 namespace Easy_Learn.WebApi.Tests;

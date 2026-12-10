@@ -1,5 +1,6 @@
 using Easy_Learn.Application.Contracts.Services;
 using Easy_learn.WebApi.Services;
+using Easy_Learn.Infrastructure.Services;
 
 namespace Easy_Learn.WebApi.Tests;
 

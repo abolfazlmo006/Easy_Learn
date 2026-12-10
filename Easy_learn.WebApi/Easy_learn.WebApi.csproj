@@ -11,16 +11,11 @@
 		<PackageReference Include="AutoMapper" />
 		<PackageReference Include="FluentValidation" />
 		<PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
-		<PackageReference Include="MailKit" />
 		<PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
 		<PackageReference Include="Microsoft.AspNetCore.OpenApi" />
-		<PackageReference Include="Microsoft.EntityFrameworkCore" />
+		<!-- Required by the EF Core tools in the startup project even though the
+		     DbContext and migrations live in Easy_Learn.Infrastructure. -->
 		<PackageReference Include="Microsoft.EntityFrameworkCore.Design">
-			<PrivateAssets>all</PrivateAssets>
-			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-		</PackageReference>
-		<PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
-		<PackageReference Include="Microsoft.EntityFrameworkCore.Tools">
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
@@ -35,7 +30,7 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\Easy_Learn.Application\Easy_Learn.Application.csproj" />
-		<ProjectReference Include="..\Easy_Learn.Data\Easy_Learn.Data.csproj" />
+		<ProjectReference Include="..\Easy_Learn.Infrastructure\Easy_Learn.Infrastructure.csproj" />
 		<ProjectReference Include="..\PersianTranslation\PersianTranslation.csproj" />
 	</ItemGroup>
 

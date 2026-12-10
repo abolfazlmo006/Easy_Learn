@@ -11,6 +11,7 @@ using Easy_Learn.Application.DTOs.CourseDto;
 using Easy_Learn.Domain.Entities;
 using Easy_Learn.Domain.Enums;
 using Easy_learn.WebApi.Services;
+using Easy_Learn.Infrastructure.Services;
 using FluentAssertions;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
