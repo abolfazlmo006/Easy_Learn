@@ -9,6 +9,12 @@ using System.Reflection;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Development runs over plain http://localhost, where a Secure-only cookie is
+// never sent back and login would appear broken. Production stays Always.
+var cookieSecurePolicy = builder.Environment.IsDevelopment()
+    ? CookieSecurePolicy.SameAsRequest
+    : CookieSecurePolicy.Always;
+
 // === Serilog: technical logging (console + daily file) - configured in the Serilog section of appsettings.json ===
 builder.Host.UseSerilog((context, configuration) =>
     configuration.ReadFrom.Configuration(context.Configuration));
@@ -28,7 +34,7 @@ builder.Services.AddSession(options =>
     options.Cookie.HttpOnly = true;
     options.Cookie.IsEssential = true;
     options.Cookie.SameSite = SameSiteMode.Lax;
-    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+    options.Cookie.SecurePolicy = cookieSecurePolicy;
 });
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
@@ -41,7 +47,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
                     option.SlidingExpiration = true;
                     option.Cookie.HttpOnly = true;
                     option.Cookie.SameSite = SameSiteMode.Lax;
-                    option.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+                    option.Cookie.SecurePolicy = cookieSecurePolicy;
                 });
 
 var ad = new Uri(builder.Configuration.GetSection("BaseAddress").Value);

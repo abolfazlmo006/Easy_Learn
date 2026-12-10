@@ -68,9 +68,12 @@ public class SessionTokenStoreTests
 
         store.Set("jwt-value");
         Assert.Equal("jwt-value", store.Get());
+        // Same expression the hubs use: Context.GetHttpContext()?.GetAccessToken()
+        Assert.Equal("jwt-value", context.GetAccessToken());
 
         store.Clear();
         Assert.Null(store.Get());
+        Assert.Null(context.GetAccessToken());
     }
 
     [Fact]
