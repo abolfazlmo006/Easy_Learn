@@ -1,31 +1,22 @@
-﻿using Easy_Learn.UI.Services.Base;
-using System.Net.Http.Json;
-using System.Text.Json;
+﻿using Easy_Learn.UI.Services;
+using Easy_Learn.UI.Services.Base;
 
 namespace Easy_Learn.UI.Middleware
 {
     /// <summary>
-    /// Reports every unhandled UI exception to the API as an AuditLog
-    /// (URL + message + stack trace) and then shows the generic error page.
+    /// Reports every unhandled UI exception (the reporter queues it for the API's
+    /// AuditLog) and then shows the generic error page.
     /// </summary>
     public class UiErrorReportingMiddleware
     {
         private readonly RequestDelegate _next;
-        private readonly ILogger<UiErrorReportingMiddleware> _logger;
-        private static readonly HttpClient _httpClient = new HttpClient(
-            new HttpClientHandler
-            {
-                ServerCertificateCustomValidationCallback = HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
-            });
+        private readonly IUiErrorReporter _errorReporter;
 
-        public UiErrorReportingMiddleware(RequestDelegate next, ILogger<UiErrorReportingMiddleware> logger, IConfiguration configuration)
+        public UiErrorReportingMiddleware(RequestDelegate next, IUiErrorReporter errorReporter)
         {
             _next = next;
-            _logger = logger;
-            _apiBase = (configuration["BaseAddress"] ?? "https://localhost:7297").TrimEnd('/');
+            _errorReporter = errorReporter;
         }
-
-        private readonly string _apiBase;
 
         public async Task InvokeAsync(HttpContext context)
         {
@@ -43,31 +34,7 @@ namespace Easy_Learn.UI.Middleware
                     return;
                 }
 
-                try
-                {
-                    var url = $"{context.Request.Scheme}://{context.Request.Host}{context.Request.Path}{context.Request.QueryString}";
-
-                    var payload = new
-                    {
-                        url,
-                        message = $"{ex.GetType().Name}: {ex.Message}",
-                        stackTrace = ex.StackTrace ?? "-"
-                    };
-
-                    // Fire-and-forget with a short timeout - the response must not wait for logging
-                    _ = Task.Run(async () =>
-                    {
-                        try
-                        {
-                            _httpClient.Timeout = TimeSpan.FromSeconds(5);
-                            await _httpClient.PostAsJsonAsync($"{_apiBase}/api/Audit/ReportUiError", payload);
-                        }
-                        catch { /* خطای گزارش‌دهی خطا را نادیده بگیر */ }
-                    });
-
-                    _logger.LogError(ex, "Unhandled UI exception on {Path}", context.Request.Path);
-                }
-                catch { }
+                _errorReporter.Report(ex, "unhandled UI request");
 
                 // Redirect to the generic error page
                 context.Response.Redirect("/Home/Error");

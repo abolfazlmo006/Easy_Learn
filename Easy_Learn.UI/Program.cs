@@ -2,6 +2,7 @@
 using Easy_Learn.UI.Hubs;
 using Easy_Learn.UI.Services;
 using Easy_Learn.UI.Services.Auth;
+using Easy_Learn.UI.Services.ErrorReporting;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Routing;
@@ -70,6 +71,16 @@ builder.Services.AddSingleton<ILocalStorageService, LocalStorageService>();
 builder.Services.AddSingleton<IMessageSender, MessageSender>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<Easy_Learn.UI.Services.ITokenStore, Easy_Learn.UI.Services.SessionTokenStore>();
+// Error reports leave the request path through a bounded queue and a background
+// worker. The audit endpoint is anonymous, so this named client has no bearer
+// handler; the short timeout keeps shutdown drain fast.
+builder.Services.AddHttpClient(UiErrorReportWorker.ClientName, c =>
+{
+    c.BaseAddress = ad;
+    c.Timeout = TimeSpan.FromSeconds(5);
+});
+builder.Services.AddSingleton<UiErrorReportQueue>();
+builder.Services.AddHostedService<UiErrorReportWorker>();
 builder.Services.AddSingleton<Easy_Learn.UI.Services.IUiErrorReporter, Easy_Learn.UI.Services.UiErrorReporter>();
 builder.Services.AddScoped<Easy_Learn.UI.Services.INotificationBadgeService, Easy_Learn.UI.Services.NotificationBadgeService>();
 builder.Services.AddScoped<Easy_Learn.UI.Services.IAuditApiClient, Easy_Learn.UI.Services.AuditApiClient>();
