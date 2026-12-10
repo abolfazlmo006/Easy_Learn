@@ -32,12 +32,13 @@ namespace Easy_Learn.UI.Controllers
             var categoriesTask = _client.GetAsync(HttpContext.RequestAborted);
             await Task.WhenAll(coursesTask, categoriesTask);
 
-            var paged = coursesTask.Result;
+            var paged = await coursesTask;
+            var categories = await categoriesTask;
 
             var pageVM = new CourseIndexPageVM
             {
                 Courses = paged.Items,
-                Categories = _mapper.Map<List<GetCategoryVM>>(categoriesTask.Result),
+                Categories = _mapper.Map<List<GetCategoryVM>>(categories),
                 Page = paged.Page,
                 PageSize = paged.PageSize,
                 TotalCount = paged.TotalCount,
