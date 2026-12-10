@@ -7,7 +7,7 @@ namespace Easy_learn.WebApi.Services
     {
         private readonly Easy_LearnDbContext _context;
 
-        public UnitOfWork(Easy_LearnDbContext context)
+        public UnitOfWork(Easy_LearnDbContext context, TimeProvider timeProvider)
         {
             _context = context;
 
@@ -18,7 +18,7 @@ namespace Easy_learn.WebApi.Services
             Prerequisite = new PrerequisiteRepository(_context);
             CourseEntityUserEntity = new GenericRepository<CourseEntityUserEntity>(_context);
             Video = new VideoRepository(_context);
-            Order = new OrderRepository(_context);
+            Order = new OrderRepository(_context, timeProvider);
             OrderDetail = new OrderDetailRepository(_context);
             Category = new CategoryRepository(_context);
             QuestionCourse = new QuestionCourseRepository(_context);

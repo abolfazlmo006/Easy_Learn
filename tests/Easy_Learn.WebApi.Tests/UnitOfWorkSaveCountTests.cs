@@ -36,7 +36,7 @@ public sealed class UnitOfWorkSaveCountTests : IDisposable
 
         _context = new Easy_LearnDbContext(options);
         _context.Database.EnsureCreated();
-        _unitOfWork = new UnitOfWork(_context);
+        _unitOfWork = new UnitOfWork(_context, TimeProvider.System);
     }
 
     public void Dispose()

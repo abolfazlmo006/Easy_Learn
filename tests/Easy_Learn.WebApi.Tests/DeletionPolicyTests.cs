@@ -202,7 +202,7 @@ public sealed class DeletionPolicyTests : IDisposable
         var (_, course) = await SeedCourseWithChildrenAsync();
         await SoftDeleteCourseAsync(course);
 
-        var service = new AdminCourseService(new UnitOfWork(_context), Mock.Of<IAuditService>());
+        var service = new AdminCourseService(new UnitOfWork(_context, TimeProvider.System), Mock.Of<IAuditService>(), TimeProvider.System);
         var page = await service.GetPaged(1, 10, null, null);
 
         page.Items.Should().ContainSingle(i => i.Id == course.Id && i.IsDeleted);

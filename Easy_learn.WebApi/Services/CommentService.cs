@@ -11,12 +11,14 @@ namespace Easy_learn.WebApi.Services
         private readonly IMapper _mapper;
         private readonly UserManager<UserEntity> _userManager;
         private readonly ICurrentUser _currentUser;
-        public CommentService(IUnitOfWork unitOfWork, IMapper mapper, UserManager<UserEntity> userManager, ICurrentUser currentUser)
+        private readonly TimeProvider _timeProvider;
+        public CommentService(IUnitOfWork unitOfWork, IMapper mapper, UserManager<UserEntity> userManager, ICurrentUser currentUser, TimeProvider timeProvider)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
             _userManager = userManager;
             _currentUser = currentUser;
+            _timeProvider = timeProvider;
         }
 
         public async Task<Response> Add(CreateCommentDto dto, string UserName, int CourseId, CancellationToken cancellationToken = default)
@@ -26,7 +28,7 @@ namespace Easy_learn.WebApi.Services
             var map = _mapper.Map<CommentEntity>(dto);
 
             var user = await _userManager.FindByNameAsync(UserName);
-            map.CreateTime = DateTime.Now;
+            map.CreateTime = _timeProvider.GetUtcNow().UtcDateTime;
             map.UserId = user.Id;
             map.CourseId = CourseId;
             await _unitOfWork.Comment.Add(map, cancellationToken: cancellationToken);
@@ -98,7 +100,7 @@ namespace Easy_learn.WebApi.Services
             }
 
             comment.Title = dto.Title;
-            comment.ModifiedAt = DateTime.Now;
+            comment.ModifiedAt = _timeProvider.GetUtcNow().UtcDateTime;
             comment.IsSuccess = false;
 
             await _unitOfWork.Comment.Update(comment, cancellationToken: cancellationToken);
@@ -147,7 +149,7 @@ namespace Easy_learn.WebApi.Services
             await _unitOfWork.Notification.Add(new NotificationEntity()
             {
                 UserId = builder.UserId,
-                DateTime = DateTime.Now,
+                DateTime = _timeProvider.GetUtcNow().UtcDateTime,
                 Title = "نظر شما تایید شد",
                 Message = message
             }, cancellationToken: cancellationToken);
@@ -185,7 +187,7 @@ namespace Easy_learn.WebApi.Services
                 Title = dto.Title,
                 CommentId = dto.CommentId,
                 UserId = user.Id,
-                CreateTime = DateTime.Now
+                CreateTime = _timeProvider.GetUtcNow().UtcDateTime
             };
 
             await _unitOfWork.CommentReply.Add(reply, cancellationToken: cancellationToken);
@@ -226,7 +228,7 @@ namespace Easy_learn.WebApi.Services
             }
 
             reply.Title = dto.Title;
-            reply.ModifiedAt = DateTime.Now;
+            reply.ModifiedAt = _timeProvider.GetUtcNow().UtcDateTime;
             await _unitOfWork.CommentReply.Update(reply, cancellationToken: cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken: cancellationToken);
 
@@ -298,7 +300,7 @@ namespace Easy_learn.WebApi.Services
                 UserId = userId,
                 CommentId = dto.CommentId,
                 IsLike = dto.IsLike,
-                CreateTime = DateTime.Now
+                CreateTime = _timeProvider.GetUtcNow().UtcDateTime
             };
 
             try

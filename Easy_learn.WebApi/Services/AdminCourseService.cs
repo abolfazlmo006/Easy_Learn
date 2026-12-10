@@ -11,11 +11,13 @@ namespace Easy_learn.WebApi.Services
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IAuditService _auditService;
+        private readonly TimeProvider _timeProvider;
 
-        public AdminCourseService(IUnitOfWork unitOfWork, IAuditService auditService)
+        public AdminCourseService(IUnitOfWork unitOfWork, IAuditService auditService, TimeProvider timeProvider)
         {
             _unitOfWork = unitOfWork;
             _auditService = auditService;
+            _timeProvider = timeProvider;
         }
 
         public Task<PagedDto<AdminCourseListDto>> GetPaged(int page, int pageSize, string search, string status, CancellationToken cancellationToken = default)
@@ -35,7 +37,7 @@ namespace Easy_learn.WebApi.Services
 
             course.Status = CourseStatus.Rejected;
             course.RejectReason = reason;
-            course.UpdateTime = DateTime.Now;
+            course.UpdateTime = _timeProvider.GetUtcNow().UtcDateTime;
             await _unitOfWork.SaveChangesAsync(cancellationToken: cancellationToken);
 
             await _auditService.LogAsync(adminUserName, "Course-Reject", $"{course.Name}: {reason}", cancellationToken: cancellationToken);

@@ -7,11 +7,13 @@ namespace Easy_learn.WebApi.Services
         private IUnitOfWork _unitOfWork;
         private IMapper _mapper;
         private UserManager<UserEntity> _userManager;
-        public QuestionCourseService(IUnitOfWork unitOfWork, IMapper mapper, UserManager<UserEntity> userManager)
+        private readonly TimeProvider _timeProvider;
+        public QuestionCourseService(IUnitOfWork unitOfWork, IMapper mapper, UserManager<UserEntity> userManager, TimeProvider timeProvider)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
             _userManager = userManager;
+            _timeProvider = timeProvider;
         }
 
         public async Task<Response> Add(CreateQuestionCourseDto dto, string userName, CancellationToken cancellationToken = default)
@@ -28,7 +30,7 @@ namespace Easy_learn.WebApi.Services
             }
             var map = _mapper.Map<QuestionCourseEntity>(dto);
             map.UserId = user.Id;
-            map.CreatedTime = DateTime.Now;
+            map.CreatedTime = _timeProvider.GetUtcNow().UtcDateTime;
 
             await _unitOfWork.QuestionCourse.Add(map, cancellationToken: cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken: cancellationToken);

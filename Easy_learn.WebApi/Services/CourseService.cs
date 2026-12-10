@@ -6,12 +6,14 @@
         private readonly IMapper _mapper;
         private readonly UserManager<UserEntity> _userManager;
         private readonly ICurrentUser _currentUser;
-        public CourseService(IUnitOfWork unitOfWork, IMapper mapper, UserManager<UserEntity> userManager, ICurrentUser currentUser)
+        private readonly TimeProvider _timeProvider;
+        public CourseService(IUnitOfWork unitOfWork, IMapper mapper, UserManager<UserEntity> userManager, ICurrentUser currentUser, TimeProvider timeProvider)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
             _userManager = userManager;
             _currentUser = currentUser;
+            _timeProvider = timeProvider;
         }
 
         public async Task<Response> Add(CreateCourseDto dto ,string UserName, CancellationToken cancellationToken = default)
@@ -30,8 +32,8 @@
                 return response;
             }
             map.TeacherId = (int)TeacherId;
-            map.CreateTime = DateTime.Now;
-            map.UpdateTime = DateTime.Now;
+            map.CreateTime = _timeProvider.GetUtcNow().UtcDateTime;
+            map.UpdateTime = _timeProvider.GetUtcNow().UtcDateTime;
             await _unitOfWork.Course.Add(map, cancellationToken: cancellationToken);
 
             // Prerequisites reference the generated course id, so the insert has to be
@@ -154,7 +156,7 @@
             }
             course.ShortDescription = dto.ShortDescription;
             course.Price = dto.Price ?? course.Price;
-            course.UpdateTime = DateTime.Now;
+            course.UpdateTime = _timeProvider.GetUtcNow().UtcDateTime;
             // Non-admins cannot change moderation state; admins may transition it
             // from the admin edit form. Invalid values keep the stored status.
             if (canChangeStatus)

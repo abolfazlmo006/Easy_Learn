@@ -7,16 +7,18 @@ namespace Easy_learn.WebApi.Services.Repositories
     public class OrderRepository : GenericRepository<OrderEntity>, IOrderRepository
     {
         private readonly Easy_LearnDbContext _context;
-        public OrderRepository(Easy_LearnDbContext context) : base(context)
+        private readonly TimeProvider _timeProvider;
+        public OrderRepository(Easy_LearnDbContext context, TimeProvider timeProvider) : base(context)
         {
             _context = context;
+            _timeProvider = timeProvider;
         }
 
         public async Task<OrderEntity> Buy(string UserName, CancellationToken cancellationToken = default)
         {
             var order = await GetLastOrderByUser(UserName, cancellationToken: cancellationToken);
             order.IsPaid = true;
-            order.BuyTime = DateTime.Now;
+            order.BuyTime = _timeProvider.GetUtcNow().UtcDateTime;
             await Update(order, cancellationToken);
             return order;
         }

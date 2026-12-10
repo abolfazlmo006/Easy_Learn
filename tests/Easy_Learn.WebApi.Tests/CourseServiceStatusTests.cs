@@ -38,7 +38,7 @@ public class CourseServiceStatusTests
         mapper.Setup(m => m.Map<CourseEntity>(It.IsAny<CreateCourseDto>()))
             .Returns(new CourseEntity { Status = CourseStatus.Approved });
 
-        var service = new CourseService(uow.Object, mapper.Object, null!, Mock.Of<ICurrentUser>());
+        var service = new CourseService(uow.Object, mapper.Object, null!, Mock.Of<ICurrentUser>(), TimeProvider.System);
         var dto = StatusEnumTests.ValidCourseDto();
         dto.Status = "Approved";
 
@@ -111,7 +111,7 @@ public class CourseServiceStatusTests
         var currentUser = new Mock<ICurrentUser>();
         currentUser.SetupGet(c => c.UserName).Returns("teacher");
 
-        return (new CourseService(uow.Object, Mock.Of<IMapper>(), null!, currentUser.Object), entity);
+        return (new CourseService(uow.Object, Mock.Of<IMapper>(), null!, currentUser.Object, TimeProvider.System), entity);
     }
 
     private static UpdateCourseDto ValidUpdateDto(string status) => new()

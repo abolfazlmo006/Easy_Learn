@@ -31,6 +31,7 @@ builder.Services.AddExceptionHandler<AuditExceptionHandler>();
 builder.Services.AddProblemDetails();
 builder.Services.AddSingleton<IAuditQueue, AuditQueue>();
 builder.Services.AddHostedService<AuditQueueWorker>();
+builder.Services.AddSingleton(TimeProvider.System);
 
 // Register all FluentValidation validators from the Application assembly automatically
 builder.Services.AddValidatorsFromAssembly(typeof(AutoMapperProfile).Assembly);

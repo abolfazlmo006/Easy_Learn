@@ -8,12 +8,14 @@ namespace Easy_learn.WebApi.Services
         private readonly IMapper _mapper;
         private readonly UserManager<UserEntity> _userManager;
         private readonly ICurrentUser _currentUser;
-        public AnswerQuestionService(IUnitOfWork unitOfWork, UserManager<UserEntity> userManager, IMapper mapper, ICurrentUser currentUser)
+        private readonly TimeProvider _timeProvider;
+        public AnswerQuestionService(IUnitOfWork unitOfWork, UserManager<UserEntity> userManager, IMapper mapper, ICurrentUser currentUser, TimeProvider timeProvider)
         {
             _unitOfWork = unitOfWork;
             _userManager = userManager;
             _mapper = mapper;
             _currentUser = currentUser;
+            _timeProvider = timeProvider;
         }
 
         public async Task<Response> Add(CreateAnswerQuestionDto dto, string userName, CancellationToken cancellationToken = default)
@@ -30,7 +32,7 @@ namespace Easy_learn.WebApi.Services
 
             var answerQuestion = _mapper.Map<AnswerQuestionEntity>(dto);
             answerQuestion.UserId = user.Id;
-            answerQuestion.CreatedTime = DateTime.Now;
+            answerQuestion.CreatedTime = _timeProvider.GetUtcNow().UtcDateTime;
             var builderQuestion = await _unitOfWork.QuestionCourse.GetById(dto.QuestionCourseId, cancellationToken: cancellationToken);
             await _unitOfWork.AnswerQuestion.Add(answerQuestion, cancellationToken: cancellationToken);
             if (builderQuestion.UserId != user.Id)
@@ -38,7 +40,7 @@ namespace Easy_learn.WebApi.Services
                 await _unitOfWork.Notification.Add(new NotificationEntity()
                 {
                     UserId = builderQuestion.UserId,
-                    DateTime = DateTime.Now,
+                    DateTime = _timeProvider.GetUtcNow().UtcDateTime,
                     Title = "پاسخ جدیدی برای سوال شما آمده است",
                     Message = $"کاربر '{user.Full_Name}' برای سوال '<a href=\"/Question/{builderQuestion.Id}\">{builderQuestion.Title}</a>' پاسخ داده است"
                 }, cancellationToken: cancellationToken);

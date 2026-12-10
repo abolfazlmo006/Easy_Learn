@@ -7,10 +7,12 @@ namespace Easy_learn.WebApi.Services
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
-        public VideoService(IUnitOfWork unitOfWork, IMapper mapper)
+        private readonly TimeProvider _timeProvider;
+        public VideoService(IUnitOfWork unitOfWork, IMapper mapper, TimeProvider timeProvider)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
+            _timeProvider = timeProvider;
         }
 
         public async Task<Response> Add(CreateVideoDto dto , int CourseId, CancellationToken cancellationToken = default)
@@ -18,7 +20,7 @@ namespace Easy_learn.WebApi.Services
             var response = new Response();
 
             var course = await _unitOfWork.Course.GetById(CourseId, cancellationToken: cancellationToken);
-            course.UpdateTime = DateTime.Now;
+            course.UpdateTime = _timeProvider.GetUtcNow().UtcDateTime;
             await _unitOfWork.Course.Update(course, cancellationToken: cancellationToken);
 
             var video = _mapper.Map<VideoEntity>(dto);
@@ -37,7 +39,7 @@ namespace Easy_learn.WebApi.Services
             var video = await _unitOfWork.Video.GetById(Id, cancellationToken: cancellationToken);
 
             var course = await _unitOfWork.Course.GetById(video.CourseId, cancellationToken: cancellationToken);
-            course.UpdateTime = DateTime.Now;
+            course.UpdateTime = _timeProvider.GetUtcNow().UtcDateTime;
             await _unitOfWork.Course.Update(course, cancellationToken: cancellationToken);
 
             await _unitOfWork.Video.Delete(Id, cancellationToken: cancellationToken);
@@ -73,7 +75,7 @@ namespace Easy_learn.WebApi.Services
             }
 
             var course = await _unitOfWork.Course.GetById(video.CourseId, cancellationToken: cancellationToken);
-            course.UpdateTime = DateTime.Now;
+            course.UpdateTime = _timeProvider.GetUtcNow().UtcDateTime;
             await _unitOfWork.Course.Update(course, cancellationToken: cancellationToken);
 
             _mapper.Map(dto, video);

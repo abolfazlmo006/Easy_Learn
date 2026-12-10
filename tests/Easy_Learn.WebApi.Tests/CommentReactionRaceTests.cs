@@ -48,7 +48,7 @@ public class CommentReactionRaceTests
                 new Exception(
                     "Cannot insert duplicate key row in object 'dbo.CommentReactions' with unique index 'IX_CommentReactions_CommentId_UserId'.")));
 
-        var service = new CommentService(uow.Object, null!, null!, Mock.Of<ICurrentUser>());
+        var service = new CommentService(uow.Object, null!, null!, Mock.Of<ICurrentUser>(), TimeProvider.System);
 
         var response = await service.AddReaction(
             new CreateCommentReactionDto { CommentId = CommentId, IsLike = true }, UserId);
@@ -76,7 +76,7 @@ public class CommentReactionRaceTests
                 "An error occurred while saving the entity changes.",
                 new Exception("A transport-level error has occurred when receiving results from the server.")));
 
-        var service = new CommentService(uow.Object, null!, null!, Mock.Of<ICurrentUser>());
+        var service = new CommentService(uow.Object, null!, null!, Mock.Of<ICurrentUser>(), TimeProvider.System);
 
         var act = () => service.AddReaction(
             new CreateCommentReactionDto { CommentId = CommentId, IsLike = true }, UserId);
