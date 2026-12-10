@@ -6,8 +6,11 @@ namespace Easy_Learn.Application.Contracts.Repositories
     {
         Task DeleteAllForUser(string UserId, CancellationToken cancellationToken = default);
         Task<List<GetNotificationDto>> GetByUser(string UserId, CancellationToken cancellationToken = default);
-        /// <summary>Ids of every (non soft-deleted) user - used by broadcast.</summary>
-        Task<List<string>> GetAllUserIds(CancellationToken cancellationToken = default);
-        Task AddRange(IEnumerable<NotificationEntity> notifications, CancellationToken cancellationToken = default);
+        /// <summary>
+        /// Inserts one notification per matching (non soft-deleted) user in a single set-based
+        /// statement: every user when <paramref name="roleName"/> is null, otherwise the users in
+        /// that role. Returns the number of notifications created.
+        /// </summary>
+        Task<int> Broadcast(string title, string message, string? roleName, DateTime dateTime, CancellationToken cancellationToken = default);
     }
 }

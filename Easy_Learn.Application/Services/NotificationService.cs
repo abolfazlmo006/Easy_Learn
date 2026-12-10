@@ -27,34 +27,12 @@ namespace Easy_Learn.Application.Services
             return result;
         }
 
-        public async Task<int> Broadcast(string title, string message, string audience, CancellationToken cancellationToken = default)
+        public Task<int> Broadcast(string title, string message, string audience, CancellationToken cancellationToken = default)
         {
-            List<string> userIds;
-            if (string.IsNullOrWhiteSpace(audience) || audience == "all")
-            {
-                userIds = await _unitOfWork.Notification.GetAllUserIds(cancellationToken: cancellationToken);
-            }
-            else
-            {
-                var users = await _userManager.GetUsersInRoleAsync(audience);
-                userIds = users.Select(u => u.Id).ToList();
-            }
-
-            if (!userIds.Any())
-            {
-                return 0;
-            }
-
-            var now = DateTime.UtcNow;
-            await _unitOfWork.Notification.AddRange(userIds.Select(id => new NotificationEntity
-            {
-                Title = title,
-                Message = message,
-                UserId = id,
-                DateTime = now
-            }), cancellationToken: cancellationToken);
-
-            return await _unitOfWork.SaveChangesAsync(cancellationToken: cancellationToken);
+            // Same audience semantics as before: blank/"all" targets everyone, anything
+            // else is a single role name. The insert is set-based, so no user ids are loaded.
+            var roleName = string.IsNullOrWhiteSpace(audience) || audience == "all" ? null : audience;
+            return _unitOfWork.Notification.Broadcast(title, message, roleName, DateTime.UtcNow, cancellationToken);
         }
     }
 }

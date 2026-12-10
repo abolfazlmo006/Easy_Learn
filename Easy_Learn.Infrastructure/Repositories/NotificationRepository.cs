@@ -5,6 +5,24 @@ namespace Easy_Learn.Infrastructure.Repositories
 {
     public class NotificationRepository : GenericRepository<NotificationEntity>, INotificationRepository
     {
+        // Raw SQL bypasses the User global query filter, so the soft-delete predicate is
+        // explicit. Table/column names come from the migrations (AspNetUsers etc.).
+        private const string InsertForEveryone = """
+            INSERT INTO Notifications (Title, Message, UserId, DateTime)
+            SELECT {0}, {1}, u.Id, {2}
+            FROM AspNetUsers AS u
+            WHERE u.IsDeleted = 0
+            """;
+
+        private const string InsertForRole = """
+            INSERT INTO Notifications (Title, Message, UserId, DateTime)
+            SELECT {0}, {1}, u.Id, {2}
+            FROM AspNetUsers AS u
+            INNER JOIN AspNetUserRoles AS ur ON ur.UserId = u.Id
+            INNER JOIN AspNetRoles AS r ON r.Id = ur.RoleId
+            WHERE u.IsDeleted = 0 AND r.NormalizedName = {3}
+            """;
+
         private readonly Easy_LearnDbContext _context;
         public NotificationRepository(Easy_LearnDbContext context) : base(context)
         {
@@ -28,15 +46,17 @@ namespace Easy_Learn.Infrastructure.Repositories
             return result;
         }
 
-        public async Task<List<string>> GetAllUserIds(CancellationToken cancellationToken = default)
+        public Task<int> Broadcast(string title, string message, string? roleName, DateTime dateTime, CancellationToken cancellationToken = default)
         {
-            return await _context.Users.AsNoTracking().Select(u => u.Id).ToListAsync(cancellationToken);
-        }
+            if (roleName is null)
+            {
+                return _context.Database.ExecuteSqlRawAsync(
+                    InsertForEveryone, [title, message, dateTime], cancellationToken);
+            }
 
-        public Task AddRange(IEnumerable<NotificationEntity> notifications, CancellationToken cancellationToken = default)
-        {
-            _context.Notifications.AddRange(notifications);
-            return Task.CompletedTask;
+            // Identity compares roles by their normalized (upper-invariant) name.
+            return _context.Database.ExecuteSqlRawAsync(
+                InsertForRole, [title, message, dateTime, roleName.ToUpperInvariant()], cancellationToken);
         }
     }
 }
