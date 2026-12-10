@@ -1,6 +1,6 @@
 using Easy_Learn.Application.Contracts.Repositories;
 
-namespace Easy_learn.WebApi.Services
+namespace Easy_Learn.Application.Services
 {
     /// <summary>Approval of comments by admins or the course's teacher.</summary>
     public class CommentModerationService : ICommentModerationService

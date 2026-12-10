@@ -3,23 +3,26 @@ using Easy_Learn.Application.Contracts.Repositories;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
-namespace Easy_learn.WebApi.Services
+namespace Easy_Learn.Infrastructure.Services
 {
     /// <summary>Likes/dislikes on comments, including the concurrent-insert race handling.</summary>
     public class CommentReactionService : ICommentReactionService
     {
         private readonly IUnitOfWork _unitOfWork;
+        private readonly ICurrentUser _currentUser;
         private readonly TimeProvider _timeProvider;
 
-        public CommentReactionService(IUnitOfWork unitOfWork, TimeProvider timeProvider)
+        public CommentReactionService(IUnitOfWork unitOfWork, ICurrentUser currentUser, TimeProvider timeProvider)
         {
             _unitOfWork = unitOfWork;
+            _currentUser = currentUser;
             _timeProvider = timeProvider;
         }
 
-        public async Task<Response> AddReaction(CreateCommentReactionDto dto, string userId, CancellationToken cancellationToken = default)
+        public async Task<Response> AddReaction(CreateCommentReactionDto dto, CancellationToken cancellationToken = default)
         {
             var response = new Response();
+            var userId = _currentUser.UserId!;
 
             var comment = await _unitOfWork.Comment.GetById(dto.CommentId, cancellationToken: cancellationToken);
             if (comment == null)
@@ -112,9 +115,10 @@ namespace Easy_learn.WebApi.Services
             return exception.ToString().Contains("IX_CommentReactions_CommentId_UserId", StringComparison.Ordinal);
         }
 
-        public async Task<Response> RemoveReaction(int commentId, string userId, CancellationToken cancellationToken = default)
+        public async Task<Response> RemoveReaction(int commentId, CancellationToken cancellationToken = default)
         {
             var response = new Response();
+            var userId = _currentUser.UserId!;
             var reaction = await _unitOfWork.CommentReaction.GetUserReaction(userId, commentId, cancellationToken: cancellationToken);
 
             if (reaction != null)
@@ -128,8 +132,9 @@ namespace Easy_learn.WebApi.Services
             return response;
         }
 
-        public async Task<CommentReactionDto?> GetUserReactionStatus(int commentId, string userId, CancellationToken cancellationToken = default)
+        public async Task<CommentReactionDto?> GetUserReactionStatus(int commentId, CancellationToken cancellationToken = default)
         {
+            var userId = _currentUser.UserId!;
             var reaction = await _unitOfWork.CommentReaction.GetUserReaction(userId, commentId, cancellationToken: cancellationToken);
             if (reaction == null) return null;
 

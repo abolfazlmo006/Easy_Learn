@@ -3,7 +3,6 @@ using Easy_Learn.Domain.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Identity;
 
 // For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
 
@@ -14,12 +13,10 @@ namespace Easy_learn.WebApi.Controllers
     public class CommentController : ControllerBase
     {
         private readonly ICommentService _commentService;
-        private readonly UserManager<UserEntity> _userManager;
 
-        public CommentController(ICommentService commentService, UserManager<UserEntity> userManager)
+        public CommentController(ICommentService commentService)
         {
             _commentService = commentService;
-            _userManager = userManager;
         }
 
         // GET: api/<CommentController>
@@ -148,8 +145,7 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status409Conflict)]
         public async Task<ActionResult<Response>> AddReaction([FromBody] CreateCommentReactionDto dto, CancellationToken cancellationToken)
         {
-            var user = await _userManager.FindByNameAsync(User.Identity.Name);
-            var result = await _commentService.AddReaction(dto, user.Id, cancellationToken: cancellationToken);
+            var result = await _commentService.AddReaction(dto, cancellationToken: cancellationToken);
             return this.ToActionResult(result);
         }
 
@@ -160,8 +156,7 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status404NotFound)]
         public async Task<ActionResult<Response>> RemoveReaction(int commentId, CancellationToken cancellationToken)
         {
-            var user = await _userManager.FindByNameAsync(User.Identity.Name);
-            var result = await _commentService.RemoveReaction(commentId, user.Id, cancellationToken: cancellationToken);
+            var result = await _commentService.RemoveReaction(commentId, cancellationToken: cancellationToken);
             return this.ToActionResult(result);
         }
 
@@ -169,8 +164,7 @@ namespace Easy_learn.WebApi.Controllers
         [Authorize]
         public async Task<ActionResult<CommentReactionDto?>> GetReactionStatus(int commentId, CancellationToken cancellationToken)
         {
-            var user = await _userManager.FindByNameAsync(User.Identity.Name);
-            var result = await _commentService.GetUserReactionStatus(commentId, user.Id, cancellationToken: cancellationToken);
+            var result = await _commentService.GetUserReactionStatus(commentId, cancellationToken: cancellationToken);
             return Ok(result);
         }
     }

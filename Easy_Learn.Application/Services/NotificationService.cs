@@ -1,14 +1,14 @@
 ﻿
 using Easy_Learn.Application.DTOs.NotificationDto;
 
-namespace Easy_learn.WebApi.Services
+namespace Easy_Learn.Application.Services
 {
     public class NotificationService : INotificationService
     {
         private readonly IUnitOfWork _unitOfWork;
-        private readonly UserManager<UserEntity> _userManager;
+        private readonly IUserAccountManager _userManager;
 
-        public NotificationService(UserManager<UserEntity> userManager, IUnitOfWork unitOfWork)
+        public NotificationService(IUserAccountManager userManager, IUnitOfWork unitOfWork)
         {
             _userManager = userManager;
             _unitOfWork = unitOfWork;

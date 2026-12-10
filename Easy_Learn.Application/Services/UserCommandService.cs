@@ -4,7 +4,7 @@ using Easy_Learn.Domain.Entities;
 using Microsoft.AspNetCore.Identity;
 using Serilog;
 
-namespace Easy_learn.WebApi.Services
+namespace Easy_Learn.Application.Services
 {
     /// <summary>
     /// Write side of admin user management: role changes, lockout, email
@@ -14,13 +14,13 @@ namespace Easy_learn.WebApi.Services
     {
         private static readonly string[] AllowedRoles = { "User", "Teacher", "Admin" };
 
-        private readonly UserManager<UserEntity> _userManager;
+        private readonly IUserAccountManager _userManager;
         private readonly IUnitOfWork _unitOfWork;
         private readonly IAuditService _auditService;
         private readonly Serilog.ILogger _logger = Log.ForContext<UserCommandService>();
 
         public UserCommandService(
-            UserManager<UserEntity> userManager,
+            IUserAccountManager userManager,
             IUnitOfWork unitOfWork,
             IAuditService auditService)
         {

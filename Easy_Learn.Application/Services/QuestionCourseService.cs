@@ -1,14 +1,14 @@
 ﻿using Easy_Learn.Application.DTOs.QuestionCourseDto;
 
-namespace Easy_learn.WebApi.Services
+namespace Easy_Learn.Application.Services
 {
     public class QuestionCourseService : IQuestionCourseService
     {
         private IUnitOfWork _unitOfWork;
         private IMapper _mapper;
-        private UserManager<UserEntity> _userManager;
+        private IUserAccountManager _userManager;
         private readonly TimeProvider _timeProvider;
-        public QuestionCourseService(IUnitOfWork unitOfWork, IMapper mapper, UserManager<UserEntity> userManager, TimeProvider timeProvider)
+        public QuestionCourseService(IUnitOfWork unitOfWork, IMapper mapper, IUserAccountManager userManager, TimeProvider timeProvider)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;

@@ -1,4 +1,8 @@
-namespace Easy_learn.WebApi.Services
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+
+namespace Easy_Learn.Infrastructure.Services.Auditing
 {
     /// <summary>
     /// Drains <see cref="IAuditQueue"/> and persists each entry through a fresh

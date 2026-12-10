@@ -1,6 +1,6 @@
 using System.Threading.Channels;
 
-namespace Easy_learn.WebApi.Services
+namespace Easy_Learn.Infrastructure.Services.Auditing
 {
     /// <summary>
     /// One unhandled-exception audit record waiting to be persisted by

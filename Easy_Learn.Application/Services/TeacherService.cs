@@ -1,13 +1,13 @@
 ﻿using Easy_Learn.Application.DTOs.TeacherDto;
 
-namespace Easy_learn.WebApi.Services
+namespace Easy_Learn.Application.Services
 {
     public class TeacherService : ITeacherService
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
-        private readonly UserManager<UserEntity> _userManager;
-        public TeacherService(IUnitOfWork unitOfWork, IMapper mapper, UserManager<UserEntity> userManager)
+        private readonly IUserAccountManager _userManager;
+        public TeacherService(IUnitOfWork unitOfWork, IMapper mapper, IUserAccountManager userManager)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
@@ -28,9 +28,27 @@ namespace Easy_learn.WebApi.Services
         public async Task<Response> RequestForTeacher(RequestForTeacherDto dto ,string UseName, CancellationToken cancellationToken = default)
         {
             var response = new Response();
-            var map = _mapper.Map<RequestForTeacherEntity>(dto);
             var user = await _userManager.FindByNameAsync(UseName);
+            if (user == null)
+            {
+                response.Message = "کاربری با این مشخصات یافت نشد";
+                response.SuccessFul = false;
+                response.ErrorType = ResponseErrorType.NotFound;
+                return response;
+            }
 
+            // Only a plain user (exactly one role) may apply to become a teacher;
+            // admins and existing teachers are rejected here instead of in the controller.
+            var roles = await _userManager.GetRolesAsync(user);
+            if (roles.Count != 1)
+            {
+                response.Message = "شما مجاز به ثبت درخواست تدریس نیستید";
+                response.SuccessFul = false;
+                response.ErrorType = ResponseErrorType.Forbidden;
+                return response;
+            }
+
+            var map = _mapper.Map<RequestForTeacherEntity>(dto);
             map.UserId = user.Id;
             await _unitOfWork.Teacher.RequestForTeacher(map, cancellationToken: cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken: cancellationToken);

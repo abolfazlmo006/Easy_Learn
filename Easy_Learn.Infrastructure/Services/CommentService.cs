@@ -1,7 +1,9 @@
 ﻿using Easy_Learn.Application.DTOs.CommentDto;
 using Easy_Learn.Application.Contracts.Repositories;
+using Easy_Learn.Application.Services;
+using AutoMapper;
 
-namespace Easy_learn.WebApi.Services
+namespace Easy_Learn.Infrastructure.Services
 {
     /// <summary>
     /// Facade over the comment responsibilities: reads, commands, moderation
@@ -32,12 +34,12 @@ namespace Easy_learn.WebApi.Services
         /// service by hand from its original dependencies. Internal so that the
         /// DI container only sees the composed constructor above.
         /// </summary>
-        internal CommentService(IUnitOfWork unitOfWork, IMapper mapper, UserManager<UserEntity> userManager, ICurrentUser currentUser, TimeProvider timeProvider)
+        internal CommentService(IUnitOfWork unitOfWork, IMapper mapper, IUserAccountManager userManager, ICurrentUser currentUser, TimeProvider timeProvider)
             : this(
                 new CommentQueryService(unitOfWork, userManager),
                 new CommentCommandService(unitOfWork, mapper, userManager, timeProvider),
                 new CommentModerationService(unitOfWork, currentUser, timeProvider),
-                new CommentReactionService(unitOfWork, timeProvider))
+                new CommentReactionService(unitOfWork, currentUser, timeProvider))
         {
         }
 
@@ -74,13 +76,13 @@ namespace Easy_learn.WebApi.Services
         public Task<List<CommentReplyDto>> GetRepliesByComment(int commentId, CancellationToken cancellationToken = default)
             => _query.GetRepliesByComment(commentId, cancellationToken);
 
-        public Task<Response> AddReaction(CreateCommentReactionDto dto, string userId, CancellationToken cancellationToken = default)
-            => _reaction.AddReaction(dto, userId, cancellationToken);
+        public Task<Response> AddReaction(CreateCommentReactionDto dto, CancellationToken cancellationToken = default)
+            => _reaction.AddReaction(dto, cancellationToken);
 
-        public Task<Response> RemoveReaction(int commentId, string userId, CancellationToken cancellationToken = default)
-            => _reaction.RemoveReaction(commentId, userId, cancellationToken);
+        public Task<Response> RemoveReaction(int commentId, CancellationToken cancellationToken = default)
+            => _reaction.RemoveReaction(commentId, cancellationToken);
 
-        public Task<CommentReactionDto?> GetUserReactionStatus(int commentId, string userId, CancellationToken cancellationToken = default)
-            => _reaction.GetUserReactionStatus(commentId, userId, cancellationToken);
+        public Task<CommentReactionDto?> GetUserReactionStatus(int commentId, CancellationToken cancellationToken = default)
+            => _reaction.GetUserReactionStatus(commentId, cancellationToken);
     }
 }

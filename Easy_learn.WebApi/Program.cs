@@ -1,12 +1,16 @@
-﻿global using Easy_learn.WebApi.Services;
-using Easy_Learn.Application.Contracts.Queries;
+﻿using Easy_Learn.Application.Contracts.Queries;
 using Easy_Learn.Application.Mapping_Profile;
+using Easy_Learn.Application.Services;
 using Easy_Learn.Infrastructure.Persistence;
+using Easy_Learn.Infrastructure.Services;
+using Easy_Learn.Infrastructure.Services.Auditing;
 using Easy_learn.WebApi.Filters;
 using Easy_learn.WebApi.Middleware;
+using Easy_learn.WebApi.Services;
 using Easy_Learn.Infrastructure.Repositories.Queries;
 using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
@@ -74,6 +78,11 @@ builder.Services.AddIdentity<UserEntity, IdentityRole>(options =>
 }).AddEntityFrameworkStores<Easy_LearnDbContext>()
                 .AddDefaultTokenProviders()
                 .AddErrorDescriber<PersianIdentityErrorDescriber>();
+
+// Application-facing seam over Identity: use cases depend on IUserAccountManager,
+// Infrastructure owns UserManager and the EF stores.
+builder.Services.AddScoped<IUserAccountManager, UserAccountManager>();
+builder.Services.AddScoped<ITokenFactory, JwtTokenProvider>();
 
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();

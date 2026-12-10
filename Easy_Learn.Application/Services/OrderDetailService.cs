@@ -1,14 +1,14 @@
 ﻿using Serilog;
 
-namespace Easy_learn.WebApi.Services
+namespace Easy_Learn.Application.Services
 {
     public class OrderDetailService : IOrderDetailService
     {
         private readonly IUnitOfWork _unitOfWork;
-        private readonly UserManager<UserEntity> _userManager;
+        private readonly IUserAccountManager _userManager;
         private readonly Serilog.ILogger _logger = Log.ForContext<OrderDetailService>();
 
-        public OrderDetailService(IUnitOfWork unitOfWork, UserManager<UserEntity> userManager)
+        public OrderDetailService(IUnitOfWork unitOfWork, IUserAccountManager userManager)
         {
             _unitOfWork = unitOfWork;
             _userManager = userManager;

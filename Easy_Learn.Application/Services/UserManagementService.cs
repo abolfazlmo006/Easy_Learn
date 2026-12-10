@@ -4,7 +4,7 @@ using Easy_Learn.Application.Common;
 using Easy_Learn.Domain.Entities;
 using Microsoft.AspNetCore.Identity;
 
-namespace Easy_learn.WebApi.Services
+namespace Easy_Learn.Application.Services
 {
     /// <summary>
     /// Admin user management facade. Reads and writes are split into
@@ -28,7 +28,7 @@ namespace Easy_learn.WebApi.Services
         /// DI container only sees the composed constructor above.
         /// </summary>
         internal UserManagementService(
-            UserManager<UserEntity> userManager,
+            IUserAccountManager userManager,
             IUserManagementQuery query,
             IUnitOfWork unitOfWork,
             IMapper mapper,

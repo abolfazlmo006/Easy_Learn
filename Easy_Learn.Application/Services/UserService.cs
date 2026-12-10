@@ -1,29 +1,18 @@
-﻿global using Easy_Learn.Application.Contracts.Services;
-global using Microsoft.AspNetCore.Identity;
-using Azure.Core;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Mvc.Routing;
-using Microsoft.IdentityModel.Tokens;
-using System;
-using System.IdentityModel.Tokens.Jwt;
-using System.Security.Claims;
-using System.Text;
-
-namespace Easy_learn.WebApi.Services
+﻿namespace Easy_Learn.Application.Services
 {
     public class UserService : IUserService
     {
-        private readonly UserManager<UserEntity> _userManager;
+        private readonly IUserAccountManager _userManager;
         private readonly IMapper _mapper;
-        private readonly IConfiguration _configuration;
+        private readonly ITokenFactory _tokenFactory;
         private readonly IMessageSender _messageSender;
         private readonly IUnitOfWork _unitOfWork;
         private readonly IAuditService _auditService;
-        public UserService(UserManager<UserEntity> userManager, IMapper mapper, IConfiguration configuration, IMessageSender messageSender, IUnitOfWork unitOfWork, IAuditService auditService)
+        public UserService(IUserAccountManager userManager, IMapper mapper, ITokenFactory tokenFactory, IMessageSender messageSender, IUnitOfWork unitOfWork, IAuditService auditService)
         {
             _userManager = userManager;
             _mapper = mapper;
-            _configuration = configuration;
+            _tokenFactory = tokenFactory;
             _messageSender = messageSender;
             _unitOfWork = unitOfWork;
             _auditService = auditService;
@@ -150,7 +139,7 @@ namespace Easy_learn.WebApi.Services
             }
 
             var roles = await _userManager.GetRolesAsync(user);
-            var token = JwtTokenFactory.Create(user, roles, _configuration);
+            var token = _tokenFactory.Create(user, roles);
 
             await _auditService.LogAsync(user.UserName, "Login", "ورود موفق به حساب کاربری", cancellationToken: cancellationToken);
 

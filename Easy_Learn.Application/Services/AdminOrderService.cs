@@ -3,7 +3,7 @@ using Easy_Learn.Application.Contracts.Services;
 using Easy_Learn.Application.DTOs.AdminDto;
 using Easy_Learn.Application.Common;
 
-namespace Easy_learn.WebApi.Services
+namespace Easy_Learn.Application.Services
 {
     /// <summary>
     /// Order reporting for the admin panel.

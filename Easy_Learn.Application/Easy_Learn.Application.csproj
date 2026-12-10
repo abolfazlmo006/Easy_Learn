@@ -9,6 +9,11 @@
   <ItemGroup>
     <PackageReference Include="AutoMapper" />
     <PackageReference Include="FluentValidation" />
+    <PackageReference Include="Serilog" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Easy_Learn.WebApi.Tests" />
   </ItemGroup>
 
   <ItemGroup>

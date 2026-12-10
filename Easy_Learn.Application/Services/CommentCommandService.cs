@@ -1,17 +1,17 @@
 using Easy_Learn.Application.DTOs.CommentDto;
 using Easy_Learn.Application.Contracts.Repositories;
 
-namespace Easy_learn.WebApi.Services
+namespace Easy_Learn.Application.Services
 {
     /// <summary>Create/update/delete of comments and replies.</summary>
     public class CommentCommandService : ICommentCommandService
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
-        private readonly UserManager<UserEntity> _userManager;
+        private readonly IUserAccountManager _userManager;
         private readonly TimeProvider _timeProvider;
 
-        public CommentCommandService(IUnitOfWork unitOfWork, IMapper mapper, UserManager<UserEntity> userManager, TimeProvider timeProvider)
+        public CommentCommandService(IUnitOfWork unitOfWork, IMapper mapper, IUserAccountManager userManager, TimeProvider timeProvider)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;

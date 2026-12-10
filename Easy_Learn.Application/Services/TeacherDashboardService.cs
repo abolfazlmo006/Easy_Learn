@@ -3,7 +3,7 @@ using Easy_Learn.Application.Contracts.Queries;
 using Easy_Learn.Application.Contracts.Services;
 using Easy_Learn.Application.DTOs.TeacherDto;
 
-namespace Easy_learn.WebApi.Services
+namespace Easy_Learn.Application.Services
 {
     /// <summary>
     /// Aggregated statistics for the teacher panel. The queries live in

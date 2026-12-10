@@ -1,7 +1,7 @@
 ﻿using Easy_Learn.Application.DTOs.Order_OrderDetail_Dto;
 using Serilog;
 
-namespace Easy_learn.WebApi.Services
+namespace Easy_Learn.Application.Services
 {
     public class OrderService : IOrderService
     {

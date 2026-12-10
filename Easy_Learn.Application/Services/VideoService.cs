@@ -1,7 +1,6 @@
 ﻿ using Easy_Learn.Application.DTOs.VideoDto;
-using Microsoft.EntityFrameworkCore.Metadata.Internal;
 
-namespace Easy_learn.WebApi.Services
+namespace Easy_Learn.Application.Services
 {
     public class VideoService : IVideoService
     {

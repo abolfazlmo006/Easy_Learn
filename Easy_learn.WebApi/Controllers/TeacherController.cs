@@ -1,6 +1,5 @@
 ﻿using Easy_Learn.Application.DTOs.TeacherDto;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Easy_learn.WebApi.Controllers
@@ -11,12 +10,10 @@ namespace Easy_learn.WebApi.Controllers
     public class TeacherController : ControllerBase
     {
         private readonly ITeacherService _service;
-        private readonly UserManager<UserEntity> _userManager;
         private readonly ITeacherDashboardService _dashboardService;
-        public TeacherController(ITeacherService service, UserManager<UserEntity> userManager, ITeacherDashboardService dashboardService)
+        public TeacherController(ITeacherService service, ITeacherDashboardService dashboardService)
         {
             _service = service;
-            _userManager = userManager;
             _dashboardService = dashboardService;
         }
 
@@ -76,14 +73,8 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
         public async Task<ActionResult<Response>> RequestForTeacher(RequestForTeacherDto dto, CancellationToken cancellationToken)
         {
-            var user = await _userManager.FindByNameAsync(User.Identity.Name);
-            var Roles = await _userManager.GetRolesAsync(user);
-            if (Roles.Count == 1)
-            {
-                var result = await _service.RequestForTeacher(dto, User.Identity.Name, cancellationToken: cancellationToken);
-                return this.ToActionResult(result);
-            }
-            return Forbid();
+            var result = await _service.RequestForTeacher(dto, User.Identity.Name, cancellationToken: cancellationToken);
+            return this.ToActionResult(result);
         }
 
         [HttpPost("VerifyRequestForTeacher/{RequestForTeacher_Id}")]

@@ -1,7 +1,7 @@
 using Easy_Learn.Application.Common;
 using Microsoft.AspNetCore.Identity;
 
-namespace Easy_learn.WebApi.Services
+namespace Easy_Learn.Application.Common
 {
     /// <summary>
     /// Turns Identity failures into API results. Identity's EF store swallows

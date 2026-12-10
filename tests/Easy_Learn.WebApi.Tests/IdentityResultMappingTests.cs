@@ -149,16 +149,14 @@ public sealed class IdentityResultMappingTests
         return new UserService(
             userManager.Object,
             Mock.Of<IMapper>(),
-            Mock.Of<IConfiguration>(),
+            Mock.Of<ITokenFactory>(),
             Mock.Of<IMessageSender>(),
             Mock.Of<IUnitOfWork>(),
             Mock.Of<IAuditService>());
     }
 
-    private static Mock<UserManager<UserEntity>> CreateUserManager()
+    private static Mock<IUserAccountManager> CreateUserManager()
     {
-        return new Mock<UserManager<UserEntity>>(
-            Mock.Of<IUserStore<UserEntity>>(),
-            null!, null!, null!, null!, null!, null!, null!, null!);
+        return new Mock<IUserAccountManager>();
     }
 }

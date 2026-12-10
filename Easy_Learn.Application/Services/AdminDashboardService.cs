@@ -2,7 +2,7 @@
 using Easy_Learn.Application.Contracts.Services;
 using Easy_Learn.Application.DTOs.AdminDto;
 
-namespace Easy_learn.WebApi.Services
+namespace Easy_Learn.Application.Services
 {
     /// <summary>
     /// Admin dashboard statistics. The aggregate queries live in

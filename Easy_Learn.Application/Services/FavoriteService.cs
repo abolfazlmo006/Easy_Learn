@@ -1,10 +1,10 @@
-﻿namespace Easy_learn.WebApi.Services
+﻿namespace Easy_Learn.Application.Services
 {
     public class FavoriteService : IFavoriteService
     {
         private readonly IUnitOfWork _unitOfWork;
-        private readonly UserManager<UserEntity> _userManager;
-        public FavoriteService(IUnitOfWork unitOfWork, UserManager<UserEntity> userManager)
+        private readonly IUserAccountManager _userManager;
+        public FavoriteService(IUnitOfWork unitOfWork, IUserAccountManager userManager)
         {
             _unitOfWork = unitOfWork;
             _userManager = userManager;

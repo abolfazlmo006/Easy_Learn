@@ -48,10 +48,12 @@ public class CommentReactionRaceTests
                 new Exception(
                     "Cannot insert duplicate key row in object 'dbo.CommentReactions' with unique index 'IX_CommentReactions_CommentId_UserId'.")));
 
-        var service = new CommentService(uow.Object, null!, null!, Mock.Of<ICurrentUser>(), TimeProvider.System);
+        var currentUser = new Mock<ICurrentUser>();
+        currentUser.SetupGet(u => u.UserId).Returns(UserId);
+        var service = new CommentService(uow.Object, null!, null!, currentUser.Object, TimeProvider.System);
 
         var response = await service.AddReaction(
-            new CreateCommentReactionDto { CommentId = CommentId, IsLike = true }, UserId);
+            new CreateCommentReactionDto { CommentId = CommentId, IsLike = true });
 
         response.SuccessFul.Should().BeTrue();
         response.Message.Should().Be("لایک شد");
@@ -76,10 +78,12 @@ public class CommentReactionRaceTests
                 "An error occurred while saving the entity changes.",
                 new Exception("A transport-level error has occurred when receiving results from the server.")));
 
-        var service = new CommentService(uow.Object, null!, null!, Mock.Of<ICurrentUser>(), TimeProvider.System);
+        var currentUser = new Mock<ICurrentUser>();
+        currentUser.SetupGet(u => u.UserId).Returns(UserId);
+        var service = new CommentService(uow.Object, null!, null!, currentUser.Object, TimeProvider.System);
 
         var act = () => service.AddReaction(
-            new CreateCommentReactionDto { CommentId = CommentId, IsLike = true }, UserId);
+            new CreateCommentReactionDto { CommentId = CommentId, IsLike = true });
 
         await act.Should().ThrowAsync<DbUpdateException>();
     }

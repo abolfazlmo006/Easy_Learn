@@ -1,15 +1,15 @@
 using Easy_Learn.Application.DTOs.CommentDto;
 using Easy_Learn.Application.Contracts.Repositories;
 
-namespace Easy_learn.WebApi.Services
+namespace Easy_Learn.Application.Services
 {
     /// <summary>Read side of comments and replies.</summary>
     public class CommentQueryService : ICommentQueryService
     {
         private readonly IUnitOfWork _unitOfWork;
-        private readonly UserManager<UserEntity> _userManager;
+        private readonly IUserAccountManager _userManager;
 
-        public CommentQueryService(IUnitOfWork unitOfWork, UserManager<UserEntity> userManager)
+        public CommentQueryService(IUnitOfWork unitOfWork, IUserAccountManager userManager)
         {
             _unitOfWork = unitOfWork;
             _userManager = userManager;

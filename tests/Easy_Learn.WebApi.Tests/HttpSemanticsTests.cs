@@ -33,8 +33,7 @@ public class HttpSemanticsTests : IClassFixture<EasyLearnApiFactory>
     {
         // Real UserService.Login runs; only the Identity store and the audit sink are
         // replaced, so this exercises the actual wrong-password classification.
-        var userManager = new Mock<UserManager<UserEntity>>(
-            Mock.Of<IUserStore<UserEntity>>(), null!, null!, null!, null!, null!, null!, null!, null!);
+        var userManager = new Mock<IUserAccountManager>();
         userManager.Setup(m => m.FindByNameAsync("wrong-user"))
             .ReturnsAsync(new UserEntity { UserName = "wrong-user" });
         userManager.Setup(m => m.CheckPasswordAsync(It.IsAny<UserEntity>(), "wrong-pass"))
@@ -44,7 +43,7 @@ public class HttpSemanticsTests : IClassFixture<EasyLearnApiFactory>
         {
             builder.ConfigureTestServices(services =>
             {
-                services.RemoveAll<UserManager<UserEntity>>();
+                services.RemoveAll<IUserAccountManager>();
                 services.AddSingleton(userManager.Object);
                 services.RemoveAll<IAuditService>();
                 services.AddSingleton(Mock.Of<IAuditService>());

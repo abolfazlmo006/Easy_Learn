@@ -1,15 +1,15 @@
 ﻿using Easy_Learn.Application.DTOs.AnswerQuestionDto;
 
-namespace Easy_learn.WebApi.Services
+namespace Easy_Learn.Application.Services
 {
     public class AnswerQuestionService : IAnswerQuestionService
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
-        private readonly UserManager<UserEntity> _userManager;
+        private readonly IUserAccountManager _userManager;
         private readonly ICurrentUser _currentUser;
         private readonly TimeProvider _timeProvider;
-        public AnswerQuestionService(IUnitOfWork unitOfWork, UserManager<UserEntity> userManager, IMapper mapper, ICurrentUser currentUser, TimeProvider timeProvider)
+        public AnswerQuestionService(IUnitOfWork unitOfWork, IUserAccountManager userManager, IMapper mapper, ICurrentUser currentUser, TimeProvider timeProvider)
         {
             _unitOfWork = unitOfWork;
             _userManager = userManager;

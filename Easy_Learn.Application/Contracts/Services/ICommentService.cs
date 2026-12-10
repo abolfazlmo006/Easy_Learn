@@ -19,8 +19,8 @@ namespace Easy_Learn.Application.Contracts.Services
         Task<List<CommentReplyDto>> GetRepliesByComment(int commentId, CancellationToken cancellationToken = default);
 
         // Reaction methods
-        Task<Response> AddReaction(CreateCommentReactionDto dto, string userId, CancellationToken cancellationToken = default);
-        Task<Response> RemoveReaction(int commentId, string userId, CancellationToken cancellationToken = default);
-        Task<CommentReactionDto?> GetUserReactionStatus(int commentId, string userId, CancellationToken cancellationToken = default);
+        Task<Response> AddReaction(CreateCommentReactionDto dto, CancellationToken cancellationToken = default);
+        Task<Response> RemoveReaction(int commentId, CancellationToken cancellationToken = default);
+        Task<CommentReactionDto?> GetUserReactionStatus(int commentId, CancellationToken cancellationToken = default);
     }
 }

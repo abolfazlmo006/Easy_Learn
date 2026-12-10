@@ -4,7 +4,7 @@ using Easy_Learn.Application.Common;
 using Easy_Learn.Domain.Entities;
 using Microsoft.AspNetCore.Identity;
 
-namespace Easy_learn.WebApi.Services
+namespace Easy_Learn.Application.Services
 {
     /// <summary>
     /// Read side of admin user management. The filtered list itself is a
@@ -13,10 +13,10 @@ namespace Easy_learn.WebApi.Services
     /// </summary>
     public class UserQueryService : IUserQueryService
     {
-        private readonly UserManager<UserEntity> _userManager;
+        private readonly IUserAccountManager _userManager;
         private readonly IUserManagementQuery _query;
 
-        public UserQueryService(UserManager<UserEntity> userManager, IUserManagementQuery query)
+        public UserQueryService(IUserAccountManager userManager, IUserManagementQuery query)
         {
             _userManager = userManager;
             _query = query;
