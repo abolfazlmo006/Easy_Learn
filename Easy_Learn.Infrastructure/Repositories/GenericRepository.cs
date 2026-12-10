@@ -15,6 +15,13 @@
             return user.Entity;
         }
 
+        public Task AddRange(IEnumerable<TEntity> entities, CancellationToken cancellationToken = default)
+        {
+            // Stage only: the UnitOfWork owns the single commit point.
+            _context.Set<TEntity>().AddRange(entities);
+            return Task.CompletedTask;
+        }
+
         public async Task<List<TEntity>> GetAll(CancellationToken cancellationToken = default)
         {
             // Read-only listing: no caller mutates the returned entities.

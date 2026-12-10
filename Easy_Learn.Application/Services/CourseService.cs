@@ -40,14 +40,13 @@
             // committed before they can be staged. This is the one documented split save.
             await _unitOfWork.SaveChangesAsync(cancellationToken: cancellationToken);
 
-            foreach (var item in dto.Prerequisite)
-            {
-                await _unitOfWork.Prerequisite.Add(new PrerequisiteEntity()
+            await _unitOfWork.Prerequisite.AddRange(
+                dto.Prerequisite.Select(item => new PrerequisiteEntity
                 {
-                    CourseId= map.Id,
+                    CourseId = map.Id,
                     Name = item
-                }, cancellationToken: cancellationToken);
-            }
+                }),
+                cancellationToken: cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken: cancellationToken);
             response.Message = "عملیات ایجاد دوره با موفقیت انجام شد";
             response.SuccessFul = true;
@@ -169,14 +168,13 @@
 
             await _unitOfWork.Prerequisite.DeleteByCourse(Id, cancellationToken: cancellationToken);
 
-            foreach (var item in dto.Prerequisite)
-            {
-                await _unitOfWork.Prerequisite.Add(new PrerequisiteEntity()
+            await _unitOfWork.Prerequisite.AddRange(
+                dto.Prerequisite.Select(item => new PrerequisiteEntity
                 {
                     CourseId = Id,
                     Name = item
-                }, cancellationToken: cancellationToken);
-            }
+                }),
+                cancellationToken: cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken: cancellationToken);
             response.Message = "عملیات ویرایش دوره با موفقیت انجام شد";
             response.SuccessFul = true;

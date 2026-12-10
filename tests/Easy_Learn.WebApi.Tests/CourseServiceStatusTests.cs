@@ -34,6 +34,7 @@ public class CourseServiceStatusTests
 
         uow.SetupGet(u => u.User).Returns(users.Object);
         uow.SetupGet(u => u.Course).Returns(courses.Object);
+        uow.SetupGet(u => u.Prerequisite).Returns(new Mock<IPrerequisiteRepository>().Object);
 
         // Simulate a mapper that (wrongly) copies the client status into the entity.
         var mapper = new Mock<IMapper>();
@@ -52,13 +53,50 @@ public class CourseServiceStatusTests
         captured.IsSuccess.Should().BeFalse();
     }
 
+    [Fact]
+    public async Task Add_StagesAllPrerequisitesInOneAddRange()
+    {
+        var uow = new Mock<IUnitOfWork>();
+        var users = new Mock<IUserRepository>();
+        users.Setup(u => u.GetWithIncludeId("teacher", "Teacher", It.IsAny<CancellationToken>())).ReturnsAsync(1);
+
+        var courses = new Mock<ICourseRepository>();
+        courses.Setup(c => c.Add(It.IsAny<CourseEntity>(), It.IsAny<CancellationToken>()))
+            .Callback<CourseEntity, CancellationToken>((entity, _) => entity.Id = 42)
+            .ReturnsAsync((CourseEntity entity, CancellationToken _) => entity);
+
+        var prerequisites = new Mock<IPrerequisiteRepository>();
+
+        uow.SetupGet(u => u.User).Returns(users.Object);
+        uow.SetupGet(u => u.Course).Returns(courses.Object);
+        uow.SetupGet(u => u.Prerequisite).Returns(prerequisites.Object);
+
+        var mapper = new Mock<IMapper>();
+        mapper.Setup(m => m.Map<CourseEntity>(It.IsAny<CreateCourseDto>())).Returns(new CourseEntity());
+
+        var service = new CourseService(uow.Object, mapper.Object, null!, Mock.Of<ICurrentUser>(), TimeProvider.System);
+        var dto = StatusEnumTests.ValidCourseDto();
+        dto.Prerequisite = new List<string> { "a", "b", "c" };
+
+        var response = await service.Add(dto, "teacher");
+
+        response.SuccessFul.Should().BeTrue();
+        prerequisites.Verify(p => p.AddRange(
+            It.Is<IEnumerable<PrerequisiteEntity>>(items =>
+                items.Count() == 3 &&
+                items.All(x => x.CourseId == 42) &&
+                items.Select(x => x.Name).SequenceEqual(new[] { "a", "b", "c" })),
+            It.IsAny<CancellationToken>()), Times.Once);
+        prerequisites.Verify(p => p.Add(It.IsAny<PrerequisiteEntity>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
     [Theory]
     [InlineData("Approved")]
     [InlineData("Rejected")]
     [InlineData("Draft")]
     public async Task Update_NonAdmin_IgnoresClientStatus(string clientStatus)
     {
-        var (service, entity) = CreateUpdateService(CourseStatus.Pending);
+        var (service, entity, _) = CreateUpdateService(CourseStatus.Pending);
         var dto = ValidUpdateDto(clientStatus);
 
         var response = await service.Update(dto, 7, canChangeStatus: false);
@@ -70,7 +108,7 @@ public class CourseServiceStatusTests
     [Fact]
     public async Task Update_Admin_CanTransitionStatus()
     {
-        var (service, entity) = CreateUpdateService(CourseStatus.Pending);
+        var (service, entity, _) = CreateUpdateService(CourseStatus.Pending);
         var dto = ValidUpdateDto("Approved");
 
         var response = await service.Update(dto, 7, canChangeStatus: true);
@@ -82,7 +120,7 @@ public class CourseServiceStatusTests
     [Fact]
     public async Task Update_PriceOmitted_KeepsStoredPrice()
     {
-        var (service, entity) = CreateUpdateService(CourseStatus.Pending);
+        var (service, entity, _) = CreateUpdateService(CourseStatus.Pending);
         entity.Price = 500m;
         var dto = ValidUpdateDto("Pending");
         dto.Price = null;
@@ -93,7 +131,25 @@ public class CourseServiceStatusTests
         entity.Price.Should().Be(500m);
     }
 
-    private static (CourseService Service, CourseEntity Entity) CreateUpdateService(CourseStatus stored)
+    [Fact]
+    public async Task Update_ReplacesPrerequisitesWithOneAddRange()
+    {
+        var (service, _, prerequisites) = CreateUpdateService(CourseStatus.Pending);
+        var dto = ValidUpdateDto("Pending");
+        dto.Prerequisite = new List<string> { "a", "b" };
+
+        var response = await service.Update(dto, 7, canChangeStatus: false);
+
+        response.SuccessFul.Should().BeTrue();
+        prerequisites.Verify(p => p.DeleteByCourse(7, It.IsAny<CancellationToken>()), Times.Once);
+        prerequisites.Verify(p => p.AddRange(
+            It.Is<IEnumerable<PrerequisiteEntity>>(items =>
+                items.Count() == 2 && items.All(x => x.CourseId == 7)),
+            It.IsAny<CancellationToken>()), Times.Once);
+        prerequisites.Verify(p => p.Add(It.IsAny<PrerequisiteEntity>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    private static (CourseService Service, CourseEntity Entity, Mock<IPrerequisiteRepository> Prerequisites) CreateUpdateService(CourseStatus stored)
     {
         var uow = new Mock<IUnitOfWork>();
         var courses = new Mock<ICourseRepository>();
@@ -113,7 +169,7 @@ public class CourseServiceStatusTests
         var currentUser = new Mock<ICurrentUser>();
         currentUser.SetupGet(c => c.UserName).Returns("teacher");
 
-        return (new CourseService(uow.Object, CreateMapper(), null!, currentUser.Object, TimeProvider.System), entity);
+        return (new CourseService(uow.Object, CreateMapper(), null!, currentUser.Object, TimeProvider.System), entity, prerequisites);
     }
 
     /// <summary>Real profile so the update path is exercised through the actual map, not a mock.</summary>

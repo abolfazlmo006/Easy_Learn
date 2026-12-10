@@ -41,6 +41,7 @@ public class TimeProviderUsageTests
 
         uow.SetupGet(u => u.User).Returns(users.Object);
         uow.SetupGet(u => u.Course).Returns(courses.Object);
+        uow.SetupGet(u => u.Prerequisite).Returns(new Mock<IPrerequisiteRepository>().Object);
 
         var mapper = new Mock<IMapper>();
         mapper.Setup(m => m.Map<CourseEntity>(It.IsAny<CreateCourseDto>()))
