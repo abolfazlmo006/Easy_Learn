@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
+using Easy_Learn.UI.Helpers;
 using Easy_Learn.UI.Services;
 using Easy_Learn.UI.Services.Base;
 
@@ -168,21 +169,36 @@ namespace Easy_Learn.UI.Controllers
         }
         public async Task<ActionResult> CreateCourse()
         {
+            try
+            {
+                var category = await _client.GetAsync(HttpContext.RequestAborted);
+                var categorymap = _mapper.Map<List<GetCategoryVM>>(category);
 
-            var category = await _client.GetAsync(HttpContext.RequestAborted);
-            var categorymap = _mapper.Map<List<GetCategoryVM>>(category);
+                ViewBag.category = categorymap;
 
-            ViewBag.category = categorymap;
-
-            return View("Create");
+                return View("Create");
+            }
+            catch (Exception ex)
+            {
+                return this.UiError(_errorReporter, ex, "ایجاد دوره توسط مدرس — دریافت دسته‌بندی‌ها");
+            }
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<object> CreateCourse(CreateCourseVM vM)
         {
-            var category = await _client.GetAsync(HttpContext.RequestAborted);
-            var categorymap = _mapper.Map<List<GetCategoryVM>>(category);
+            List<GetCategoryVM> categorymap;
+            try
+            {
+                var category = await _client.GetAsync(HttpContext.RequestAborted);
+                categorymap = _mapper.Map<List<GetCategoryVM>>(category);
+            }
+            catch (Exception ex)
+            {
+                return this.UiError(_errorReporter, ex, "ایجاد دوره توسط مدرس — دریافت دسته‌بندی‌ها");
+            }
+
             if (!ModelState.IsValid)
             {
                 ViewBag.category = categorymap;
@@ -241,39 +257,60 @@ namespace Easy_Learn.UI.Controllers
 
         public async Task<ActionResult> Manage()
         {
-            var apiresponse = await _client.GetByTeacherAsync(HttpContext.RequestAborted);
-            var map = _mapper.Map<List<CourseListVM>>(apiresponse);
+            try
+            {
+                var apiresponse = await _client.GetByTeacherAsync(HttpContext.RequestAborted);
+                var map = _mapper.Map<List<CourseListVM>>(apiresponse);
 
-            return View(map);
+                return View(map);
+            }
+            catch (Exception ex)
+            {
+                return this.UiError(_errorReporter, ex, "مدیریت دوره‌های مدرس");
+            }
         }
 
         public async Task<ActionResult> ManageCourse(int Id)
         {
             ViewData["ID"] = Id;
-            var apiresponse = await _client.GetByCourse2Async(Id, HttpContext.RequestAborted);
+            try
+            {
+                var apiresponse = await _client.GetByCourse2Async(Id, HttpContext.RequestAborted);
 
-            var map = _mapper.Map<List<VideosVM>>(apiresponse);
-            return View(map);
+                var map = _mapper.Map<List<VideosVM>>(apiresponse);
+                return View(map);
+            }
+            catch (Exception ex)
+            {
+                return this.UiError(_errorReporter, ex, "مدیریت ویدیوهای دوره", $"courseId={Id}");
+            }
         }
 
         [Route("Teacher/ManageCourse/{CourseId:int}/EditVideo/{Id:int}")]
         public async Task<ActionResult> EditVideo(int CourseId, int Id)
         {
-            var apiresponse = await _client.GetByCourse2Async(CourseId, HttpContext.RequestAborted);
-            var video = apiresponse.FirstOrDefault(v => v.Id == Id);
-            if (video == null)
+            try
             {
-                return RedirectToAction(nameof(ManageCourse), new { Id = CourseId });
-            }
+                var apiresponse = await _client.GetByCourse2Async(CourseId, HttpContext.RequestAborted);
+                var video = apiresponse.FirstOrDefault(v => v.Id == Id);
+                if (video == null)
+                {
+                    return RedirectToAction(nameof(ManageCourse), new { Id = CourseId });
+                }
 
-            var vm = new EditVideoVM
+                var vm = new EditVideoVM
+                {
+                    Id = video.Id,
+                    CourseId = CourseId,
+                    VideoTitle = video.VideoTitle,
+                    OldVideoAddress = video.VideoAddress
+                };
+                return View(vm);
+            }
+            catch (Exception ex)
             {
-                Id = video.Id,
-                CourseId = CourseId,
-                VideoTitle = video.VideoTitle,
-                OldVideoAddress = video.VideoAddress
-            };
-            return View(vm);
+                return this.UiError(_errorReporter, ex, "ویرایش ویدیو — دریافت اطلاعات", $"courseId={CourseId}, videoId={Id}");
+            }
         }
 
         [HttpPost]
@@ -440,35 +477,51 @@ namespace Easy_Learn.UI.Controllers
 
         public async Task<ActionResult> EditCourse(int Id)
         {
-            var course = await _client.CourseGETAsync(Id, HttpContext.RequestAborted);
-
-            var category = await _client.GetAsync(HttpContext.RequestAborted);
-            var categorymap = _mapper.Map<List<GetCategoryVM>>(category);
-            ViewBag.category = categorymap;
-            ViewData["Id"] = Id;
-            var map = new UpdateCourseVM
+            try
             {
+                var course = await _client.CourseGETAsync(Id, HttpContext.RequestAborted);
 
-                Description = course.Description,
-                ShortDescription = course.ShortDescription,
-                IsFree = course.IsFree,
-                CourseLevel = course.CourseLevel,
-                Name = course.Name,
-                OldImage = course.Image,
-                TodoItems = course.Prerequisites.ToList(),
-                Price = course.Price,
-                Status = course.Status
-            };
+                var category = await _client.GetAsync(HttpContext.RequestAborted);
+                var categorymap = _mapper.Map<List<GetCategoryVM>>(category);
+                ViewBag.category = categorymap;
+                ViewData["Id"] = Id;
+                var map = new UpdateCourseVM
+                {
 
-            return View(map);
+                    Description = course.Description,
+                    ShortDescription = course.ShortDescription,
+                    IsFree = course.IsFree,
+                    CourseLevel = course.CourseLevel,
+                    Name = course.Name,
+                    OldImage = course.Image,
+                    TodoItems = course.Prerequisites.ToList(),
+                    Price = course.Price,
+                    Status = course.Status
+                };
+
+                return View(map);
+            }
+            catch (Exception ex)
+            {
+                return this.UiError(_errorReporter, ex, "ویرایش دوره توسط مدرس — دریافت اطلاعات", $"courseId={Id}");
+            }
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<ActionResult> EditCourse(int Id, UpdateCourseVM vM)
         {
-            var category = await _client.GetAsync(HttpContext.RequestAborted);
-            var categorymap = _mapper.Map<List<GetCategoryVM>>(category);
+            List<GetCategoryVM> categorymap;
+            try
+            {
+                var category = await _client.GetAsync(HttpContext.RequestAborted);
+                categorymap = _mapper.Map<List<GetCategoryVM>>(category);
+            }
+            catch (Exception ex)
+            {
+                return this.UiError(_errorReporter, ex, "ویرایش دوره توسط مدرس — دریافت دسته‌بندی‌ها", $"courseId={Id}");
+            }
+
             if (!ModelState.IsValid)
             {
                 ViewBag.category = categorymap;

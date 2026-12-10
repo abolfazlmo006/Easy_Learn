@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
+using Easy_Learn.UI.Helpers;
 using Easy_Learn.UI.Services;
 
 namespace Easy_Learn.UI.Controllers
@@ -19,7 +20,16 @@ namespace Easy_Learn.UI.Controllers
 
         public async Task<ActionResult> Index()
         {
-            var courseIds = await _client.GetByUser3Async(HttpContext.RequestAborted);
+            ICollection<string> courseIds;
+            try
+            {
+                courseIds = await _client.GetByUser3Async(HttpContext.RequestAborted);
+            }
+            catch (Exception ex)
+            {
+                return this.UiError(_errorReporter, ex, "لیست علاقه‌مندی‌ها — دریافت شناسه‌ها");
+            }
+
             var courses = new List<CourseListVM>();
 
             foreach (var id in courseIds)

@@ -78,8 +78,9 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
             {
                 log = await _auditApiClient.GetLogByIdAsync(id);
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                _errorReporter.Report(ex, "گزارش عملیات — جزئیات", $"id={id}");
                 ViewBag.Error = "دریافت جزییات از سرور با خطا مواجه شد";
                 return View("Index", new List<AuditLogVM>());
             }

@@ -1,3 +1,4 @@
+using Easy_Learn.UI.Helpers;
 using Easy_Learn.UI.Services;
 using Easy_Learn.UI.Services.Base;
 using Easy_Learn.UI.ViewModels.CategoryVM;
@@ -12,17 +13,26 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
     {
         private readonly IClient _client;
         private readonly IMapper _mapper;
-        public CategoryController(IClient client, IMapper mapper)
+        private readonly IUiErrorReporter _errorReporter;
+        public CategoryController(IClient client, IMapper mapper, IUiErrorReporter errorReporter)
         {
             _client = client;
             _mapper = mapper;
+            _errorReporter = errorReporter;
         }
 
         public async Task<ActionResult> Index()
         {
-            var categories = await _client.GetAsync(HttpContext.RequestAborted);
-            var map = _mapper.Map<List<GetCategoryVM>>(categories);
-            return View(map);
+            try
+            {
+                var categories = await _client.GetAsync(HttpContext.RequestAborted);
+                var map = _mapper.Map<List<GetCategoryVM>>(categories);
+                return View(map);
+            }
+            catch (Exception ex)
+            {
+                return this.UiError(_errorReporter, ex, "مدیریت دسته‌بندی‌ها — دریافت لیست");
+            }
         }
 
         public ActionResult Create()
@@ -57,13 +67,20 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
 
         public async Task<ActionResult> Edit(int id)
         {
-            var categories = await _client.GetAsync(HttpContext.RequestAborted);
-            var category = categories.FirstOrDefault(c => c.Id == id);
-            if (category == null)
-                return RedirectToAction(nameof(Index));
+            try
+            {
+                var categories = await _client.GetAsync(HttpContext.RequestAborted);
+                var category = categories.FirstOrDefault(c => c.Id == id);
+                if (category == null)
+                    return RedirectToAction(nameof(Index));
 
-            var map = _mapper.Map<UpdateCategoryVM>(category);
-            return View(map);
+                var map = _mapper.Map<UpdateCategoryVM>(category);
+                return View(map);
+            }
+            catch (Exception ex)
+            {
+                return this.UiError(_errorReporter, ex, "ویرایش دسته‌بندی — دریافت اطلاعات", $"id={id}");
+            }
         }
 
         [HttpPost]

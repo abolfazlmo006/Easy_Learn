@@ -21,13 +21,15 @@ namespace Easy_Learn.UI.Controllers
         private readonly JwtSecurityTokenHandler _jwtSecurityTokenHandler;
         private readonly IMessageSender _messageSender;
         private readonly ITokenStore _tokenStore;
-        public AuthenticationController(IMapper mapper, IClient client, IMessageSender messageSender, ITokenStore tokenStore)
+        private readonly IUiErrorReporter _errorReporter;
+        public AuthenticationController(IMapper mapper, IClient client, IMessageSender messageSender, ITokenStore tokenStore, IUiErrorReporter errorReporter)
         {
             _mapper = mapper;
             _client = client;
             _jwtSecurityTokenHandler = new JwtSecurityTokenHandler();
             _messageSender = messageSender;
             _tokenStore = tokenStore;
+            _errorReporter = errorReporter;
         }
 
         public IActionResult Login()
@@ -136,7 +138,16 @@ namespace Easy_Learn.UI.Controllers
 
             var htmlEmail = EmailTemplates.ConfirmEmail(vM.Full_Name, url);
 
-            await _messageSender.SendEmailAsync(vM.Email, "تایید ایمیل EasyLearn", htmlEmail, true, HttpContext.RequestAborted);
+            try
+            {
+                await _messageSender.SendEmailAsync(vM.Email, "تایید ایمیل EasyLearn", htmlEmail, true, HttpContext.RequestAborted);
+            }
+            catch (Exception ex)
+            {
+                // The account is created; only the confirmation email failed.
+                _errorReporter.Report(ex, "ثبت‌نام — ارسال ایمیل تایید", $"user={vM.UserName}");
+                TempData["Error"] = "ثبت‌نام انجام شد اما ارسال ایمیل تایید با خطا مواجه شد";
+            }
 
             return View("ResponseRegister");
         }
@@ -207,7 +218,16 @@ namespace Easy_Learn.UI.Controllers
 
                 var htmlEmail = EmailTemplates.ResetPassword(url);
 
-                await _messageSender.SendEmailAsync(email, "بازنشانی رمز عبور EasyLearn", htmlEmail, true, HttpContext.RequestAborted);
+                try
+                {
+                    await _messageSender.SendEmailAsync(email, "بازنشانی رمز عبور EasyLearn", htmlEmail, true, HttpContext.RequestAborted);
+                }
+                catch (Exception ex)
+                {
+                    _errorReporter.Report(ex, "بازیابی رمز عبور — ارسال ایمیل", $"email={email}");
+                    ViewBag.Message = "ارسال ایمیل بازنشانی با خطا مواجه شد؛ لطفاً دوباره تلاش کنید";
+                    return View();
+                }
             }
 
             ViewBag.Message = response.Message;

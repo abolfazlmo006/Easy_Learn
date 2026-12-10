@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
+using Easy_Learn.UI.Helpers;
 using Easy_Learn.UI.Services;
 using Easy_Learn.UI.Services.Base;
 
@@ -21,9 +22,16 @@ namespace Easy_Learn.UI.Controllers
         [Route("Question/{Id:int}")]
         public async Task<ActionResult> Index(int Id)
         {
-            var apiresponse = await _client.QuestionCourseGETAsync(Id, HttpContext.RequestAborted);
-            var map = _mapper.Map<GetQuestionCourseDetailVM>(apiresponse);
-            return View(map);
+            try
+            {
+                var apiresponse = await _client.QuestionCourseGETAsync(Id, HttpContext.RequestAborted);
+                var map = _mapper.Map<GetQuestionCourseDetailVM>(apiresponse);
+                return View(map);
+            }
+            catch (Exception ex)
+            {
+                return this.UiError(_errorReporter, ex, "جزئیات پرسش", $"id={Id}");
+            }
         }
         [Authorize]
         [Route("Question/Create/{Id:int}")]
@@ -88,16 +96,23 @@ namespace Easy_Learn.UI.Controllers
         [Authorize]
         public async Task<ActionResult> Edit(int Id)
         {
-            var question = await _client.QuestionCourseGETAsync(Id, HttpContext.RequestAborted);
-
-            var map = new UpdateQuestionCourseVM
+            try
             {
-                Id = question.Id,
-                Description = question.Description,
-                Title = question.Title
-            };
+                var question = await _client.QuestionCourseGETAsync(Id, HttpContext.RequestAborted);
 
-            return View(map);
+                var map = new UpdateQuestionCourseVM
+                {
+                    Id = question.Id,
+                    Description = question.Description,
+                    Title = question.Title
+                };
+
+                return View(map);
+            }
+            catch (Exception ex)
+            {
+                return this.UiError(_errorReporter, ex, "ویرایش پرسش — دریافت اطلاعات", $"id={Id}");
+            }
         }
 
         [Authorize]

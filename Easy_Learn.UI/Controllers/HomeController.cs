@@ -1,4 +1,5 @@
 global using AutoMapper;
+using Easy_Learn.UI.Helpers;
 using Easy_Learn.UI.Models;
 using Easy_Learn.UI.Services;
 using Easy_Learn.UI.Services.Base;
@@ -14,36 +15,59 @@ namespace Easy_Learn.UI.Controllers
         private readonly ILogger<HomeController> _logger;
         private readonly IMapper _mapper;
         private readonly IClient _client;
-        public HomeController(ILogger<HomeController> logger, IMapper mapper, IClient client)
+        private readonly IUiErrorReporter _errorReporter;
+        public HomeController(ILogger<HomeController> logger, IMapper mapper, IClient client, IUiErrorReporter errorReporter)
         {
             _logger = logger;
             _mapper = mapper;
             _client = client;
+            _errorReporter = errorReporter;
         }
 
         public async Task<IActionResult> Index()
         {
-            var apiresponse = await _client.CourseAllAsync(HttpContext.RequestAborted);
-            var map = _mapper.Map<List<CourseListVM>>(apiresponse);
-            return View(map);
+            try
+            {
+                var apiresponse = await _client.CourseAllAsync(HttpContext.RequestAborted);
+                var map = _mapper.Map<List<CourseListVM>>(apiresponse);
+                return View(map);
+            }
+            catch (Exception ex)
+            {
+                return this.UiError(_errorReporter, ex, "صفحه اصلی — دریافت دوره‌ها");
+            }
         }
 
         [Route("Details/{Id:int}")]
         public async Task<ActionResult<CourseDetailVM>> Details(int Id)
         {
-            var apiresponse = await _client.CourseGETAsync(Id, HttpContext.RequestAborted);
-            var map = _mapper.Map<CourseDetailVM>(apiresponse);
+            try
+            {
+                var apiresponse = await _client.CourseGETAsync(Id, HttpContext.RequestAborted);
+                var map = _mapper.Map<CourseDetailVM>(apiresponse);
 
-            return View(map);
+                return View(map);
+            }
+            catch (Exception ex)
+            {
+                return this.UiError(_errorReporter, ex, "جزئیات دوره", $"id={Id}");
+            }
         }
 
         [Route("Details/{Id:int}/Questions")]
         public async Task<ActionResult> QuestionsCourse(int Id)
         {
-            var apiresponse = await _client.GetForCourseAsync(Id, HttpContext.RequestAborted);
-            var map = _mapper.Map<List<GetQuestionCourseListVM>>(apiresponse);
-            ViewData["Id"] = Id;
-            return View(map);
+            try
+            {
+                var apiresponse = await _client.GetForCourseAsync(Id, HttpContext.RequestAborted);
+                var map = _mapper.Map<List<GetQuestionCourseListVM>>(apiresponse);
+                ViewData["Id"] = Id;
+                return View(map);
+            }
+            catch (Exception ex)
+            {
+                return this.UiError(_errorReporter, ex, "پرسش‌های دوره", $"id={Id}");
+            }
         }
 
         [Authorize]

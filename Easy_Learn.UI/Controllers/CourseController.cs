@@ -1,4 +1,6 @@
-﻿using Easy_Learn.UI.Models;
+﻿using Easy_Learn.UI.Helpers;
+using Easy_Learn.UI.Models;
+using Easy_Learn.UI.Services;
 using Easy_Learn.UI.ViewModels.CategoryVM;
 using Microsoft.AspNetCore.Mvc;
 
@@ -8,10 +10,12 @@ namespace Easy_Learn.UI.Controllers
     {
         private readonly IClient _client;
         private readonly IMapper _mapper;
-        public CourseController(IClient client, IMapper mapper)
+        private readonly IUiErrorReporter _errorReporter;
+        public CourseController(IClient client, IMapper mapper, IUiErrorReporter errorReporter)
         {
             _client = client;
             _mapper = mapper;
+            _errorReporter = errorReporter;
         }
 
         /// <summary>
@@ -27,30 +31,38 @@ namespace Easy_Learn.UI.Controllers
             string priceType = null,
             string sort = null)
         {
-            // Fetch courses and categories in parallel
-            var coursesTask = _client.CourseFilteredAsync(page, pageSize, search, categoryId, level, priceType, sort);
-            var categoriesTask = _client.GetAsync(HttpContext.RequestAborted);
-            await Task.WhenAll(coursesTask, categoriesTask);
-
-            var paged = await coursesTask;
-            var categories = await categoriesTask;
-
-            var pageVM = new CourseIndexPageVM
+            CourseIndexPageVM pageVM;
+            try
             {
-                Courses = paged.Items,
-                Categories = _mapper.Map<List<GetCategoryVM>>(categories),
-                Page = paged.Page,
-                PageSize = paged.PageSize,
-                TotalCount = paged.TotalCount,
-                TotalPages = paged.TotalPages,
-                HasPrevious = paged.HasPrevious,
-                HasNext = paged.HasNext,
-                Search = search,
-                CategoryId = categoryId,
-                Level = level,
-                PriceType = priceType,
-                Sort = sort
-            };
+                // Fetch courses and categories in parallel
+                var coursesTask = _client.CourseFilteredAsync(page, pageSize, search, categoryId, level, priceType, sort);
+                var categoriesTask = _client.GetAsync(HttpContext.RequestAborted);
+                await Task.WhenAll(coursesTask, categoriesTask);
+
+                var paged = await coursesTask;
+                var categories = await categoriesTask;
+
+                pageVM = new CourseIndexPageVM
+                {
+                    Courses = paged.Items,
+                    Categories = _mapper.Map<List<GetCategoryVM>>(categories),
+                    Page = paged.Page,
+                    PageSize = paged.PageSize,
+                    TotalCount = paged.TotalCount,
+                    TotalPages = paged.TotalPages,
+                    HasPrevious = paged.HasPrevious,
+                    HasNext = paged.HasNext,
+                    Search = search,
+                    CategoryId = categoryId,
+                    Level = level,
+                    PriceType = priceType,
+                    Sort = sort
+                };
+            }
+            catch (Exception ex)
+            {
+                return this.UiError(_errorReporter, ex, "فهرست دوره‌ها", $"page={page}, search={search}");
+            }
 
             // Page title based on the selected category
             if (categoryId.HasValue && categoryId.Value > 0)

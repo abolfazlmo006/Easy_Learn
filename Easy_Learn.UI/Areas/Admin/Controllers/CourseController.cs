@@ -1,3 +1,4 @@
+using Easy_Learn.UI.Helpers;
 using Easy_Learn.UI.Services;
 using Easy_Learn.UI.ViewModels.AdminVM;
 using Easy_Learn.UI.ViewModels.CourseVM;
@@ -95,18 +96,34 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
 
         public async Task<ActionResult> Create()
         {
-            var category = await _client.GetAsync(HttpContext.RequestAborted);
-            var categorymap = _mapper.Map<List<GetCategoryVM>>(category);
-            ViewBag.category = categorymap;
-            return View();
+            try
+            {
+                var category = await _client.GetAsync(HttpContext.RequestAborted);
+                var categorymap = _mapper.Map<List<GetCategoryVM>>(category);
+                ViewBag.category = categorymap;
+                return View();
+            }
+            catch (Exception ex)
+            {
+                return this.UiError(_errorReporter, ex, "ایجاد دوره توسط ادمین — دریافت دسته‌بندی‌ها");
+            }
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<ActionResult> Create(CreateCourseVM vM)
         {
-            var category = await _client.GetAsync(HttpContext.RequestAborted);
-            var categorymap = _mapper.Map<List<GetCategoryVM>>(category);
+            List<GetCategoryVM> categorymap;
+            try
+            {
+                var category = await _client.GetAsync(HttpContext.RequestAborted);
+                categorymap = _mapper.Map<List<GetCategoryVM>>(category);
+            }
+            catch (Exception ex)
+            {
+                return this.UiError(_errorReporter, ex, "ایجاد دوره توسط ادمین — دریافت دسته‌بندی‌ها");
+            }
+
             if (!ModelState.IsValid)
             {
                 ViewBag.category = categorymap;
@@ -199,8 +216,17 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public async Task<ActionResult> Edit(int id, UpdateCourseVM vM)
         {
-            var category = await _client.GetAsync(HttpContext.RequestAborted);
-            var categorymap = _mapper.Map<List<GetCategoryVM>>(category);
+            List<GetCategoryVM> categorymap;
+            try
+            {
+                var category = await _client.GetAsync(HttpContext.RequestAborted);
+                categorymap = _mapper.Map<List<GetCategoryVM>>(category);
+            }
+            catch (Exception ex)
+            {
+                return this.UiError(_errorReporter, ex, "ویرایش دوره توسط ادمین — دریافت دسته‌بندی‌ها", $"id={id}");
+            }
+
             ViewBag.category = categorymap;
             ViewBag.CourseId = id;
 

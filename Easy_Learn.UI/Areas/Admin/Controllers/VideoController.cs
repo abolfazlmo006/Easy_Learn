@@ -1,3 +1,4 @@
+using Easy_Learn.UI.Helpers;
 using Easy_Learn.UI.Services;
 using Easy_Learn.UI.Services.Base;
 using Microsoft.AspNetCore.Mvc;
@@ -11,18 +12,27 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
     {
         private readonly IClient _client;
         private readonly IMapper _mapper;
-        public VideoController(IClient client, IMapper mapper)
+        private readonly IUiErrorReporter _errorReporter;
+        public VideoController(IClient client, IMapper mapper, IUiErrorReporter errorReporter)
         {
             _client = client;
             _mapper = mapper;
+            _errorReporter = errorReporter;
         }
 
         public async Task<ActionResult> Index()
         {
-            var apiresponse = await _client.GetByAdmin3Async(HttpContext.RequestAborted);
-            var map = _mapper.Map<List<VideosVM>>(apiresponse);
+            try
+            {
+                var apiresponse = await _client.GetByAdmin3Async(HttpContext.RequestAborted);
+                var map = _mapper.Map<List<VideosVM>>(apiresponse);
 
-            return View(map);
+                return View(map);
+            }
+            catch (Exception ex)
+            {
+                return this.UiError(_errorReporter, ex, "مدیریت ویدیوها — دریافت لیست");
+            }
         }
 
         public async Task<ActionResult> Verify(int Id)
@@ -57,20 +67,27 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
 
         public async Task<ActionResult> Edit(int id)
         {
-            var videos = await _client.GetByAdmin3Async(HttpContext.RequestAborted);
-            var video = videos?.FirstOrDefault(v => v.Id == id);
-            if (video == null)
+            try
             {
-                TempData["Error"] = "ویدیو مورد نظر یافت نشد";
-                return RedirectToAction(nameof(Index));
-            }
+                var videos = await _client.GetByAdmin3Async(HttpContext.RequestAborted);
+                var video = videos?.FirstOrDefault(v => v.Id == id);
+                if (video == null)
+                {
+                    TempData["Error"] = "ویدیو مورد نظر یافت نشد";
+                    return RedirectToAction(nameof(Index));
+                }
 
-            return View(new EditVideoVM
+                return View(new EditVideoVM
+                {
+                    Id = video.Id,
+                    VideoTitle = video.VideoTitle,
+                    OldVideoAddress = video.VideoAddress
+                });
+            }
+            catch (Exception ex)
             {
-                Id = video.Id,
-                VideoTitle = video.VideoTitle,
-                OldVideoAddress = video.VideoAddress
-            });
+                return this.UiError(_errorReporter, ex, "ویرایش ویدیو توسط ادمین — دریافت اطلاعات", $"id={id}");
+            }
         }
 
         [HttpPost]
@@ -128,7 +145,8 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
             }
             catch (Exception ex)
             {
-                ViewBag.Message = "ویرایش ویدیو با خطا مواجه شد: " + ex.Message;
+                _errorReporter.Report(ex, "ویرایش ویدیو توسط ادمین", $"videoId={id}");
+                ViewBag.Message = "ویرایش ویدیو با خطا مواجه شد";
                 return View(vM);
             }
         }

@@ -1,4 +1,5 @@
-﻿using Easy_Learn.UI.Services;
+﻿using Easy_Learn.UI.Helpers;
+using Easy_Learn.UI.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
@@ -10,17 +11,26 @@ namespace Easy_Learn.UI.Controllers
     {
         private readonly IClient _client;
         private readonly IMapper _mapper;
-        public UserController(IClient client, IMapper mapper)
+        private readonly IUiErrorReporter _errorReporter;
+        public UserController(IClient client, IMapper mapper, IUiErrorReporter errorReporter)
         {
             _client = client;
             _mapper = mapper;
+            _errorReporter = errorReporter;
         }
 
         public async Task<ActionResult> Index()
         {
-            var apiresponse = await _client.ProfileAsync(HttpContext.RequestAborted);
-            var map = _mapper.Map<ProfileUserVM>(apiresponse);
-            return View(map);
+            try
+            {
+                var apiresponse = await _client.ProfileAsync(HttpContext.RequestAborted);
+                var map = _mapper.Map<ProfileUserVM>(apiresponse);
+                return View(map);
+            }
+            catch (Exception ex)
+            {
+                return this.UiError(_errorReporter, ex, "پروفایل کاربر");
+            }
         }
 
         public ActionResult ChangePassword()
@@ -55,10 +65,17 @@ namespace Easy_Learn.UI.Controllers
         }
         public async Task<ActionResult> Edit()
         {
-            var apiresponse = await _client.ProfileAsync(HttpContext.RequestAborted);
-            var map = _mapper.Map<ProfileUserVM>(apiresponse);
+            try
+            {
+                var apiresponse = await _client.ProfileAsync(HttpContext.RequestAborted);
+                var map = _mapper.Map<ProfileUserVM>(apiresponse);
 
-            return View(map);
+                return View(map);
+            }
+            catch (Exception ex)
+            {
+                return this.UiError(_errorReporter, ex, "ویرایش پروفایل — دریافت اطلاعات");
+            }
         }
 
         [HttpPost]
@@ -77,30 +94,51 @@ namespace Easy_Learn.UI.Controllers
 
         public async Task<ActionResult> Comments()
         {
-            var apiresponse = await _client.GetByUserAsync(HttpContext.RequestAborted);
-            var map = _mapper.Map<List<CommentsVM>>(apiresponse);
+            try
+            {
+                var apiresponse = await _client.GetByUserAsync(HttpContext.RequestAborted);
+                var map = _mapper.Map<List<CommentsVM>>(apiresponse);
 
-            return View(map);
+                return View(map);
+            }
+            catch (Exception ex)
+            {
+                return this.UiError(_errorReporter, ex, "دیدگاه‌های کاربر");
+            }
         }
 
         public async Task<ActionResult> Questions()
         {
-            var apiresponse = await _client.GetForUser2Async(HttpContext.RequestAborted);
-            var apiresponse2 = await _client.GetForUserAsync(HttpContext.RequestAborted);
+            try
+            {
+                var apiresponse = await _client.GetForUser2Async(HttpContext.RequestAborted);
+                var apiresponse2 = await _client.GetForUserAsync(HttpContext.RequestAborted);
 
-            var map = _mapper.Map<List<GetQuestionCourseListVM>>(apiresponse);
-            var map2 = _mapper.Map<List<GetAnswerQuestionListVM>>(apiresponse2);
+                var map = _mapper.Map<List<GetQuestionCourseListVM>>(apiresponse);
+                var map2 = _mapper.Map<List<GetAnswerQuestionListVM>>(apiresponse2);
 
-            return View(new Answers_QuestionsVM { GetAnswers = map2, GetQuestions = map });
+                return View(new Answers_QuestionsVM { GetAnswers = map2, GetQuestions = map });
+            }
+            catch (Exception ex)
+            {
+                return this.UiError(_errorReporter, ex, "پرسش‌ها و پاسخ‌های کاربر");
+            }
         }
         [Route("Noifications")]
         public async Task<ActionResult> Notifications()
         {
-            var apiresponse = await _client.GetByUser4Async(HttpContext.RequestAborted);
+            try
+            {
+                var apiresponse = await _client.GetByUser4Async(HttpContext.RequestAborted);
 
-            var map = _mapper.Map<List<GetNotificationVM>>(apiresponse.OrderByDescending(a=> a.Id));
+                var map = _mapper.Map<List<GetNotificationVM>>(apiresponse.OrderByDescending(a=> a.Id));
 
-            return View(map);
+                return View(map);
+            }
+            catch (Exception ex)
+            {
+                return this.UiError(_errorReporter, ex, "اعلان‌های کاربر");
+            }
         }
 
         [HttpPost]

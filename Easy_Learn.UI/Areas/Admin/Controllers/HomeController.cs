@@ -1,4 +1,5 @@
-﻿using Easy_Learn.UI.Services;
+﻿using Easy_Learn.UI.Helpers;
+using Easy_Learn.UI.Services;
 using Easy_Learn.UI.Services.Base;
 using Easy_Learn.UI.ViewModels.AdminVM;
 using Microsoft.AspNetCore.Http;
@@ -13,10 +14,12 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
     {
         private readonly IClient _client;
         private readonly IMapper _mapper;
-        public HomeController(IClient clinet, IMapper mapper)
+        private readonly IUiErrorReporter _errorReporter;
+        public HomeController(IClient clinet, IMapper mapper, IUiErrorReporter errorReporter)
         {
             _client = clinet;
             _mapper = mapper;
+            _errorReporter = errorReporter;
         }
 
         // GET: HomeController
@@ -27,8 +30,9 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
             {
                 dashboard = await _client.AdminDashboardAsync();
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                _errorReporter.Report(ex, "داشبورد مدیر — دریافت آمار");
                 ViewBag.Error = "دریافت آمار داشبورد از سرور با خطا مواجه شد";
             }
 
@@ -38,8 +42,9 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
                 var apiresponse = await _client.GetByAdmin2Async(HttpContext.RequestAborted);
                 courses = _mapper.Map<List<CourseDetailVM>>(apiresponse);
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                _errorReporter.Report(ex, "داشبورد مدیر — دریافت دوره‌ها");
                 ViewBag.CourseError = "دریافت لیست دوره‌ها از سرور با خطا مواجه شد";
             }
 
@@ -48,10 +53,17 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
 
         public async Task<ActionResult> Requests()
         {
-            var apiresponse = await _client.GetRequestForTeacherAsync(HttpContext.RequestAborted);
-            var map = _mapper.Map<List<GetRequestForTeacherVM>>(apiresponse);
+            try
+            {
+                var apiresponse = await _client.GetRequestForTeacherAsync(HttpContext.RequestAborted);
+                var map = _mapper.Map<List<GetRequestForTeacherVM>>(apiresponse);
 
-            return View(map);   
+                return View(map);
+            }
+            catch (Exception ex)
+            {
+                return this.UiError(_errorReporter, ex, "درخواست‌های تدریس — دریافت لیست");
+            }
         }
 
         [HttpPost]

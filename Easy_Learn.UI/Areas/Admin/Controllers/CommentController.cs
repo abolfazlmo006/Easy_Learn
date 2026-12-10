@@ -1,4 +1,5 @@
-﻿using Easy_Learn.UI.Services;
+﻿using Easy_Learn.UI.Helpers;
+using Easy_Learn.UI.Services;
 using Easy_Learn.UI.Services.Base;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
@@ -11,17 +12,26 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
     {
         private readonly IClient _client;
         private readonly IMapper _mapper;
-        public CommentController(IClient client, IMapper mapper)
+        private readonly IUiErrorReporter _errorReporter;
+        public CommentController(IClient client, IMapper mapper, IUiErrorReporter errorReporter)
         {
             _client = client;
             _mapper = mapper;
+            _errorReporter = errorReporter;
         }
 
         public async Task<ActionResult> Index()
         {
-            var apirespone = await _client.GetByAdminAsync(HttpContext.RequestAborted);
-            var map = _mapper.Map<List<CommentsVM>>(apirespone);
-            return View(map);
+            try
+            {
+                var apirespone = await _client.GetByAdminAsync(HttpContext.RequestAborted);
+                var map = _mapper.Map<List<CommentsVM>>(apirespone);
+                return View(map);
+            }
+            catch (Exception ex)
+            {
+                return this.UiError(_errorReporter, ex, "مدیریت دیدگاه‌ها — دریافت لیست");
+            }
         }
 
         public async Task<ActionResult> Delete(int Id)

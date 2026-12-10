@@ -1,5 +1,6 @@
 using AutoMapper;
 using Easy_Learn.UI.Areas.Admin.Controllers;
+using Easy_Learn.UI.Services;
 using Easy_Learn.UI.Services.Base;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -23,7 +24,7 @@ public sealed class RequestCancellationTests
         var mapper = new Mock<IMapper>();
 
         var httpContext = new DefaultHttpContext { RequestAborted = cts.Token };
-        var controller = new CategoryController(client.Object, mapper.Object)
+        var controller = new CategoryController(client.Object, mapper.Object, Mock.Of<IUiErrorReporter>())
         {
             ControllerContext = new ControllerContext { HttpContext = httpContext },
             TempData = new TempDataDictionary(httpContext, Mock.Of<ITempDataProvider>())

@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
+using Easy_Learn.UI.Helpers;
 using Easy_Learn.UI.Services;
 using Easy_Learn.UI.Services.Base;
 
@@ -72,15 +73,22 @@ namespace Easy_Learn.UI.Controllers
         {
             ViewData["questionId"] = questionId;
 
-            var answer = (await _client.GetForUserAsync(HttpContext.RequestAborted)).FirstOrDefault(o => o.Id == Id);
-
-            var map = new UpdateAnswerQuestionVM()
+            try
             {
-                Id = answer.Id,
-                Description = answer.Description
-            };
+                var answer = (await _client.GetForUserAsync(HttpContext.RequestAborted)).FirstOrDefault(o => o.Id == Id);
 
-            return View(map);
+                var map = new UpdateAnswerQuestionVM()
+                {
+                    Id = answer.Id,
+                    Description = answer.Description
+                };
+
+                return View(map);
+            }
+            catch (Exception ex)
+            {
+                return this.UiError(_errorReporter, ex, "ویرایش پاسخ — دریافت اطلاعات", $"AnswerId={Id}");
+            }
         }
 
         [HttpPost]

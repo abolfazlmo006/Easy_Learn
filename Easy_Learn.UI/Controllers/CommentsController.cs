@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
+using Easy_Learn.UI.Helpers;
 using Easy_Learn.UI.Services;
 using Easy_Learn.UI.Services.Base;
 
@@ -45,14 +46,21 @@ namespace Easy_Learn.UI.Controllers
             ViewData["CourseId"] = courseId;
             ViewData["CommentId"] = Id;
 
-            var comment = (await _client.GetByUserAsync(HttpContext.RequestAborted)).FirstOrDefault(o => o.Id == Id);
-
-            var map = new UpdateCommentVM
+            try
             {
-                Title = comment.Title
-            };
+                var comment = (await _client.GetByUserAsync(HttpContext.RequestAborted)).FirstOrDefault(o => o.Id == Id);
 
-            return View(map);
+                var map = new UpdateCommentVM
+                {
+                    Title = comment.Title
+                };
+
+                return View(map);
+            }
+            catch (Exception ex)
+            {
+                return this.UiError(_errorReporter, ex, "ویرایش دیدگاه — دریافت اطلاعات", $"CommentId={Id}");
+            }
         }
         
         [HttpPost]

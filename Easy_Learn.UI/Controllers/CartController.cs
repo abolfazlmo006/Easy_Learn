@@ -1,4 +1,5 @@
 ﻿global using Microsoft.AspNetCore.Authorization;
+using Easy_Learn.UI.Helpers;
 using Easy_Learn.UI.Services;
 using Easy_Learn.UI.Services.Base;
 using Microsoft.AspNetCore.Mvc;
@@ -11,17 +12,26 @@ namespace Easy_Learn.UI.Controllers
     {
         private readonly IClient _client;
         private readonly IMapper _mapper;
-        public CartController(IClient client, IMapper mapper)
+        private readonly IUiErrorReporter _errorReporter;
+        public CartController(IClient client, IMapper mapper, IUiErrorReporter errorReporter)
         {
             _client = client;
             _mapper = mapper;
+            _errorReporter = errorReporter;
         }
         [Route("ShowCart")]
         public async Task<ActionResult> ShowCart()
         {
-            var apiresponse = await _client.GetOrderAsync(HttpContext.RequestAborted);
-            var map = _mapper.Map<GetOrderDetailVM>(apiresponse);
-            return View(map);
+            try
+            {
+                var apiresponse = await _client.GetOrderAsync(HttpContext.RequestAborted);
+                var map = _mapper.Map<GetOrderDetailVM>(apiresponse);
+                return View(map);
+            }
+            catch (Exception ex)
+            {
+                return this.UiError(_errorReporter, ex, "سبد خرید — نمایش");
+            }
         }
 
         [HttpPost, Route("AddToCart/{Id:int}")]
@@ -70,18 +80,32 @@ namespace Easy_Learn.UI.Controllers
         [Route("OrderHistory")]
         public async Task<ActionResult> OrderHistory()
         {
-            var apiresponse = await _client.GetOrderHistoriesAsync(HttpContext.RequestAborted);
-            var map = _mapper.Map<List<GetOrderListVM>>(apiresponse);
-            return View(map);
+            try
+            {
+                var apiresponse = await _client.GetOrderHistoriesAsync(HttpContext.RequestAborted);
+                var map = _mapper.Map<List<GetOrderListVM>>(apiresponse);
+                return View(map);
+            }
+            catch (Exception ex)
+            {
+                return this.UiError(_errorReporter, ex, "تاریخچه سفارش‌ها");
+            }
         }
 
         [Route("OrderHistoryDetail/{orderId:int}")]
         public async Task<ActionResult> OrderHistoryDetail(int orderId)
         {
-            var apiresponse = await _client.GetOrderHistoryDetailAsync(orderId, HttpContext.RequestAborted);
-            ViewData["OrderId"] = orderId;
-            ViewData["TotalPrice"] = apiresponse?.FirstOrDefault()?.TotalPrice ?? 0m;
-            return View(apiresponse);
+            try
+            {
+                var apiresponse = await _client.GetOrderHistoryDetailAsync(orderId, HttpContext.RequestAborted);
+                ViewData["OrderId"] = orderId;
+                ViewData["TotalPrice"] = apiresponse?.FirstOrDefault()?.TotalPrice ?? 0m;
+                return View(apiresponse);
+            }
+            catch (Exception ex)
+            {
+                return this.UiError(_errorReporter, ex, "جزئیات سفارش", $"orderId={orderId}");
+            }
         }
     }
 }
