@@ -68,7 +68,8 @@ namespace Easy_Learn.Infrastructure.Repositories
 
             var total = await query.CountAsync(cancellationToken);
             var items = await query
-                .OrderByDescending(q => q.Id)
+                .OrderByDescending(q => q.CreatedTime)
+                .ThenByDescending(q => q.Id)
                 .Take(take)
                 .Select(q => new GetQuestionCourseListDto()
                 {
@@ -80,7 +81,6 @@ namespace Easy_Learn.Infrastructure.Repositories
                 })
                 .ToListAsync(cancellationToken);
 
-            items.Reverse();
             return (items, total);
         }
 

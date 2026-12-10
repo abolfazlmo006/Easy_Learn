@@ -151,7 +151,6 @@ namespace Easy_Learn.Infrastructure.Repositories
                 })
                 .ToListAsync(cancellationToken);
 
-            items.Reverse();
             return (items, total);
         }
 

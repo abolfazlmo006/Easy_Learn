@@ -12,7 +12,7 @@ namespace Easy_Learn.WebApi.Tests;
 
 /// <summary>
 /// Characterization of <see cref="Easy_Learn.Application.Services.UserService.GetProfile"/>:
-/// the four "last 3" lists and their counts must be exactly what the old
+/// the four lists hold the newest 3 rows (newest first) and the same counts the old
 /// full-collection <c>TakeLast(3)</c>/<c>Count()</c> produced, but read with
 /// ordered, projected, limited SQL queries instead of materializing every row.
 /// </summary>
@@ -48,7 +48,7 @@ public sealed class UserProfilePagingTests : IDisposable
     }
 
     [Fact]
-    public async Task GetProfile_ReturnsTheSameLastThreeAndCountsAsTheInMemoryVersion()
+    public async Task GetProfile_ReturnsTheSameNewestThreeAndCountsAsTheInMemoryVersion()
     {
         var profile = await CreateService(_user).GetProfile(_user.UserName!);
 
@@ -64,22 +64,44 @@ public sealed class UserProfilePagingTests : IDisposable
         profile.QuestionCount.Should().Be(legacyQuestions.Count);
         profile.AnswerCount.Should().Be(legacyAnswers.Count);
 
-        profile.comments.Should().BeEquivalentTo(legacyComments.TakeLast(Take), o => o.WithStrictOrdering());
-        profile.courses.Should().BeEquivalentTo(legacyCourses.TakeLast(Take), o => o.WithStrictOrdering());
-        profile.questions.Should().BeEquivalentTo(legacyQuestions.TakeLast(Take), o => o.WithStrictOrdering());
-        profile.answers.Should().BeEquivalentTo(legacyAnswers.TakeLast(Take), o => o.WithStrictOrdering());
+        // Same three rows as the in-memory TakeLast(3), but presented newest first.
+        profile.comments.Should().BeEquivalentTo(
+            legacyComments.TakeLast(Take).OrderByDescending(c => c.DateTime).ThenByDescending(c => c.Id),
+            o => o.WithStrictOrdering());
+        profile.courses.Should().BeEquivalentTo(
+            legacyCourses.TakeLast(Take).OrderByDescending(c => c.Id),
+            o => o.WithStrictOrdering());
+        profile.questions.Should().BeEquivalentTo(
+            legacyQuestions.TakeLast(Take).OrderByDescending(q => q.CreatedTime).ThenByDescending(q => q.Id),
+            o => o.WithStrictOrdering());
+        profile.answers.Should().BeEquivalentTo(
+            legacyAnswers.TakeLast(Take).OrderByDescending(a => a.CreatedTime).ThenByDescending(a => a.Id),
+            o => o.WithStrictOrdering());
     }
 
     [Fact]
-    public async Task GetProfile_KeepsTheLastThree_NotTheFirstThree()
+    public async Task GetProfile_ReturnsTheNewestThree_NewestFirst()
     {
         var profile = await CreateService(_user).GetProfile(_user.UserName!);
 
         profile.CommentCount.Should().Be(Seeded);
-        profile.comments!.Select(c => c.Id).Should().Equal(3, 4, 5);
-        profile.courses!.Select(c => c.Id).Should().Equal(3, 4, 5);
-        profile.questions!.Select(q => q.Id).Should().Equal(3, 4, 5);
-        profile.answers!.Select(a => a.Id).Should().Equal(3, 4, 5);
+        profile.comments!.Select(c => c.Id).Should().Equal(5, 4, 3);
+        profile.courses!.Select(c => c.Id).Should().Equal(5, 4, 3);
+        profile.questions!.Select(q => q.Id).Should().Equal(5, 4, 3);
+        profile.answers!.Select(a => a.Id).Should().Equal(5, 4, 3);
+    }
+
+    [Fact]
+    public async Task GetProfile_OrdersByDate_NotByKey()
+    {
+        // Give the oldest question the newest date: date ordering must win over id ordering.
+        var oldest = await _context.QuestionsCourse.OrderBy(q => q.Id).FirstAsync();
+        oldest.CreatedTime = DateTime.UtcNow.AddDays(1);
+        await _context.SaveChangesAsync();
+
+        var profile = await CreateService(_user).GetProfile(_user.UserName!);
+
+        profile.questions!.Select(q => q.Id).Should().Equal(1, 5, 4);
     }
 
     [Fact]

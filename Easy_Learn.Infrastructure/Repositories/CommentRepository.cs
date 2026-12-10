@@ -121,7 +121,8 @@ namespace Easy_Learn.Infrastructure.Repositories
 
             var total = await query.CountAsync(cancellationToken);
             var items = await query
-                .OrderByDescending(c => c.Id)
+                .OrderByDescending(c => c.ModifiedAt ?? c.CreateTime)
+                .ThenByDescending(c => c.Id)
                 .Take(take)
                 .Select(c => new CommentsDto()
                 {
@@ -140,7 +141,6 @@ namespace Easy_Learn.Infrastructure.Repositories
                 })
                 .ToListAsync(cancellationToken);
 
-            items.Reverse();
             return (items, total);
         }
 

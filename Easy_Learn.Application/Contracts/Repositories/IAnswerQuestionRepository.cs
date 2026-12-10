@@ -7,7 +7,7 @@ namespace Easy_Learn.Application.Contracts.Repositories
         Task Delete(int Id, CancellationToken cancellationToken = default);
         Task<List<GetAnswerQuestionListDto>> GetForQuestion(int QuestionCourseId, CancellationToken cancellationToken = default);
         Task<List<GetAnswerQuestionListDto>> GetForUser(string userId, CancellationToken cancellationToken = default);
-        /// <summary>Last <paramref name="take"/> answers of a user plus the total, paged in SQL.</summary>
+        /// <summary>Newest <paramref name="take"/> answers of a user plus the total, paged in SQL.</summary>
         Task<(List<GetAnswerQuestionListDto> Items, int Total)> GetRecentForUser(string userId, int take, CancellationToken cancellationToken = default);
     }
 }
