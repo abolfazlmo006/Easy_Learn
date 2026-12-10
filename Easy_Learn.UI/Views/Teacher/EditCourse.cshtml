@@ -6,77 +6,13 @@
 
 @section css {
     <link href="~/css/admin-dashboard.css" rel="stylesheet" />
+    <partial name="_CourseFormStyles" />
     <style>
-        .form-section {
-            background: var(--card-bg);
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius);
-            box-shadow: var(--shadow-sm);
-            margin-bottom: 24px;
-            overflow: hidden;
-        }
-
-        .form-section-header {
-            padding: 16px 24px;
-            border-bottom: 1px solid var(--border-color);
-            background: var(--light);
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-size: 1rem;
-            font-weight: 700;
-            color: var(--dark);
-        }
-
-        .form-section-header i {
-            color: var(--primary);
-        }
-
-        .form-section-body {
-            padding: 24px;
-        }
-
-        .form-alert {
-            padding: 14px 18px;
-            border-radius: var(--radius-sm);
-            margin-bottom: 20px;
-            font-size: .9rem;
-            display: flex;
-            align-items: flex-start;
-            gap: 10px;
-        }
-
-        .form-alert-danger {
-            background: var(--danger-light);
-            color: var(--danger);
-            border: 1px solid var(--danger);
-        }
-
-        .form-actions-bar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 12px;
-            margin-top: 8px;
-        }
-
-        .form-actions-bar .form-actions-right {
-            display: flex;
-            gap: 10px;
-        }
-
         .existing-items-label {
             font-size: .82rem;
             color: var(--text-muted);
             margin-bottom: 8px;
             display: block;
-        }
-
-        @@media (max-width: 576px) {
-            .form-section-body {
-                padding: 16px;
-            }
         }
     </style>
 }
@@ -247,97 +183,6 @@ else if (ViewBag.Message != null)
 
 @section Scripts {
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
-    <script src="https://cdn.ckeditor.com/ckeditor5/41.0.0/classic/ckeditor.js"></script>
-    <script src="https://cdn.ckeditor.com/ckeditor5/41.0.0/classic/translations/fa.js"></script>
-    <script src="~/js/ckeditor-base64-adapter.js"></script>
-    <script src="~/js/ckeditor-preview.js"></script>
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            ClassicEditor
-                .create(document.querySelector('#Description'), {
-                    language: 'fa',
-                    toolbar: [
-                        'heading', '|',
-                        'bold', 'italic', 'underline', 'strikethrough', '|',
-                        'link', 'imageUpload', 'mediaEmbed', 'insertTable', 'blockQuote', '|',
-                        'bulletedList', 'numberedList', 'todoList', 'outdent', 'indent', '|',
-                        'undo', 'redo'
-                    ],
-                    extraPlugins: [Base64UploadAdapterPlugin],
-                    image: {
-                        toolbar: ['toggleImageCaption', 'imageTextAlternative']
-                    },
-                    table: {
-                        contentToolbar: ['tableColumn', 'tableRow', 'mergeTableCells']
-                    },
-                    heading: {
-                        options: [
-                            { model: 'paragraph', title: 'Paragraph', class: 'ck-heading_paragraph' },
-                            { model: 'heading1', view: 'h1', title: 'Heading 1', class: 'ck-heading_heading1' },
-                            { model: 'heading2', view: 'h2', title: 'Heading 2', class: 'ck-heading_heading2' },
-                            { model: 'heading3', view: 'h3', title: 'Heading 3', class: 'ck-heading_heading3' }
-                        ]
-                    },
-                    link: {
-                        addTargetToExternalLinks: true,
-                        defaultProtocol: 'https://'
-                    },
-                    placeholder: 'توضیحات کامل دوره را اینجا وارد کنید...'
-                })
-                .then(editor => {
-                    initCkePreview(editor, 'course-description-preview-content', 'توضیحات شما اینجا نمایش داده می‌شود...');
-                    var preview = document.getElementById('course-description-preview-content');
-                    if (preview) {
-                        var data = editor.getData();
-                        preview.innerHTML = data.trim() === '' ? '<p class="ck-preview-placeholder">توضیحات شما اینجا نمایش داده می‌شود...</p>' : data;
-                    }
-                })
-                .catch(error => { console.error(error); });
-        });
-
-        document.addEventListener('DOMContentLoaded', function () {
-            const todoList = document.getElementById('todo-items');
-            const newTodoInput = document.getElementById('new-todo');
-            const addTodoButton = document.getElementById('add-todo');
-
-            addTodoButton.addEventListener('click', function () {
-                const taskText = newTodoInput.value.trim();
-                if (taskText !== '') {
-                    const index = todoList.children.length;
-                    const li = document.createElement('li');
-                    li.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--light);border:1px solid var(--border-color);border-radius:var(--radius-sm);margin-bottom:8px;color:var(--text-main);';
-
-                    const hiddenInput = document.createElement('input');
-                    hiddenInput.type = 'hidden';
-                    hiddenInput.name = `TodoItems[${index}]`;
-                    hiddenInput.value = taskText;
-
-                    const span = document.createElement('span');
-                    span.textContent = taskText;
-
-                    const removeButton = document.createElement('button');
-                    removeButton.type = 'button';
-                    removeButton.className = 'btn-action btn-action-delete';
-                    removeButton.innerHTML = '<i class="fas fa-trash"></i>';
-                    removeButton.addEventListener('click', function () {
-                        todoList.removeChild(li);
-                    });
-
-                    li.appendChild(hiddenInput);
-                    li.appendChild(span);
-                    li.appendChild(removeButton);
-                    todoList.appendChild(li);
-
-                    newTodoInput.value = '';
-                }
-            });
-
-            document.querySelectorAll('.remove-todo').forEach(button => {
-                button.addEventListener('click', function () {
-                    const li = button.closest('li');
-                    todoList.removeChild(li);
-                });
-            });
-        });
-    </script>
+    @{ ViewData["CourseFormRemoveTodo"] = true; }
+    <partial name="_CourseFormScripts" />
 }

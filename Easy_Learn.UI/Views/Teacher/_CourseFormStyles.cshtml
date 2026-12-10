@@ -1,0 +1,66 @@
+<style>
+    .form-section {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow-sm);
+        margin-bottom: 24px;
+        overflow: hidden;
+    }
+
+    .form-section-header {
+        padding: 16px 24px;
+        border-bottom: 1px solid var(--border-color);
+        background: var(--light);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--dark);
+    }
+
+    .form-section-header i {
+        color: var(--primary);
+    }
+
+    .form-section-body {
+        padding: 24px;
+    }
+
+    .form-alert {
+        padding: 14px 18px;
+        border-radius: var(--radius-sm);
+        margin-bottom: 20px;
+        font-size: .9rem;
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .form-alert-danger {
+        background: var(--danger-light);
+        color: var(--danger);
+        border: 1px solid var(--danger);
+    }
+
+    .form-actions-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 8px;
+    }
+
+    .form-actions-bar .form-actions-right {
+        display: flex;
+        gap: 10px;
+    }
+
+    @@media (max-width: 576px) {
+        .form-section-body {
+            padding: 16px;
+        }
+    }
+</style>

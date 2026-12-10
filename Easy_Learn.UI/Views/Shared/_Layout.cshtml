@@ -7,8 +7,7 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <partial name="_HeadMeta" />
     <meta name="theme-color" content="#4f46e5" />
     <title>@ViewData["Title"] | ایزی لرن</title>
     <meta name="description" content="@metaDescription" />
@@ -93,19 +92,7 @@
         <partial name="_Footer" />
 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
-    <script>
-        // Apply dark mode immediately to prevent flash of light theme
-        (function () {
-            const saved = localStorage.getItem('darkMode');
-            if (saved === 'true' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-                document.documentElement.classList.add('dark-mode');
-                document.body.classList.add('dark-mode');
-            }
-        })();
-    </script>
+    <partial name="_CommonScripts" model="@(false)" />
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

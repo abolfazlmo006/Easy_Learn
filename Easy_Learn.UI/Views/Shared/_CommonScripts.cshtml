@@ -1,0 +1,25 @@
+@model bool
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+<script>
+    // Apply dark mode immediately to prevent flash of light theme
+    (function () {
+        var saved = localStorage.getItem('darkMode');
+        if (saved === 'true' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark-mode');
+            document.body.classList.add('dark-mode');
+        }
+        @if (Model)
+        {
+            <text>
+        // Sync body with html class
+        var html = document.documentElement;
+        var body = document.body;
+        if (html.classList.contains('dark-mode') && !body.classList.contains('dark-mode')) {
+            body.classList.add('dark-mode');
+        }
+            </text>
+        }
+    })();
+</script>
