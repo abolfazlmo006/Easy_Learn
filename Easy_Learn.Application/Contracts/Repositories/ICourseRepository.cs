@@ -1,5 +1,4 @@
-﻿global using Easy_Learn.Application.DTOs.CourseDto;
-using Easy_Learn.Application.Common;
+﻿using Easy_Learn.Application.Common;
 using Easy_Learn.Application.DTOs.AdminDto;
 
 namespace Easy_Learn.Application.Contracts.Repositories

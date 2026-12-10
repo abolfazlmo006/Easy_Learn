@@ -1,6 +1,4 @@
-﻿global using Easy_Learn.UI.ViewModels.AnswerQuestionVM;
-
-namespace Easy_Learn.UI.ViewModels.QuestionVM
+﻿namespace Easy_Learn.UI.ViewModels.QuestionVM
 {
     public class GetQuestionCourseDetailVM
     {

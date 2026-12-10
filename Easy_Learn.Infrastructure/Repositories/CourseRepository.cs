@@ -1,6 +1,4 @@
-﻿global using Easy_Learn.Infrastructure.Persistence;
-global using Microsoft.EntityFrameworkCore;
-using System.Linq.Expressions;
+﻿using System.Linq.Expressions;
 using Easy_Learn.Application.DTOs.CourseDto;
 using Easy_Learn.Application.Common;
 using Easy_Learn.Application.DTOs.AdminDto;

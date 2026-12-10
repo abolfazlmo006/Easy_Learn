@@ -1,7 +1,4 @@
-﻿global using Easy_Learn.Application.Common;
-global using Easy_Learn.Application.DTOs.UserDto;
-
-namespace Easy_Learn.Application.Contracts.Services
+﻿namespace Easy_Learn.Application.Contracts.Services
 {
     public interface IUserService
     {

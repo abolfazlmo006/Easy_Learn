@@ -1,6 +1,4 @@
-﻿global using FluentValidation;
-
-namespace Easy_Learn.Application.DTOs.CourseDto.Validators
+﻿namespace Easy_Learn.Application.DTOs.CourseDto.Validators
 {
     public class CreateCourseDtoValidator : AbstractValidator<CreateCourseDto>
     {

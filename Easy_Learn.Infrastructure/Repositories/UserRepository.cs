@@ -1,6 +1,4 @@
-﻿global using Easy_Learn.Application.Contracts.Repositories;
-
-namespace Easy_Learn.Infrastructure.Repositories
+﻿namespace Easy_Learn.Infrastructure.Repositories
 {
     public class UserRepository : IUserRepository
     {

@@ -1,5 +1,4 @@
-﻿global using Easy_Learn.Domain.Entities;
-using Easy_Learn.Application.DTOs.TeacherDto;
+﻿using Easy_Learn.Application.DTOs.TeacherDto;
 
 namespace Easy_Learn.Application.Contracts.Repositories
 {

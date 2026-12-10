@@ -1,6 +1,4 @@
-﻿global using Easy_Learn.UI.ViewModels.CourseVM;
-
-namespace Easy_Learn.UI.ViewModels.UserVM
+﻿namespace Easy_Learn.UI.ViewModels.UserVM
 {
     public class GetOrderDetailVM
     {

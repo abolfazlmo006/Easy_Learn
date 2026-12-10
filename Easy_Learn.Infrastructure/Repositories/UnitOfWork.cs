@@ -1,6 +1,4 @@
-﻿global using Easy_Learn.Application.Contracts;
-
-namespace Easy_Learn.Infrastructure.Repositories
+﻿namespace Easy_Learn.Infrastructure.Repositories
 {
     public class UnitOfWork : IUnitOfWork
     {

@@ -1,11 +1,4 @@
-﻿global using Easy_Learn.UI.Services.Base;
-global using Easy_Learn.UI.ViewModels.CategoryVM;
-global using Easy_Learn.UI.ViewModels.CommentVM;
-global using Easy_Learn.UI.ViewModels.QuestionVM;
-global using Easy_Learn.UI.ViewModels.TeacherVM;
-global using Easy_Learn.UI.ViewModels.UserVM;
-global using Easy_Learn.UI.ViewModels.VideoVM;
-using AutoMapper;
+﻿using AutoMapper;
 
 namespace Easy_Learn.UI
 {

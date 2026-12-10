@@ -1,4 +1,3 @@
-global using AutoMapper;
 using Easy_Learn.UI.Helpers;
 using Easy_Learn.UI.Models;
 using Easy_Learn.UI.Services;

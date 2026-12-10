@@ -1,6 +1,4 @@
-﻿global using System.ComponentModel.DataAnnotations;
-
-namespace Easy_Learn.UI.ViewModels.CourseVM
+﻿namespace Easy_Learn.UI.ViewModels.CourseVM
 {
     public class CreateCourseVM
     {
