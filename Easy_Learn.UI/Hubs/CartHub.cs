@@ -1,8 +1,10 @@
 ﻿using Easy_Learn.UI.Services;
 using Easy_Learn.UI.Services.Base;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Easy_Learn.UI.Hubs
 {
+    [Authorize]
     public class CartHub : Hub
     {
         private const string SessionExpiredMessage = "نشست شما منقضی شده است. لطفاً دوباره وارد شوید.";

@@ -162,3 +162,6 @@ app.MapHub<CartHub>("/cartHub");
 
 
 app.Run();
+
+// Exposed so WebApplicationFactory<Program> in the test project can boot the UI host.
+public partial class Program { }
