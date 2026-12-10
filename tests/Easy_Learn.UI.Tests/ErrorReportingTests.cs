@@ -3,6 +3,9 @@ using Easy_Learn.UI.Services;
 using Easy_Learn.UI.Services.ErrorReporting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging.Abstractions;
+using Serilog;
+using Serilog.Core;
+using Serilog.Events;
 
 namespace Easy_Learn.UI.Tests;
 
@@ -29,6 +32,32 @@ public sealed class ErrorReportingTests
 
             _request.TrySetResult((request.RequestUri!, body));
             return new HttpResponseMessage(HttpStatusCode.OK);
+        }
+    }
+
+    private sealed class CollectingSink : ILogEventSink
+    {
+        private readonly List<LogEvent> _events = new();
+
+        public IReadOnlyList<LogEvent> Events
+        {
+            get
+            {
+                lock (_events) return _events.ToList();
+            }
+        }
+
+        public void Emit(LogEvent logEvent)
+        {
+            lock (_events) _events.Add(logEvent);
+        }
+    }
+
+    private static void FillQueue(UiErrorReportQueue queue)
+    {
+        for (var i = 0; i < UiErrorReportQueue.Capacity; i++)
+        {
+            Assert.True(queue.TryEnqueue(new ErrorReport($"https://ui.local/{i}", "filler", "-")));
         }
     }
 
@@ -64,6 +93,43 @@ public sealed class ErrorReportingTests
         Assert.Equal("https://ui.local/Course/Details", report.Url);
         Assert.Equal("[delete comment] InvalidOperationException: boom | CommentId=42", report.Message);
         Assert.Equal("-", report.StackTrace);
+    }
+
+    [Fact]
+    public void Queue_RejectsEnqueue_WhenFull()
+    {
+        var queue = new UiErrorReportQueue();
+
+        FillQueue(queue);
+
+        Assert.False(queue.TryEnqueue(new ErrorReport("https://ui.local/overflow", "dropped", "-")));
+    }
+
+    [Fact]
+    public void Reporter_LogsWarning_WhenQueueIsFull()
+    {
+        var queue = new UiErrorReportQueue();
+        FillQueue(queue);
+
+        var sink = new CollectingSink();
+        var previousLogger = Log.Logger;
+        Log.Logger = new LoggerConfiguration().MinimumLevel.Debug().WriteTo.Sink(sink).CreateLogger();
+        try
+        {
+            var reporter = new UiErrorReporter(
+                new HttpContextAccessor { HttpContext = new DefaultHttpContext() },
+                queue);
+
+            reporter.Report(new InvalidOperationException("boom"), "full queue");
+        }
+        finally
+        {
+            Log.Logger = previousLogger;
+        }
+
+        Assert.Contains(
+            sink.Events,
+            e => e.MessageTemplate.Text.Contains("queue is full", StringComparison.Ordinal));
     }
 
     [Fact]
