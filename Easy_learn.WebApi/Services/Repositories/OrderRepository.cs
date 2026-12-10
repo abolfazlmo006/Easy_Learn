@@ -17,7 +17,7 @@ namespace Easy_learn.WebApi.Services.Repositories
             var order = await GetLastOrderByUser(UserName, cancellationToken: cancellationToken);
             order.IsPaid = true;
             order.BuyTime = DateTime.Now;
-            await Update(order);
+            await Update(order, cancellationToken);
             return order;
         }
 

@@ -226,7 +226,7 @@ namespace Easy_learn.WebApi.Services.Repositories
 
         public async Task Verify(int CourseId, CancellationToken cancellationToken = default)
         {
-            var course = await GetById(CourseId);
+            var course = await GetById(CourseId, cancellationToken);
 
             course.Status = CourseStatus.Approved;
             course.RejectReason = null;

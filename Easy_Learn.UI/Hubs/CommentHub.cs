@@ -93,7 +93,7 @@ namespace Easy_Learn.UI.Hubs
                 new AuthenticationHeaderValue("Bearer", token);
             try
             {
-                var response = await _client.ReplyPOSTAsync(dto);
+                var response = await _client.ReplyPOSTAsync(dto, Context.ConnectionAborted);
                 await Clients.Client(Context.ConnectionId).SendAsync("ResponseAddReply", response.SuccessFul, response.Message, response.Errors);
             }
             catch (ApiException ex)
@@ -109,7 +109,7 @@ namespace Easy_Learn.UI.Hubs
                 new AuthenticationHeaderValue("Bearer", token);
             try
             {
-                await _client.ReplyDELETEAsync(replyId);
+                await _client.ReplyDELETEAsync(replyId, Context.ConnectionAborted);
             }
             catch (ApiException ex)
             {
@@ -126,7 +126,7 @@ namespace Easy_Learn.UI.Hubs
                 new AuthenticationHeaderValue("Bearer", token);
             try
             {
-                var response = await _client.ReactionPOSTAsync(dto);
+                var response = await _client.ReactionPOSTAsync(dto, Context.ConnectionAborted);
                 await Clients.Client(Context.ConnectionId).SendAsync("ResponseAddReaction", response.SuccessFul, response.Message, commentId, isLike);
             }
             catch (ApiException ex)

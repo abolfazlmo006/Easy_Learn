@@ -34,7 +34,7 @@ namespace Easy_learn.WebApi.Services.Repositories
 
         public async Task Verify(int Id, CancellationToken cancellationToken = default)
         {
-            var video = await GetById(Id);
+            var video = await GetById(Id, cancellationToken);
             video.IsSuccess = true;
         }
     }

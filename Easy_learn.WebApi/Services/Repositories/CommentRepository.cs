@@ -115,7 +115,7 @@ namespace Easy_learn.WebApi.Services.Repositories
 
         public async Task Verify(int CommentId, CancellationToken cancellationToken = default)
         {
-            var comment = await GetById(CommentId);
+            var comment = await GetById(CommentId, cancellationToken);
 
             comment.IsSuccess = true;
         }
