@@ -49,7 +49,7 @@ namespace Easy_Learn.UI.Controllers
             LoginResponse apiresponse;
             try
             {
-                apiresponse = await _client.LoginAsync(map);
+                apiresponse = await _client.LoginAsync(map, HttpContext.RequestAborted);
             }
             catch (ApiException ex)
             {
@@ -107,7 +107,7 @@ namespace Easy_Learn.UI.Controllers
             Response apiresponse;
             try
             {
-                apiresponse = await _client.RegisterAsync(map);
+                apiresponse = await _client.RegisterAsync(map, HttpContext.RequestAborted);
             }
             catch (ApiException ex)
             {
@@ -147,7 +147,7 @@ namespace Easy_Learn.UI.Controllers
 
             try
             {
-                await _client.ConfirmEmailAsync(map);
+                await _client.ConfirmEmailAsync(map, HttpContext.RequestAborted);
             }
             catch (ApiException ex)
             {
@@ -186,7 +186,7 @@ namespace Easy_Learn.UI.Controllers
             Response response;
             try
             {
-                response = await _client.ForgotPasswordAsync(email);
+                response = await _client.ForgotPasswordAsync(email, HttpContext.RequestAborted);
             }
             catch (ApiException ex)
             {
@@ -234,7 +234,7 @@ namespace Easy_Learn.UI.Controllers
             Response response;
             try
             {
-                response = await _client.ResetPasswordAsync(map);
+                response = await _client.ResetPasswordAsync(map, HttpContext.RequestAborted);
             }
             catch (ApiException ex)
             {

@@ -22,16 +22,16 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status409Conflict)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status500InternalServerError)]
-        public async Task<ActionResult<Response>> AddOrderDetail(int CourseId)
+        public async Task<ActionResult<Response>> AddOrderDetail(int CourseId, CancellationToken cancellationToken)
         {
-            var result = await _orderDetailService.Add(CourseId, User.Identity.Name, cancellationToken: HttpContext.RequestAborted);
+            var result = await _orderDetailService.Add(CourseId, User.Identity.Name, cancellationToken: cancellationToken);
             return this.ToActionResult(result);
         }
 
         [HttpDelete("{Id}")]
-        public async Task DeleteOrderDetail(int Id)
+        public async Task DeleteOrderDetail(int Id, CancellationToken cancellationToken)
         {
-            await _orderDetailService.Delete(Id, cancellationToken: HttpContext.RequestAborted);
+            await _orderDetailService.Delete(Id, cancellationToken: cancellationToken);
         }
     }
 }

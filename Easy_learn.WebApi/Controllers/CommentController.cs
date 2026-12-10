@@ -25,17 +25,17 @@ namespace Easy_learn.WebApi.Controllers
         // GET: api/<CommentController>
         [HttpGet("GetByAdmin")]
         [Authorize(Policy = PolicyNames.AdminOnly)]
-        public async Task<ActionResult<List<CommentsDto>>> GetByAdmin()
+        public async Task<ActionResult<List<CommentsDto>>> GetByAdmin(CancellationToken cancellationToken)
         {
-            var comments = await _commentService.GetByAdmin(cancellationToken: HttpContext.RequestAborted);
+            var comments = await _commentService.GetByAdmin(cancellationToken: cancellationToken);
             return Ok(comments);
         }
 
         // GET api/<CommentController>/5
         [HttpGet("GetByCourse/{CourseId}")]
-        public async Task<ActionResult<List<CommentsDto>>> GetByCourse(int CourseId)
+        public async Task<ActionResult<List<CommentsDto>>> GetByCourse(int CourseId, CancellationToken cancellationToken)
         {
-            var comments = await _commentService.GetByCourse(CourseId,User.Identity.Name, cancellationToken: HttpContext.RequestAborted);
+            var comments = await _commentService.GetByCourse(CourseId,User.Identity.Name, cancellationToken: cancellationToken);
             return Ok(comments);
         }
 
@@ -46,9 +46,9 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
-        public async Task<ActionResult<Response>> Post(int CourseId, [FromBody] CreateCommentDto dto)
+        public async Task<ActionResult<Response>> Post(int CourseId, [FromBody] CreateCommentDto dto, CancellationToken cancellationToken)
         {
-            var result = await _commentService.Add(dto, User.Identity.Name, CourseId, cancellationToken: HttpContext.RequestAborted);
+            var result = await _commentService.Add(dto, User.Identity.Name, CourseId, cancellationToken: cancellationToken);
             return this.ToActionResult(result);
         }
 
@@ -59,26 +59,26 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status403Forbidden)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
-        public async Task<ActionResult<Response>> Put(int id, [FromBody] UpdateCommentDto dto)
+        public async Task<ActionResult<Response>> Put(int id, [FromBody] UpdateCommentDto dto, CancellationToken cancellationToken)
         {
-            var result = await _commentService.Update(dto, User.Identity.Name, id, cancellationToken: HttpContext.RequestAborted);
+            var result = await _commentService.Update(dto, User.Identity.Name, id, cancellationToken: cancellationToken);
             return this.ToActionResult(result);
         }
 
         // DELETE api/<CommentController>/5
         [HttpDelete("{id}")]
         [Authorize]
-        public async Task<ActionResult> Delete(int id)
+        public async Task<ActionResult> Delete(int id, CancellationToken cancellationToken)
         {
-            await _commentService.Delete(id , User.Identity.Name, cancellationToken: HttpContext.RequestAborted);
+            await _commentService.Delete(id , User.Identity.Name, cancellationToken: cancellationToken);
             return NoContent();
         }
 
         [HttpGet("GetByUser")]
         [Authorize]
-        public async Task<ActionResult<List<CommentsDto>>> GetByUser()
+        public async Task<ActionResult<List<CommentsDto>>> GetByUser(CancellationToken cancellationToken)
         {
-            var result = await _commentService.GetByUser(User.Identity.Name, cancellationToken: HttpContext.RequestAborted);
+            var result = await _commentService.GetByUser(User.Identity.Name, cancellationToken: cancellationToken);
 
             return Ok(result);
         }
@@ -88,9 +88,9 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status403Forbidden)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status404NotFound)]
-        public async Task<ActionResult<Response>> Verify(int CommentId)
+        public async Task<ActionResult<Response>> Verify(int CommentId, CancellationToken cancellationToken)
         {
-            var result = await _commentService.Verify(CommentId, cancellationToken: HttpContext.RequestAborted);
+            var result = await _commentService.Verify(CommentId, cancellationToken: cancellationToken);
             if (result.SuccessFul)
             {
                 return NoContent();
@@ -105,9 +105,9 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
-        public async Task<ActionResult<Response>> AddReply([FromBody] CreateCommentReplyDto dto)
+        public async Task<ActionResult<Response>> AddReply([FromBody] CreateCommentReplyDto dto, CancellationToken cancellationToken)
         {
-            var result = await _commentService.AddReply(dto, User.Identity.Name, cancellationToken: HttpContext.RequestAborted);
+            var result = await _commentService.AddReply(dto, User.Identity.Name, cancellationToken: cancellationToken);
             return this.ToActionResult(result);
         }
 
@@ -118,24 +118,24 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status403Forbidden)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
-        public async Task<ActionResult<Response>> UpdateReply(int id, [FromBody] UpdateCommentReplyDto dto)
+        public async Task<ActionResult<Response>> UpdateReply(int id, [FromBody] UpdateCommentReplyDto dto, CancellationToken cancellationToken)
         {
-            var result = await _commentService.UpdateReply(dto, User.Identity.Name, id, cancellationToken: HttpContext.RequestAborted);
+            var result = await _commentService.UpdateReply(dto, User.Identity.Name, id, cancellationToken: cancellationToken);
             return this.ToActionResult(result);
         }
 
         [HttpDelete("Reply/{id}")]
         [Authorize]
-        public async Task<ActionResult> DeleteReply(int id)
+        public async Task<ActionResult> DeleteReply(int id, CancellationToken cancellationToken)
         {
-            await _commentService.DeleteReply(id, User.Identity.Name, cancellationToken: HttpContext.RequestAborted);
+            await _commentService.DeleteReply(id, User.Identity.Name, cancellationToken: cancellationToken);
             return NoContent();
         }
 
         [HttpGet("Replies/{commentId}")]
-        public async Task<ActionResult<List<CommentReplyDto>>> GetReplies(int commentId)
+        public async Task<ActionResult<List<CommentReplyDto>>> GetReplies(int commentId, CancellationToken cancellationToken)
         {
-            var result = await _commentService.GetRepliesByComment(commentId, cancellationToken: HttpContext.RequestAborted);
+            var result = await _commentService.GetRepliesByComment(commentId, cancellationToken: cancellationToken);
             return Ok(result);
         }
 
@@ -146,10 +146,10 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status409Conflict)]
-        public async Task<ActionResult<Response>> AddReaction([FromBody] CreateCommentReactionDto dto)
+        public async Task<ActionResult<Response>> AddReaction([FromBody] CreateCommentReactionDto dto, CancellationToken cancellationToken)
         {
             var user = await _userManager.FindByNameAsync(User.Identity.Name);
-            var result = await _commentService.AddReaction(dto, user.Id, cancellationToken: HttpContext.RequestAborted);
+            var result = await _commentService.AddReaction(dto, user.Id, cancellationToken: cancellationToken);
             return this.ToActionResult(result);
         }
 
@@ -158,19 +158,19 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status404NotFound)]
-        public async Task<ActionResult<Response>> RemoveReaction(int commentId)
+        public async Task<ActionResult<Response>> RemoveReaction(int commentId, CancellationToken cancellationToken)
         {
             var user = await _userManager.FindByNameAsync(User.Identity.Name);
-            var result = await _commentService.RemoveReaction(commentId, user.Id, cancellationToken: HttpContext.RequestAborted);
+            var result = await _commentService.RemoveReaction(commentId, user.Id, cancellationToken: cancellationToken);
             return this.ToActionResult(result);
         }
 
         [HttpGet("Reaction/{commentId}")]
         [Authorize]
-        public async Task<ActionResult<CommentReactionDto?>> GetReactionStatus(int commentId)
+        public async Task<ActionResult<CommentReactionDto?>> GetReactionStatus(int commentId, CancellationToken cancellationToken)
         {
             var user = await _userManager.FindByNameAsync(User.Identity.Name);
-            var result = await _commentService.GetUserReactionStatus(commentId, user.Id, cancellationToken: HttpContext.RequestAborted);
+            var result = await _commentService.GetUserReactionStatus(commentId, user.Id, cancellationToken: cancellationToken);
             return Ok(result);
         }
     }

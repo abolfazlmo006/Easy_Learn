@@ -26,17 +26,17 @@ namespace Easy_learn.WebApi.Controllers
             [FromQuery] string type = null,
             [FromQuery] string user = null,
             [FromQuery] int range = 0,
-            [FromQuery] string q = null)
+            [FromQuery] string q = null, CancellationToken cancellationToken = default)
         {
-            return Ok(await _auditService.GetPagedLogs(page, pageSize, type, user, range, q, cancellationToken: HttpContext.RequestAborted));
+            return Ok(await _auditService.GetPagedLogs(page, pageSize, type, user, range, q, cancellationToken: cancellationToken));
         }
 
         /// <summary>Full details of a log record - admin only</summary>
         [Authorize(Policy = PolicyNames.AdminOnly)]
         [HttpGet("Log/{id}")]
-        public async Task<ActionResult<AuditLogEntity>> Log(long id)
+        public async Task<ActionResult<AuditLogEntity>> Log(long id, CancellationToken cancellationToken)
         {
-            var log = await _auditService.GetLogById(id, cancellationToken: HttpContext.RequestAborted);
+            var log = await _auditService.GetLogById(id, cancellationToken: cancellationToken);
             if (log == null) return NotFound();
             return Ok(log);
         }
@@ -48,9 +48,9 @@ namespace Easy_learn.WebApi.Controllers
             [FromQuery] string type = null,
             [FromQuery] string user = null,
             [FromQuery] int range = 0,
-            [FromQuery] string q = null)
+            [FromQuery] string q = null, CancellationToken cancellationToken = default)
         {
-            var csv = await _auditService.ExportCsv(type, user, range, q, cancellationToken: HttpContext.RequestAborted);
+            var csv = await _auditService.ExportCsv(type, user, range, q, cancellationToken: cancellationToken);
             return Content(csv, "text/csv; charset=utf-8");
         }
 
@@ -59,7 +59,7 @@ namespace Easy_learn.WebApi.Controllers
         /// </summary>
         [AllowAnonymous]
         [HttpPost("ReportUiError")]
-        public async Task<IActionResult> ReportUiError([FromBody] UiErrorReportDto dto)
+        public async Task<IActionResult> ReportUiError([FromBody] UiErrorReportDto dto, CancellationToken cancellationToken)
         {
             if (dto?.Url == null || dto.Message == null)
                 return BadRequest();
@@ -74,7 +74,7 @@ namespace Easy_learn.WebApi.Controllers
                 details: details,
                 userName: User?.Identity?.IsAuthenticated == true ? User.Identity.Name : "Anonymous",
                 ipAddress: HttpContext.Connection.RemoteIpAddress?.ToString(),
-                cancellationToken: HttpContext.RequestAborted);
+                cancellationToken: cancellationToken);
 
             return Ok();
         }

@@ -30,7 +30,7 @@ namespace Easy_Learn.UI.Controllers
                      new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
             try
             {
-                var apiresponse = await _client.AnswerQuestionPOSTAsync(map);
+                var apiresponse = await _client.AnswerQuestionPOSTAsync(map, HttpContext.RequestAborted);
                 if (!apiresponse.SuccessFul)
                 {
                     if (apiresponse.Errors != null)
@@ -60,7 +60,7 @@ namespace Easy_Learn.UI.Controllers
                      new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
             try
             {
-                var apiresponse = await _client.AnswerQuestionDELETEAsync(Id);
+                var apiresponse = await _client.AnswerQuestionDELETEAsync(Id, HttpContext.RequestAborted);
             }
             catch (Exception ex)
             {
@@ -80,7 +80,7 @@ namespace Easy_Learn.UI.Controllers
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                      new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
 
-            var answer = (await _client.GetForUserAsync()).FirstOrDefault(o => o.Id == Id);
+            var answer = (await _client.GetForUserAsync(HttpContext.RequestAborted)).FirstOrDefault(o => o.Id == Id);
 
             var map = new UpdateAnswerQuestionVM()
             {
@@ -102,7 +102,7 @@ namespace Easy_Learn.UI.Controllers
 
             try
             {
-                var apiresponse = await _client.AnswerQuestionPUTAsync(map);
+                var apiresponse = await _client.AnswerQuestionPUTAsync(map, HttpContext.RequestAborted);
 
                 if (apiresponse.SuccessFul)
                 {

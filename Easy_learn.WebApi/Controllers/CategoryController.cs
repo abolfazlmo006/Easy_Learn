@@ -17,9 +17,9 @@ namespace Easy_learn.WebApi.Controllers
         }
         [HttpGet("Get")]
         [AllowAnonymous]
-        public async Task<ActionResult<List<GetCategoryDto>>> Get()
+        public async Task<ActionResult<List<GetCategoryDto>>> Get(CancellationToken cancellationToken)
         {
-            var categories = await _categoryService.GetAll(cancellationToken: HttpContext.RequestAborted);
+            var categories = await _categoryService.GetAll(cancellationToken: cancellationToken);
             return Ok(categories);
         }
 
@@ -29,9 +29,9 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status403Forbidden)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status500InternalServerError)]
-        public async Task<ActionResult<Response>> Add(CreateCategoryDto dto)
+        public async Task<ActionResult<Response>> Add(CreateCategoryDto dto, CancellationToken cancellationToken)
         {
-            var result = await _categoryService.Add(dto, cancellationToken: HttpContext.RequestAborted);
+            var result = await _categoryService.Add(dto, cancellationToken: cancellationToken);
             return this.ToActionResult(result);
         }
 
@@ -42,16 +42,16 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status500InternalServerError)]
-        public async Task<ActionResult<Response>> Update(UpdateCategoryDto dto , int Id)
+        public async Task<ActionResult<Response>> Update(UpdateCategoryDto dto , int Id, CancellationToken cancellationToken)
         {
-            var result = await _categoryService.Update(dto, Id, cancellationToken: HttpContext.RequestAborted);
+            var result = await _categoryService.Update(dto, Id, cancellationToken: cancellationToken);
             return this.ToActionResult(result);
         }
 
         [HttpDelete("{Id}")]
-        public async Task<ActionResult> Delete(int Id)
+        public async Task<ActionResult> Delete(int Id, CancellationToken cancellationToken)
         {
-            await _categoryService.Delete(Id, cancellationToken: HttpContext.RequestAborted);
+            await _categoryService.Delete(Id, cancellationToken: cancellationToken);
             return NoContent();
         }
     }

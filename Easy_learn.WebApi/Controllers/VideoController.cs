@@ -19,9 +19,9 @@ namespace Easy_learn.WebApi.Controllers
 
         // GET api/<VideoController>/5
         [HttpGet("GetByCourse/{CourseId}")]
-        public async Task<ActionResult<List<VideosDto>>> GetByCourse(int CourseId)
+        public async Task<ActionResult<List<VideosDto>>> GetByCourse(int CourseId, CancellationToken cancellationToken)
         {
-            var result = await _videoService.GetByCourse(CourseId, cancellationToken: HttpContext.RequestAborted);
+            var result = await _videoService.GetByCourse(CourseId, cancellationToken: cancellationToken);
             return Ok(result);
         }
 
@@ -33,9 +33,9 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status403Forbidden)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
-        public async Task<ActionResult<Response>> Post([FromBody] CreateVideoDto dto , int CourseId)
+        public async Task<ActionResult<Response>> Post([FromBody] CreateVideoDto dto , int CourseId, CancellationToken cancellationToken)
         {
-            var result = await _videoService.Add(dto, CourseId, cancellationToken: HttpContext.RequestAborted);
+            var result = await _videoService.Add(dto, CourseId, cancellationToken: cancellationToken);
 
             return this.ToActionResult(result);
         }
@@ -48,9 +48,9 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status403Forbidden)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
-        public async Task<ActionResult<Response>> Put(int Id, [FromBody] CreateVideoDto dto)
+        public async Task<ActionResult<Response>> Put(int Id, [FromBody] CreateVideoDto dto, CancellationToken cancellationToken)
         {
-            var result = await _videoService.Update(dto,Id, cancellationToken: HttpContext.RequestAborted);
+            var result = await _videoService.Update(dto,Id, cancellationToken: cancellationToken);
 
             return this.ToActionResult(result);
         }
@@ -58,25 +58,25 @@ namespace Easy_learn.WebApi.Controllers
         // DELETE api/<VideoController>/5
         [HttpDelete("{Id}")]
         [Authorize(Policy = PolicyNames.TeacherOnly)]
-        public async Task Delete(int Id)
+        public async Task Delete(int Id, CancellationToken cancellationToken)
         {
-            await _videoService.Delete(Id, cancellationToken: HttpContext.RequestAborted);
+            await _videoService.Delete(Id, cancellationToken: cancellationToken);
         }
 
         [HttpGet("GetByAdmin")]
         [Authorize(Policy = PolicyNames.AdminOnly)]
-        public async Task<ActionResult<List<VideosDto>>> GetByAdmin()
+        public async Task<ActionResult<List<VideosDto>>> GetByAdmin(CancellationToken cancellationToken)
         {
-            var result = await _videoService.GetByAdmin(cancellationToken: HttpContext.RequestAborted);
+            var result = await _videoService.GetByAdmin(cancellationToken: cancellationToken);
 
             return Ok(result);
         }
 
         [HttpGet("Verify/{Id}")]
         [Authorize(Policy = PolicyNames.AdminOnly)]
-        public async Task Verify(int Id)
+        public async Task Verify(int Id, CancellationToken cancellationToken)
         {
-            await _videoService.Verify(Id, cancellationToken: HttpContext.RequestAborted);
+            await _videoService.Verify(Id, cancellationToken: cancellationToken);
         }
     }
 }

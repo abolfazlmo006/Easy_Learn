@@ -22,7 +22,7 @@ namespace Easy_Learn.UI.Controllers
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                 new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
-            var apiresponse = await _client.GetOrderAsync();
+            var apiresponse = await _client.GetOrderAsync(HttpContext.RequestAborted);
             var map = _mapper.Map<GetOrderDetailVM>(apiresponse);
             return View(map);
         }
@@ -34,7 +34,7 @@ namespace Easy_Learn.UI.Controllers
                 new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
             try
             {
-                await _client.OrderDetailPOSTAsync(Id);
+                await _client.OrderDetailPOSTAsync(Id, HttpContext.RequestAborted);
             }
             catch (ApiException ex)
             {
@@ -50,7 +50,7 @@ namespace Easy_Learn.UI.Controllers
                 new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
             try
             {
-                await _client.OrderDetailDELETEAsync(Id);
+                await _client.OrderDetailDELETEAsync(Id, HttpContext.RequestAborted);
             }
             catch (ApiException ex)
             {
@@ -66,7 +66,7 @@ namespace Easy_Learn.UI.Controllers
                 new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
             try
             {
-                await _client.BuyAsync();
+                await _client.BuyAsync(HttpContext.RequestAborted);
                 TempData["Success"] = "خرید با موفقیت انجام شد";
             }
             catch (ApiException ex)
@@ -81,7 +81,7 @@ namespace Easy_Learn.UI.Controllers
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                 new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
-            var apiresponse = await _client.GetOrderHistoriesAsync();
+            var apiresponse = await _client.GetOrderHistoriesAsync(HttpContext.RequestAborted);
             var map = _mapper.Map<List<GetOrderListVM>>(apiresponse);
             return View(map);
         }
@@ -91,7 +91,7 @@ namespace Easy_Learn.UI.Controllers
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                 new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
-            var apiresponse = await _client.GetOrderHistoryDetailAsync(orderId);
+            var apiresponse = await _client.GetOrderHistoryDetailAsync(orderId, HttpContext.RequestAborted);
             ViewData["OrderId"] = orderId;
             ViewData["TotalPrice"] = apiresponse?.FirstOrDefault()?.TotalPrice ?? 0m;
             return View(apiresponse);

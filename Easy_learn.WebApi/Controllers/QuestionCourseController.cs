@@ -16,24 +16,24 @@ namespace Easy_learn.WebApi.Controllers
         }
 
         [HttpGet("GetForCourse/{CourseId}")]
-        public async Task<ActionResult<List<GetQuestionCourseListDto>>> GetForCourse(int CourseId)
+        public async Task<ActionResult<List<GetQuestionCourseListDto>>> GetForCourse(int CourseId, CancellationToken cancellationToken)
         {
-            var questions = await _questionCourseService.GetQuestionsForCourse(CourseId, cancellationToken: HttpContext.RequestAborted);
+            var questions = await _questionCourseService.GetQuestionsForCourse(CourseId, cancellationToken: cancellationToken);
             return Ok(questions);
         }
 
         [Authorize]
         [HttpGet("GetForUser")]
-        public async Task<ActionResult<List<GetQuestionCourseListDto>>> GetForUser()
+        public async Task<ActionResult<List<GetQuestionCourseListDto>>> GetForUser(CancellationToken cancellationToken)
         {
-            var questions = await _questionCourseService.GetQuestionsForUser(User.Identity.Name, cancellationToken: HttpContext.RequestAborted);
+            var questions = await _questionCourseService.GetQuestionsForUser(User.Identity.Name, cancellationToken: cancellationToken);
             return Ok(questions);
         }
 
         [HttpGet("{Id}")]
-        public async Task<ActionResult<GetQuestionCourseDetailDto>> Get(int Id)
+        public async Task<ActionResult<GetQuestionCourseDetailDto>> Get(int Id, CancellationToken cancellationToken)
         {
-            var question = await _questionCourseService.GetQuestionDetail(Id, cancellationToken: HttpContext.RequestAborted);
+            var question = await _questionCourseService.GetQuestionDetail(Id, cancellationToken: cancellationToken);
             if (question == null)
             {
                 return NotFound();
@@ -43,9 +43,9 @@ namespace Easy_learn.WebApi.Controllers
 
         [HttpDelete("{Id}")]
         [Authorize]
-        public async Task<ActionResult> Delete(int Id)
+        public async Task<ActionResult> Delete(int Id, CancellationToken cancellationToken)
         {
-            await _questionCourseService.Delete(Id, User.Identity.Name, cancellationToken: HttpContext.RequestAborted);
+            await _questionCourseService.Delete(Id, User.Identity.Name, cancellationToken: cancellationToken);
             return NoContent();
         }
 
@@ -54,9 +54,9 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
-        public async Task<ActionResult<Response>> Post([FromBody] CreateQuestionCourseDto dto)
+        public async Task<ActionResult<Response>> Post([FromBody] CreateQuestionCourseDto dto, CancellationToken cancellationToken)
         {
-            var result = await _questionCourseService.Add(dto, User.Identity.Name, cancellationToken: HttpContext.RequestAborted);
+            var result = await _questionCourseService.Add(dto, User.Identity.Name, cancellationToken: cancellationToken);
             return this.ToActionResult(result);
         }
 
@@ -66,9 +66,9 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
-        public async Task<ActionResult<Response>> Put([FromBody] UpdateQuestionCourseDto dto)
+        public async Task<ActionResult<Response>> Put([FromBody] UpdateQuestionCourseDto dto, CancellationToken cancellationToken)
         {
-            var result = await _questionCourseService.Update(dto, cancellationToken: HttpContext.RequestAborted);
+            var result = await _questionCourseService.Update(dto, cancellationToken: cancellationToken);
             return this.ToActionResult(result);
         }
     }

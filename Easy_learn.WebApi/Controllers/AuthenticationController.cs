@@ -18,9 +18,9 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status409Conflict)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
-        public async Task<ActionResult<Response>> Register(RegisterDto dto)
+        public async Task<ActionResult<Response>> Register(RegisterDto dto, CancellationToken cancellationToken)
         {
-            var result = await _userService.Register(dto, cancellationToken: HttpContext.RequestAborted);
+            var result = await _userService.Register(dto, cancellationToken: cancellationToken);
             return this.ToActionResult(result);
         }
 
@@ -28,9 +28,9 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(LoginResponse), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status403Forbidden)]
-        public async Task<ActionResult<LoginResponse>> Login(LoginDto dto)
+        public async Task<ActionResult<LoginResponse>> Login(LoginDto dto, CancellationToken cancellationToken)
         {
-            var result = await _userService.Login(dto, cancellationToken: HttpContext.RequestAborted);
+            var result = await _userService.Login(dto, cancellationToken: cancellationToken);
             return this.ToActionResult(result);
         }
 
@@ -38,9 +38,9 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
-        public async Task<ActionResult<Response>> ConfirmEmail([FromBody] ConfirmEmailDto dto)
+        public async Task<ActionResult<Response>> ConfirmEmail([FromBody] ConfirmEmailDto dto, CancellationToken cancellationToken)
         {
-            var result = await _userService.ConfirmEmail(dto.UserName, dto.Token, cancellationToken: HttpContext.RequestAborted);
+            var result = await _userService.ConfirmEmail(dto.UserName, dto.Token, cancellationToken: cancellationToken);
             return this.ToActionResult(result);
         }
     }

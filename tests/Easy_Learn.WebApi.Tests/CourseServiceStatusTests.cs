@@ -1,4 +1,4 @@
-using AutoMapper;
+﻿using AutoMapper;
 using Easy_Learn.Domain.Entities;
 using Easy_Learn.Domain.Enums;
 using Easy_Learn.Application.Contracts;
@@ -23,12 +23,12 @@ public class CourseServiceStatusTests
 
         var uow = new Mock<IUnitOfWork>();
         var users = new Mock<IUserRepository>();
-        users.Setup(u => u.GetWithIncludeId("teacher", "Teacher")).ReturnsAsync(1);
+        users.Setup(u => u.GetWithIncludeId("teacher", "Teacher", It.IsAny<CancellationToken>())).ReturnsAsync(1);
 
         var courses = new Mock<ICourseRepository>();
-        courses.Setup(c => c.Add(It.IsAny<CourseEntity>()))
-            .Callback<CourseEntity>(e => captured = e)
-            .ReturnsAsync((CourseEntity e) => e);
+        courses.Setup(c => c.Add(It.IsAny<CourseEntity>(), It.IsAny<CancellationToken>()))
+            .Callback<CourseEntity, CancellationToken>((e, _) => captured = e)
+            .ReturnsAsync((CourseEntity e, CancellationToken _) => e);
 
         uow.SetupGet(u => u.User).Returns(users.Object);
         uow.SetupGet(u => u.Course).Returns(courses.Object);
@@ -99,10 +99,10 @@ public class CourseServiceStatusTests
         var users = new Mock<IUserRepository>();
 
         var entity = new CourseEntity { Id = 7, Status = stored, TeacherId = 1 };
-        courses.Setup(c => c.GetById(7)).ReturnsAsync(entity);
-        courses.Setup(c => c.Update(It.IsAny<CourseEntity>())).Returns(Task.CompletedTask);
-        prerequisites.Setup(p => p.DeleteByCourse(7)).Returns(Task.CompletedTask);
-        users.Setup(u => u.GetWithIncludeId("teacher", "Teacher")).ReturnsAsync(1);
+        courses.Setup(c => c.GetById(7, It.IsAny<CancellationToken>())).ReturnsAsync(entity);
+        courses.Setup(c => c.Update(It.IsAny<CourseEntity>(), It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
+        prerequisites.Setup(p => p.DeleteByCourse(7, It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
+        users.Setup(u => u.GetWithIncludeId("teacher", "Teacher", It.IsAny<CancellationToken>())).ReturnsAsync(1);
 
         uow.SetupGet(u => u.Course).Returns(courses.Object);
         uow.SetupGet(u => u.Prerequisite).Returns(prerequisites.Object);

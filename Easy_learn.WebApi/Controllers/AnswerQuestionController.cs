@@ -16,9 +16,9 @@ namespace Easy_learn.WebApi.Controllers
         }
 
         [HttpGet("GetForUser")]
-        public async Task<ActionResult<List<GetAnswerQuestionListDto>>> GetForUser()
+        public async Task<ActionResult<List<GetAnswerQuestionListDto>>> GetForUser(CancellationToken cancellationToken)
         {
-            var answers = await _answerQuestionService.GetAnswersForUser(User.Identity.Name, cancellationToken: HttpContext.RequestAborted);
+            var answers = await _answerQuestionService.GetAnswersForUser(User.Identity.Name, cancellationToken: cancellationToken);
             return Ok(answers);
         }
 
@@ -26,9 +26,9 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
-        public async Task<ActionResult<Response>> Add([FromBody] CreateAnswerQuestionDto dto)
+        public async Task<ActionResult<Response>> Add([FromBody] CreateAnswerQuestionDto dto, CancellationToken cancellationToken)
         {
-            var result = await _answerQuestionService.Add(dto, User.Identity.Name, cancellationToken: HttpContext.RequestAborted);
+            var result = await _answerQuestionService.Add(dto, User.Identity.Name, cancellationToken: cancellationToken);
             return this.ToActionResult(result);
         }
 
@@ -38,9 +38,9 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status403Forbidden)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
-        public async Task<ActionResult<Response>> Update([FromBody] UpdateAnswerQuestionDto dto)
+        public async Task<ActionResult<Response>> Update([FromBody] UpdateAnswerQuestionDto dto, CancellationToken cancellationToken)
         {
-            var result = await _answerQuestionService.Update(dto, cancellationToken: HttpContext.RequestAborted);
+            var result = await _answerQuestionService.Update(dto, cancellationToken: cancellationToken);
             return this.ToActionResult(result);
         }
 
@@ -49,9 +49,9 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status403Forbidden)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status404NotFound)]
-        public async Task<ActionResult<Response>> Delete(int Id)
+        public async Task<ActionResult<Response>> Delete(int Id, CancellationToken cancellationToken)
         {
-            var result = await _answerQuestionService.Delete(Id, cancellationToken: HttpContext.RequestAborted);
+            var result = await _answerQuestionService.Delete(Id, cancellationToken: cancellationToken);
             if (result.SuccessFul)
             {
                 return NoContent();

@@ -191,7 +191,7 @@ namespace Easy_Learn.UI.Controllers
         public async Task<ActionResult> CreateCourse()
         {
 
-            var category = await _client.GetAsync();
+            var category = await _client.GetAsync(HttpContext.RequestAborted);
             var categorymap = _mapper.Map<List<GetCategoryVM>>(category);
 
             ViewBag.category = categorymap;
@@ -203,7 +203,7 @@ namespace Easy_Learn.UI.Controllers
         [ValidateAntiForgeryToken]
         public async Task<object> CreateCourse(CreateCourseVM vM)
         {
-            var category = await _client.GetAsync();
+            var category = await _client.GetAsync(HttpContext.RequestAborted);
             var categorymap = _mapper.Map<List<GetCategoryVM>>(category);
             if (!ModelState.IsValid)
             {
@@ -226,7 +226,7 @@ namespace Easy_Learn.UI.Controllers
                 _client.HttpClient.DefaultRequestHeaders.Authorization =
                    new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
 
-                var apiresponse = await _client.CoursePOSTAsync(map);
+                var apiresponse = await _client.CoursePOSTAsync(map, HttpContext.RequestAborted);
                 if (apiresponse.SuccessFul)
                 {
                     string filePath2 = Path.Combine(Directory.GetCurrentDirectory(),
@@ -269,7 +269,7 @@ namespace Easy_Learn.UI.Controllers
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                    new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
 
-            var apiresponse = await _client.GetByTeacherAsync();
+            var apiresponse = await _client.GetByTeacherAsync(HttpContext.RequestAborted);
             var map = _mapper.Map<List<CourseListVM>>(apiresponse);
 
             return View(map);
@@ -278,7 +278,7 @@ namespace Easy_Learn.UI.Controllers
         public async Task<ActionResult> ManageCourse(int Id)
         {
             ViewData["ID"] = Id;
-            var apiresponse = await _client.GetByCourse2Async(Id);
+            var apiresponse = await _client.GetByCourse2Async(Id, HttpContext.RequestAborted);
 
             var map = _mapper.Map<List<VideosVM>>(apiresponse);
             return View(map);
@@ -287,7 +287,7 @@ namespace Easy_Learn.UI.Controllers
         [Route("Teacher/ManageCourse/{CourseId:int}/EditVideo/{Id:int}")]
         public async Task<ActionResult> EditVideo(int CourseId, int Id)
         {
-            var apiresponse = await _client.GetByCourse2Async(CourseId);
+            var apiresponse = await _client.GetByCourse2Async(CourseId, HttpContext.RequestAborted);
             var video = apiresponse.FirstOrDefault(v => v.Id == Id);
             if (video == null)
             {
@@ -357,7 +357,7 @@ namespace Easy_Learn.UI.Controllers
                     VideoAddress = addressVideo
                 };
 
-                var apiresponse = await _client.VideoPUTAsync(Id, dto);
+                var apiresponse = await _client.VideoPUTAsync(Id, dto, HttpContext.RequestAborted);
 
                 if (apiresponse.SuccessFul)
                 {
@@ -412,7 +412,7 @@ namespace Easy_Learn.UI.Controllers
                 var map = _mapper.Map<CreateVideoDto>(vM);
                 map.VideoAddress = Path.GetFileName(vM.Video.FileName);
 
-                var apiresponse = await _client.VideoPOSTAsync(Id, map);
+                var apiresponse = await _client.VideoPOSTAsync(Id, map, HttpContext.RequestAborted);
                 if (apiresponse.SuccessFul)
                 {
                     string filePath2 = Path.Combine(Directory.GetCurrentDirectory(),
@@ -464,7 +464,7 @@ namespace Easy_Learn.UI.Controllers
 
             try
             {
-                await _client.VideoDELETEAsync(VideoId);
+                await _client.VideoDELETEAsync(VideoId, HttpContext.RequestAborted);
             }
             catch (Easy_Learn.UI.Services.Base.ApiException ex)
             {
@@ -476,9 +476,9 @@ namespace Easy_Learn.UI.Controllers
 
         public async Task<ActionResult> EditCourse(int Id)
         {
-            var course = await _client.CourseGETAsync(Id);
+            var course = await _client.CourseGETAsync(Id, HttpContext.RequestAborted);
 
-            var category = await _client.GetAsync();
+            var category = await _client.GetAsync(HttpContext.RequestAborted);
             var categorymap = _mapper.Map<List<GetCategoryVM>>(category);
             ViewBag.category = categorymap;
             ViewData["Id"] = Id;
@@ -503,7 +503,7 @@ namespace Easy_Learn.UI.Controllers
         [ValidateAntiForgeryToken]
         public async Task<ActionResult> EditCourse(int Id, UpdateCourseVM vM)
         {
-            var category = await _client.GetAsync();
+            var category = await _client.GetAsync(HttpContext.RequestAborted);
             var categorymap = _mapper.Map<List<GetCategoryVM>>(category);
             if (!ModelState.IsValid)
             {
@@ -535,7 +535,7 @@ namespace Easy_Learn.UI.Controllers
                 _client.HttpClient.DefaultRequestHeaders.Authorization =
                    new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
 
-                var apiresponse = await _client.CoursePUTAsync(Id, map);
+                var apiresponse = await _client.CoursePUTAsync(Id, map, HttpContext.RequestAborted);
 
                 if (vM.Image != null)
                 {

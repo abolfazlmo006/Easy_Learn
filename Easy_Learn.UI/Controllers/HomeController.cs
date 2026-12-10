@@ -24,7 +24,7 @@ namespace Easy_Learn.UI.Controllers
 
         public async Task<IActionResult> Index()
         {
-            var apiresponse = await _client.CourseAllAsync();
+            var apiresponse = await _client.CourseAllAsync(HttpContext.RequestAborted);
             var map = _mapper.Map<List<CourseListVM>>(apiresponse);
             return View(map);
         }
@@ -34,7 +34,7 @@ namespace Easy_Learn.UI.Controllers
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                     new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
-            var apiresponse = await _client.CourseGETAsync(Id);
+            var apiresponse = await _client.CourseGETAsync(Id, HttpContext.RequestAborted);
             var map = _mapper.Map<CourseDetailVM>(apiresponse);
 
             return View(map);
@@ -43,7 +43,7 @@ namespace Easy_Learn.UI.Controllers
         [Route("Details/{Id:int}/Questions")]
         public async Task<ActionResult> QuestionsCourse(int Id)
         {
-            var apiresponse = await _client.GetForCourseAsync(Id);
+            var apiresponse = await _client.GetForCourseAsync(Id, HttpContext.RequestAborted);
             var map = _mapper.Map<List<GetQuestionCourseListVM>>(apiresponse);
             ViewData["Id"] = Id;
             return View(map);
@@ -72,7 +72,7 @@ namespace Easy_Learn.UI.Controllers
 
             try
             {
-                await _client.RequestForTeacherAsync(map);
+                await _client.RequestForTeacherAsync(map, HttpContext.RequestAborted);
             }
             catch (ApiException ex)
             {

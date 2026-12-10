@@ -22,7 +22,7 @@ namespace Easy_Learn.UI.Controllers
         [Route("Question/{Id:int}")]
         public async Task<ActionResult> Index(int Id)
         {
-            var apiresponse = await _client.QuestionCourseGETAsync(Id);
+            var apiresponse = await _client.QuestionCourseGETAsync(Id, HttpContext.RequestAborted);
             var map = _mapper.Map<GetQuestionCourseDetailVM>(apiresponse);
             return View(map);
         }
@@ -45,7 +45,7 @@ namespace Easy_Learn.UI.Controllers
                     new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
             try
             {
-                var apiresponse = await _client.QuestionCoursePOSTAsync(map);
+                var apiresponse = await _client.QuestionCoursePOSTAsync(map, HttpContext.RequestAborted);
                 if (!apiresponse.SuccessFul)
                 {
                     if (apiresponse.Errors != null)
@@ -76,7 +76,7 @@ namespace Easy_Learn.UI.Controllers
                     new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
             try
             {
-                await _client.QuestionCourseDELETEAsync(Id);
+                await _client.QuestionCourseDELETEAsync(Id, HttpContext.RequestAborted);
             }
             catch (Exception ex)
             {
@@ -96,7 +96,7 @@ namespace Easy_Learn.UI.Controllers
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                     new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
 
-            var question = await _client.QuestionCourseGETAsync(Id);
+            var question = await _client.QuestionCourseGETAsync(Id, HttpContext.RequestAborted);
 
             var map = new UpdateQuestionCourseVM
             {
@@ -120,7 +120,7 @@ namespace Easy_Learn.UI.Controllers
 
             try
             {
-                var apiresponse = await _client.QuestionCoursePUTAsync(map);
+                var apiresponse = await _client.QuestionCoursePUTAsync(map, HttpContext.RequestAborted);
 
                 if (!apiresponse.SuccessFul)
                 {

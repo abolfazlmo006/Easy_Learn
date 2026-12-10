@@ -20,7 +20,7 @@ namespace Easy_Learn.UI.Hubs
 
             try
             {
-                var apiresponse = await _client.OrderDetailPOSTAsync(Id);
+                var apiresponse = await _client.OrderDetailPOSTAsync(Id, Context.ConnectionAborted);
                 await Clients.Client(Context.ConnectionId).SendAsync("ResponseAddToCart", apiresponse.SuccessFul, apiresponse.Message);
             }
             catch (ApiException ex)

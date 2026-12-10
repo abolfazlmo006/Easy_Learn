@@ -21,7 +21,7 @@ namespace Easy_Learn.UI.Controllers
         {
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                     new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
-            var apiresponse = await _client.ProfileAsync();
+            var apiresponse = await _client.ProfileAsync(HttpContext.RequestAborted);
             var map = _mapper.Map<ProfileUserVM>(apiresponse);
             return View(map);
         }
@@ -42,7 +42,7 @@ namespace Easy_Learn.UI.Controllers
 
             try
             {
-                var response = await _client.ChangePasswordAsync(map);
+                var response = await _client.ChangePasswordAsync(map, HttpContext.RequestAborted);
                 if (!response.SuccessFul)
                 {
                     ModelState.AddModelError(string.Empty, response.Message ?? "تغییر رمز عبور با خطا مواجه شد");
@@ -64,7 +64,7 @@ namespace Easy_Learn.UI.Controllers
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                     new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
 
-            var apiresponse = await _client.ProfileAsync();
+            var apiresponse = await _client.ProfileAsync(HttpContext.RequestAborted);
             var map = _mapper.Map<ProfileUserVM>(apiresponse);
 
             return View(map);
@@ -92,7 +92,7 @@ namespace Easy_Learn.UI.Controllers
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                     new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
 
-            var apiresponse = await _client.GetByUserAsync();
+            var apiresponse = await _client.GetByUserAsync(HttpContext.RequestAborted);
             var map = _mapper.Map<List<CommentsVM>>(apiresponse);
 
             return View(map);
@@ -103,8 +103,8 @@ namespace Easy_Learn.UI.Controllers
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                     new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
 
-            var apiresponse = await _client.GetForUser2Async();
-            var apiresponse2 = await _client.GetForUserAsync();
+            var apiresponse = await _client.GetForUser2Async(HttpContext.RequestAborted);
+            var apiresponse2 = await _client.GetForUserAsync(HttpContext.RequestAborted);
 
             var map = _mapper.Map<List<GetQuestionCourseListVM>>(apiresponse);
             var map2 = _mapper.Map<List<GetAnswerQuestionListVM>>(apiresponse2);
@@ -117,7 +117,7 @@ namespace Easy_Learn.UI.Controllers
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                     new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
 
-            var apiresponse = await _client.GetByUser4Async();
+            var apiresponse = await _client.GetByUser4Async(HttpContext.RequestAborted);
 
             var map = _mapper.Map<List<GetNotificationVM>>(apiresponse.OrderByDescending(a=> a.Id));
 
@@ -134,7 +134,7 @@ namespace Easy_Learn.UI.Controllers
 
             try
             {
-                await _client.DeleteAllForUserAsync();
+                await _client.DeleteAllForUserAsync(HttpContext.RequestAborted);
             }
             catch (Easy_Learn.UI.Services.Base.ApiException ex)
             {

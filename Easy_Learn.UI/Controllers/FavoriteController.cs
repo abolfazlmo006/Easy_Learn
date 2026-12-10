@@ -23,7 +23,7 @@ namespace Easy_Learn.UI.Controllers
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                 new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
 
-            var courseIds = await _client.GetByUser3Async();
+            var courseIds = await _client.GetByUser3Async(HttpContext.RequestAborted);
             var courses = new List<CourseListVM>();
 
             foreach (var id in courseIds)
@@ -32,7 +32,7 @@ namespace Easy_Learn.UI.Controllers
                 {
                     try
                     {
-                        var course = await _client.CourseGETAsync(courseId);
+                        var course = await _client.CourseGETAsync(courseId, HttpContext.RequestAborted);
                         courses.Add(new CourseListVM
                         {
                             Id = course.Id,
@@ -63,7 +63,7 @@ namespace Easy_Learn.UI.Controllers
 
             try
             {
-                await _client.FavoritePOSTAsync(courseId);
+                await _client.FavoritePOSTAsync(courseId, HttpContext.RequestAborted);
             }
             catch (Exception ex)
             {
@@ -80,7 +80,7 @@ namespace Easy_Learn.UI.Controllers
 
             try
             {
-                await _client.FavoriteDELETEAsync(courseId);
+                await _client.FavoriteDELETEAsync(courseId, HttpContext.RequestAborted);
             }
             catch (ApiException ex)
             {

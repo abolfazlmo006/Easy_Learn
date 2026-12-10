@@ -24,13 +24,13 @@ namespace Easy_Learn.UI.Hubs
                 new AuthenticationHeaderValue("Bearer", token);
             try
             {
-                var apiresponse = await _client.AnswerQuestionPOSTAsync(map);
+                var apiresponse = await _client.AnswerQuestionPOSTAsync(map, Context.ConnectionAborted);
 
                 await Clients.Client(Context.ConnectionId).SendAsync("ResponseCreateAnswer", apiresponse.SuccessFul, apiresponse.Message, apiresponse.Errors);
 
                 if (apiresponse.SuccessFul)
                 {
-                    var a = await _client.QuestionCourseGETAsync(questionId);
+                    var a = await _client.QuestionCourseGETAsync(questionId, Context.ConnectionAborted);
                     var answer_last = a.AnswerQuestions.LastOrDefault();
 
                     await Clients.All.SendAsync("ResponseAllCreateAnswer", answer_last.Description, answer_last.Full_Name, answer_last.Id, answer_last.CreatedTime);
@@ -50,7 +50,7 @@ namespace Easy_Learn.UI.Hubs
                 new AuthenticationHeaderValue("Bearer", token);
             try
             {
-                await _client.AnswerQuestionDELETEAsync(answerId);
+                await _client.AnswerQuestionDELETEAsync(answerId, Context.ConnectionAborted);
             }
             catch (ApiException ex)
             {

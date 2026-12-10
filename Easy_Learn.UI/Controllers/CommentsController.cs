@@ -28,7 +28,7 @@ namespace Easy_Learn.UI.Controllers
                 new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
             try
             {
-                await _client.CommentDELETEAsync(Id);
+                await _client.CommentDELETEAsync(Id, HttpContext.RequestAborted);
             }
             catch (Exception ex)
             {
@@ -51,7 +51,7 @@ namespace Easy_Learn.UI.Controllers
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                 new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
 
-            var comment = (await _client.GetByUserAsync()).FirstOrDefault(o => o.Id == Id);
+            var comment = (await _client.GetByUserAsync(HttpContext.RequestAborted)).FirstOrDefault(o => o.Id == Id);
 
             var map = new UpdateCommentVM
             {
@@ -70,7 +70,7 @@ namespace Easy_Learn.UI.Controllers
                 new AuthenticationHeaderValue("Bearer", User.FindFirstValue(ClaimTypes.NameIdentifier));
             try
             {
-                var apiresponse = await _client.CommentPUTAsync(Id, map);
+                var apiresponse = await _client.CommentPUTAsync(Id, map, HttpContext.RequestAborted);
                 if (!apiresponse.SuccessFul)
                 {
                     if (apiresponse.Errors != null)

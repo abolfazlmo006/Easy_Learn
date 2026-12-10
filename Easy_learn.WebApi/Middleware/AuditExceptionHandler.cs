@@ -39,7 +39,20 @@ namespace Easy_learn.WebApi.Middleware
             CancellationToken cancellationToken)
         {
             // A started response cannot be rewritten; let the server abort the connection.
-            if (context.Response.HasStarted || context.RequestAborted.IsCancellationRequested)
+            if (context.Response.HasStarted)
+            {
+                return false;
+            }
+
+            // The client went away mid-request: there is nobody to receive a
+            // ProblemDetails body, and this is not a server fault. Mark it handled
+            // without logging an error or queueing an audit entry.
+            if (exception is OperationCanceledException && context.RequestAborted.IsCancellationRequested)
+            {
+                return true;
+            }
+
+            if (context.RequestAborted.IsCancellationRequested)
             {
                 return false;
             }

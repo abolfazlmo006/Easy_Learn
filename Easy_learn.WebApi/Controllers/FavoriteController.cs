@@ -16,25 +16,25 @@ namespace Easy_learn.WebApi.Controllers
         }
 
         [HttpGet("GetByUser")]
-        public async Task<ActionResult<List<string>>> GetByUser()
+        public async Task<ActionResult<List<string>>> GetByUser(CancellationToken cancellationToken)
         {
-            var result = await _favoriteService.GetByUser(User.Identity.Name, cancellationToken: HttpContext.RequestAborted);
+            var result = await _favoriteService.GetByUser(User.Identity.Name, cancellationToken: cancellationToken);
             return result;
         }
 
         [HttpPost("{CourseId}")]
         [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status401Unauthorized)]
-        public async Task<ActionResult<Response>> Add(int CourseId)
+        public async Task<ActionResult<Response>> Add(int CourseId, CancellationToken cancellationToken)
         {
-            var result = await _favoriteService.Add(CourseId, User.Identity.Name, cancellationToken: HttpContext.RequestAborted);
+            var result = await _favoriteService.Add(CourseId, User.Identity.Name, cancellationToken: cancellationToken);
             return this.ToActionResult(result);
         }
 
         [HttpDelete("{CourseId}")]
-        public async Task<ActionResult> Delete(int CourseId)
+        public async Task<ActionResult> Delete(int CourseId, CancellationToken cancellationToken)
         {
-            await _favoriteService.Delete(CourseId, User.Identity.Name, cancellationToken: HttpContext.RequestAborted);
+            await _favoriteService.Delete(CourseId, User.Identity.Name, cancellationToken: cancellationToken);
             return NoContent();
         }
     }

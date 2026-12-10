@@ -25,9 +25,9 @@ namespace Easy_learn.WebApi.Controllers
             [FromQuery] int pageSize = 10,
             [FromQuery] string search = null,
             [FromQuery] string role = null,
-            [FromQuery] string status = null)
+            [FromQuery] string status = null, CancellationToken cancellationToken = default)
         {
-            var result = await _userManagementService.GetPaged(page, pageSize, search, role, status, cancellationToken: HttpContext.RequestAborted);
+            var result = await _userManagementService.GetPaged(page, pageSize, search, role, status, cancellationToken: cancellationToken);
             return Ok(result);
         }
 
@@ -38,17 +38,17 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status409Conflict)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
-        public async Task<ActionResult<Response>> ToggleConfirm(string userId)
+        public async Task<ActionResult<Response>> ToggleConfirm(string userId, CancellationToken cancellationToken)
         {
-            var result = await _userManagementService.ToggleEmailConfirm(userId, User.Identity.Name, cancellationToken: HttpContext.RequestAborted);
+            var result = await _userManagementService.ToggleEmailConfirm(userId, User.Identity.Name, cancellationToken: cancellationToken);
             return this.ToActionResult(result);
         }
 
         /// <summary>Details of a user with roles and lock state</summary>
         [HttpGet("{userId}")]
-        public async Task<ActionResult<GetUserDetailDto>> GetById(string userId)
+        public async Task<ActionResult<GetUserDetailDto>> GetById(string userId, CancellationToken cancellationToken)
         {
-            var result = await _userManagementService.GetById(userId, cancellationToken: HttpContext.RequestAborted);
+            var result = await _userManagementService.GetById(userId, cancellationToken: cancellationToken);
             if (result == null)
             {
                 return NotFound(new Response { Message = "کاربری با این مشخصات یافت نشد", SuccessFul = false });
@@ -64,9 +64,9 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status409Conflict)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
-        public async Task<ActionResult<Response>> UpdateRoles([FromBody] UpdateUserRolesDto dto)
+        public async Task<ActionResult<Response>> UpdateRoles([FromBody] UpdateUserRolesDto dto, CancellationToken cancellationToken)
         {
-            var result = await _userManagementService.UpdateRoles(dto, User.Identity.Name, cancellationToken: HttpContext.RequestAborted);
+            var result = await _userManagementService.UpdateRoles(dto, User.Identity.Name, cancellationToken: cancellationToken);
             return this.ToActionResult(result);
         }
 
@@ -78,9 +78,9 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status409Conflict)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
-        public async Task<ActionResult<Response>> ToggleLock(string userId)
+        public async Task<ActionResult<Response>> ToggleLock(string userId, CancellationToken cancellationToken)
         {
-            var result = await _userManagementService.ToggleLock(userId, User.Identity.Name, cancellationToken: HttpContext.RequestAborted);
+            var result = await _userManagementService.ToggleLock(userId, User.Identity.Name, cancellationToken: cancellationToken);
             return this.ToActionResult(result);
         }
 
@@ -90,9 +90,9 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status403Forbidden)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status409Conflict)]
-        public async Task<ActionResult<Response>> Delete(string userId)
+        public async Task<ActionResult<Response>> Delete(string userId, CancellationToken cancellationToken)
         {
-            var result = await _userManagementService.Delete(userId, User.Identity.Name, cancellationToken: HttpContext.RequestAborted);
+            var result = await _userManagementService.Delete(userId, User.Identity.Name, cancellationToken: cancellationToken);
             return this.ToActionResult(result);
         }
     }

@@ -29,7 +29,7 @@ namespace Easy_Learn.UI.Controllers
         {
             // Fetch courses and categories in parallel
             var coursesTask = _client.CourseFilteredAsync(page, pageSize, search, categoryId, level, priceType, sort);
-            var categoriesTask = _client.GetAsync();
+            var categoriesTask = _client.GetAsync(HttpContext.RequestAborted);
             await Task.WhenAll(coursesTask, categoriesTask);
 
             var paged = coursesTask.Result;

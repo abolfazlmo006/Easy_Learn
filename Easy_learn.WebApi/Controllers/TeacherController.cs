@@ -23,17 +23,17 @@ namespace Easy_learn.WebApi.Controllers
         /// <summary>Aggregated statistics for the teacher dashboard</summary>
         [HttpGet("Dashboard")]
         [Authorize(Policy = PolicyNames.TeacherOnly)]
-        public async Task<ActionResult<TeacherDashboardDto>> Dashboard()
+        public async Task<ActionResult<TeacherDashboardDto>> Dashboard(CancellationToken cancellationToken)
         {
-            return Ok(await _dashboardService.GetDashboardAsync(User.Identity.Name, cancellationToken: HttpContext.RequestAborted));
+            return Ok(await _dashboardService.GetDashboardAsync(User.Identity.Name, cancellationToken: cancellationToken));
         }
 
         /// <summary>Details of one of the teacher's own courses</summary>
         [HttpGet("CourseDetail/{id:int}")]
         [Authorize(Policy = PolicyNames.TeacherOnly)]
-        public async Task<ActionResult<TeacherCourseDetailDto>> CourseDetail(int id)
+        public async Task<ActionResult<TeacherCourseDetailDto>> CourseDetail(int id, CancellationToken cancellationToken)
         {
-            var result = await _dashboardService.GetCourseDetailAsync(id, User.Identity.Name, cancellationToken: HttpContext.RequestAborted);
+            var result = await _dashboardService.GetCourseDetailAsync(id, User.Identity.Name, cancellationToken: cancellationToken);
             if (result == null)
             {
                 return NotFound();
@@ -45,27 +45,27 @@ namespace Easy_learn.WebApi.Controllers
         [HttpGet("Questions")]
         [Authorize(Policy = PolicyNames.TeacherOnly)]
         public async Task<ActionResult<PagedDto<TeacherQuestionDto>>> Questions(
-            [FromQuery] int page = 1, [FromQuery] int pageSize = 10)
+            [FromQuery] int page = 1, [FromQuery] int pageSize = 10, CancellationToken cancellationToken = default)
         {
-            return Ok(await _dashboardService.GetQuestionsAsync(User.Identity.Name, page, pageSize, cancellationToken: HttpContext.RequestAborted));
+            return Ok(await _dashboardService.GetQuestionsAsync(User.Identity.Name, page, pageSize, cancellationToken: cancellationToken));
         }
 
         /// <summary>Comments on the teacher's courses</summary>
         [HttpGet("Comments")]
         [Authorize(Policy = PolicyNames.TeacherOnly)]
         public async Task<ActionResult<PagedDto<TeacherCommentDto>>> Comments(
-            [FromQuery] int page = 1, [FromQuery] int pageSize = 10)
+            [FromQuery] int page = 1, [FromQuery] int pageSize = 10, CancellationToken cancellationToken = default)
         {
-            return Ok(await _dashboardService.GetCommentsAsync(User.Identity.Name, page, pageSize, cancellationToken: HttpContext.RequestAborted));
+            return Ok(await _dashboardService.GetCommentsAsync(User.Identity.Name, page, pageSize, cancellationToken: cancellationToken));
         }
 
         /// <summary>Sales and revenue of the teacher's courses</summary>
         [HttpGet("Sales")]
         [Authorize(Policy = PolicyNames.TeacherOnly)]
         public async Task<ActionResult<TeacherSalesDto>> Sales(
-            [FromQuery] int page = 1, [FromQuery] int pageSize = 10)
+            [FromQuery] int page = 1, [FromQuery] int pageSize = 10, CancellationToken cancellationToken = default)
         {
-            return Ok(await _dashboardService.GetSalesAsync(User.Identity.Name, page, pageSize, cancellationToken: HttpContext.RequestAborted));
+            return Ok(await _dashboardService.GetSalesAsync(User.Identity.Name, page, pageSize, cancellationToken: cancellationToken));
         }
 
         [HttpPost("RequestForTeacher")]
@@ -74,13 +74,13 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status403Forbidden)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
-        public async Task<ActionResult<Response>> RequestForTeacher(RequestForTeacherDto dto)
+        public async Task<ActionResult<Response>> RequestForTeacher(RequestForTeacherDto dto, CancellationToken cancellationToken)
         {
             var user = await _userManager.FindByNameAsync(User.Identity.Name);
             var Roles = await _userManager.GetRolesAsync(user);
             if (Roles.Count == 1)
             {
-                var result = await _service.RequestForTeacher(dto, User.Identity.Name, cancellationToken: HttpContext.RequestAborted);
+                var result = await _service.RequestForTeacher(dto, User.Identity.Name, cancellationToken: cancellationToken);
                 return this.ToActionResult(result);
             }
             return Forbid();
@@ -88,9 +88,9 @@ namespace Easy_learn.WebApi.Controllers
 
         [HttpPost("VerifyRequestForTeacher/{RequestForTeacher_Id}")]
         [Authorize(Policy = PolicyNames.AdminOnly)]
-        public async Task<ActionResult> VerifyRequestForTeacher(int RequestForTeacher_Id)
+        public async Task<ActionResult> VerifyRequestForTeacher(int RequestForTeacher_Id, CancellationToken cancellationToken)
         {
-            await _service.VerifyRequestForTeacher(RequestForTeacher_Id, cancellationToken: HttpContext.RequestAborted);
+            await _service.VerifyRequestForTeacher(RequestForTeacher_Id, cancellationToken: cancellationToken);
 
             return NoContent();
         }
@@ -102,7 +102,7 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status403Forbidden)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status404NotFound)]
-        public async Task<ActionResult<Response>> RejectRequestForTeacher(int RequestForTeacher_Id, [FromQuery] string reason)
+        public async Task<ActionResult<Response>> RejectRequestForTeacher(int RequestForTeacher_Id, [FromQuery] string reason, CancellationToken cancellationToken)
         {
             if (string.IsNullOrWhiteSpace(reason) || reason.Trim().Length < 5)
             {
@@ -114,15 +114,15 @@ namespace Easy_learn.WebApi.Controllers
                 });
             }
 
-            var result = await _service.RejectRequestForTeacher(RequestForTeacher_Id, reason.Trim(), cancellationToken: HttpContext.RequestAborted);
+            var result = await _service.RejectRequestForTeacher(RequestForTeacher_Id, reason.Trim(), cancellationToken: cancellationToken);
             return this.ToActionResult(result);
         }
 
         [HttpGet("GetRequestForTeacher")]
         [Authorize(Policy = PolicyNames.AdminOnly)]
-        public async Task<ActionResult<List<GetRequestForTeacherDto>>> GetRequestForTeacher()
+        public async Task<ActionResult<List<GetRequestForTeacherDto>>> GetRequestForTeacher(CancellationToken cancellationToken)
         {
-            var result = await _service.GetRequestForTeacher(cancellationToken: HttpContext.RequestAborted);
+            var result = await _service.GetRequestForTeacher(cancellationToken: cancellationToken);
             return Ok(result);
         }
     }

@@ -24,7 +24,7 @@ namespace Easy_Learn.UI.Hubs
                      new AuthenticationHeaderValue("Bearer",token);
             try
             {
-                var apiresponse = await _client.CommentPOSTAsync(Id, map);
+                var apiresponse = await _client.CommentPOSTAsync(Id, map, Context.ConnectionAborted);
                 await Clients.Client(Context.ConnectionId).SendAsync("ResponseCreateComment", apiresponse.SuccessFul, apiresponse.Message, apiresponse.Errors);
             }
             catch (ApiException ex)
@@ -44,7 +44,7 @@ namespace Easy_Learn.UI.Hubs
                 new AuthenticationHeaderValue("Bearer", token);
             try
             {
-                var apiresponse = await _client.CommentPUTAsync(Id, map);
+                var apiresponse = await _client.CommentPUTAsync(Id, map, Context.ConnectionAborted);
                 await Clients.Client(Context.ConnectionId).SendAsync("ResponseUpdateComment", apiresponse.SuccessFul, apiresponse.Message, apiresponse.Errors);
             }
             catch (ApiException ex)
@@ -59,7 +59,7 @@ namespace Easy_Learn.UI.Hubs
             _client.HttpClient.DefaultRequestHeaders.Authorization =
                 new AuthenticationHeaderValue("Bearer", token);
 
-            var comment = (await _client.GetByUserAsync()).FirstOrDefault(o => o.Id == Id);
+            var comment = (await _client.GetByUserAsync(Context.ConnectionAborted)).FirstOrDefault(o => o.Id == Id);
             if (comment == null)
             {
                 await Clients.Client(Context.ConnectionId).SendAsync("ResponseEditComment", "", Id);
@@ -75,7 +75,7 @@ namespace Easy_Learn.UI.Hubs
                 new AuthenticationHeaderValue("Bearer", token);
             try
             {
-                await _client.CommentDELETEAsync(Id);
+                await _client.CommentDELETEAsync(Id, Context.ConnectionAborted);
             }
             catch (ApiException ex)
             {
@@ -142,7 +142,7 @@ namespace Easy_Learn.UI.Hubs
 
             try
             {
-                var apiresponse = await _client.OrderDetailPOSTAsync(Id);
+                var apiresponse = await _client.OrderDetailPOSTAsync(Id, Context.ConnectionAborted);
                 await Clients.Client(Context.ConnectionId).SendAsync("ResponseAddToCart", apiresponse.SuccessFul, apiresponse.Message);
             }
             catch (ApiException ex)

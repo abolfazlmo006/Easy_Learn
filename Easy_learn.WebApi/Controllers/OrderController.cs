@@ -18,24 +18,24 @@ namespace Easy_learn.WebApi.Controllers
         }
 
         [HttpGet("GetOrder")]
-        public async Task<ActionResult<GetOrderDetailDto>> GetOrder()
+        public async Task<ActionResult<GetOrderDetailDto>> GetOrder(CancellationToken cancellationToken)
         {
-            var order = await _orderService.GetLastOrderByUserWithIncloude(User.Identity.Name, cancellationToken: HttpContext.RequestAborted);
+            var order = await _orderService.GetLastOrderByUserWithIncloude(User.Identity.Name, cancellationToken: cancellationToken);
             return Ok(order);
         }
 
         [HttpGet("GetOrderHistories")]
-        public async Task<ActionResult<List<GetOrderListDto>>> GetOrderHistories()
+        public async Task<ActionResult<List<GetOrderListDto>>> GetOrderHistories(CancellationToken cancellationToken)
         {
-            var orders = await _orderService.GetOrdersByUser(User.Identity.Name, cancellationToken: HttpContext.RequestAborted);
+            var orders = await _orderService.GetOrdersByUser(User.Identity.Name, cancellationToken: cancellationToken);
 
             return Ok(orders);
         }
 
         [HttpGet("GetOrderHistoryDetail/{OrderId}")]
-        public async Task<ActionResult<List<GetOrderDetailDto>>> GetOrderHistoryDetail(int OrderId)
+        public async Task<ActionResult<List<GetOrderDetailDto>>> GetOrderHistoryDetail(int OrderId, CancellationToken cancellationToken)
         {
-            var order = await _orderService.GetOrderByUserWithDetail(OrderId , User.Identity.Name, cancellationToken: HttpContext.RequestAborted);
+            var order = await _orderService.GetOrderByUserWithDetail(OrderId , User.Identity.Name, cancellationToken: cancellationToken);
 
             return order;
         }
@@ -44,9 +44,9 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status500InternalServerError)]
-        public async Task<ActionResult<Response>> Buy()
+        public async Task<ActionResult<Response>> Buy(CancellationToken cancellationToken)
         {
-            var result = await _orderService.Buy(User.Identity.Name, cancellationToken: HttpContext.RequestAborted);
+            var result = await _orderService.Buy(User.Identity.Name, cancellationToken: cancellationToken);
             return this.ToActionResult(result);
         }
     }

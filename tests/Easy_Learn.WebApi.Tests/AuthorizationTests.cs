@@ -1,4 +1,4 @@
-using System.IdentityModel.Tokens.Jwt;
+﻿using System.IdentityModel.Tokens.Jwt;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -83,7 +83,7 @@ public class AuthorizationTests : IClassFixture<EasyLearnApiFactory>
         var response = await client.PutAsJsonAsync("/api/AnswerQuestion", ValidUpdateAnswer());
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
-        answers.Verify(a => a.Update(It.IsAny<AnswerQuestionEntity>()), Times.Once);
+        answers.Verify(a => a.Update(It.IsAny<AnswerQuestionEntity>(), It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
@@ -95,7 +95,7 @@ public class AuthorizationTests : IClassFixture<EasyLearnApiFactory>
         var response = await client.DeleteAsync("/api/AnswerQuestion/5");
 
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
-        answers.Verify(a => a.Delete(5), Times.Once);
+        answers.Verify(a => a.Delete(5, It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
@@ -107,7 +107,7 @@ public class AuthorizationTests : IClassFixture<EasyLearnApiFactory>
         var response = await client.PutAsJsonAsync("/api/AnswerQuestion", ValidUpdateAnswer());
 
         response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
-        answers.Verify(a => a.Update(It.IsAny<AnswerQuestionEntity>()), Times.Never);
+        answers.Verify(a => a.Update(It.IsAny<AnswerQuestionEntity>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
@@ -120,7 +120,7 @@ public class AuthorizationTests : IClassFixture<EasyLearnApiFactory>
         var response = await client.DeleteAsync("/api/AnswerQuestion/5");
 
         response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
-        answers.Verify(a => a.Delete(5), Times.Never);
+        answers.Verify(a => a.Delete(5, It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
@@ -132,7 +132,7 @@ public class AuthorizationTests : IClassFixture<EasyLearnApiFactory>
         var response = await client.DeleteAsync("/api/AnswerQuestion/5");
 
         response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
-        answers.Verify(a => a.Delete(5), Times.Never);
+        answers.Verify(a => a.Delete(5, It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
@@ -156,7 +156,7 @@ public class AuthorizationTests : IClassFixture<EasyLearnApiFactory>
         var response = await client.PutAsJsonAsync("/api/Course/7", ValidUpdateCourseDto());
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
-        courses.Verify(c => c.Update(It.IsAny<CourseEntity>()), Times.Once);
+        courses.Verify(c => c.Update(It.IsAny<CourseEntity>(), It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
@@ -168,14 +168,14 @@ public class AuthorizationTests : IClassFixture<EasyLearnApiFactory>
         var response = await client.PutAsJsonAsync("/api/Course/7", ValidUpdateCourseDto());
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
-        courses.Verify(c => c.Update(It.IsAny<CourseEntity>()), Times.Once);
+        courses.Verify(c => c.Update(It.IsAny<CourseEntity>(), It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
     public async Task Teacher_CannotVerifyCommentOnAnotherTeachersCourse()
     {
         var comments = new Mock<ICommentRepository>();
-        comments.Setup(c => c.GetById(9)).ReturnsAsync(new CommentEntity
+        comments.Setup(c => c.GetById(9, It.IsAny<CancellationToken>())).ReturnsAsync(new CommentEntity
         {
             Id = 9,
             CourseId = 3,
@@ -184,7 +184,7 @@ public class AuthorizationTests : IClassFixture<EasyLearnApiFactory>
         });
 
         var courses = new Mock<ICourseRepository>();
-        courses.Setup(c => c.GetById(3)).ReturnsAsync(new CourseEntity
+        courses.Setup(c => c.GetById(3, It.IsAny<CancellationToken>())).ReturnsAsync(new CourseEntity
         {
             Id = 3,
             Name = "another teacher's course",
@@ -192,7 +192,7 @@ public class AuthorizationTests : IClassFixture<EasyLearnApiFactory>
         });
 
         var users = new Mock<IUserRepository>();
-        users.Setup(u => u.GetWithIncludeId("teacher1", "Teacher")).ReturnsAsync(1);
+        users.Setup(u => u.GetWithIncludeId("teacher1", "Teacher", It.IsAny<CancellationToken>())).ReturnsAsync(1);
 
         var uow = new Mock<IUnitOfWork>();
         uow.SetupGet(u => u.Comment).Returns(comments.Object);
@@ -204,7 +204,7 @@ public class AuthorizationTests : IClassFixture<EasyLearnApiFactory>
         var response = await client.GetAsync("/api/Comment/Verify/9");
 
         response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
-        comments.Verify(c => c.Verify(9), Times.Never);
+        comments.Verify(c => c.Verify(9, It.IsAny<CancellationToken>()), Times.Never);
     }
 
     // ------------------------------------------------------------------ helpers
@@ -225,14 +225,14 @@ public class AuthorizationTests : IClassFixture<EasyLearnApiFactory>
     private static Mock<IAnswerQuestionRepository> AnswerRepository(string ownerUserId)
     {
         var answers = new Mock<IAnswerQuestionRepository>();
-        answers.Setup(a => a.GetById(5)).ReturnsAsync(new AnswerQuestionEntity
+        answers.Setup(a => a.GetById(5, It.IsAny<CancellationToken>())).ReturnsAsync(new AnswerQuestionEntity
         {
             Id = 5,
             UserId = ownerUserId,
             Description = "original"
         });
-        answers.Setup(a => a.Update(It.IsAny<AnswerQuestionEntity>())).Returns(Task.CompletedTask);
-        answers.Setup(a => a.Delete(5)).Returns(Task.CompletedTask);
+        answers.Setup(a => a.Update(It.IsAny<AnswerQuestionEntity>(), It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
+        answers.Setup(a => a.Delete(5, It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
         return answers;
     }
 
@@ -246,19 +246,19 @@ public class AuthorizationTests : IClassFixture<EasyLearnApiFactory>
     private static Mock<IUnitOfWork> UnitOfWork(int courseTeacherId, Mock<ICourseRepository>? courses = null)
     {
         courses ??= new Mock<ICourseRepository>();
-        courses.Setup(c => c.GetById(7)).ReturnsAsync(new CourseEntity
+        courses.Setup(c => c.GetById(7, It.IsAny<CancellationToken>())).ReturnsAsync(new CourseEntity
         {
             Id = 7,
             TeacherId = courseTeacherId,
             Status = CourseStatus.Pending
         });
-        courses.Setup(c => c.Update(It.IsAny<CourseEntity>())).Returns(Task.CompletedTask);
+        courses.Setup(c => c.Update(It.IsAny<CourseEntity>(), It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
 
         var users = new Mock<IUserRepository>();
-        users.Setup(u => u.GetWithIncludeId("teacher1", "Teacher")).ReturnsAsync(1);
+        users.Setup(u => u.GetWithIncludeId("teacher1", "Teacher", It.IsAny<CancellationToken>())).ReturnsAsync(1);
 
         var prerequisites = new Mock<IPrerequisiteRepository>();
-        prerequisites.Setup(p => p.DeleteByCourse(7)).Returns(Task.CompletedTask);
+        prerequisites.Setup(p => p.DeleteByCourse(7, It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
 
         var uow = new Mock<IUnitOfWork>();
         uow.SetupGet(u => u.Course).Returns(courses.Object);
