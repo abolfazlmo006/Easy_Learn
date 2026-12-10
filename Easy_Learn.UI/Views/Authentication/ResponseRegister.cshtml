@@ -1,5 +1,11 @@
 @{
     ViewData["Title"] = "پیام ثبت";
+    // Read-and-clear: the message must be shown here and never leak to a later page.
+    var registerError = TempData["Error"] as string;
+    if (registerError != null)
+    {
+        TempData.Remove("Error");
+    }
 }
 
 @section css{
@@ -7,13 +13,26 @@
 }
 
 <div class="auth-container">
+    @if (registerError != null)
+    {
+        <div class="alert alert-danger vazir" dir="rtl" role="alert">
+            <i class="fas fa-triangle-exclamation"></i> @registerError
+        </div>
+    }
     <div class="auth-card auth-success-card">
         <div class="auth-success-body">
             <div class="auth-success-icon">
                 <i class="fas fa-check"></i>
             </div>
             <h1 class="auth-success-title">عملیات ثبت نام با موفقیت انجام شد</h1>
-            <p class="auth-success-text">برای تکمیل این روند وارد ایمیل خود شوید و بروی لینکی که برایتان آمده است کلیک کنید</p>
+            @if (registerError == null)
+            {
+                <p class="auth-success-text">برای تکمیل این روند وارد ایمیل خود شوید و بروی لینکی که برایتان آمده است کلیک کنید</p>
+            }
+            else
+            {
+                <p class="auth-success-text">حساب شما ساخته شد، اما ارسال ایمیل تایید با خطا مواجه شد. لطفاً از صفحه ورود دوباره تلاش کنید.</p>
+            }
             <a asp-controller="Authentication" asp-action="Login" class="form-btn-submit auth-success-btn">
                 <i class="fas fa-arrow-left"></i> بازگشت به ورود
             </a>
