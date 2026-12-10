@@ -6,13 +6,13 @@ namespace Easy_Learn.Application.Services
     public class OrderService : IOrderService
     {
         private readonly IUnitOfWork _unitOfWork;
-        private readonly ICourseService _courseService;
+        private readonly IUserAccountManager _userManager;
         private readonly Serilog.ILogger _logger = Log.ForContext<OrderService>();
 
-        public OrderService(IUnitOfWork unitOfWork, ICourseService courseService)
+        public OrderService(IUnitOfWork unitOfWork, IUserAccountManager userManager)
         {
             _unitOfWork = unitOfWork;
-            _courseService = courseService;
+            _userManager = userManager;
         }
 
         public async Task<Response> Buy(string UserName, CancellationToken cancellationToken = default)
@@ -20,14 +20,49 @@ namespace Easy_Learn.Application.Services
             var response = new Response();
             try
             {
-                var order = await _unitOfWork.Order.Buy(UserName, cancellationToken: cancellationToken);
-                var courseIds = await _unitOfWork.OrderDetail.GetCourseId(order.Id, cancellationToken: cancellationToken);
+                var user = await _userManager.FindByNameAsync(UserName, cancellationToken);
+                if (user == null)
+                {
+                    return Fail(response, "کاربر یافت نشد", ResponseErrorType.Unauthorized);
+                }
+
+                var order = await _unitOfWork.Order.GetLastOrderByUser(UserName, cancellationToken: cancellationToken);
+                if (order == null)
+                {
+                    return Fail(response, "سفارشی برای پرداخت یافت نشد", ResponseErrorType.NotFound);
+                }
+
+                var courseIds = (await _unitOfWork.OrderDetail.GetCourseId(order.Id, cancellationToken: cancellationToken))
+                    .Distinct()
+                    .ToList();
+
+                // Validate the whole order before staging anything: one invalid line must
+                // leave the order unpaid and no enrollment behind.
                 foreach (var courseId in courseIds)
                 {
-                    await _courseService.Buy(courseId, UserName, cancellationToken: cancellationToken);
+                    var course = await _unitOfWork.Course.GetById(courseId, cancellationToken: cancellationToken);
+                    if (course == null)
+                    {
+                        return Fail(response, "دوره یافت نشد", ResponseErrorType.NotFound);
+                    }
+
+                    if (await _unitOfWork.User.IsStudent(user.Id, courseId, cancellationToken: cancellationToken))
+                    {
+                        return Fail(response, "شما قبلاً این دوره را خریداری کرده‌اید", ResponseErrorType.Conflict);
+                    }
                 }
-                // Also covers the case with no order lines, where nothing above committed
-                // the paid state of the order.
+
+                // Stage every write, then commit once: EF wraps the order update and all
+                // enrollment inserts in a single transaction, so a failure rolls back all.
+                // Also covers the case with no order lines, where only the paid state changes.
+                await _unitOfWork.Order.Buy(UserName, cancellationToken: cancellationToken);
+                await _unitOfWork.CourseEntityUserEntity.AddRange(
+                    courseIds.Select(courseId => new CourseEntityUserEntity
+                    {
+                        CourseId = courseId,
+                        UserId = user.Id
+                    }),
+                    cancellationToken: cancellationToken);
                 await _unitOfWork.SaveChangesAsync(cancellationToken: cancellationToken);
             }
             catch (Exception x)
@@ -47,6 +82,14 @@ namespace Easy_Learn.Application.Services
             response.SuccessFul = true;
             response.Message = "عملیات با موفقیت انجام شد";
 
+            return response;
+        }
+
+        private static Response Fail(Response response, string message, ResponseErrorType errorType)
+        {
+            response.Message = message;
+            response.SuccessFul = false;
+            response.ErrorType = errorType;
             return response;
         }
 
