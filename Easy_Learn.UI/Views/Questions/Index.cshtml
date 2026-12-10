@@ -131,16 +131,7 @@
     <script src="~/js/ckeditor-base64-adapter.js"></script>
     <script src="~/js/signalr/dist/browser/signalr.min.js"></script>
     <script src="~/js/answer.js"></script>
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            createRichEditor('#Description', {
-                contentId: 'answer-preview-content',
-                placeholder: 'پاسخ شما اینجا نمایش داده می‌شود...'
-            }).then(function (editor) {
-                answerEditor = editor;
-            });
-        });
-    </script>
+    <script src="~/js/pages/questions-index.js" asp-append-version="true"></script>
     @{
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
     }

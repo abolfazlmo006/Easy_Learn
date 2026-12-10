@@ -59,13 +59,6 @@
     <script src="https://cdn.ckeditor.com/ckeditor5/41.0.0/classic/translations/fa.js"></script>
     <script src="~/js/ckeditor-preview.js"></script>
     <script src="~/js/ckeditor-base64-adapter.js"></script>
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            createRichEditor('#question-edit-editor', {
-                contentId: 'question-preview-content',
-                placeholder: 'توضیحات شما اینجا نمایش داده می‌شود...'
-            });
-        });
-    </script>
+    <script src="~/js/pages/questions-edit.js" asp-append-version="true"></script>
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
 }
