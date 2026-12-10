@@ -22,13 +22,17 @@ public class AuthenticationClaimsTests
             new Claim(ClaimTypes.NameIdentifier, "user-123"),
             new Claim(ClaimTypes.Name, "alice"),
             new Claim(ClaimTypes.Role, "Admin"),
-            new Claim(JwtRegisteredClaimNames.Exp, "1700000000")
+            new Claim(JwtRegisteredClaimNames.Exp, "1700000000"),
+            // Simulates the raw JWT being present in the source claim set; the
+            // builder must never copy it into the cookie claims.
+            new Claim("raw_token", RawJwt)
         });
 
         var claims = AuthenticationClaims.Build(token, "Alice A.");
 
         Assert.Equal("user-123", claims.Single(c => c.Type == ClaimTypes.NameIdentifier).Value);
         Assert.DoesNotContain(claims, c => c.Value == RawJwt);
+        Assert.DoesNotContain(claims, c => c.Value.Contains(RawJwt));
         Assert.Contains(claims, c => c.Type == ClaimTypes.Name && c.Value == "alice");
         Assert.Contains(claims, c => c.Type == ClaimTypes.Role && c.Value == "Admin");
         Assert.Contains(claims, c => c.Type == JwtRegisteredClaimNames.Exp);
