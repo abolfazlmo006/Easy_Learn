@@ -13,6 +13,8 @@ namespace Easy_Learn.Application.Contracts.Repositories
         Task<List<CourseDetailDto>> GetByAdmin(CancellationToken cancellationToken = default);
         Task Verify(int CourseId, CancellationToken cancellationToken = default);
         Task<List<CourseListDto>> GetCourseByUser(string UserId, CancellationToken cancellationToken = default);
+        /// <summary>Last <paramref name="take"/> courses a user is enrolled in plus the total, paged in SQL.</summary>
+        Task<(List<CourseListDto> Items, int Total)> GetRecentByUser(string UserId, int take, CancellationToken cancellationToken = default);
         Task<List<CourseListDto>> GetCourseByTeacher(int TeacherId, CancellationToken cancellationToken = default);
         Task<List<CourseListDto>> GetCourseByCategory(int CategoryId, CancellationToken cancellationToken = default);
         /// <summary>Courses with advanced filters + paging (approved courses only)</summary>

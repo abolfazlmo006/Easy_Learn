@@ -113,6 +113,37 @@ namespace Easy_Learn.Infrastructure.Repositories
             }).AsNoTrackingWithIdentityResolution().Where(c => c.IsSuccess && c.UserName == UserName).ToListAsync(cancellationToken);
         }
 
+        public async Task<(List<CommentsDto> Items, int Total)> GetRecentByUser(string UserName, int take, CancellationToken cancellationToken = default)
+        {
+            var query = _context.Comments
+                .AsNoTracking()
+                .Where(c => c.IsSuccess && c.User.UserName == UserName);
+
+            var total = await query.CountAsync(cancellationToken);
+            var items = await query
+                .OrderByDescending(c => c.Id)
+                .Take(take)
+                .Select(c => new CommentsDto()
+                {
+                    Id = c.Id,
+                    DateTime = (DateTime)(c.ModifiedAt == null ? c.CreateTime : c.ModifiedAt),
+                    Full_Name = c.User.Full_Name,
+                    IsSuccess = c.IsSuccess,
+                    Private = c.Private,
+                    Title = c.Title,
+                    CourseId = c.CourseId,
+                    UserName = c.User.UserName,
+                    IsDeleted = c.IsDeleted,
+                    LikeCount = _context.CommentReactions.Count(r => r.CommentId == c.Id && r.IsLike),
+                    DislikeCount = _context.CommentReactions.Count(r => r.CommentId == c.Id && !r.IsLike),
+                    ReplyCount = _context.CommentReplies.Count(r => r.CommentId == c.Id)
+                })
+                .ToListAsync(cancellationToken);
+
+            items.Reverse();
+            return (items, total);
+        }
+
         public async Task Verify(int CommentId, CancellationToken cancellationToken = default)
         {
             var comment = await GetById(CommentId, cancellationToken);

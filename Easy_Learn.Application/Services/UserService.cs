@@ -91,25 +91,25 @@
         }
 
 
-        // is not optimized
         public async Task<ProfileUserDto> GetProfile(string userName, CancellationToken cancellationToken = default)
         {
+            const int recent = 3;
             var user = await _userManager.FindByNameAsync(userName);
-            var comment = await _unitOfWork.Comment.GetCommentByUser(userName, cancellationToken: cancellationToken);
-            var course = await _unitOfWork.Course.GetCourseByUser(user.Id, cancellationToken: cancellationToken);
-            var question = await _unitOfWork.QuestionCourse.GetQuestionCourseListForUser(user.Id, cancellationToken: cancellationToken);
-            var answer = await _unitOfWork.AnswerQuestion.GetForUser(user.Id, cancellationToken: cancellationToken);
+            var comment = await _unitOfWork.Comment.GetRecentByUser(userName, recent, cancellationToken);
+            var course = await _unitOfWork.Course.GetRecentByUser(user.Id, recent, cancellationToken);
+            var question = await _unitOfWork.QuestionCourse.GetRecentForUser(user.Id, recent, cancellationToken);
+            var answer = await _unitOfWork.AnswerQuestion.GetRecentForUser(user.Id, recent, cancellationToken);
             var profile = new ProfileUserDto()
             {
                 Email = user.Email,
-                answers = answer.TakeLast(3).ToList(),
-                AnswerCount = answer.Count(),
-                comments = comment.TakeLast(3).ToList(),
-                CommentCount = comment.Count(),
-                courses = course.TakeLast(3).ToList(),
-                CourseCount = course.Count(),
-                QuestionCount = question.Count(),
-                questions = question.TakeLast(3).ToList()
+                answers = answer.Items,
+                AnswerCount = answer.Total,
+                comments = comment.Items,
+                CommentCount = comment.Total,
+                courses = course.Items,
+                CourseCount = course.Total,
+                QuestionCount = question.Total,
+                questions = question.Items
             };
             return profile;
         }

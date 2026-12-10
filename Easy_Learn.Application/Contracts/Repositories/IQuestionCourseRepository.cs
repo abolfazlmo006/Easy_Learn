@@ -12,5 +12,7 @@ namespace Easy_Learn.Application.Contracts.Repositories
         Task<List<GetQuestionCourseListDto>> GetQuestionCourseList(int CourseId, CancellationToken cancellationToken = default);
         Task<GetQuestionCourseDetailDto> GetQuestionCourseDetail(int Id, CancellationToken cancellationToken = default);
         Task<List<GetQuestionCourseListDto>> GetQuestionCourseListForUser(string UserId, CancellationToken cancellationToken = default);
+        /// <summary>Last <paramref name="take"/> questions of a user plus the total, paged in SQL.</summary>
+        Task<(List<GetQuestionCourseListDto> Items, int Total)> GetRecentForUser(string UserId, int take, CancellationToken cancellationToken = default);
     }
 }

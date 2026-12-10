@@ -41,5 +41,26 @@ namespace Easy_Learn.Infrastructure.Repositories
 
             return answers;
         }
+
+        public async Task<(List<GetAnswerQuestionListDto> Items, int Total)> GetRecentForUser(string userId, int take, CancellationToken cancellationToken = default)
+        {
+            var query = _context.AnswerQuestions.AsNoTracking().Where(a => a.UserId == userId);
+
+            var total = await query.CountAsync(cancellationToken);
+            var items = await query
+                .OrderByDescending(a => a.Id)
+                .Take(take)
+                .Select(a => new GetAnswerQuestionListDto()
+                {
+                    CreatedTime = a.CreatedTime,
+                    Id = a.Id,
+                    Description = a.Description,
+                    Full_Name = a.User.Full_Name
+                })
+                .ToListAsync(cancellationToken);
+
+            items.Reverse();
+            return (items, total);
+        }
     }
 }

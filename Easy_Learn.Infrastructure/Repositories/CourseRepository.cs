@@ -130,6 +130,31 @@ namespace Easy_Learn.Infrastructure.Repositories
             return courses;
         }
 
+        public async Task<(List<CourseListDto> Items, int Total)> GetRecentByUser(string UserId, int take, CancellationToken cancellationToken = default)
+        {
+            var query = _context.CourseEntityUserEntities.AsNoTracking().Where(c => c.UserId == UserId);
+
+            var total = await query.CountAsync(cancellationToken);
+            var items = await query
+                .OrderByDescending(c => c.CourseId)
+                .Take(take)
+                .Select(c => new CourseListDto()
+                {
+                    Id = c.CourseId,
+                    IsSuccess = c.Course.Status == CourseStatus.Approved,
+                    Image = c.Course.Image,
+                    Name = c.Course.Name,
+                    IsFree = c.Course.IsFree,
+                    Price = c.Course.Price,
+                    Length_Course = c.Course.Length,
+                    Teacher_Name = c.Course.Teacher.User.Full_Name,
+                })
+                .ToListAsync(cancellationToken);
+
+            items.Reverse();
+            return (items, total);
+        }
+
         public async Task<List<CourseListDto>> GetList(CancellationToken cancellationToken = default)
         {
             var list = await _context.Courses.Select(c => new CourseListDto

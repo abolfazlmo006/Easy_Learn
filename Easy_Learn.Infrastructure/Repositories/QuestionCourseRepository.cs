@@ -62,6 +62,28 @@ namespace Easy_Learn.Infrastructure.Repositories
             return questions;
         }
 
+        public async Task<(List<GetQuestionCourseListDto> Items, int Total)> GetRecentForUser(string UserId, int take, CancellationToken cancellationToken = default)
+        {
+            var query = _context.QuestionsCourse.AsNoTracking().Where(q => q.UserId == UserId);
+
+            var total = await query.CountAsync(cancellationToken);
+            var items = await query
+                .OrderByDescending(q => q.Id)
+                .Take(take)
+                .Select(q => new GetQuestionCourseListDto()
+                {
+                    Id = q.Id,
+                    CreatedTime = q.CreatedTime,
+                    Full_Name = q.User.Full_Name,
+                    Title = q.Title,
+                    AnswerCount = q.AnswersQuestion.Count
+                })
+                .ToListAsync(cancellationToken);
+
+            items.Reverse();
+            return (items, total);
+        }
+
         public async Task<PagedDto<AdminQuestionListDto>> GetPagedForAdmin(int page, int pageSize, string search, CancellationToken cancellationToken = default)
         {
             if (page < 1) page = 1;
