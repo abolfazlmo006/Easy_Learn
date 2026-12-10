@@ -19,7 +19,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
 
         public async Task<ActionResult> Index()
         {
-            var apirespone = await _client.GetByAdminAsync();
+            var apirespone = await _client.GetByAdminAsync(HttpContext.RequestAborted);
             var map = _mapper.Map<List<CommentsVM>>(apirespone);
             return View(map);
         }
@@ -28,7 +28,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         {
             try
             {
-                await _client.CommentDELETEAsync(Id);
+                await _client.CommentDELETEAsync(Id, HttpContext.RequestAborted);
                 TempData["Success"] = "نظر حذف شد";
             }
             catch (ApiException ex)
@@ -43,7 +43,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         {
             try
             {
-                await _client.VerifyGETAsync(Id);
+                await _client.VerifyGETAsync(Id, HttpContext.RequestAborted);
                 TempData["Success"] = "نظر تایید شد";
             }
             catch (ApiException ex)

@@ -19,7 +19,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
 
         public async Task<ActionResult> Index()
         {
-            var apiresponse = await _client.GetByAdmin3Async();
+            var apiresponse = await _client.GetByAdmin3Async(HttpContext.RequestAborted);
             var map = _mapper.Map<List<VideosVM>>(apiresponse);
 
             return View(map);
@@ -29,7 +29,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         {
             try
             {
-                await _client.VerifyGET2Async(Id);
+                await _client.VerifyGET2Async(Id, HttpContext.RequestAborted);
                 TempData["Success"] = "ویدیو تایید شد";
             }
             catch (ApiException ex)
@@ -44,7 +44,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         {
             try
             {
-                await _client.VideoDELETEAsync(id);
+                await _client.VideoDELETEAsync(id, HttpContext.RequestAborted);
                 TempData["Success"] = "ویدیو حذف شد";
             }
             catch (ApiException ex)
@@ -57,7 +57,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
 
         public async Task<ActionResult> Edit(int id)
         {
-            var videos = await _client.GetByAdmin3Async();
+            var videos = await _client.GetByAdmin3Async(HttpContext.RequestAborted);
             var video = videos?.FirstOrDefault(v => v.Id == id);
             if (video == null)
             {
@@ -106,7 +106,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
                 {
                     VideoTitle = vM.VideoTitle,
                     VideoAddress = address
-                });
+                }, HttpContext.RequestAborted);
 
                 if (response.SuccessFul)
                 {

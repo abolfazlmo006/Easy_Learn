@@ -20,7 +20,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
 
         public async Task<ActionResult> Index()
         {
-            var categories = await _client.GetAsync();
+            var categories = await _client.GetAsync(HttpContext.RequestAborted);
             var map = _mapper.Map<List<GetCategoryVM>>(categories);
             return View(map);
         }
@@ -41,7 +41,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
 
             try
             {
-                var response = await _client.CategoryPOSTAsync(map);
+                var response = await _client.CategoryPOSTAsync(map, HttpContext.RequestAborted);
 
                 if (response.SuccessFul)
                     return RedirectToAction(nameof(Index));
@@ -57,7 +57,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
 
         public async Task<ActionResult> Edit(int id)
         {
-            var categories = await _client.GetAsync();
+            var categories = await _client.GetAsync(HttpContext.RequestAborted);
             var category = categories.FirstOrDefault(c => c.Id == id);
             if (category == null)
                 return RedirectToAction(nameof(Index));
@@ -76,7 +76,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
             var map = _mapper.Map<UpdateCategoryDto>(vM);
             try
             {
-                await _client.CategoryPUTAsync(id, map);
+                await _client.CategoryPUTAsync(id, map, HttpContext.RequestAborted);
                 TempData["Success"] = "دسته‌بندی با موفقیت ویرایش شد";
             }
             catch (ApiException ex)
@@ -91,7 +91,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         {
             try
             {
-                await _client.CategoryDELETEAsync(id);
+                await _client.CategoryDELETEAsync(id, HttpContext.RequestAborted);
                 TempData["Success"] = "دسته‌بندی حذف شد";
             }
             catch (ApiException ex)

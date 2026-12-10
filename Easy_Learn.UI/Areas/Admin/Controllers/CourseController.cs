@@ -59,7 +59,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         {
             try
             {
-                await _client.VerifyPOSTAsync(id);
+                await _client.VerifyPOSTAsync(id, HttpContext.RequestAborted);
                 TempData["Success"] = "دوره تایید شد";
             }
             catch (ApiException ex)
@@ -95,7 +95,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
 
         public async Task<ActionResult> Create()
         {
-            var category = await _client.GetAsync();
+            var category = await _client.GetAsync(HttpContext.RequestAborted);
             var categorymap = _mapper.Map<List<GetCategoryVM>>(category);
             ViewBag.category = categorymap;
             return View();
@@ -105,7 +105,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public async Task<ActionResult> Create(CreateCourseVM vM)
         {
-            var category = await _client.GetAsync();
+            var category = await _client.GetAsync(HttpContext.RequestAborted);
             var categorymap = _mapper.Map<List<GetCategoryVM>>(category);
             if (!ModelState.IsValid)
             {
@@ -126,7 +126,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
                 map.Image = Path.GetFileName(vM.Image.FileName);
                 map.Prerequisite = vM.TodoItems;
 
-                var apiresponse = await _client.CoursePOSTAsync(map);
+                var apiresponse = await _client.CoursePOSTAsync(map, HttpContext.RequestAborted);
                 if (apiresponse.SuccessFul)
                 {
                     string filePath = Path.Combine(Directory.GetCurrentDirectory(),
@@ -159,7 +159,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         {
             try
             {
-                var courses = await _client.GetByAdmin2Async();
+                var courses = await _client.GetByAdmin2Async(HttpContext.RequestAborted);
                 var course = courses?.FirstOrDefault(c => c.Id == id);
                 if (course == null)
                 {
@@ -167,7 +167,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
                     return RedirectToAction("Index", "Home", new { area = "Admin" });
                 }
 
-                var category = await _client.GetAsync();
+                var category = await _client.GetAsync(HttpContext.RequestAborted);
                 ViewBag.category = _mapper.Map<List<GetCategoryVM>>(category);
                 ViewBag.CourseId = id;
 
@@ -199,7 +199,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public async Task<ActionResult> Edit(int id, UpdateCourseVM vM)
         {
-            var category = await _client.GetAsync();
+            var category = await _client.GetAsync(HttpContext.RequestAborted);
             var categorymap = _mapper.Map<List<GetCategoryVM>>(category);
             ViewBag.category = categorymap;
             ViewBag.CourseId = id;
@@ -228,7 +228,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
                 }
                 map.Prerequisite = vM.TodoItems;
 
-                var apiresponse = await _client.CoursePUTAsync(id, map);
+                var apiresponse = await _client.CoursePUTAsync(id, map, HttpContext.RequestAborted);
                 if (apiresponse.SuccessFul)
                 {
                     if (vM.Image != null)
@@ -270,7 +270,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         {
             try
             {
-                await _client.VerifyPOSTAsync(Id);
+                await _client.VerifyPOSTAsync(Id, HttpContext.RequestAborted);
             }
             catch (ApiException ex)
             {
@@ -283,7 +283,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         {
             try
             {
-                await _client.CourseDELETEAsync(id);
+                await _client.CourseDELETEAsync(id, HttpContext.RequestAborted);
             }
             catch (ApiException ex)
             {

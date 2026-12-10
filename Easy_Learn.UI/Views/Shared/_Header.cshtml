@@ -28,7 +28,7 @@
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" aria-expanded="false">گروه ها</a>
                         <ul class="dropdown-menu">
-                            @foreach (var item in await _client.GetAsync())
+                            @foreach (var item in await _client.GetAsync(Context.RequestAborted))
                             {
                                 <li><a class="dropdown-item" asp-controller="course" asp-action="category" asp-route-Id="@item.Id">@item.Title</a></li>
                             }

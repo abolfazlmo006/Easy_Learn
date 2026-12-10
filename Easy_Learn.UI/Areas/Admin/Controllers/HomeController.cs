@@ -35,7 +35,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
             var courses = new List<CourseDetailVM>();
             try
             {
-                var apiresponse = await _client.GetByAdmin2Async();
+                var apiresponse = await _client.GetByAdmin2Async(HttpContext.RequestAborted);
                 courses = _mapper.Map<List<CourseDetailVM>>(apiresponse);
             }
             catch (Exception)
@@ -48,7 +48,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
 
         public async Task<ActionResult> Requests()
         {
-            var apiresponse = await _client.GetRequestForTeacherAsync();
+            var apiresponse = await _client.GetRequestForTeacherAsync(HttpContext.RequestAborted);
             var map = _mapper.Map<List<GetRequestForTeacherVM>>(apiresponse);
 
             return View(map);   
@@ -60,7 +60,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         {
             try
             {
-                await _client.VerifyRequestForTeacherAsync(Id);
+                await _client.VerifyRequestForTeacherAsync(Id, HttpContext.RequestAborted);
                 TempData["Success"] = "درخواست تدریس تایید شد";
             }
             catch (ApiException ex)
