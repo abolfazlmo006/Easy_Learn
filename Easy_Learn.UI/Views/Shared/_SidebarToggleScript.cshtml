@@ -2,14 +2,5 @@
     var sidebarToggleSelector = ViewData["SidebarToggleSelector"] as string ?? ".header-title i.fa-bars-staggered";
     var sidebarSelector = ViewData["SidebarSelector"] as string ?? ".dashboard-sidebar";
 }
-<script>
-    (function () {
-        var toggle = document.querySelector('@sidebarToggleSelector');
-        var sidebar = document.querySelector('@sidebarSelector');
-        if (toggle && sidebar) {
-            toggle.addEventListener('click', function () {
-                sidebar.classList.toggle('open');
-            });
-        }
-    })();
-</script>
+<script type="application/json" id="sidebar-toggle-config">@Json.Serialize(new { toggle = sidebarToggleSelector, sidebar = sidebarSelector })</script>
+<script src="~/js/sidebar-toggle.js" asp-append-version="true"></script>
