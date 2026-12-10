@@ -136,7 +136,7 @@ namespace Easy_Learn.UI.Controllers
 
             var htmlEmail = EmailTemplates.ConfirmEmail(vM.Full_Name, url);
 
-            await _messageSender.SendEmailAsync(vM.Email, "تایید ایمیل EasyLearn", htmlEmail, true);
+            await _messageSender.SendEmailAsync(vM.Email, "تایید ایمیل EasyLearn", htmlEmail, true, HttpContext.RequestAborted);
 
             return View("ResponseRegister");
         }
@@ -207,7 +207,7 @@ namespace Easy_Learn.UI.Controllers
 
                 var htmlEmail = EmailTemplates.ResetPassword(url);
 
-                await _messageSender.SendEmailAsync(email, "بازنشانی رمز عبور EasyLearn", htmlEmail, true);
+                await _messageSender.SendEmailAsync(email, "بازنشانی رمز عبور EasyLearn", htmlEmail, true, HttpContext.RequestAborted);
             }
 
             ViewBag.Message = response.Message;

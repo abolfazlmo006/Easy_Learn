@@ -2,6 +2,6 @@
 {
     public interface IMessageSender
     {
-        Task SendEmailAsync(string toEmail, string subject, string message, bool isMessageHtml = false);
+        Task SendEmailAsync(string toEmail, string subject, string message, bool isMessageHtml = false, CancellationToken cancellationToken = default);
     }
 }

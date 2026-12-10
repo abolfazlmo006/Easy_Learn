@@ -69,6 +69,7 @@ builder.Services.AddHttpClient<IClient, Client>(
 
 builder.Services.AddSingleton<ILocalStorageService, LocalStorageService>();
 builder.Services.AddSingleton<IMessageSender, MessageSender>();
+builder.Services.AddSingleton<IEmailSender, SmtpEmailSender>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<Easy_Learn.UI.Services.ITokenStore, Easy_Learn.UI.Services.SessionTokenStore>();
 // Error reports leave the request path through a bounded queue and a background
