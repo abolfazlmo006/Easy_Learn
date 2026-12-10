@@ -7,10 +7,10 @@ namespace Easy_Learn.Application.Contracts.Repositories
     public interface IQuestionCourseRepository : IGenericRepository<QuestionCourseEntity>
     {
         /// <summary>Admin moderation list of all course questions with search and paging.</summary>
-        Task<PagedDto<AdminQuestionListDto>> GetPagedForAdmin(int page, int pageSize, string search);
-        Task Delete(int Id);
-        Task<List<GetQuestionCourseListDto>> GetQuestionCourseList(int CourseId);
-        Task<GetQuestionCourseDetailDto> GetQuestionCourseDetail(int Id);
-        Task<List<GetQuestionCourseListDto>> GetQuestionCourseListForUser(string UserId);
+        Task<PagedDto<AdminQuestionListDto>> GetPagedForAdmin(int page, int pageSize, string search, CancellationToken cancellationToken = default);
+        Task Delete(int Id, CancellationToken cancellationToken = default);
+        Task<List<GetQuestionCourseListDto>> GetQuestionCourseList(int CourseId, CancellationToken cancellationToken = default);
+        Task<GetQuestionCourseDetailDto> GetQuestionCourseDetail(int Id, CancellationToken cancellationToken = default);
+        Task<List<GetQuestionCourseListDto>> GetQuestionCourseListForUser(string UserId, CancellationToken cancellationToken = default);
     }
 }

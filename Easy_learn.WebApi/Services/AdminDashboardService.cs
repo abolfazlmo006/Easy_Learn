@@ -17,7 +17,7 @@ namespace Easy_learn.WebApi.Services
             _query = query;
         }
 
-        public Task<AdminDashboardDto> GetDashboardAsync()
-            => _query.GetDashboardAsync();
+        public Task<AdminDashboardDto> GetDashboardAsync(CancellationToken cancellationToken = default)
+            => _query.GetDashboardAsync(cancellationToken: cancellationToken);
     }
 }

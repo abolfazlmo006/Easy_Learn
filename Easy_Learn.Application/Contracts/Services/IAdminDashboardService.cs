@@ -4,6 +4,6 @@ namespace Easy_Learn.Application.Contracts.Services
 {
     public interface IAdminDashboardService
     {
-        Task<AdminDashboardDto> GetDashboardAsync();
+        Task<AdminDashboardDto> GetDashboardAsync(CancellationToken cancellationToken = default);
     }
 }

@@ -19,7 +19,7 @@ namespace Easy_learn.WebApi.Controllers
         [AllowAnonymous]
         public async Task<ActionResult<List<GetCategoryDto>>> Get()
         {
-            var categories = await _categoryService.GetAll();
+            var categories = await _categoryService.GetAll(cancellationToken: HttpContext.RequestAborted);
             return Ok(categories);
         }
 
@@ -31,7 +31,7 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status500InternalServerError)]
         public async Task<ActionResult<Response>> Add(CreateCategoryDto dto)
         {
-            var result = await _categoryService.Add(dto);
+            var result = await _categoryService.Add(dto, cancellationToken: HttpContext.RequestAborted);
             return this.ToActionResult(result);
         }
 
@@ -44,14 +44,14 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status500InternalServerError)]
         public async Task<ActionResult<Response>> Update(UpdateCategoryDto dto , int Id)
         {
-            var result = await _categoryService.Update(dto, Id);
+            var result = await _categoryService.Update(dto, Id, cancellationToken: HttpContext.RequestAborted);
             return this.ToActionResult(result);
         }
 
         [HttpDelete("{Id}")]
         public async Task<ActionResult> Delete(int Id)
         {
-            await _categoryService.Delete(Id);
+            await _categoryService.Delete(Id, cancellationToken: HttpContext.RequestAborted);
             return NoContent();
         }
     }

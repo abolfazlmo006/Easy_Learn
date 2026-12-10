@@ -8,14 +8,14 @@
             _context = context;
         }
 
-        public async Task<List<string>> GetPrerequisiteForCourse(int courseId)
+        public async Task<List<string>> GetPrerequisiteForCourse(int courseId, CancellationToken cancellationToken = default)
         {
-            var prerequisites = await _context.Prerequisites.AsNoTracking().Where(p=> p.CourseId == courseId).Select(p=> p.Name).ToListAsync();
+            var prerequisites = await _context.Prerequisites.AsNoTracking().Where(p=> p.CourseId == courseId).Select(p=> p.Name).ToListAsync(cancellationToken);
             return prerequisites;
         }
-        public async Task DeleteByCourse(int courseId)
+        public async Task DeleteByCourse(int courseId, CancellationToken cancellationToken = default)
         {
-            await _context.Prerequisites.Where(p => p.CourseId == courseId).ExecuteDeleteAsync();
+            await _context.Prerequisites.Where(p => p.CourseId == courseId).ExecuteDeleteAsync(cancellationToken);
         }
     }
 }

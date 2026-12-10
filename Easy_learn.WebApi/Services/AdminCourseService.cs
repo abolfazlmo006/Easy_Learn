@@ -18,13 +18,13 @@ namespace Easy_learn.WebApi.Services
             _auditService = auditService;
         }
 
-        public Task<PagedDto<AdminCourseListDto>> GetPaged(int page, int pageSize, string search, string status)
-            => _unitOfWork.Course.GetPagedForAdmin(page, pageSize, search, status);
+        public Task<PagedDto<AdminCourseListDto>> GetPaged(int page, int pageSize, string search, string status, CancellationToken cancellationToken = default)
+            => _unitOfWork.Course.GetPagedForAdmin(page, pageSize, search, status, cancellationToken: cancellationToken);
 
-        public async Task<Response> Reject(int id, string reason, string adminUserName)
+        public async Task<Response> Reject(int id, string reason, string adminUserName, CancellationToken cancellationToken = default)
         {
             var response = new Response();
-            var course = await _unitOfWork.Course.GetById(id);
+            var course = await _unitOfWork.Course.GetById(id, cancellationToken: cancellationToken);
             if (course == null)
             {
                 response.Message = "دوره‌ای با این مشخصات یافت نشد";
@@ -36,9 +36,9 @@ namespace Easy_learn.WebApi.Services
             course.Status = CourseStatus.Rejected;
             course.RejectReason = reason;
             course.UpdateTime = DateTime.Now;
-            await _unitOfWork.SaveChangesAsync();
+            await _unitOfWork.SaveChangesAsync(cancellationToken: cancellationToken);
 
-            await _auditService.LogAsync(adminUserName, "Course-Reject", $"{course.Name}: {reason}");
+            await _auditService.LogAsync(adminUserName, "Course-Reject", $"{course.Name}: {reason}", cancellationToken: cancellationToken);
 
             response.Message = $"دوره {course.Name} رد شد";
             response.SuccessFul = true;

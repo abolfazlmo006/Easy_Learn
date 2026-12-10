@@ -14,26 +14,26 @@ namespace Easy_learn.WebApi.Services
             _userManager = userManager;
         }
 
-        public async Task Delete(int Id)
+        public async Task Delete(int Id, CancellationToken cancellationToken = default)
         {
-            await _unitOfWork.Teacher.Delete(Id);
+            await _unitOfWork.Teacher.Delete(Id, cancellationToken: cancellationToken);
         }
 
-        public async Task<List<GetRequestForTeacherDto>> GetRequestForTeacher()
+        public async Task<List<GetRequestForTeacherDto>> GetRequestForTeacher(CancellationToken cancellationToken = default)
         {
-            var requests = await _unitOfWork.Teacher.GetRequestForTeacher();
+            var requests = await _unitOfWork.Teacher.GetRequestForTeacher(cancellationToken: cancellationToken);
             return requests;
         }
 
-        public async Task<Response> RequestForTeacher(RequestForTeacherDto dto ,string UseName)
+        public async Task<Response> RequestForTeacher(RequestForTeacherDto dto ,string UseName, CancellationToken cancellationToken = default)
         {
             var response = new Response();
             var map = _mapper.Map<RequestForTeacherEntity>(dto);
             var user = await _userManager.FindByNameAsync(UseName);
 
             map.UserId = user.Id;
-            await _unitOfWork.Teacher.RequestForTeacher(map);
-            await _unitOfWork.SaveChangesAsync();
+            await _unitOfWork.Teacher.RequestForTeacher(map, cancellationToken: cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken: cancellationToken);
 
 
             response.Message = "عملیات درخواست با موفقیت انجام شد";
@@ -41,16 +41,16 @@ namespace Easy_learn.WebApi.Services
             return response;
         }
 
-        public async Task VerifyRequestForTeacher(int RequestForTeacher_Id)
+        public async Task VerifyRequestForTeacher(int RequestForTeacher_Id, CancellationToken cancellationToken = default)
         {
-            var result = await _unitOfWork.Teacher.VerifyRequestForTeacher(RequestForTeacher_Id);
+            var result = await _unitOfWork.Teacher.VerifyRequestForTeacher(RequestForTeacher_Id, cancellationToken: cancellationToken);
             if (result == null)
             {
                 return;
             }
 
             // Commit the request approval and the teacher profile before touching Identity.
-            await _unitOfWork.SaveChangesAsync();
+            await _unitOfWork.SaveChangesAsync(cancellationToken: cancellationToken);
 
             var user = await _userManager.FindByIdAsync(result);
             if (user != null && !await _userManager.IsInRoleAsync(user, "Teacher"))
@@ -59,10 +59,10 @@ namespace Easy_learn.WebApi.Services
             }
         }
 
-        public async Task<Response> RejectRequestForTeacher(int RequestForTeacher_Id, string reason)
+        public async Task<Response> RejectRequestForTeacher(int RequestForTeacher_Id, string reason, CancellationToken cancellationToken = default)
         {
             var response = new Response();
-            var result = await _unitOfWork.Teacher.RejectRequestForTeacher(RequestForTeacher_Id, reason);
+            var result = await _unitOfWork.Teacher.RejectRequestForTeacher(RequestForTeacher_Id, reason, cancellationToken: cancellationToken);
             if (!result)
             {
                 response.Message = "درخواست یافت نشد یا قبلاً تایید شده است";
@@ -71,7 +71,7 @@ namespace Easy_learn.WebApi.Services
                 return response;
             }
 
-            await _unitOfWork.SaveChangesAsync();
+            await _unitOfWork.SaveChangesAsync(cancellationToken: cancellationToken);
             response.Message = "درخواست تدریس رد شد";
             response.SuccessFul = true;
             return response;

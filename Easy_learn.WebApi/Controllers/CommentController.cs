@@ -27,7 +27,7 @@ namespace Easy_learn.WebApi.Controllers
         [Authorize(Policy = PolicyNames.AdminOnly)]
         public async Task<ActionResult<List<CommentsDto>>> GetByAdmin()
         {
-            var comments = await _commentService.GetByAdmin();
+            var comments = await _commentService.GetByAdmin(cancellationToken: HttpContext.RequestAborted);
             return Ok(comments);
         }
 
@@ -35,7 +35,7 @@ namespace Easy_learn.WebApi.Controllers
         [HttpGet("GetByCourse/{CourseId}")]
         public async Task<ActionResult<List<CommentsDto>>> GetByCourse(int CourseId)
         {
-            var comments = await _commentService.GetByCourse(CourseId,User.Identity.Name);
+            var comments = await _commentService.GetByCourse(CourseId,User.Identity.Name, cancellationToken: HttpContext.RequestAborted);
             return Ok(comments);
         }
 
@@ -48,7 +48,7 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
         public async Task<ActionResult<Response>> Post(int CourseId, [FromBody] CreateCommentDto dto)
         {
-            var result = await _commentService.Add(dto, User.Identity.Name, CourseId);
+            var result = await _commentService.Add(dto, User.Identity.Name, CourseId, cancellationToken: HttpContext.RequestAborted);
             return this.ToActionResult(result);
         }
 
@@ -61,7 +61,7 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
         public async Task<ActionResult<Response>> Put(int id, [FromBody] UpdateCommentDto dto)
         {
-            var result = await _commentService.Update(dto, User.Identity.Name, id);
+            var result = await _commentService.Update(dto, User.Identity.Name, id, cancellationToken: HttpContext.RequestAborted);
             return this.ToActionResult(result);
         }
 
@@ -70,7 +70,7 @@ namespace Easy_learn.WebApi.Controllers
         [Authorize]
         public async Task<ActionResult> Delete(int id)
         {
-            await _commentService.Delete(id , User.Identity.Name);
+            await _commentService.Delete(id , User.Identity.Name, cancellationToken: HttpContext.RequestAborted);
             return NoContent();
         }
 
@@ -78,7 +78,7 @@ namespace Easy_learn.WebApi.Controllers
         [Authorize]
         public async Task<ActionResult<List<CommentsDto>>> GetByUser()
         {
-            var result = await _commentService.GetByUser(User.Identity.Name);
+            var result = await _commentService.GetByUser(User.Identity.Name, cancellationToken: HttpContext.RequestAborted);
 
             return Ok(result);
         }
@@ -90,7 +90,7 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status404NotFound)]
         public async Task<ActionResult<Response>> Verify(int CommentId)
         {
-            var result = await _commentService.Verify(CommentId);
+            var result = await _commentService.Verify(CommentId, cancellationToken: HttpContext.RequestAborted);
             if (result.SuccessFul)
             {
                 return NoContent();
@@ -107,7 +107,7 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
         public async Task<ActionResult<Response>> AddReply([FromBody] CreateCommentReplyDto dto)
         {
-            var result = await _commentService.AddReply(dto, User.Identity.Name);
+            var result = await _commentService.AddReply(dto, User.Identity.Name, cancellationToken: HttpContext.RequestAborted);
             return this.ToActionResult(result);
         }
 
@@ -120,7 +120,7 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
         public async Task<ActionResult<Response>> UpdateReply(int id, [FromBody] UpdateCommentReplyDto dto)
         {
-            var result = await _commentService.UpdateReply(dto, User.Identity.Name, id);
+            var result = await _commentService.UpdateReply(dto, User.Identity.Name, id, cancellationToken: HttpContext.RequestAborted);
             return this.ToActionResult(result);
         }
 
@@ -128,14 +128,14 @@ namespace Easy_learn.WebApi.Controllers
         [Authorize]
         public async Task<ActionResult> DeleteReply(int id)
         {
-            await _commentService.DeleteReply(id, User.Identity.Name);
+            await _commentService.DeleteReply(id, User.Identity.Name, cancellationToken: HttpContext.RequestAborted);
             return NoContent();
         }
 
         [HttpGet("Replies/{commentId}")]
         public async Task<ActionResult<List<CommentReplyDto>>> GetReplies(int commentId)
         {
-            var result = await _commentService.GetRepliesByComment(commentId);
+            var result = await _commentService.GetRepliesByComment(commentId, cancellationToken: HttpContext.RequestAborted);
             return Ok(result);
         }
 
@@ -149,7 +149,7 @@ namespace Easy_learn.WebApi.Controllers
         public async Task<ActionResult<Response>> AddReaction([FromBody] CreateCommentReactionDto dto)
         {
             var user = await _userManager.FindByNameAsync(User.Identity.Name);
-            var result = await _commentService.AddReaction(dto, user.Id);
+            var result = await _commentService.AddReaction(dto, user.Id, cancellationToken: HttpContext.RequestAborted);
             return this.ToActionResult(result);
         }
 
@@ -161,7 +161,7 @@ namespace Easy_learn.WebApi.Controllers
         public async Task<ActionResult<Response>> RemoveReaction(int commentId)
         {
             var user = await _userManager.FindByNameAsync(User.Identity.Name);
-            var result = await _commentService.RemoveReaction(commentId, user.Id);
+            var result = await _commentService.RemoveReaction(commentId, user.Id, cancellationToken: HttpContext.RequestAborted);
             return this.ToActionResult(result);
         }
 
@@ -170,7 +170,7 @@ namespace Easy_learn.WebApi.Controllers
         public async Task<ActionResult<CommentReactionDto?>> GetReactionStatus(int commentId)
         {
             var user = await _userManager.FindByNameAsync(User.Identity.Name);
-            var result = await _commentService.GetUserReactionStatus(commentId, user.Id);
+            var result = await _commentService.GetUserReactionStatus(commentId, user.Id, cancellationToken: HttpContext.RequestAborted);
             return Ok(result);
         }
     }

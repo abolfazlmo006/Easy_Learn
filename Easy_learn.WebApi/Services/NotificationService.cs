@@ -14,25 +14,25 @@ namespace Easy_learn.WebApi.Services
             _unitOfWork = unitOfWork;
         }
 
-        public async Task DeleteAllForUser(string UserNane)
+        public async Task DeleteAllForUser(string UserNane, CancellationToken cancellationToken = default)
         {
             var user = await _userManager.FindByNameAsync(UserNane);
-            await _unitOfWork.Notification.DeleteAllForUser(user.Id);
+            await _unitOfWork.Notification.DeleteAllForUser(user.Id, cancellationToken: cancellationToken);
         }
 
-        public async Task<List<GetNotificationDto>> GetByUser(string UserNane)
+        public async Task<List<GetNotificationDto>> GetByUser(string UserNane, CancellationToken cancellationToken = default)
         {
             var user = await _userManager.FindByNameAsync(UserNane);
-            var result = await _unitOfWork.Notification.GetByUser(user.Id);
+            var result = await _unitOfWork.Notification.GetByUser(user.Id, cancellationToken: cancellationToken);
             return result;
         }
 
-        public async Task<int> Broadcast(string title, string message, string audience)
+        public async Task<int> Broadcast(string title, string message, string audience, CancellationToken cancellationToken = default)
         {
             List<string> userIds;
             if (string.IsNullOrWhiteSpace(audience) || audience == "all")
             {
-                userIds = await _unitOfWork.Notification.GetAllUserIds();
+                userIds = await _unitOfWork.Notification.GetAllUserIds(cancellationToken: cancellationToken);
             }
             else
             {
@@ -52,9 +52,9 @@ namespace Easy_learn.WebApi.Services
                 Message = message,
                 UserId = id,
                 DateTime = now
-            }));
+            }), cancellationToken: cancellationToken);
 
-            return await _unitOfWork.SaveChangesAsync();
+            return await _unitOfWork.SaveChangesAsync(cancellationToken: cancellationToken);
         }
     }
 }

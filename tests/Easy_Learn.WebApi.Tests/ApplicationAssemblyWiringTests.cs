@@ -125,18 +125,18 @@ public class ApplicationAssemblyWiringTests : IClassFixture<EasyLearnApiFactory>
     {
         public bool AddCalled { get; private set; }
 
-        public Task<Response> Add(CreateCategoryDto dto)
+        public Task<Response> Add(CreateCategoryDto dto, CancellationToken cancellationToken = default)
         {
             AddCalled = true;
             return Task.FromResult(new Response { SuccessFul = true, Message = "ok" });
         }
 
-        public Task<Response> Update(UpdateCategoryDto dto, int Id)
+        public Task<Response> Update(UpdateCategoryDto dto, int Id, CancellationToken cancellationToken = default)
             => Task.FromResult(new Response { SuccessFul = true });
 
-        public Task Delete(int Id) => Task.CompletedTask;
+        public Task Delete(int Id, CancellationToken cancellationToken = default) => Task.CompletedTask;
 
-        public Task<List<GetCategoryDto>> GetAll() => Task.FromResult(new List<GetCategoryDto>());
+        public Task<List<GetCategoryDto>> GetAll(CancellationToken cancellationToken = default) => Task.FromResult(new List<GetCategoryDto>());
     }
 
     private sealed class TestAuthHandler : AuthenticationHandler<AuthenticationSchemeOptions>

@@ -14,14 +14,14 @@
             _currentUser = currentUser;
         }
 
-        public async Task<Response> Add(CreateCourseDto dto ,string UserName)
+        public async Task<Response> Add(CreateCourseDto dto ,string UserName, CancellationToken cancellationToken = default)
         {
             var response = new Response();
             var map = _mapper.Map<CourseEntity>(dto);
             // Moderation state is server-controlled: every new course starts pending
             // admin review, regardless of any Status sent by the client.
             map.Status = CourseStatus.Pending;
-            var TeacherId = await _unitOfWork.User.GetWithIncludeId(UserName, "Teacher");
+            var TeacherId = await _unitOfWork.User.GetWithIncludeId(UserName, "Teacher", cancellationToken: cancellationToken);
             if (TeacherId == 0 || TeacherId == null)
             {
                 response.Message = "عملیات با شکست مواجه شد";
@@ -32,11 +32,11 @@
             map.TeacherId = (int)TeacherId;
             map.CreateTime = DateTime.Now;
             map.UpdateTime = DateTime.Now;
-            await _unitOfWork.Course.Add(map);
+            await _unitOfWork.Course.Add(map, cancellationToken: cancellationToken);
 
             // Prerequisites reference the generated course id, so the insert has to be
             // committed before they can be staged. This is the one documented split save.
-            await _unitOfWork.SaveChangesAsync();
+            await _unitOfWork.SaveChangesAsync(cancellationToken: cancellationToken);
 
             foreach (var item in dto.Prerequisite)
             {
@@ -44,60 +44,60 @@
                 {
                     CourseId= map.Id,
                     Name = item
-                });
+                }, cancellationToken: cancellationToken);
             }
-            await _unitOfWork.SaveChangesAsync();
+            await _unitOfWork.SaveChangesAsync(cancellationToken: cancellationToken);
             response.Message = "عملیات ایجاد دوره با موفقیت انجام شد";
             response.SuccessFul = true;
             return response;
         }
 
-        public async Task Buy(int CourseId , string UserName)
+        public async Task Buy(int CourseId , string UserName, CancellationToken cancellationToken = default)
         {
             await _unitOfWork.CourseEntityUserEntity.Add(new CourseEntityUserEntity()
             {
                 CourseId = CourseId,
                 UserId = (await _userManager.FindByNameAsync(UserName)).Id
-            });
-            await _unitOfWork.SaveChangesAsync();
+            }, cancellationToken: cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken: cancellationToken);
         }
 
-        public async Task Delete(int Id)
+        public async Task Delete(int Id, CancellationToken cancellationToken = default)
         {
-            await _unitOfWork.Course.Delete(Id);
-            await _unitOfWork.SaveChangesAsync();
+            await _unitOfWork.Course.Delete(Id, cancellationToken: cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken: cancellationToken);
         }
 
-        public async Task<CourseDetailDto> Get(int Id , string? UserName)
+        public async Task<CourseDetailDto> Get(int Id , string? UserName, CancellationToken cancellationToken = default)
         {
-            var course = await _unitOfWork.Course.Get(Id);
+            var course = await _unitOfWork.Course.Get(Id, cancellationToken: cancellationToken);
             if (UserName != null)
             {
                 var user = await _userManager.FindByNameAsync(UserName);
-                course.IsStudent = await _unitOfWork.User.IsStudent(user.Id, Id);
+                course.IsStudent = await _unitOfWork.User.IsStudent(user.Id, Id, cancellationToken: cancellationToken);
             }
-            course.Videos = await _unitOfWork.Video.GetVideosByCourse(Id);
-            course.Prerequisites = await _unitOfWork.Prerequisite.GetPrerequisiteForCourse(Id);
+            course.Videos = await _unitOfWork.Video.GetVideosByCourse(Id, cancellationToken: cancellationToken);
+            course.Prerequisites = await _unitOfWork.Prerequisite.GetPrerequisiteForCourse(Id, cancellationToken: cancellationToken);
 
             return course;
         }
 
-        public async Task<List<CourseListDto>> GetAll()
+        public async Task<List<CourseListDto>> GetAll(CancellationToken cancellationToken = default)
         {
-            var courses = await _unitOfWork.Course.GetList();
+            var courses = await _unitOfWork.Course.GetList(cancellationToken: cancellationToken);
             return courses;
         }
 
-        public async Task<List<CourseDetailDto>> GetByAdmin()
+        public async Task<List<CourseDetailDto>> GetByAdmin(CancellationToken cancellationToken = default)
         {
-            var courses = await _unitOfWork.Course.GetByAdmin();
+            var courses = await _unitOfWork.Course.GetByAdmin(cancellationToken: cancellationToken);
 
             return courses;
         }
 
-        public async Task<List<CourseListDto>> GetByCategory(int CategoryId)
+        public async Task<List<CourseListDto>> GetByCategory(int CategoryId, CancellationToken cancellationToken = default)
         {
-            var courses = await _unitOfWork.Course.GetCourseByCategory(CategoryId);
+            var courses = await _unitOfWork.Course.GetCourseByCategory(CategoryId, cancellationToken: cancellationToken);
             return courses;
         }
 
@@ -106,31 +106,31 @@
         /// </summary>
         public async Task<(List<CourseListDto> Items, int Total)> GetFiltered(
             int page, int pageSize, string search, int? categoryId,
-            string level, string priceType, string sort)
+            string level, string priceType, string sort, CancellationToken cancellationToken = default)
         {
-            return await _unitOfWork.Course.GetFiltered(page, pageSize, search, categoryId, level, priceType, sort);
+            return await _unitOfWork.Course.GetFiltered(page, pageSize, search, categoryId, level, priceType, sort, cancellationToken: cancellationToken);
         }
 
-        public async Task<List<CourseListDto>> GetByTeacher(string UserName)
+        public async Task<List<CourseListDto>> GetByTeacher(string UserName, CancellationToken cancellationToken = default)
         {
-            var teacherid = await _unitOfWork.User.GetWithIncludeId(UserName, "Teacher");
-            var courses = await _unitOfWork.Course.GetCourseByTeacher((int)teacherid);
+            var teacherid = await _unitOfWork.User.GetWithIncludeId(UserName, "Teacher", cancellationToken: cancellationToken);
+            var courses = await _unitOfWork.Course.GetCourseByTeacher((int)teacherid, cancellationToken: cancellationToken);
 
             return courses;
         }
 
-        public async Task<List<CourseListDto>> GetByUser(string UserName)
+        public async Task<List<CourseListDto>> GetByUser(string UserName, CancellationToken cancellationToken = default)
         {
             var user = await _userManager.FindByNameAsync(UserName);
-            var courses = await _unitOfWork.Course.GetCourseByUser(user.Id);
+            var courses = await _unitOfWork.Course.GetCourseByUser(user.Id, cancellationToken: cancellationToken);
 
             return courses;
         }
 
-        public async Task<Response> Update(UpdateCourseDto dto , int Id, bool canChangeStatus)
+        public async Task<Response> Update(UpdateCourseDto dto , int Id, bool canChangeStatus, CancellationToken cancellationToken = default)
         {
             var response = new Response();
-            var course = await _unitOfWork.Course.GetById(Id);
+            var course = await _unitOfWork.Course.GetById(Id, cancellationToken: cancellationToken);
             if (course == null)
             {
                 response.Message = "دوره یافت نشد";
@@ -143,7 +143,7 @@
             {
                 var teacherId = string.IsNullOrWhiteSpace(_currentUser.UserName)
                     ? null
-                    : await _unitOfWork.User.GetWithIncludeId(_currentUser.UserName!, "Teacher");
+                    : await _unitOfWork.User.GetWithIncludeId(_currentUser.UserName!, "Teacher", cancellationToken: cancellationToken);
                 if (teacherId is null or 0 || teacherId != course.TeacherId)
                 {
                     response.Message = "شما اجازه ویرایش این دوره را ندارید";
@@ -168,9 +168,9 @@
             course.IsFree = dto.IsFree;
             course.Name = dto.Name;
 
-            await _unitOfWork.Course.Update(course);
+            await _unitOfWork.Course.Update(course, cancellationToken: cancellationToken);
 
-            await _unitOfWork.Prerequisite.DeleteByCourse(Id);
+            await _unitOfWork.Prerequisite.DeleteByCourse(Id, cancellationToken: cancellationToken);
 
             foreach (var item in dto.Prerequisite)
             {
@@ -178,18 +178,18 @@
                 {
                     CourseId = Id,
                     Name = item
-                });
+                }, cancellationToken: cancellationToken);
             }
-            await _unitOfWork.SaveChangesAsync();
+            await _unitOfWork.SaveChangesAsync(cancellationToken: cancellationToken);
             response.Message = "عملیات ویرایش دوره با موفقیت انجام شد";
             response.SuccessFul = true;
             return response;
         }
 
-        public async Task Verify(int CourseId)
+        public async Task Verify(int CourseId, CancellationToken cancellationToken = default)
         {
-            await _unitOfWork.Course.Verify(CourseId);
-            await _unitOfWork.SaveChangesAsync();
+            await _unitOfWork.Course.Verify(CourseId, cancellationToken: cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken: cancellationToken);
         }
     }
 }

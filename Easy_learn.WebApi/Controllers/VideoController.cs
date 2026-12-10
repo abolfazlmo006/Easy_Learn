@@ -21,7 +21,7 @@ namespace Easy_learn.WebApi.Controllers
         [HttpGet("GetByCourse/{CourseId}")]
         public async Task<ActionResult<List<VideosDto>>> GetByCourse(int CourseId)
         {
-            var result = await _videoService.GetByCourse(CourseId);
+            var result = await _videoService.GetByCourse(CourseId, cancellationToken: HttpContext.RequestAborted);
             return Ok(result);
         }
 
@@ -35,7 +35,7 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
         public async Task<ActionResult<Response>> Post([FromBody] CreateVideoDto dto , int CourseId)
         {
-            var result = await _videoService.Add(dto, CourseId);
+            var result = await _videoService.Add(dto, CourseId, cancellationToken: HttpContext.RequestAborted);
 
             return this.ToActionResult(result);
         }
@@ -50,7 +50,7 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
         public async Task<ActionResult<Response>> Put(int Id, [FromBody] CreateVideoDto dto)
         {
-            var result = await _videoService.Update(dto,Id);
+            var result = await _videoService.Update(dto,Id, cancellationToken: HttpContext.RequestAborted);
 
             return this.ToActionResult(result);
         }
@@ -60,14 +60,14 @@ namespace Easy_learn.WebApi.Controllers
         [Authorize(Policy = PolicyNames.TeacherOnly)]
         public async Task Delete(int Id)
         {
-            await _videoService.Delete(Id);
+            await _videoService.Delete(Id, cancellationToken: HttpContext.RequestAborted);
         }
 
         [HttpGet("GetByAdmin")]
         [Authorize(Policy = PolicyNames.AdminOnly)]
         public async Task<ActionResult<List<VideosDto>>> GetByAdmin()
         {
-            var result = await _videoService.GetByAdmin();
+            var result = await _videoService.GetByAdmin(cancellationToken: HttpContext.RequestAborted);
 
             return Ok(result);
         }
@@ -76,7 +76,7 @@ namespace Easy_learn.WebApi.Controllers
         [Authorize(Policy = PolicyNames.AdminOnly)]
         public async Task Verify(int Id)
         {
-            await _videoService.Verify(Id);
+            await _videoService.Verify(Id, cancellationToken: HttpContext.RequestAborted);
         }
     }
 }

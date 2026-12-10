@@ -10,7 +10,7 @@
             _userManager = userManager;
         }
 
-        public async Task<Response> Add(int courseId, string userName)
+        public async Task<Response> Add(int courseId, string userName, CancellationToken cancellationToken = default)
         {
             var response = new Response();
             var user = await _userManager.FindByNameAsync(userName);
@@ -23,24 +23,24 @@
             }
             var favorite = new FavoriteEntity { CourseId = courseId, UserId = user.Id };
 
-            await _unitOfWork.Favorite.Add(favorite);
-            await _unitOfWork.SaveChangesAsync();
+            await _unitOfWork.Favorite.Add(favorite, cancellationToken: cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken: cancellationToken);
 
             response.SuccessFul = true;
             response.Message = "عملیات با موفقیت انجام شد";
             return response;
         }
 
-        public async Task Delete(int courseId, string userName)
+        public async Task Delete(int courseId, string userName, CancellationToken cancellationToken = default)
         {
             var user = await _userManager.FindByNameAsync(userName);
-            await _unitOfWork.Favorite.Delete(user.Id, courseId);
+            await _unitOfWork.Favorite.Delete(user.Id, courseId, cancellationToken: cancellationToken);
         }
 
-        public async Task<List<string>> GetByUser(string userName)
+        public async Task<List<string>> GetByUser(string userName, CancellationToken cancellationToken = default)
         {
             var user = await _userManager.FindByNameAsync(userName);
-            var course_Names = await _unitOfWork.Favorite.GetByUser(user.Id);
+            var course_Names = await _unitOfWork.Favorite.GetByUser(user.Id, cancellationToken: cancellationToken);
             return course_Names;
         }
     }

@@ -17,22 +17,22 @@ namespace Easy_learn.WebApi.Services.Repositories
             _context = context;
         }
 
-        public Task Add(AuditLogEntity entity)
+        public Task Add(AuditLogEntity entity, CancellationToken cancellationToken = default)
         {
             _context.AuditLogs.Add(entity);
             return Task.CompletedTask;
         }
 
-        public async Task<List<AuditLogEntity>> GetLogs(int limit = 200)
+        public async Task<List<AuditLogEntity>> GetLogs(int limit = 200, CancellationToken cancellationToken = default)
         {
             return await _context.AuditLogs
                 .AsNoTracking()
                 .OrderByDescending(l => l.DateTime)
                 .Take(limit)
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
         }
 
-        public async Task<PagedDto<AuditLogEntity>> GetPagedLogs(int page, int pageSize, string type, string user, int rangeDays, string search)
+        public async Task<PagedDto<AuditLogEntity>> GetPagedLogs(int page, int pageSize, string type, string user, int rangeDays, string search, CancellationToken cancellationToken = default)
         {
             if (page < 1) page = 1;
             if (pageSize < 1) pageSize = 20;
@@ -40,13 +40,13 @@ namespace Easy_learn.WebApi.Services.Repositories
 
             var query = BuildFilteredQuery(type, user, rangeDays, search);
 
-            var total = await query.CountAsync();
+            var total = await query.CountAsync(cancellationToken);
 
             var items = await query
                 .OrderByDescending(l => l.DateTime)
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
 
             return new PagedDto<AuditLogEntity>
             {
@@ -57,27 +57,27 @@ namespace Easy_learn.WebApi.Services.Repositories
             };
         }
 
-        public async Task<AuditLogEntity> GetLogById(long id)
+        public async Task<AuditLogEntity> GetLogById(long id, CancellationToken cancellationToken = default)
         {
             return await _context.AuditLogs
                 .AsNoTracking()
-                .FirstOrDefaultAsync(l => l.Id == id);
+                .FirstOrDefaultAsync(l => l.Id == id, cancellationToken);
         }
 
-        public async Task<List<AuditLogEntity>> GetFilteredLogs(int limit, string type, string user, int rangeDays, string search)
+        public async Task<List<AuditLogEntity>> GetFilteredLogs(int limit, string type, string user, int rangeDays, string search, CancellationToken cancellationToken = default)
         {
             return await BuildFilteredQuery(type, user, rangeDays, search)
                 .OrderByDescending(l => l.DateTime)
                 .Take(limit)
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
         }
 
-        public async Task<string> ExportCsv(string type, string user, int rangeDays, string search)
+        public async Task<string> ExportCsv(string type, string user, int rangeDays, string search, CancellationToken cancellationToken = default)
         {
             var rows = await BuildFilteredQuery(type, user, rangeDays, search)
                 .OrderByDescending(l => l.DateTime)
                 .Take(10000)
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
 
             var sb = new StringBuilder();
             sb.AppendLine("Id,DateTimeUtc,UserName,Action,Description,IpAddress,Details");

@@ -8,9 +8,9 @@
             _context = context;
         }
 
-        public async Task Delete(int Id)
+        public async Task Delete(int Id, CancellationToken cancellationToken = default)
         {
-            var orderDetail = await _context.OrderDetails.Include(o=> o.Order).SingleOrDefaultAsync(o => o.Id == Id);
+            var orderDetail = await _context.OrderDetails.Include(o=> o.Order).SingleOrDefaultAsync(o => o.Id == Id, cancellationToken);
             if (orderDetail == null)
             {
                 return;
@@ -21,7 +21,7 @@
             // so look it up without the filter and still guard against a missing row.
             var course = await _context.Courses
                 .IgnoreQueryFilters()
-                .FirstOrDefaultAsync(c => c.Id == orderDetail.CourseId);
+                .FirstOrDefaultAsync(c => c.Id == orderDetail.CourseId, cancellationToken);
 
             if (course != null)
             {
@@ -30,12 +30,12 @@
                 _context.Orders.Update(orderDetail.Order);
             }
 
-            await _context.OrderDetails.Where(o=> o.Id == Id).ExecuteDeleteAsync();
+            await _context.OrderDetails.Where(o=> o.Id == Id).ExecuteDeleteAsync(cancellationToken);
         }
 
-        public async Task<List<int>> GetCourseId(int orderId)
+        public async Task<List<int>> GetCourseId(int orderId, CancellationToken cancellationToken = default)
         {
-            var ids = await _context.OrderDetails.AsNoTracking().Where(o => o.OrderId == orderId).Select(o => o.CourseId).ToListAsync();
+            var ids = await _context.OrderDetails.AsNoTracking().Where(o => o.OrderId == orderId).Select(o => o.CourseId).ToListAsync(cancellationToken);
 
             return ids;
         }

@@ -13,18 +13,18 @@ namespace Easy_learn.WebApi.Services
             _mapper = mapper;
         }
 
-        public async Task<Response> Add(CreateVideoDto dto , int CourseId)
+        public async Task<Response> Add(CreateVideoDto dto , int CourseId, CancellationToken cancellationToken = default)
         {
             var response = new Response();
 
-            var course = await _unitOfWork.Course.GetById(CourseId);
+            var course = await _unitOfWork.Course.GetById(CourseId, cancellationToken: cancellationToken);
             course.UpdateTime = DateTime.Now;
-            await _unitOfWork.Course.Update(course);
+            await _unitOfWork.Course.Update(course, cancellationToken: cancellationToken);
 
             var video = _mapper.Map<VideoEntity>(dto);
             video.CourseId = CourseId;
-            await _unitOfWork.Video.Add(video);
-            await _unitOfWork.SaveChangesAsync();
+            await _unitOfWork.Video.Add(video, cancellationToken: cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken: cancellationToken);
             
 
             response.Message = "عملیات افزودن ویدیو با موفقیت انجام شد و بعد از بررسی ویدیو توسط ادمین قرار میگیرد";
@@ -32,36 +32,36 @@ namespace Easy_learn.WebApi.Services
             return response;
         }
 
-        public async Task Delete(int Id)
+        public async Task Delete(int Id, CancellationToken cancellationToken = default)
         {
-            var video = await _unitOfWork.Video.GetById(Id);
+            var video = await _unitOfWork.Video.GetById(Id, cancellationToken: cancellationToken);
 
-            var course = await _unitOfWork.Course.GetById(video.CourseId);
+            var course = await _unitOfWork.Course.GetById(video.CourseId, cancellationToken: cancellationToken);
             course.UpdateTime = DateTime.Now;
-            await _unitOfWork.Course.Update(course);
+            await _unitOfWork.Course.Update(course, cancellationToken: cancellationToken);
 
-            await _unitOfWork.Video.Delete(Id);
-            await _unitOfWork.SaveChangesAsync();
+            await _unitOfWork.Video.Delete(Id, cancellationToken: cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken: cancellationToken);
         }
 
-        public async Task<List<VideosDto>> GetByAdmin()
+        public async Task<List<VideosDto>> GetByAdmin(CancellationToken cancellationToken = default)
         {
-            var videos = await _unitOfWork.Video.GetVideosByAdmin();
+            var videos = await _unitOfWork.Video.GetVideosByAdmin(cancellationToken: cancellationToken);
             var map = _mapper.Map<List<VideosDto>>(videos);
             return map;
         }
 
-        public async Task<List<VideosDto>> GetByCourse(int CourseId)
+        public async Task<List<VideosDto>> GetByCourse(int CourseId, CancellationToken cancellationToken = default)
         {
-            var videos = await _unitOfWork.Video.GetVideosByCourse(CourseId);
+            var videos = await _unitOfWork.Video.GetVideosByCourse(CourseId, cancellationToken: cancellationToken);
             var map = _mapper.Map<List<VideosDto>>(videos);
             return map;
         }
 
-        public async Task<Response> Update(CreateVideoDto dto, int Id)
+        public async Task<Response> Update(CreateVideoDto dto, int Id, CancellationToken cancellationToken = default)
         {
             var response = new Response();
-            var video = await _unitOfWork.Video.GetById(Id);
+            var video = await _unitOfWork.Video.GetById(Id, cancellationToken: cancellationToken);
             
 
             if (video == null)
@@ -72,13 +72,13 @@ namespace Easy_learn.WebApi.Services
                 return response;
             }
 
-            var course = await _unitOfWork.Course.GetById(video.CourseId);
+            var course = await _unitOfWork.Course.GetById(video.CourseId, cancellationToken: cancellationToken);
             course.UpdateTime = DateTime.Now;
-            await _unitOfWork.Course.Update(course);
+            await _unitOfWork.Course.Update(course, cancellationToken: cancellationToken);
 
             _mapper.Map(dto, video);
-            await _unitOfWork.Video.Update(video);
-            await _unitOfWork.SaveChangesAsync();
+            await _unitOfWork.Video.Update(video, cancellationToken: cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken: cancellationToken);
 
 
             response.Message = "عملیات ویرایش ویدیو با موفقیت انجام شد و بعد از بررسی ویدیو توسط ادمین قرار میگیرد";
@@ -86,10 +86,10 @@ namespace Easy_learn.WebApi.Services
             return response;
         }
 
-        public async Task Verify(int Id)
+        public async Task Verify(int Id, CancellationToken cancellationToken = default)
         {
-            await _unitOfWork.Video.Verify(Id);
-            await _unitOfWork.SaveChangesAsync();
+            await _unitOfWork.Video.Verify(Id, cancellationToken: cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken: cancellationToken);
         }
     }
 }

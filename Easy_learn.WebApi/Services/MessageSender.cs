@@ -12,7 +12,7 @@ namespace Easy_learn.WebApi.Services
             _configuration = configuration;
         }
 
-        public async Task SendEmailAsync(string toEmail, string subject, string message, bool isMessageHtml = false)
+        public async Task SendEmailAsync(string toEmail, string subject, string message, bool isMessageHtml = false, CancellationToken cancellationToken = default)
         {
             using (var client = new SmtpClient())
             {

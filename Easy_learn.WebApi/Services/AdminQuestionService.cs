@@ -18,12 +18,12 @@ namespace Easy_learn.WebApi.Services
             _auditService = auditService;
         }
 
-        public Task<PagedDto<AdminQuestionListDto>> GetPaged(int page, int pageSize, string search)
-            => _unitOfWork.QuestionCourse.GetPagedForAdmin(page, pageSize, search);
+        public Task<PagedDto<AdminQuestionListDto>> GetPaged(int page, int pageSize, string search, CancellationToken cancellationToken = default)
+            => _unitOfWork.QuestionCourse.GetPagedForAdmin(page, pageSize, search, cancellationToken: cancellationToken);
 
-        public async Task<Response> DeleteQuestion(int id, string adminUserName)
+        public async Task<Response> DeleteQuestion(int id, string adminUserName, CancellationToken cancellationToken = default)
         {
-            var question = await _unitOfWork.QuestionCourse.GetById(id);
+            var question = await _unitOfWork.QuestionCourse.GetById(id, cancellationToken: cancellationToken);
 
             if (question == null)
             {
@@ -31,24 +31,24 @@ namespace Easy_learn.WebApi.Services
             }
 
             // The repository removes answers first because the FK is NoAction.
-            await _unitOfWork.QuestionCourse.Delete(id);
+            await _unitOfWork.QuestionCourse.Delete(id, cancellationToken: cancellationToken);
 
-            await _auditService.LogAsync(adminUserName, "Question-Delete", question.Title);
+            await _auditService.LogAsync(adminUserName, "Question-Delete", question.Title, cancellationToken: cancellationToken);
             return new Response { SuccessFul = true, Message = "پرسش و پاسخ‌های آن حذف شد" };
         }
 
-        public async Task<Response> DeleteAnswer(int id, string adminUserName)
+        public async Task<Response> DeleteAnswer(int id, string adminUserName, CancellationToken cancellationToken = default)
         {
-            var answer = await _unitOfWork.AnswerQuestion.GetById(id);
+            var answer = await _unitOfWork.AnswerQuestion.GetById(id, cancellationToken: cancellationToken);
 
             if (answer == null)
             {
                 return new Response { SuccessFul = false, ErrorType = ResponseErrorType.NotFound, Message = "پاسخی با این مشخصات یافت نشد" };
             }
 
-            await _unitOfWork.AnswerQuestion.Delete(id);
+            await _unitOfWork.AnswerQuestion.Delete(id, cancellationToken: cancellationToken);
 
-            await _auditService.LogAsync(adminUserName, "Answer-Delete", answer.Description);
+            await _auditService.LogAsync(adminUserName, "Answer-Delete", answer.Description, cancellationToken: cancellationToken);
             return new Response { SuccessFul = true, Message = "پاسخ حذف شد" };
         }
     }

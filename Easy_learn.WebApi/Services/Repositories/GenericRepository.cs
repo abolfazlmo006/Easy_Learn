@@ -9,34 +9,34 @@
             _context = context;
         }
 
-        public async Task<TEntity> Add(TEntity entity)
+        public async Task<TEntity> Add(TEntity entity, CancellationToken cancellationToken = default)
         {
-            var user = await _context.Set<TEntity>().AddAsync(entity);
+            var user = await _context.Set<TEntity>().AddAsync(entity, cancellationToken);
             return user.Entity;
         }
 
-        public async Task<List<TEntity>> GetAll()
+        public async Task<List<TEntity>> GetAll(CancellationToken cancellationToken = default)
         {
             // Read-only listing: no caller mutates the returned entities.
-            var Entities = await _context.Set<TEntity>().AsNoTracking().ToListAsync();
+            var Entities = await _context.Set<TEntity>().AsNoTracking().ToListAsync(cancellationToken);
             return Entities;
         }
 
-        public async Task<TEntity> GetById(int id)
+        public async Task<TEntity> GetById(int id, CancellationToken cancellationToken = default)
         {
-            var Entity = await _context.Set<TEntity>().FindAsync(id);
+            var Entity = await _context.Set<TEntity>().FindAsync(new object[] { id }, cancellationToken);
             return Entity;
         }
 
-        public Task Update(TEntity entity)
+        public Task Update(TEntity entity, CancellationToken cancellationToken = default)
         {
             _context.Entry(entity).State = EntityState.Modified;
             return Task.CompletedTask;
         }
 
-        public async Task Delete(int id)
+        public async Task Delete(int id, CancellationToken cancellationToken = default)
         {
-            var entity = await GetById(id);
+            var entity = await GetById(id, cancellationToken: cancellationToken);
             if (entity != null)
             {
                 _context.Set<TEntity>().Remove(entity);

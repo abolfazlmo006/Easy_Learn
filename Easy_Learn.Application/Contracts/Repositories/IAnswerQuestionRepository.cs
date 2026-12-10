@@ -4,8 +4,8 @@ namespace Easy_Learn.Application.Contracts.Repositories
 {
     public interface IAnswerQuestionRepository : IGenericRepository<AnswerQuestionEntity>
     {
-        Task Delete(int Id);
-        Task<List<GetAnswerQuestionListDto>> GetForQuestion(int QuestionCourseId);
-        Task<List<GetAnswerQuestionListDto>> GetForUser(string userId);
+        Task Delete(int Id, CancellationToken cancellationToken = default);
+        Task<List<GetAnswerQuestionListDto>> GetForQuestion(int QuestionCourseId, CancellationToken cancellationToken = default);
+        Task<List<GetAnswerQuestionListDto>> GetForUser(string userId, CancellationToken cancellationToken = default);
     }
 }

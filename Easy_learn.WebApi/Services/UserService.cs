@@ -29,7 +29,7 @@ namespace Easy_learn.WebApi.Services
             _auditService = auditService;
         }
 
-        public async Task<Response> ChangePassword(ChangePasswordDto dto , string userName)
+        public async Task<Response> ChangePassword(ChangePasswordDto dto , string userName, CancellationToken cancellationToken = default)
         {
             var response = new Response();
             var user = await _userManager.FindByNameAsync(userName);
@@ -41,17 +41,17 @@ namespace Easy_learn.WebApi.Services
                 response.SuccessFul = false;
                 // Identity turns a DbUpdateConcurrencyException into ConcurrencyFailure.
                 response.ErrorType = result.ToResponseErrorType();
-                await _auditService.LogAsync(userName, "ChangePassword-Failed", string.Join(" | ", response.errors));
+                await _auditService.LogAsync(userName, "ChangePassword-Failed", string.Join(" | ", response.errors), cancellationToken: cancellationToken);
                 return response;
             }
 
             response.Message = "عملیات تغییر رمز عبور با موفقیت انجام شد";
             response.SuccessFul = true;
-            await _auditService.LogAsync(userName, "ChangePassword", "رمز عبور با موفقیت تغییر کرد");
+            await _auditService.LogAsync(userName, "ChangePassword", "رمز عبور با موفقیت تغییر کرد", cancellationToken: cancellationToken);
             return response;
         }
 
-        public async Task<Response> ConfirmEmail(string userName, string token)
+        public async Task<Response> ConfirmEmail(string userName, string token, CancellationToken cancellationToken = default)
         {
             var response = new Response();
             var user = await _userManager.FindByNameAsync(userName);
@@ -77,7 +77,7 @@ namespace Easy_learn.WebApi.Services
             return response;
         }
 
-        public async Task<Response> ForgotPassword(string Email)
+        public async Task<Response> ForgotPassword(string Email, CancellationToken cancellationToken = default)
         {
             var response = new Response();
             response.SuccessFul = true;
@@ -91,10 +91,10 @@ namespace Easy_learn.WebApi.Services
 
                 response.Data = resetPasswordToken;
 
-                await _auditService.LogAsync(user.UserName, "ForgotPassword", $"درخواست لینک بازیابی رمز: {Email}");
+                await _auditService.LogAsync(user.UserName, "ForgotPassword", $"درخواست لینک بازیابی رمز: {Email}", cancellationToken: cancellationToken);
 
                 // Test Email Send
-                // await _messageSender.SendEmailAsync(user.Email, "Forgot password", resetPasswordToken);
+                // await _messageSender.SendEmailAsync(user.Email, "Forgot password", resetPasswordToken, cancellationToken: cancellationToken);
             }
 
             response.Message = "اگر ایمیل وارد شده درست باشد لینک فراموشی کلمه عبور برای شما فرستاده خواهد شد";
@@ -103,13 +103,13 @@ namespace Easy_learn.WebApi.Services
 
 
         // is not optimized
-        public async Task<ProfileUserDto> GetProfile(string userName)
+        public async Task<ProfileUserDto> GetProfile(string userName, CancellationToken cancellationToken = default)
         {
             var user = await _userManager.FindByNameAsync(userName);
-            var comment = await _unitOfWork.Comment.GetCommentByUser(userName);
-            var course = await _unitOfWork.Course.GetCourseByUser(user.Id);
-            var question = await _unitOfWork.QuestionCourse.GetQuestionCourseListForUser(user.Id);
-            var answer = await _unitOfWork.AnswerQuestion.GetForUser(user.Id);
+            var comment = await _unitOfWork.Comment.GetCommentByUser(userName, cancellationToken: cancellationToken);
+            var course = await _unitOfWork.Course.GetCourseByUser(user.Id, cancellationToken: cancellationToken);
+            var question = await _unitOfWork.QuestionCourse.GetQuestionCourseListForUser(user.Id, cancellationToken: cancellationToken);
+            var answer = await _unitOfWork.AnswerQuestion.GetForUser(user.Id, cancellationToken: cancellationToken);
             var profile = new ProfileUserDto()
             {
                 Email = user.Email,
@@ -125,7 +125,7 @@ namespace Easy_learn.WebApi.Services
             return profile;
         }
 
-        public async Task<LoginResponse> Login(LoginDto dto)
+        public async Task<LoginResponse> Login(LoginDto dto, CancellationToken cancellationToken = default)
         {
             var user = await _userManager.FindByNameAsync(dto.UserName);
 
@@ -135,7 +135,7 @@ namespace Easy_learn.WebApi.Services
                 response.Message = "اطلاعات اشتباه است";
                 response.SuccessFul = false;
                 response.ErrorType = ResponseErrorType.Unauthorized;
-                await _auditService.LogAsync(dto.UserName, "Login-Failed", "نام کاربری یا رمز عبور اشتباه بود");
+                await _auditService.LogAsync(dto.UserName, "Login-Failed", "نام کاربری یا رمز عبور اشتباه بود", cancellationToken: cancellationToken);
                 return response;
             }
 
@@ -145,14 +145,14 @@ namespace Easy_learn.WebApi.Services
                 response.Message = "لطفاً ایمیل خود را تایید کنید";
                 response.SuccessFul = false;
                 response.ErrorType = ResponseErrorType.Forbidden;
-                await _auditService.LogAsync(dto.UserName, "Login-Failed", "ایمیل تایید نشده بود");
+                await _auditService.LogAsync(dto.UserName, "Login-Failed", "ایمیل تایید نشده بود", cancellationToken: cancellationToken);
                 return response;
             }
 
             var roles = await _userManager.GetRolesAsync(user);
             var token = JwtTokenFactory.Create(user, roles, _configuration);
 
-            await _auditService.LogAsync(user.UserName, "Login", "ورود موفق به حساب کاربری");
+            await _auditService.LogAsync(user.UserName, "Login", "ورود موفق به حساب کاربری", cancellationToken: cancellationToken);
 
             return new LoginResponse
             {
@@ -163,7 +163,7 @@ namespace Easy_learn.WebApi.Services
             };
         }
 
-        public async Task<Response> Register(RegisterDto dto)
+        public async Task<Response> Register(RegisterDto dto, CancellationToken cancellationToken = default)
         {
             var response = new Response();
             var user = await _userManager.FindByNameAsync(dto.UserName);
@@ -184,7 +184,7 @@ namespace Easy_learn.WebApi.Services
                 response.ErrorType = result.Errors.Any(e => e.Code is "DuplicateUserName" or "DuplicateEmail")
                     ? ResponseErrorType.Conflict
                     : ResponseErrorType.Validation;
-                await _auditService.LogAsync(dto.UserName, "Register-Failed", string.Join(" | ", response.errors));
+                await _auditService.LogAsync(dto.UserName, "Register-Failed", string.Join(" | ", response.errors), cancellationToken: cancellationToken);
                 return response;
             }
 
@@ -193,18 +193,18 @@ namespace Easy_learn.WebApi.Services
 
 
             // Test Email Send
-            // await _messageSender.SendEmailAsync(dto.Email, "Email confirmation", emailConfirmationToken);
+            // await _messageSender.SendEmailAsync(dto.Email, "Email confirmation", emailConfirmationToken, cancellationToken: cancellationToken);
 
             await _userManager.AddToRoleAsync(userEntity, "User");
             response.Data = emailConfirmationToken;
             response.Message = "کاربر با موفقیت ثبت شد و لینک تایید ایمیل برای شما ارسال شد";
             response.SuccessFul = true;
-            await _auditService.LogAsync(userEntity.UserName, "Register", $"ثبت‌نام جدید: {dto.Email}");
+            await _auditService.LogAsync(userEntity.UserName, "Register", $"ثبت‌نام جدید: {dto.Email}", cancellationToken: cancellationToken);
             return response;
 
         }
 
-        public async Task<Response> ResetPassword(ResetPasswordDto dto)
+        public async Task<Response> ResetPassword(ResetPasswordDto dto, CancellationToken cancellationToken = default)
         {
             var response = new Response();
             var user = await _userManager.FindByEmailAsync(dto.Email);
@@ -222,13 +222,13 @@ namespace Easy_learn.WebApi.Services
                 response.Message = "عملیات بازنشانی رمز عبور با شکست مواجه شد";
                 response.SuccessFul = false;
                 response.ErrorType = ResponseErrorType.Validation;
-                await _auditService.LogAsync(user.UserName, "ResetPassword-Failed", string.Join(" | ", response.errors));
+                await _auditService.LogAsync(user.UserName, "ResetPassword-Failed", string.Join(" | ", response.errors), cancellationToken: cancellationToken);
                 return response;
             }
 
             response.Message = "عملیات بازنشانی رمز عبور با موفقیت انجام شد";
             response.SuccessFul = true;
-            await _auditService.LogAsync(user.UserName, "ResetPassword", "رمز عبور با لینک بازیابی بازنشانی شد");
+            await _auditService.LogAsync(user.UserName, "ResetPassword", "رمز عبور با لینک بازیابی بازنشانی شد", cancellationToken: cancellationToken);
             return response;
         }
 

@@ -10,14 +10,14 @@ namespace Easy_learn.WebApi.Services.Repositories
             _context = context;
         }
 
-        public async Task Delete(string userId, int courseId)
+        public async Task Delete(string userId, int courseId, CancellationToken cancellationToken = default)
         {
-            await _context.Favorites.Where(f => f.UserId == userId && f.CourseId == courseId).ExecuteDeleteAsync();
+            await _context.Favorites.Where(f => f.UserId == userId && f.CourseId == courseId).ExecuteDeleteAsync(cancellationToken);
         }
 
-        public async Task<List<string>> GetByUser(string userId)
+        public async Task<List<string>> GetByUser(string userId, CancellationToken cancellationToken = default)
         {
-            var names = await _context.Favorites.AsNoTracking().Where(f => f.UserId == userId).Select(f=> f.Course.Name).ToListAsync();
+            var names = await _context.Favorites.AsNoTracking().Where(f => f.UserId == userId).Select(f=> f.Course.Name).ToListAsync(cancellationToken);
             return names;
         }
     }

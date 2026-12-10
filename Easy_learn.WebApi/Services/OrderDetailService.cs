@@ -14,14 +14,14 @@ namespace Easy_learn.WebApi.Services
             _userManager = userManager;
         }
 
-        public async Task<Response> Add(int CourseId, string UserName)
+        public async Task<Response> Add(int CourseId, string UserName, CancellationToken cancellationToken = default)
         {
             var response = new Response();
             var user = await _userManager.FindByNameAsync(UserName);
-            var course = await _unitOfWork.Course.GetById(CourseId);
+            var course = await _unitOfWork.Course.GetById(CourseId, cancellationToken: cancellationToken);
             if (!course.IsFree)
             {
-                var order = await _unitOfWork.Order.GetLastOrderByUser(UserName);
+                var order = await _unitOfWork.Order.GetLastOrderByUser(UserName, cancellationToken: cancellationToken);
                 try
                 {
                     if (order == null)
@@ -31,12 +31,12 @@ namespace Easy_learn.WebApi.Services
                             UserId = user.Id,
                             TotalPrice = 0m,
                             IsPaid = false
-                        });
+                        }, cancellationToken: cancellationToken);
 
                         // The order line needs the generated order id, so this insert is
                         // committed first (documented split save); the rest of the use
                         // case is committed once at the end.
-                        await _unitOfWork.SaveChangesAsync();
+                        await _unitOfWork.SaveChangesAsync(cancellationToken: cancellationToken);
                     }
                     if (order.OrderDetails != null)
                     {
@@ -56,11 +56,11 @@ namespace Easy_learn.WebApi.Services
                     {
                         Course = course,
                         OrderId = order.Id
-                    });
+                    }, cancellationToken: cancellationToken);
 
                     order.TotalPrice += orderdetail.Course.Price;
-                    await _unitOfWork.Order.Update(order);
-                    await _unitOfWork.SaveChangesAsync();
+                    await _unitOfWork.Order.Update(order, cancellationToken: cancellationToken);
+                    await _unitOfWork.SaveChangesAsync(cancellationToken: cancellationToken);
                 }
                 catch (Exception x)
                 {
@@ -82,10 +82,10 @@ namespace Easy_learn.WebApi.Services
             return response;
         }
 
-        public async Task Delete(int id)
+        public async Task Delete(int id, CancellationToken cancellationToken = default)
         {
-            await _unitOfWork.OrderDetail.Delete(id);
-            await _unitOfWork.SaveChangesAsync();
+            await _unitOfWork.OrderDetail.Delete(id, cancellationToken: cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken: cancellationToken);
         }
     }
 }

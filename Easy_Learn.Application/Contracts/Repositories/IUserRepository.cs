@@ -2,7 +2,7 @@
 {
     public interface IUserRepository 
     {
-        Task<int?> GetWithIncludeId(string username, string include);
-        Task<bool> IsStudent(string userId , int courseId);
+        Task<int?> GetWithIncludeId(string username, string include, CancellationToken cancellationToken = default);
+        Task<bool> IsStudent(string userId , int courseId, CancellationToken cancellationToken = default);
     }
 }

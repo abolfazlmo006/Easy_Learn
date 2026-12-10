@@ -9,6 +9,6 @@ namespace Easy_Learn.Application.Contracts.Queries
     /// </summary>
     public interface IUserManagementQuery
     {
-        Task<PagedDto<GetUserDto>> GetPaged(int page, int pageSize, string search, string role, string status);
+        Task<PagedDto<GetUserDto>> GetPaged(int page, int pageSize, string search, string role, string status, CancellationToken cancellationToken = default);
     }
 }

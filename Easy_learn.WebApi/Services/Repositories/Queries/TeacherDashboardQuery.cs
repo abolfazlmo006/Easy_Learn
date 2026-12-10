@@ -19,7 +19,7 @@ namespace Easy_learn.WebApi.Services.Repositories.Queries
             _context = context;
         }
 
-        public async Task<TeacherDashboardDto> GetDashboardAsync(string userName)
+        public async Task<TeacherDashboardDto> GetDashboardAsync(string userName, CancellationToken cancellationToken = default)
         {
             var dto = new TeacherDashboardDto();
 
@@ -27,7 +27,7 @@ namespace Easy_learn.WebApi.Services.Repositories.Queries
                 .AsNoTracking()
                 .Where(t => t.User.UserName == userName)
                 .Select(t => (int?)t.Id)
-                .FirstOrDefaultAsync();
+                .FirstOrDefaultAsync(cancellationToken);
 
             if (teacherId == null)
             {
@@ -38,25 +38,25 @@ namespace Easy_learn.WebApi.Services.Repositories.Queries
                 .AsNoTracking()
                 .Where(c => c.TeacherId == teacherId)
                 .Select(c => c.Id)
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
 
             dto.CourseCount = courseIds.Count;
-            dto.ApprovedCourseCount = await _context.Courses.CountAsync(c => c.TeacherId == teacherId && c.Status == CourseStatus.Approved);
-            dto.PendingCourseCount = await _context.Courses.CountAsync(c => c.TeacherId == teacherId && c.Status != CourseStatus.Approved);
-            dto.VideoCount = await _context.Videos.CountAsync(v => courseIds.Contains(v.CourseId));
+            dto.ApprovedCourseCount = await _context.Courses.CountAsync(c => c.TeacherId == teacherId && c.Status == CourseStatus.Approved, cancellationToken);
+            dto.PendingCourseCount = await _context.Courses.CountAsync(c => c.TeacherId == teacherId && c.Status != CourseStatus.Approved, cancellationToken);
+            dto.VideoCount = await _context.Videos.CountAsync(v => courseIds.Contains(v.CourseId), cancellationToken);
             dto.StudentCount = await _context.CourseEntityUserEntities
                 .Where(e => courseIds.Contains(e.CourseId))
                 .Select(e => e.UserId)
                 .Distinct()
-                .CountAsync();
-            dto.QuestionCount = await _context.QuestionsCourse.CountAsync(q => courseIds.Contains(q.CourseId));
+                .CountAsync(cancellationToken);
+            dto.QuestionCount = await _context.QuestionsCourse.CountAsync(q => courseIds.Contains(q.CourseId), cancellationToken);
             dto.UnansweredQuestionCount = await _context.QuestionsCourse
-                .CountAsync(q => courseIds.Contains(q.CourseId) && !q.AnswersQuestion.Any());
-            dto.CommentCount = await _context.Comments.CountAsync(c => courseIds.Contains(c.CourseId));
+                .CountAsync(q => courseIds.Contains(q.CourseId) && !q.AnswersQuestion.Any(), cancellationToken);
+            dto.CommentCount = await _context.Comments.CountAsync(c => courseIds.Contains(c.CourseId), cancellationToken);
             dto.TotalRevenue = await _context.OrderDetails
                 .Where(d => courseIds.Contains(d.CourseId) && d.Order.IsPaid)
                 .Select(d => (decimal?)d.Course.Price)
-                .SumAsync() ?? 0m;
+                .SumAsync(cancellationToken) ?? 0m;
 
             dto.RecentCourses = await _context.Courses
                 .AsNoTracking()
@@ -74,12 +74,12 @@ namespace Easy_learn.WebApi.Services.Repositories.Queries
                     StudentCount = c.Students.Count,
                     VideoCount = c.Videos.Count
                 })
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
 
             return dto;
         }
 
-        public async Task<TeacherCourseDetailDto> GetCourseDetailAsync(int courseId, string userName)
+        public async Task<TeacherCourseDetailDto> GetCourseDetailAsync(int courseId, string userName, CancellationToken cancellationToken = default)
         {
             var course = await _context.Courses
                 .AsNoTracking()
@@ -111,26 +111,26 @@ namespace Easy_learn.WebApi.Services.Repositories.Queries
                         IsSuccess = v.IsSuccess
                     }).ToList()
                 })
-                .FirstOrDefaultAsync();
+                .FirstOrDefaultAsync(cancellationToken);
 
             if (course != null)
             {
                 course.Revenue = await _context.OrderDetails
                     .Where(d => d.CourseId == courseId && d.Order.IsPaid)
                     .Select(d => (decimal?)d.Course.Price)
-                    .SumAsync() ?? 0m;
+                    .SumAsync(cancellationToken) ?? 0m;
             }
 
             return course;
         }
 
-        public async Task<PagedDto<TeacherQuestionDto>> GetQuestionsAsync(string userName, int page, int pageSize)
+        public async Task<PagedDto<TeacherQuestionDto>> GetQuestionsAsync(string userName, int page, int pageSize, CancellationToken cancellationToken = default)
         {
             if (page < 1) page = 1;
             if (pageSize < 1) pageSize = 10;
             if (pageSize > 100) pageSize = 100;
 
-            var courseIds = await GetCourseIdsAsync(userName);
+            var courseIds = await GetCourseIdsAsync(userName, cancellationToken: cancellationToken);
             if (!courseIds.Any())
             {
                 return new PagedDto<TeacherQuestionDto>();
@@ -140,7 +140,7 @@ namespace Easy_learn.WebApi.Services.Repositories.Queries
                 .AsNoTracking()
                 .Where(q => courseIds.Contains(q.CourseId));
 
-            var total = await query.CountAsync();
+            var total = await query.CountAsync(cancellationToken);
 
             var items = await query
                 .OrderByDescending(q => q.CreatedTime)
@@ -156,7 +156,7 @@ namespace Easy_learn.WebApi.Services.Repositories.Queries
                     CreatedTime = q.CreatedTime,
                     AnswerCount = q.AnswersQuestion.Count
                 })
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
 
             return new PagedDto<TeacherQuestionDto>
             {
@@ -167,13 +167,13 @@ namespace Easy_learn.WebApi.Services.Repositories.Queries
             };
         }
 
-        public async Task<PagedDto<TeacherCommentDto>> GetCommentsAsync(string userName, int page, int pageSize)
+        public async Task<PagedDto<TeacherCommentDto>> GetCommentsAsync(string userName, int page, int pageSize, CancellationToken cancellationToken = default)
         {
             if (page < 1) page = 1;
             if (pageSize < 1) pageSize = 10;
             if (pageSize > 100) pageSize = 100;
 
-            var courseIds = await GetCourseIdsAsync(userName);
+            var courseIds = await GetCourseIdsAsync(userName, cancellationToken: cancellationToken);
             if (!courseIds.Any())
             {
                 return new PagedDto<TeacherCommentDto>();
@@ -183,7 +183,7 @@ namespace Easy_learn.WebApi.Services.Repositories.Queries
                 .AsNoTracking()
                 .Where(c => courseIds.Contains(c.CourseId));
 
-            var total = await query.CountAsync();
+            var total = await query.CountAsync(cancellationToken);
 
             var items = await query
                 .OrderByDescending(c => c.CreateTime)
@@ -200,7 +200,7 @@ namespace Easy_learn.WebApi.Services.Repositories.Queries
                     IsSuccess = c.IsSuccess,
                     LikeCount = _context.CommentReactions.Count(r => r.CommentId == c.Id && r.IsLike)
                 })
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
 
             return new PagedDto<TeacherCommentDto>
             {
@@ -211,14 +211,14 @@ namespace Easy_learn.WebApi.Services.Repositories.Queries
             };
         }
 
-        public async Task<TeacherSalesDto> GetSalesAsync(string userName, int page, int pageSize)
+        public async Task<TeacherSalesDto> GetSalesAsync(string userName, int page, int pageSize, CancellationToken cancellationToken = default)
         {
             if (page < 1) page = 1;
             if (pageSize < 1) pageSize = 10;
             if (pageSize > 100) pageSize = 100;
 
             var dto = new TeacherSalesDto { Page = page, PageSize = pageSize };
-            var courseIds = await GetCourseIdsAsync(userName);
+            var courseIds = await GetCourseIdsAsync(userName, cancellationToken: cancellationToken);
             if (!courseIds.Any())
             {
                 return dto;
@@ -227,10 +227,10 @@ namespace Easy_learn.WebApi.Services.Repositories.Queries
             dto.TotalRevenue = await _context.OrderDetails
                 .Where(d => courseIds.Contains(d.CourseId) && d.Order.IsPaid)
                 .Select(d => (decimal?)d.Course.Price)
-                .SumAsync() ?? 0m;
+                .SumAsync(cancellationToken) ?? 0m;
 
             dto.SaleCount = await _context.OrderDetails
-                .CountAsync(d => courseIds.Contains(d.CourseId) && d.Order.IsPaid);
+                .CountAsync(d => courseIds.Contains(d.CourseId) && d.Order.IsPaid, cancellationToken);
 
             dto.TotalItems = dto.SaleCount;
 
@@ -249,18 +249,18 @@ namespace Easy_learn.WebApi.Services.Repositories.Queries
                     Price = d.Course.Price,
                     BuyTime = d.Order.BuyTime
                 })
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
 
             return dto;
         }
 
-        private async Task<List<int>> GetCourseIdsAsync(string userName)
+        private async Task<List<int>> GetCourseIdsAsync(string userName, CancellationToken cancellationToken = default)
         {
             var teacherId = await _context.Teachers
                 .AsNoTracking()
                 .Where(t => t.User.UserName == userName)
                 .Select(t => (int?)t.Id)
-                .FirstOrDefaultAsync();
+                .FirstOrDefaultAsync(cancellationToken);
 
             if (teacherId == null)
             {
@@ -271,7 +271,7 @@ namespace Easy_learn.WebApi.Services.Repositories.Queries
                 .AsNoTracking()
                 .Where(c => c.TeacherId == teacherId)
                 .Select(c => c.Id)
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
         }
     }
 }

@@ -24,14 +24,14 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status500InternalServerError)]
         public async Task<ActionResult<Response>> AddOrderDetail(int CourseId)
         {
-            var result = await _orderDetailService.Add(CourseId, User.Identity.Name);
+            var result = await _orderDetailService.Add(CourseId, User.Identity.Name, cancellationToken: HttpContext.RequestAborted);
             return this.ToActionResult(result);
         }
 
         [HttpDelete("{Id}")]
         public async Task DeleteOrderDetail(int Id)
         {
-            await _orderDetailService.Delete(Id);
+            await _orderDetailService.Delete(Id, cancellationToken: HttpContext.RequestAborted);
         }
     }
 }

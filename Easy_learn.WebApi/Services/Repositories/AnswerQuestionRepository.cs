@@ -10,12 +10,12 @@ namespace Easy_learn.WebApi.Services.Repositories
             _context = context;
         }
 
-        public async Task Delete(int Id)
+        public async Task Delete(int Id, CancellationToken cancellationToken = default)
         {
-            await _context.AnswerQuestions.Where(a => a.Id == Id).ExecuteDeleteAsync();
+            await _context.AnswerQuestions.Where(a => a.Id == Id).ExecuteDeleteAsync(cancellationToken);
         }
 
-        public async Task<List<GetAnswerQuestionListDto>> GetForQuestion(int QuestionCourseId)
+        public async Task<List<GetAnswerQuestionListDto>> GetForQuestion(int QuestionCourseId, CancellationToken cancellationToken = default)
         {
             var answers = await _context.AnswerQuestions.AsNoTracking().Where(a => a.QuestionCourseId == QuestionCourseId).Select(a => new GetAnswerQuestionListDto()
             {
@@ -24,12 +24,12 @@ namespace Easy_learn.WebApi.Services.Repositories
                 Description = a.Description,
                 Full_Name = a.User.Full_Name,
                 UserName = a.User.UserName
-            }).ToListAsync();
+            }).ToListAsync(cancellationToken);
 
             return answers;
         }
 
-        public async Task<List<GetAnswerQuestionListDto>> GetForUser(string userId)
+        public async Task<List<GetAnswerQuestionListDto>> GetForUser(string userId, CancellationToken cancellationToken = default)
         {
             var answers = await _context.AnswerQuestions.AsNoTracking().Where(a => a.UserId == userId).Select(a => new GetAnswerQuestionListDto()
             {
@@ -37,7 +37,7 @@ namespace Easy_learn.WebApi.Services.Repositories
                 Id = a.Id,
                 Description = a.Description,
                 Full_Name = a.User.Full_Name
-            }).ToListAsync();
+            }).ToListAsync(cancellationToken);
 
             return answers;
         }

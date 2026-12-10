@@ -14,12 +14,12 @@ namespace Easy_learn.WebApi.Services.Repositories
             _context = context;
         }
 
-        public async Task Delete(int Id)
+        public async Task Delete(int Id, CancellationToken cancellationToken = default)
         {
             // Soft delete: the DbContext turns Remove into IsDeleted/DeletedAt. Children
             // (videos, prerequisites, comments, order lines) are kept for restore; a true
             // hard delete is what triggers the cascade/restrict rules configured per entity.
-            var course = await _context.Courses.FindAsync(Id);
+            var course = await _context.Courses.FindAsync(new object[] { Id }, cancellationToken);
             if (course == null)
             {
                 return;
@@ -28,7 +28,7 @@ namespace Easy_learn.WebApi.Services.Repositories
             _context.Courses.Remove(course);
         }
 
-        public async Task<CourseDetailDto> Get(int Id)
+        public async Task<CourseDetailDto> Get(int Id, CancellationToken cancellationToken = default)
         {
             var course = await _context.Courses.AsNoTracking().Select(c=> new CourseDetailDto()
             {
@@ -51,11 +51,11 @@ namespace Easy_learn.WebApi.Services.Repositories
                     Id = c.CategoryId,
                     Title = c.Category.Title
                 }
-            }).FirstOrDefaultAsync(c=> c.Id == Id);
+            }).FirstOrDefaultAsync(c=> c.Id == Id, cancellationToken);
             return course;
         }
 
-        public async Task<List<CourseDetailDto>> GetByAdmin()
+        public async Task<List<CourseDetailDto>> GetByAdmin(CancellationToken cancellationToken = default)
         {
             var course = await _context.Courses.AsNoTracking().Select(c => new CourseDetailDto()
             {
@@ -78,11 +78,11 @@ namespace Easy_learn.WebApi.Services.Repositories
                     Id = c.CategoryId,
                     Title = c.Category.Title
                 }
-            }).ToListAsync();
+            }).ToListAsync(cancellationToken);
             return course;
         }
 
-        public async Task<List<CourseListDto>> GetCourseByCategory(int CategoryId)
+        public async Task<List<CourseListDto>> GetCourseByCategory(int CategoryId, CancellationToken cancellationToken = default)
         {
             var courses = await _context.Courses.AsNoTracking().Where(c => c.CategoryId == CategoryId && c.Status == CourseStatus.Approved).Select(c => new CourseListDto()
             {
@@ -96,13 +96,13 @@ namespace Easy_learn.WebApi.Services.Repositories
                 Price = c.Price,
                 Length_Course = c.Length,
                 Teacher_Name = c.Teacher.User.Full_Name,
-            }).ToListAsync();
+            }).ToListAsync(cancellationToken);
 
             
             return courses;
         }
 
-        public async Task<List<CourseListDto>> GetCourseByTeacher(int TeacherId)
+        public async Task<List<CourseListDto>> GetCourseByTeacher(int TeacherId, CancellationToken cancellationToken = default)
         {
             var courses = await _context.Courses.AsNoTracking().Where(c => c.TeacherId == TeacherId).Select(c => new CourseListDto()
             {
@@ -116,13 +116,13 @@ namespace Easy_learn.WebApi.Services.Repositories
                 Price = c.Price,
                 Length_Course = c.Length,
                 Teacher_Name = c.Teacher.User.Full_Name,
-            }).ToListAsync();
+            }).ToListAsync(cancellationToken);
 
 
             return courses;
         }
 
-        public async Task<List<CourseListDto>> GetCourseByUser(string UserId)
+        public async Task<List<CourseListDto>> GetCourseByUser(string UserId, CancellationToken cancellationToken = default)
         {
             var courses = await _context.CourseEntityUserEntities.AsNoTracking().Where(c=> c.UserId == UserId).Select(c => new CourseListDto()
             {
@@ -134,13 +134,13 @@ namespace Easy_learn.WebApi.Services.Repositories
                 Price = c.Course.Price,
                 Length_Course = c.Course.Length,
                 Teacher_Name = c.Course.Teacher.User.Full_Name,
-            }).ToListAsync();
+            }).ToListAsync(cancellationToken);
 
 
             return courses;
         }
 
-        public async Task<List<CourseListDto>> GetList()
+        public async Task<List<CourseListDto>> GetList(CancellationToken cancellationToken = default)
         {
             var list = await _context.Courses.Select(c => new CourseListDto
             {
@@ -154,7 +154,7 @@ namespace Easy_learn.WebApi.Services.Repositories
                 Teacher_Name = c.Teacher.User.Full_Name,
                 IsSuccess = c.Status == CourseStatus.Approved,
                 Image = c.Image
-            }).AsNoTrackingWithIdentityResolution().Where(c=> c.IsSuccess).ToListAsync();
+            }).AsNoTrackingWithIdentityResolution().Where(c=> c.IsSuccess).ToListAsync(cancellationToken);
 
             return list;
         }
@@ -164,7 +164,7 @@ namespace Easy_learn.WebApi.Services.Repositories
         /// </summary>
         public async Task<(List<CourseListDto> Items, int Total)> GetFiltered(
             int page, int pageSize, string search, int? categoryId,
-            string level, string priceType, string sort)
+            string level, string priceType, string sort, CancellationToken cancellationToken = default)
         {
             if (page < 1) page = 1;
             if (pageSize < 1) pageSize = 8;
@@ -191,7 +191,7 @@ namespace Easy_learn.WebApi.Services.Repositories
             else if (priceType == "paid")
                 query = query.Where(c => !c.IsFree);
 
-            var total = await query.CountAsync();
+            var total = await query.CountAsync(cancellationToken);
 
             // Sorting
             query = sort switch
@@ -219,12 +219,12 @@ namespace Easy_learn.WebApi.Services.Repositories
                 })
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
 
             return (items, total);
         }
 
-        public async Task Verify(int CourseId)
+        public async Task Verify(int CourseId, CancellationToken cancellationToken = default)
         {
             var course = await GetById(CourseId);
 
@@ -232,7 +232,7 @@ namespace Easy_learn.WebApi.Services.Repositories
             course.RejectReason = null;
         }
 
-        public async Task<PagedDto<AdminCourseListDto>> GetPagedForAdmin(int page, int pageSize, string search, string status)
+        public async Task<PagedDto<AdminCourseListDto>> GetPagedForAdmin(int page, int pageSize, string search, string status, CancellationToken cancellationToken = default)
         {
             if (page < 1) page = 1;
             if (pageSize < 1) pageSize = 10;
@@ -258,7 +258,7 @@ namespace Easy_learn.WebApi.Services.Repositories
                 _ => query
             };
 
-            var total = await query.CountAsync();
+            var total = await query.CountAsync(cancellationToken);
 
             var items = await query
                 .OrderByDescending(c => c.Id)
@@ -280,7 +280,7 @@ namespace Easy_learn.WebApi.Services.Repositories
                     VideoCount = c.Videos.Count,
                     IsDeleted = c.IsDeleted
                 })
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
 
             return new PagedDto<AdminCourseListDto>
             {

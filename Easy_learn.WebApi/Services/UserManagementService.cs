@@ -33,10 +33,10 @@ namespace Easy_learn.WebApi.Services
             _auditService = auditService;
         }
 
-        public Task<PagedDto<GetUserDto>> GetPaged(int page, int pageSize, string search, string role, string status)
-            => _query.GetPaged(page, pageSize, search, role, status);
+        public Task<PagedDto<GetUserDto>> GetPaged(int page, int pageSize, string search, string role, string status, CancellationToken cancellationToken = default)
+            => _query.GetPaged(page, pageSize, search, role, status, cancellationToken: cancellationToken);
 
-        public async Task<Response> ToggleEmailConfirm(string userId, string adminUserName)
+        public async Task<Response> ToggleEmailConfirm(string userId, string adminUserName, CancellationToken cancellationToken = default)
         {
             var response = new Response();
             var user = await _userManager.FindByIdAsync(userId);
@@ -65,7 +65,7 @@ namespace Easy_learn.WebApi.Services
                 response.Message = "عملیات تغییر وضعیت تایید ایمیل با شکست مواجه شد";
                 response.SuccessFul = false;
                 response.ErrorType = result.ToResponseErrorType();
-                await _auditService.LogAsync(adminUserName, "User-ConfirmToggle-Failed", $"{user.UserName}: {response.Message}");
+                await _auditService.LogAsync(adminUserName, "User-ConfirmToggle-Failed", $"{user.UserName}: {response.Message}", cancellationToken: cancellationToken);
                 return response;
             }
 
@@ -73,11 +73,11 @@ namespace Easy_learn.WebApi.Services
                 ? $"تایید ایمیل کاربر {user.UserName} انجام شد"
                 : $"تایید ایمیل کاربر {user.UserName} لغو شد";
             response.SuccessFul = true;
-            await _auditService.LogAsync(adminUserName, "User-ConfirmToggle", response.Message);
+            await _auditService.LogAsync(adminUserName, "User-ConfirmToggle", response.Message, cancellationToken: cancellationToken);
             return response;
         }
 
-        public async Task<Response> Delete(string userId, string adminUserName)
+        public async Task<Response> Delete(string userId, string adminUserName, CancellationToken cancellationToken = default)
         {
             var response = new Response();
             var user = await _userManager.FindByIdAsync(userId);
@@ -104,7 +104,7 @@ namespace Easy_learn.WebApi.Services
                 response.Message = "حساب مدیر اصلی قابل حذف نیست";
                 response.SuccessFul = false;
                 response.ErrorType = ResponseErrorType.Forbidden;
-                await _auditService.LogAsync(adminUserName, "User-Delete-Failed", "تلاش برای حذف حساب مدیر اصلی");
+                await _auditService.LogAsync(adminUserName, "User-Delete-Failed", "تلاش برای حذف حساب مدیر اصلی", cancellationToken: cancellationToken);
                 return response;
             }
 
@@ -115,19 +115,19 @@ namespace Easy_learn.WebApi.Services
                 response.Message = "عملیات حذف کاربر با شکست مواجه شد";
                 response.SuccessFul = false;
                 response.ErrorType = result.ToResponseErrorType();
-                await _auditService.LogAsync(adminUserName, "User-Delete-Failed", $"{user.UserName}: {string.Join(" | ", response.errors)}");
+                await _auditService.LogAsync(adminUserName, "User-Delete-Failed", $"{user.UserName}: {string.Join(" | ", response.errors)}", cancellationToken: cancellationToken);
                 return response;
             }
 
             response.Message = $"کاربر {user.UserName} با موفقیت حذف شد";
             response.SuccessFul = true;
-            await _auditService.LogAsync(adminUserName, "User-Delete", response.Message);
+            await _auditService.LogAsync(adminUserName, "User-Delete", response.Message, cancellationToken: cancellationToken);
             return response;
         }
 
         private static readonly string[] AllowedRoles = { "User", "Teacher", "Admin" };
 
-        public async Task<GetUserDetailDto> GetById(string userId)
+        public async Task<GetUserDetailDto> GetById(string userId, CancellationToken cancellationToken = default)
         {
             var user = await _userManager.FindByIdAsync(userId);
             if (user == null)
@@ -154,7 +154,7 @@ namespace Easy_learn.WebApi.Services
             };
         }
 
-        public async Task<Response> UpdateRoles(UpdateUserRolesDto dto, string adminUserName)
+        public async Task<Response> UpdateRoles(UpdateUserRolesDto dto, string adminUserName, CancellationToken cancellationToken = default)
         {
             var response = new Response();
             var user = await _userManager.FindByIdAsync(dto.UserId);
@@ -200,7 +200,7 @@ namespace Easy_learn.WebApi.Services
             // Removing the teacher role is only allowed when the user has no courses
             if (toRemove.Contains("Teacher"))
             {
-                var teacher = await _unitOfWork.Teacher.GetByUserIdWithCourses(user.Id);
+                var teacher = await _unitOfWork.Teacher.GetByUserIdWithCourses(user.Id, cancellationToken: cancellationToken);
                 if (teacher?.Courses != null && teacher.Courses.Any())
                 {
                     response.Message = "این کاربر دوره دارد؛ ابتدا دوره‌ها را منتقل یا حذف کنید";
@@ -213,11 +213,11 @@ namespace Easy_learn.WebApi.Services
             // Adding the teacher role requires a Teacher profile
             if (toAdd.Contains("Teacher"))
             {
-                var hasProfile = await _unitOfWork.Teacher.AnyByUserId(user.Id);
+                var hasProfile = await _unitOfWork.Teacher.AnyByUserId(user.Id, cancellationToken: cancellationToken);
                 if (!hasProfile)
                 {
-                    await _unitOfWork.Teacher.Add(new TeacherEntity { UserId = user.Id });
-                    await _unitOfWork.SaveChangesAsync();
+                    await _unitOfWork.Teacher.Add(new TeacherEntity { UserId = user.Id }, cancellationToken: cancellationToken);
+                    await _unitOfWork.SaveChangesAsync(cancellationToken: cancellationToken);
                 }
             }
 
@@ -230,7 +230,7 @@ namespace Easy_learn.WebApi.Services
                     response.Message = "افزودن نقش با شکست مواجه شد";
                     response.SuccessFul = false;
                     response.ErrorType = addResult.ToResponseErrorType();
-                    await _auditService.LogAsync(adminUserName, "User-RolesUpdate-Failed", $"{user.UserName}: {string.Join(" | ", response.errors)}");
+                    await _auditService.LogAsync(adminUserName, "User-RolesUpdate-Failed", $"{user.UserName}: {string.Join(" | ", response.errors)}", cancellationToken: cancellationToken);
                     return response;
                 }
             }
@@ -244,18 +244,18 @@ namespace Easy_learn.WebApi.Services
                     response.Message = "حذف نقش با شکست مواجه شد";
                     response.SuccessFul = false;
                     response.ErrorType = removeResult.ToResponseErrorType();
-                    await _auditService.LogAsync(adminUserName, "User-RolesUpdate-Failed", $"{user.UserName}: {string.Join(" | ", response.errors)}");
+                    await _auditService.LogAsync(adminUserName, "User-RolesUpdate-Failed", $"{user.UserName}: {string.Join(" | ", response.errors)}", cancellationToken: cancellationToken);
                     return response;
                 }
             }
 
             response.Message = $"نقش‌های کاربر {user.UserName} به‌روزرسانی شد";
             response.SuccessFul = true;
-            await _auditService.LogAsync(adminUserName, "User-RolesUpdate", $"{user.UserName}: {string.Join(", ", requested)}");
+            await _auditService.LogAsync(adminUserName, "User-RolesUpdate", $"{user.UserName}: {string.Join(", ", requested)}", cancellationToken: cancellationToken);
             return response;
         }
 
-        public async Task<Response> ToggleLock(string userId, string adminUserName)
+        public async Task<Response> ToggleLock(string userId, string adminUserName, CancellationToken cancellationToken = default)
         {
             var response = new Response();
             var user = await _userManager.FindByIdAsync(userId);
@@ -307,12 +307,12 @@ namespace Easy_learn.WebApi.Services
                 response.Message = "عملیات تغییر وضعیت قفل حساب با شکست مواجه شد";
                 response.SuccessFul = false;
                 response.ErrorType = result.ToResponseErrorType();
-                await _auditService.LogAsync(adminUserName, "User-LockToggle-Failed", $"{user.UserName}: {string.Join(" | ", response.errors)}");
+                await _auditService.LogAsync(adminUserName, "User-LockToggle-Failed", $"{user.UserName}: {string.Join(" | ", response.errors)}", cancellationToken: cancellationToken);
                 return response;
             }
 
             response.SuccessFul = true;
-            await _auditService.LogAsync(adminUserName, "User-LockToggle", response.Message);
+            await _auditService.LogAsync(adminUserName, "User-LockToggle", response.Message, cancellationToken: cancellationToken);
             return response;
         }
     }

@@ -19,14 +19,14 @@ namespace Easy_learn.WebApi.Controllers
         [HttpGet("GetByUser")]
         public async Task<ActionResult<List<GetNotificationDto>>> GetByUser()
         {
-            var result = await _notificationService.GetByUser(User.Identity.Name);
+            var result = await _notificationService.GetByUser(User.Identity.Name, cancellationToken: HttpContext.RequestAborted);
             return Ok(result);
         }
 
         [HttpDelete("DeleteAllForUser")]
         public async Task<ActionResult> DeleteAllForUser()
         {
-            await _notificationService.DeleteAllForUser(User.Identity.Name);
+            await _notificationService.DeleteAllForUser(User.Identity.Name, cancellationToken: HttpContext.RequestAborted);
             return NoContent();
         }
     }

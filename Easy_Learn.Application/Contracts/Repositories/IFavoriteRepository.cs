@@ -2,7 +2,7 @@
 {
     public interface IFavoriteRepository : IGenericRepository<FavoriteEntity>
     {
-        Task<List<string>> GetByUser(string userId);
-        Task Delete(string userId , int courseId);
+        Task<List<string>> GetByUser(string userId, CancellationToken cancellationToken = default);
+        Task Delete(string userId , int courseId, CancellationToken cancellationToken = default);
     }
 }

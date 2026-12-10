@@ -16,7 +16,7 @@ namespace Easy_learn.WebApi.Services
             _currentUser = currentUser;
         }
 
-        public async Task<Response> Add(CreateAnswerQuestionDto dto, string userName)
+        public async Task<Response> Add(CreateAnswerQuestionDto dto, string userName, CancellationToken cancellationToken = default)
         {
             var response = new Response();
             var user = await _userManager.FindByNameAsync(userName);
@@ -31,8 +31,8 @@ namespace Easy_learn.WebApi.Services
             var answerQuestion = _mapper.Map<AnswerQuestionEntity>(dto);
             answerQuestion.UserId = user.Id;
             answerQuestion.CreatedTime = DateTime.Now;
-            var builderQuestion = await _unitOfWork.QuestionCourse.GetById(dto.QuestionCourseId);
-            await _unitOfWork.AnswerQuestion.Add(answerQuestion);
+            var builderQuestion = await _unitOfWork.QuestionCourse.GetById(dto.QuestionCourseId, cancellationToken: cancellationToken);
+            await _unitOfWork.AnswerQuestion.Add(answerQuestion, cancellationToken: cancellationToken);
             if (builderQuestion.UserId != user.Id)
             {
                 await _unitOfWork.Notification.Add(new NotificationEntity()
@@ -41,18 +41,18 @@ namespace Easy_learn.WebApi.Services
                     DateTime = DateTime.Now,
                     Title = "پاسخ جدیدی برای سوال شما آمده است",
                     Message = $"کاربر '{user.Full_Name}' برای سوال '<a href=\"/Question/{builderQuestion.Id}\">{builderQuestion.Title}</a>' پاسخ داده است"
-                });
+                }, cancellationToken: cancellationToken);
             }
-            await _unitOfWork.SaveChangesAsync();
+            await _unitOfWork.SaveChangesAsync(cancellationToken: cancellationToken);
             response.SuccessFul = true;
             response.Message = "عملیات ثبت پاسخ سوال با موفقیت انجام شد";
             return response;
         }
 
-        public async Task<Response> Delete(int Id)
+        public async Task<Response> Delete(int Id, CancellationToken cancellationToken = default)
         {
             var response = new Response();
-            var answer = await _unitOfWork.AnswerQuestion.GetById(Id);
+            var answer = await _unitOfWork.AnswerQuestion.GetById(Id, cancellationToken: cancellationToken);
             if (answer == null)
             {
                 response.Message = "پاسخ یافت نشد";
@@ -69,23 +69,23 @@ namespace Easy_learn.WebApi.Services
                 response.ErrorType = ResponseErrorType.Forbidden;
                 return response;
             }
-            await _unitOfWork.AnswerQuestion.Delete(Id);
+            await _unitOfWork.AnswerQuestion.Delete(Id, cancellationToken: cancellationToken);
             response.Message = "عملیات حذف پاسخ سوال با موفقیت انجام شد";
             response.SuccessFul = true;
             return response;
         }
 
-        public async Task<List<GetAnswerQuestionListDto>> GetAnswersForUser(string userName)
+        public async Task<List<GetAnswerQuestionListDto>> GetAnswersForUser(string userName, CancellationToken cancellationToken = default)
         {
             var user = await _userManager.FindByNameAsync(userName);
-            var answers = await _unitOfWork.AnswerQuestion.GetForUser(user.Id);
+            var answers = await _unitOfWork.AnswerQuestion.GetForUser(user.Id, cancellationToken: cancellationToken);
             return answers;
         }
 
-        public async Task<Response> Update(UpdateAnswerQuestionDto dto)
+        public async Task<Response> Update(UpdateAnswerQuestionDto dto, CancellationToken cancellationToken = default)
         {
             var response = new Response();
-            var answer = await _unitOfWork.AnswerQuestion.GetById(dto.Id);
+            var answer = await _unitOfWork.AnswerQuestion.GetById(dto.Id, cancellationToken: cancellationToken);
             if (answer == null)
             {
                 response.Message = "پاسخ یافت نشد";
@@ -103,8 +103,8 @@ namespace Easy_learn.WebApi.Services
                 return response;
             }
             answer.Description = dto.Description;
-            await _unitOfWork.AnswerQuestion.Update(answer);
-            await _unitOfWork.SaveChangesAsync();
+            await _unitOfWork.AnswerQuestion.Update(answer, cancellationToken: cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken: cancellationToken);
 
             response.Message = "عملیات ویرایش پاسخ سوال با موفقیت انجام شد";
             response.SuccessFul = true;

@@ -10,10 +10,10 @@ namespace Easy_learn.WebApi.Services.Repositories
             _context = context;
         }
 
-        public async Task Delete(int Id)
+        public async Task Delete(int Id, CancellationToken cancellationToken = default)
         {
             // Soft delete: the DbContext turns Remove into IsDeleted/DeletedAt.
-            var comment = await _context.Comments.FindAsync(Id);
+            var comment = await _context.Comments.FindAsync(new object[] { Id }, cancellationToken);
             if (comment == null)
             {
                 return;
@@ -22,7 +22,7 @@ namespace Easy_learn.WebApi.Services.Repositories
             _context.Comments.Remove(comment);
         }
 
-        public async Task<List<CommentsDto>> GetCommentByAdmin()
+        public async Task<List<CommentsDto>> GetCommentByAdmin(CancellationToken cancellationToken = default)
         {
             // Admin screen: include soft-deleted comments (and their soft-deleted authors)
             // so they can be audited; the view marks them as deleted.
@@ -39,10 +39,10 @@ namespace Easy_learn.WebApi.Services.Repositories
                 LikeCount = _context.CommentReactions.Count(r => r.CommentId == c.Id && r.IsLike),
                 DislikeCount = _context.CommentReactions.Count(r => r.CommentId == c.Id && !r.IsLike),
                 ReplyCount = _context.CommentReplies.Count(r => r.CommentId == c.Id)
-            }).AsNoTrackingWithIdentityResolution().ToListAsync();
+            }).AsNoTrackingWithIdentityResolution().ToListAsync(cancellationToken);
         }
 
-        public async Task<List<CommentsDto>> GetCommentByCourse(int CourseId , string UserName , string Role = null )
+        public async Task<List<CommentsDto>> GetCommentByCourse(int CourseId , string UserName , string Role = null, CancellationToken cancellationToken = default )
         {
             // A comment of a soft-deleted course is not public: filter on the course
             // explicitly instead of relying on a cross-entity global filter.
@@ -70,18 +70,18 @@ namespace Easy_learn.WebApi.Services.Repositories
                         UserName = r.User.UserName,
                         CommentId = r.CommentId
                     }).ToList()
-            }).AsNoTrackingWithIdentityResolution().Where(c=> c.IsSuccess == true && c.CourseId == CourseId && (Role == "Teacher" ? (c.Private || !c.Private) : !c.Private || c.UserName == UserName )).ToListAsync();
+            }).AsNoTrackingWithIdentityResolution().Where(c=> c.IsSuccess == true && c.CourseId == CourseId && (Role == "Teacher" ? (c.Private || !c.Private) : !c.Private || c.UserName == UserName )).ToListAsync(cancellationToken);
 
             // Get user reactions if user is logged in
             if (UserName != null)
             {
-                var user = await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.UserName == UserName);
+                var user = await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.UserName == UserName, cancellationToken);
                 if (user != null)
                 {
                     var userReactions = await _context.CommentReactions
                         .AsNoTracking()
                         .Where(r => r.UserId == user.Id && comments.Select(c => c.Id).Contains(r.CommentId))
-                        .ToListAsync();
+                        .ToListAsync(cancellationToken);
 
                     foreach (var comment in comments)
                     {
@@ -94,7 +94,7 @@ namespace Easy_learn.WebApi.Services.Repositories
             return comments;
         }
 
-        public async Task<List<CommentsDto>> GetCommentByUser(string UserName)
+        public async Task<List<CommentsDto>> GetCommentByUser(string UserName, CancellationToken cancellationToken = default)
         {
             return await _context.Comments.Select(c => new CommentsDto()
             {
@@ -110,10 +110,10 @@ namespace Easy_learn.WebApi.Services.Repositories
                 LikeCount = _context.CommentReactions.Count(r => r.CommentId == c.Id && r.IsLike),
                 DislikeCount = _context.CommentReactions.Count(r => r.CommentId == c.Id && !r.IsLike),
                 ReplyCount = _context.CommentReplies.Count(r => r.CommentId == c.Id)
-            }).AsNoTrackingWithIdentityResolution().Where(c => c.IsSuccess && c.UserName == UserName).ToListAsync();
+            }).AsNoTrackingWithIdentityResolution().Where(c => c.IsSuccess && c.UserName == UserName).ToListAsync(cancellationToken);
         }
 
-        public async Task Verify(int CommentId)
+        public async Task Verify(int CommentId, CancellationToken cancellationToken = default)
         {
             var comment = await GetById(CommentId);
 

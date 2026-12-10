@@ -19,7 +19,7 @@ namespace Easy_learn.WebApi.Services.Repositories.Queries
             _context = context;
         }
 
-        public async Task<PagedDto<GetUserDto>> GetPaged(int page, int pageSize, string search, string role, string status)
+        public async Task<PagedDto<GetUserDto>> GetPaged(int page, int pageSize, string search, string role, string status, CancellationToken cancellationToken = default)
         {
             if (page < 1) page = 1;
             if (pageSize < 1) pageSize = 10;
@@ -59,13 +59,13 @@ namespace Easy_learn.WebApi.Services.Repositories.Queries
                 query = query.Where(u => roleUserIds.Contains(u.Id));
             }
 
-            var total = await query.CountAsync();
+            var total = await query.CountAsync(cancellationToken);
 
             var users = await query
                 .OrderBy(u => u.UserName)
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
 
             // Roles of the users on this page in one query
             var userIds = users.Select(u => u.Id).ToList();
@@ -73,7 +73,7 @@ namespace Easy_learn.WebApi.Services.Repositories.Queries
                                  join r in _context.Roles on ur.RoleId equals r.Id
                                  where userIds.Contains(ur.UserId)
                                  select new { ur.UserId, r.Name })
-                                .ToListAsync();
+                                .ToListAsync(cancellationToken);
 
             var items = users.Select(u => new GetUserDto
             {

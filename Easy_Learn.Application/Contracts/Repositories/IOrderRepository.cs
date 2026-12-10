@@ -7,14 +7,14 @@ namespace Easy_Learn.Application.Contracts.Repositories
     public interface IOrderRepository : IGenericRepository<OrderEntity>
     {
         Task<PagedDto<AdminOrderListDto>> GetAdminPaged(
-            int page, int pageSize, string search, string status, DateTime? fromDate, DateTime? toDate);
+            int page, int pageSize, string search, string status, DateTime? fromDate, DateTime? toDate, CancellationToken cancellationToken = default);
         Task<List<AdminOrderListDto>> GetAdminList(
-            string search, string status, DateTime? fromDate, DateTime? toDate);
-        Task<AdminOrderDetailDto> GetAdminDetail(int id);
-        Task<List<GetOrderListDto>> GetOrdersByUser(string UserName);
-        Task<List<GetOrderDetailDto>> GetOrderByUserWithDetail(int OrderId , string UserName);
-        Task<OrderEntity> GetLastOrderByUser(string UserName);
-        Task<OrderEntity> Buy(string UserName);
-        Task<GetOrderDetailDto> GetLastOrderByUserWithIncloude(string UserName);
+            string search, string status, DateTime? fromDate, DateTime? toDate, CancellationToken cancellationToken = default);
+        Task<AdminOrderDetailDto> GetAdminDetail(int id, CancellationToken cancellationToken = default);
+        Task<List<GetOrderListDto>> GetOrdersByUser(string UserName, CancellationToken cancellationToken = default);
+        Task<List<GetOrderDetailDto>> GetOrderByUserWithDetail(int OrderId , string UserName, CancellationToken cancellationToken = default);
+        Task<OrderEntity> GetLastOrderByUser(string UserName, CancellationToken cancellationToken = default);
+        Task<OrderEntity> Buy(string UserName, CancellationToken cancellationToken = default);
+        Task<GetOrderDetailDto> GetLastOrderByUserWithIncloude(string UserName, CancellationToken cancellationToken = default);
     }
 }

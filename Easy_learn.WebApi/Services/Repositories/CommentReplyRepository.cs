@@ -11,7 +11,7 @@ namespace Easy_learn.WebApi.Services.Repositories
             _context = context;
         }
 
-        public async Task<List<CommentReplyDto>> GetRepliesByCommentId(int commentId)
+        public async Task<List<CommentReplyDto>> GetRepliesByCommentId(int commentId, CancellationToken cancellationToken = default)
         {
             return await _context.CommentReplies
                 .Where(r => r.CommentId == commentId)
@@ -25,10 +25,10 @@ namespace Easy_learn.WebApi.Services.Repositories
                     CommentId = r.CommentId
                 })
                 .AsNoTrackingWithIdentityResolution()
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
         }
 
-        public async Task<List<CommentReplyDto>> GetRepliesByUser(string userName)
+        public async Task<List<CommentReplyDto>> GetRepliesByUser(string userName, CancellationToken cancellationToken = default)
         {
             return await _context.CommentReplies
                 .Where(r => r.User.UserName == userName)
@@ -42,7 +42,7 @@ namespace Easy_learn.WebApi.Services.Repositories
                     CommentId = r.CommentId
                 })
                 .AsNoTrackingWithIdentityResolution()
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
         }
     }
 }

@@ -11,7 +11,7 @@ namespace Easy_learn.WebApi.Services.Repositories
             _context = context;
         }
 
-        public async Task<List<CommentReactionDto>> GetReactionsByCommentId(int commentId)
+        public async Task<List<CommentReactionDto>> GetReactionsByCommentId(int commentId, CancellationToken cancellationToken = default)
         {
             return await _context.CommentReactions
                 .Where(r => r.CommentId == commentId)
@@ -25,31 +25,31 @@ namespace Easy_learn.WebApi.Services.Repositories
                     CreateTime = r.CreateTime
                 })
                 .AsNoTrackingWithIdentityResolution()
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
         }
 
-        public async Task<int> GetLikeCount(int commentId)
+        public async Task<int> GetLikeCount(int commentId, CancellationToken cancellationToken = default)
         {
             return await _context.CommentReactions
-                .CountAsync(r => r.CommentId == commentId && r.IsLike);
+                .CountAsync(r => r.CommentId == commentId && r.IsLike, cancellationToken);
         }
 
-        public async Task<int> GetDislikeCount(int commentId)
+        public async Task<int> GetDislikeCount(int commentId, CancellationToken cancellationToken = default)
         {
             return await _context.CommentReactions
-                .CountAsync(r => r.CommentId == commentId && !r.IsLike);
+                .CountAsync(r => r.CommentId == commentId && !r.IsLike, cancellationToken);
         }
 
-        public async Task<bool> HasUserReacted(string userId, int commentId)
+        public async Task<bool> HasUserReacted(string userId, int commentId, CancellationToken cancellationToken = default)
         {
             return await _context.CommentReactions
-                .AnyAsync(r => r.UserId == userId && r.CommentId == commentId);
+                .AnyAsync(r => r.UserId == userId && r.CommentId == commentId, cancellationToken);
         }
 
-        public async Task<CommentReactionEntity?> GetUserReaction(string userId, int commentId)
+        public async Task<CommentReactionEntity?> GetUserReaction(string userId, int commentId, CancellationToken cancellationToken = default)
         {
             return await _context.CommentReactions
-                .FirstOrDefaultAsync(r => r.UserId == userId && r.CommentId == commentId);
+                .FirstOrDefaultAsync(r => r.UserId == userId && r.CommentId == commentId, cancellationToken);
         }
     }
 }

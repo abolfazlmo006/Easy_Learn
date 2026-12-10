@@ -18,19 +18,19 @@ namespace Easy_learn.WebApi.Services
             _query = query;
         }
 
-        public Task<TeacherDashboardDto> GetDashboardAsync(string userName)
-            => _query.GetDashboardAsync(userName);
+        public Task<TeacherDashboardDto> GetDashboardAsync(string userName, CancellationToken cancellationToken = default)
+            => _query.GetDashboardAsync(userName, cancellationToken: cancellationToken);
 
-        public Task<TeacherCourseDetailDto> GetCourseDetailAsync(int courseId, string userName)
-            => _query.GetCourseDetailAsync(courseId, userName);
+        public Task<TeacherCourseDetailDto> GetCourseDetailAsync(int courseId, string userName, CancellationToken cancellationToken = default)
+            => _query.GetCourseDetailAsync(courseId, userName, cancellationToken: cancellationToken);
 
-        public Task<PagedDto<TeacherQuestionDto>> GetQuestionsAsync(string userName, int page, int pageSize)
-            => _query.GetQuestionsAsync(userName, page, pageSize);
+        public Task<PagedDto<TeacherQuestionDto>> GetQuestionsAsync(string userName, int page, int pageSize, CancellationToken cancellationToken = default)
+            => _query.GetQuestionsAsync(userName, page, pageSize, cancellationToken: cancellationToken);
 
-        public Task<PagedDto<TeacherCommentDto>> GetCommentsAsync(string userName, int page, int pageSize)
-            => _query.GetCommentsAsync(userName, page, pageSize);
+        public Task<PagedDto<TeacherCommentDto>> GetCommentsAsync(string userName, int page, int pageSize, CancellationToken cancellationToken = default)
+            => _query.GetCommentsAsync(userName, page, pageSize, cancellationToken: cancellationToken);
 
-        public Task<TeacherSalesDto> GetSalesAsync(string userName, int page, int pageSize)
-            => _query.GetSalesAsync(userName, page, pageSize);
+        public Task<TeacherSalesDto> GetSalesAsync(string userName, int page, int pageSize, CancellationToken cancellationToken = default)
+            => _query.GetSalesAsync(userName, page, pageSize, cancellationToken: cancellationToken);
     }
 }

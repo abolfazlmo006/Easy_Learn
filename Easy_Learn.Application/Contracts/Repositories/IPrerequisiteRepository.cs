@@ -2,7 +2,7 @@
 {
     public interface IPrerequisiteRepository : IGenericRepository<PrerequisiteEntity>
     {
-        Task<List<string>> GetPrerequisiteForCourse(int courseId);
-        Task DeleteByCourse(int courseId);
+        Task<List<string>> GetPrerequisiteForCourse(int courseId, CancellationToken cancellationToken = default);
+        Task DeleteByCourse(int courseId, CancellationToken cancellationToken = default);
     }
 }

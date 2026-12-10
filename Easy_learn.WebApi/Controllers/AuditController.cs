@@ -28,7 +28,7 @@ namespace Easy_learn.WebApi.Controllers
             [FromQuery] int range = 0,
             [FromQuery] string q = null)
         {
-            return Ok(await _auditService.GetPagedLogs(page, pageSize, type, user, range, q));
+            return Ok(await _auditService.GetPagedLogs(page, pageSize, type, user, range, q, cancellationToken: HttpContext.RequestAborted));
         }
 
         /// <summary>Full details of a log record - admin only</summary>
@@ -36,7 +36,7 @@ namespace Easy_learn.WebApi.Controllers
         [HttpGet("Log/{id}")]
         public async Task<ActionResult<AuditLogEntity>> Log(long id)
         {
-            var log = await _auditService.GetLogById(id);
+            var log = await _auditService.GetLogById(id, cancellationToken: HttpContext.RequestAborted);
             if (log == null) return NotFound();
             return Ok(log);
         }
@@ -50,7 +50,7 @@ namespace Easy_learn.WebApi.Controllers
             [FromQuery] int range = 0,
             [FromQuery] string q = null)
         {
-            var csv = await _auditService.ExportCsv(type, user, range, q);
+            var csv = await _auditService.ExportCsv(type, user, range, q, cancellationToken: HttpContext.RequestAborted);
             return Content(csv, "text/csv; charset=utf-8");
         }
 
@@ -73,7 +73,8 @@ namespace Easy_learn.WebApi.Controllers
                 description: $"{dto.Url} → {dto.Message}",
                 details: details,
                 userName: User?.Identity?.IsAuthenticated == true ? User.Identity.Name : "Anonymous",
-                ipAddress: HttpContext.Connection.RemoteIpAddress?.ToString());
+                ipAddress: HttpContext.Connection.RemoteIpAddress?.ToString(),
+                cancellationToken: HttpContext.RequestAborted);
 
             return Ok();
         }

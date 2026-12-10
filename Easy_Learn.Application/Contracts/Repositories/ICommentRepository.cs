@@ -4,10 +4,10 @@ namespace Easy_Learn.Application.Contracts.Repositories
 {
     public interface ICommentRepository : IGenericRepository<CommentEntity>
     {
-        Task Delete(int Id);
-        Task<List<CommentsDto>> GetCommentByCourse(int CourseId, string UserName, string Role = null);
-        Task<List<CommentsDto>> GetCommentByUser(string UserName);
-        Task<List<CommentsDto>> GetCommentByAdmin();
-        Task Verify(int CommentId);
+        Task Delete(int Id, CancellationToken cancellationToken = default);
+        Task<List<CommentsDto>> GetCommentByCourse(int CourseId, string UserName, string Role = null, CancellationToken cancellationToken = default);
+        Task<List<CommentsDto>> GetCommentByUser(string UserName, CancellationToken cancellationToken = default);
+        Task<List<CommentsDto>> GetCommentByAdmin(CancellationToken cancellationToken = default);
+        Task Verify(int CommentId, CancellationToken cancellationToken = default);
     }
 }

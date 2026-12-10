@@ -18,15 +18,15 @@ namespace Easy_learn.WebApi.Services
         }
 
         public Task<PagedDto<AdminOrderListDto>> GetPaged(
-            int page, int pageSize, string search, string status, DateTime? fromDate, DateTime? toDate)
-            => _unitOfWork.Order.GetAdminPaged(page, pageSize, search, status, fromDate, toDate);
+            int page, int pageSize, string search, string status, DateTime? fromDate, DateTime? toDate, CancellationToken cancellationToken = default)
+            => _unitOfWork.Order.GetAdminPaged(page, pageSize, search, status, fromDate, toDate, cancellationToken: cancellationToken);
 
-        public Task<AdminOrderDetailDto> GetById(int id)
-            => _unitOfWork.Order.GetAdminDetail(id);
+        public Task<AdminOrderDetailDto> GetById(int id, CancellationToken cancellationToken = default)
+            => _unitOfWork.Order.GetAdminDetail(id, cancellationToken: cancellationToken);
 
-        public async Task<string> ExportCsv(string search, string status, DateTime? fromDate, DateTime? toDate)
+        public async Task<string> ExportCsv(string search, string status, DateTime? fromDate, DateTime? toDate, CancellationToken cancellationToken = default)
         {
-            var rows = await _unitOfWork.Order.GetAdminList(search, status, fromDate, toDate);
+            var rows = await _unitOfWork.Order.GetAdminList(search, status, fromDate, toDate, cancellationToken: cancellationToken);
 
             var sb = new StringBuilder();
             sb.AppendLine("Id,UserName,FullName,ItemCount,TotalPrice,BuyTime,Status");

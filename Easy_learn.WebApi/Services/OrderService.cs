@@ -15,20 +15,20 @@ namespace Easy_learn.WebApi.Services
             _courseService = courseService;
         }
 
-        public async Task<Response> Buy(string UserName)
+        public async Task<Response> Buy(string UserName, CancellationToken cancellationToken = default)
         {
             var response = new Response();
             try
             {
-                var order = await _unitOfWork.Order.Buy(UserName);
-                var courseIds = await _unitOfWork.OrderDetail.GetCourseId(order.Id);
+                var order = await _unitOfWork.Order.Buy(UserName, cancellationToken: cancellationToken);
+                var courseIds = await _unitOfWork.OrderDetail.GetCourseId(order.Id, cancellationToken: cancellationToken);
                 foreach (var courseId in courseIds)
                 {
-                    await _courseService.Buy(courseId, UserName);
+                    await _courseService.Buy(courseId, UserName, cancellationToken: cancellationToken);
                 }
                 // Also covers the case with no order lines, where nothing above committed
                 // the paid state of the order.
-                await _unitOfWork.SaveChangesAsync();
+                await _unitOfWork.SaveChangesAsync(cancellationToken: cancellationToken);
             }
             catch (Exception x)
             {
@@ -50,19 +50,19 @@ namespace Easy_learn.WebApi.Services
             return response;
         }
 
-        public async Task<GetOrderDetailDto> GetLastOrderByUserWithIncloude(string UserName)
+        public async Task<GetOrderDetailDto> GetLastOrderByUserWithIncloude(string UserName, CancellationToken cancellationToken = default)
         {
-            return await _unitOfWork.Order.GetLastOrderByUserWithIncloude(UserName);
+            return await _unitOfWork.Order.GetLastOrderByUserWithIncloude(UserName, cancellationToken: cancellationToken);
         }
 
-        public async Task<List<GetOrderDetailDto>> GetOrderByUserWithDetail(int OrderId, string UserName)
+        public async Task<List<GetOrderDetailDto>> GetOrderByUserWithDetail(int OrderId, string UserName, CancellationToken cancellationToken = default)
         {
-            return await _unitOfWork.Order.GetOrderByUserWithDetail(OrderId, UserName);
+            return await _unitOfWork.Order.GetOrderByUserWithDetail(OrderId, UserName, cancellationToken: cancellationToken);
         }
 
-        public async Task<List<GetOrderListDto>> GetOrdersByUser(string UserName)
+        public async Task<List<GetOrderListDto>> GetOrdersByUser(string UserName, CancellationToken cancellationToken = default)
         {
-            return await _unitOfWork.Order.GetOrdersByUser(UserName);
+            return await _unitOfWork.Order.GetOrdersByUser(UserName, cancellationToken: cancellationToken);
         }
     }
 }

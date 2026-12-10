@@ -18,7 +18,7 @@ namespace Easy_learn.WebApi.Controllers
         [HttpGet("GetForUser")]
         public async Task<ActionResult<List<GetAnswerQuestionListDto>>> GetForUser()
         {
-            var answers = await _answerQuestionService.GetAnswersForUser(User.Identity.Name);
+            var answers = await _answerQuestionService.GetAnswersForUser(User.Identity.Name, cancellationToken: HttpContext.RequestAborted);
             return Ok(answers);
         }
 
@@ -28,7 +28,7 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
         public async Task<ActionResult<Response>> Add([FromBody] CreateAnswerQuestionDto dto)
         {
-            var result = await _answerQuestionService.Add(dto, User.Identity.Name);
+            var result = await _answerQuestionService.Add(dto, User.Identity.Name, cancellationToken: HttpContext.RequestAborted);
             return this.ToActionResult(result);
         }
 
@@ -40,7 +40,7 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
         public async Task<ActionResult<Response>> Update([FromBody] UpdateAnswerQuestionDto dto)
         {
-            var result = await _answerQuestionService.Update(dto);
+            var result = await _answerQuestionService.Update(dto, cancellationToken: HttpContext.RequestAborted);
             return this.ToActionResult(result);
         }
 
@@ -51,7 +51,7 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status404NotFound)]
         public async Task<ActionResult<Response>> Delete(int Id)
         {
-            var result = await _answerQuestionService.Delete(Id);
+            var result = await _answerQuestionService.Delete(Id, cancellationToken: HttpContext.RequestAborted);
             if (result.SuccessFul)
             {
                 return NoContent();

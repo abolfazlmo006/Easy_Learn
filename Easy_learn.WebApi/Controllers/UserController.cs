@@ -17,7 +17,7 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
         public async Task<ActionResult<Response>> ForgotPassword(string Email)
         {
-            var result = await _userService.ForgotPassword(Email);
+            var result = await _userService.ForgotPassword(Email, cancellationToken: HttpContext.RequestAborted);
             return this.ToActionResult(result);
         }
         [HttpPost("ResetPassword")]
@@ -26,7 +26,7 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
         public async Task<ActionResult<Response>> ResetPassword([FromBody] ResetPasswordDto dto)
         {
-            var result = await _userService.ResetPassword(dto);
+            var result = await _userService.ResetPassword(dto, cancellationToken: HttpContext.RequestAborted);
             return this.ToActionResult(result);
         }
 
@@ -38,7 +38,7 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
         public async Task<ActionResult<Response>> ChangePassword(ChangePasswordDto dto)
         {
-            var result = await _userService.ChangePassword(dto, User.Identity.Name);
+            var result = await _userService.ChangePassword(dto, User.Identity.Name, cancellationToken: HttpContext.RequestAborted);
             // 409 on an Identity concurrency failure, 400 on correctable errors.
             return this.ToActionResult(result);
         }
@@ -46,7 +46,7 @@ namespace Easy_learn.WebApi.Controllers
         [HttpGet("Profile")]
         public async Task<ActionResult<ProfileUserDto>> Profile()
         {
-            var result = await _userService.GetProfile(User.Identity.Name);
+            var result = await _userService.GetProfile(User.Identity.Name, cancellationToken: HttpContext.RequestAborted);
             return Ok(result);
         }
     }

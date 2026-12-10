@@ -12,18 +12,18 @@ namespace Easy_learn.WebApi.Services.Repositories
             _context = context;
         }
 
-        public async Task<OrderEntity> Buy(string UserName)
+        public async Task<OrderEntity> Buy(string UserName, CancellationToken cancellationToken = default)
         {
-            var order = await GetLastOrderByUser(UserName);
+            var order = await GetLastOrderByUser(UserName, cancellationToken: cancellationToken);
             order.IsPaid = true;
             order.BuyTime = DateTime.Now;
             await Update(order);
             return order;
         }
 
-        public async Task<OrderEntity> GetLastOrderByUser(string UserName)
+        public async Task<OrderEntity> GetLastOrderByUser(string UserName, CancellationToken cancellationToken = default)
         {
-            var order = await _context.Orders.Include(o=> o.OrderDetails).FirstOrDefaultAsync(o => o.User.UserName == UserName && !o.IsPaid);
+            var order = await _context.Orders.Include(o=> o.OrderDetails).FirstOrDefaultAsync(o => o.User.UserName == UserName && !o.IsPaid, cancellationToken);
 
             if (order == null)
             {
@@ -32,7 +32,7 @@ namespace Easy_learn.WebApi.Services.Repositories
             return order;
         }
 
-        public async Task<GetOrderDetailDto> GetLastOrderByUserWithIncloude(string UserName)
+        public async Task<GetOrderDetailDto> GetLastOrderByUserWithIncloude(string UserName, CancellationToken cancellationToken = default)
         {
             var order = await _context.Orders.AsNoTracking().Where(o=> !o.IsPaid && o.User.UserName == UserName).Select(o => new GetOrderDetailDto()
             {
@@ -50,12 +50,12 @@ namespace Easy_learn.WebApi.Services.Repositories
                     Length_Course = od.Course.Length,
                     Teacher_Name = od.Course.Teacher.User.Full_Name
                 }).ToList()
-            }).FirstOrDefaultAsync();
+            }).FirstOrDefaultAsync(cancellationToken);
 
             return order;
         }
 
-        public async Task<List<GetOrderDetailDto>> GetOrderByUserWithDetail(int OrderId, string UserName)
+        public async Task<List<GetOrderDetailDto>> GetOrderByUserWithDetail(int OrderId, string UserName, CancellationToken cancellationToken = default)
         {
             var order = await _context.Orders.AsNoTracking().Where(o => o.Id == OrderId && o.User.UserName == UserName).Select(o => new GetOrderDetailDto()
             {
@@ -72,12 +72,12 @@ namespace Easy_learn.WebApi.Services.Repositories
                     Length_Course = od.Course.Length,
                     Teacher_Name = od.Course.Teacher.User.Full_Name
                 }).ToList()
-            }).ToListAsync();
+            }).ToListAsync(cancellationToken);
 
             return order;
         }
 
-        public async Task<List<GetOrderListDto>> GetOrdersByUser(string UserName)
+        public async Task<List<GetOrderListDto>> GetOrdersByUser(string UserName, CancellationToken cancellationToken = default)
         {
             var orders = await _context.Orders.AsNoTracking().Where(o => o.User.UserName == UserName).Select(o=> new GetOrderListDto()
             {
@@ -86,13 +86,13 @@ namespace Easy_learn.WebApi.Services.Repositories
                 Count_Course = o.OrderDetails.Count,
                 IsPaid = o.IsPaid,
                 TotalPrice = o.TotalPrice
-            }).ToListAsync();
+            }).ToListAsync(cancellationToken);
 
             return orders;
         }
 
         public async Task<PagedDto<AdminOrderListDto>> GetAdminPaged(
-            int page, int pageSize, string search, string status, DateTime? fromDate, DateTime? toDate)
+            int page, int pageSize, string search, string status, DateTime? fromDate, DateTime? toDate, CancellationToken cancellationToken = default)
         {
             if (page < 1) page = 1;
             if (pageSize < 1) pageSize = 10;
@@ -100,7 +100,7 @@ namespace Easy_learn.WebApi.Services.Repositories
 
             var query = BuildAdminQuery(search, status, fromDate, toDate);
 
-            var total = await query.CountAsync();
+            var total = await query.CountAsync(cancellationToken);
 
             var items = await query
                 .OrderByDescending(o => o.Id)
@@ -116,7 +116,7 @@ namespace Easy_learn.WebApi.Services.Repositories
                     IsPaid = o.IsPaid,
                     ItemCount = o.OrderDetails.Count
                 })
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
 
             return new PagedDto<AdminOrderListDto>
             {
@@ -128,7 +128,7 @@ namespace Easy_learn.WebApi.Services.Repositories
         }
 
         public async Task<List<AdminOrderListDto>> GetAdminList(
-            string search, string status, DateTime? fromDate, DateTime? toDate)
+            string search, string status, DateTime? fromDate, DateTime? toDate, CancellationToken cancellationToken = default)
         {
             return await BuildAdminQuery(search, status, fromDate, toDate)
                 .OrderByDescending(o => o.Id)
@@ -142,10 +142,10 @@ namespace Easy_learn.WebApi.Services.Repositories
                     IsPaid = o.IsPaid,
                     ItemCount = o.OrderDetails.Count
                 })
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
         }
 
-        public async Task<AdminOrderDetailDto> GetAdminDetail(int id)
+        public async Task<AdminOrderDetailDto> GetAdminDetail(int id, CancellationToken cancellationToken = default)
         {
             return await _context.Orders
                 .AsNoTracking()
@@ -168,7 +168,7 @@ namespace Easy_learn.WebApi.Services.Repositories
                         Image = d.Course.Image
                     }).ToList()
                 })
-                .FirstOrDefaultAsync();
+                .FirstOrDefaultAsync(cancellationToken);
         }
 
         private IQueryable<OrderEntity> BuildAdminQuery(string search, string status, DateTime? fromDate, DateTime? toDate)

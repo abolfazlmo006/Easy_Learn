@@ -16,14 +16,14 @@ namespace Easy_learn.WebApi.Services
             _messageSender = messageSender;
         }
 
-        public async Task<Response> Add(CreateCategoryDto dto)
+        public async Task<Response> Add(CreateCategoryDto dto, CancellationToken cancellationToken = default)
         {
             var response = new Response();
             try
             {
                 var map = _mapper.Map<CategoryEntity>(dto);
-                await _unitOfWork.Category.Add(map);
-                await _unitOfWork.SaveChangesAsync();
+                await _unitOfWork.Category.Add(map, cancellationToken: cancellationToken);
+                await _unitOfWork.SaveChangesAsync(cancellationToken: cancellationToken);
             }
             catch (Exception e)
             {
@@ -41,24 +41,24 @@ namespace Easy_learn.WebApi.Services
             return response;
         }
 
-        public async Task Delete(int Id)
+        public async Task Delete(int Id, CancellationToken cancellationToken = default)
         {
-            await _unitOfWork.Category.Delete(Id);
+            await _unitOfWork.Category.Delete(Id, cancellationToken: cancellationToken);
         }
 
-        public async Task<List<GetCategoryDto>> GetAll()
+        public async Task<List<GetCategoryDto>> GetAll(CancellationToken cancellationToken = default)
         {
-            var categories = await _unitOfWork.Category.GetAll();
+            var categories = await _unitOfWork.Category.GetAll(cancellationToken: cancellationToken);
             var map = _mapper.Map<List<GetCategoryDto>>(categories);
             return map;
         }
 
-        public async Task<Response> Update(UpdateCategoryDto dto , int Id)
+        public async Task<Response> Update(UpdateCategoryDto dto , int Id, CancellationToken cancellationToken = default)
         {
             var response = new Response();
             try
             {
-                var category = await _unitOfWork.Category.GetById(Id);
+                var category = await _unitOfWork.Category.GetById(Id, cancellationToken: cancellationToken);
                 if (category == null)
                 {
                     response.Message = "عملیات ویرایش دسته بندی با شکست مواجه شد";
@@ -68,8 +68,8 @@ namespace Easy_learn.WebApi.Services
                 }
                 category.Title = dto.Title;
                 category.Description = dto.Description;
-                await _unitOfWork.Category.Update(category);
-                await _unitOfWork.SaveChangesAsync();
+                await _unitOfWork.Category.Update(category, cancellationToken: cancellationToken);
+                await _unitOfWork.SaveChangesAsync(cancellationToken: cancellationToken);
             }
             catch (Exception e)
             {

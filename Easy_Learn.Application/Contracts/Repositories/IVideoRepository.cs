@@ -4,9 +4,9 @@ namespace Easy_Learn.Application.Contracts.Repositories
 {
     public interface IVideoRepository : IGenericRepository<VideoEntity>
     {
-        Task Delete(int Id);
-        Task<List<VideosDto>> GetVideosByCourse(int CourseId);
-        Task<List<VideoEntity>> GetVideosByAdmin();
-        Task Verify(int Id);
+        Task Delete(int Id, CancellationToken cancellationToken = default);
+        Task<List<VideosDto>> GetVideosByCourse(int CourseId, CancellationToken cancellationToken = default);
+        Task<List<VideoEntity>> GetVideosByAdmin(CancellationToken cancellationToken = default);
+        Task Verify(int Id, CancellationToken cancellationToken = default);
     }
 }

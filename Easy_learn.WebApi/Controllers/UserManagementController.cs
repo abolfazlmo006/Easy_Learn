@@ -27,7 +27,7 @@ namespace Easy_learn.WebApi.Controllers
             [FromQuery] string role = null,
             [FromQuery] string status = null)
         {
-            var result = await _userManagementService.GetPaged(page, pageSize, search, role, status);
+            var result = await _userManagementService.GetPaged(page, pageSize, search, role, status, cancellationToken: HttpContext.RequestAborted);
             return Ok(result);
         }
 
@@ -40,7 +40,7 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
         public async Task<ActionResult<Response>> ToggleConfirm(string userId)
         {
-            var result = await _userManagementService.ToggleEmailConfirm(userId, User.Identity.Name);
+            var result = await _userManagementService.ToggleEmailConfirm(userId, User.Identity.Name, cancellationToken: HttpContext.RequestAborted);
             return this.ToActionResult(result);
         }
 
@@ -48,7 +48,7 @@ namespace Easy_learn.WebApi.Controllers
         [HttpGet("{userId}")]
         public async Task<ActionResult<GetUserDetailDto>> GetById(string userId)
         {
-            var result = await _userManagementService.GetById(userId);
+            var result = await _userManagementService.GetById(userId, cancellationToken: HttpContext.RequestAborted);
             if (result == null)
             {
                 return NotFound(new Response { Message = "کاربری با این مشخصات یافت نشد", SuccessFul = false });
@@ -66,7 +66,7 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
         public async Task<ActionResult<Response>> UpdateRoles([FromBody] UpdateUserRolesDto dto)
         {
-            var result = await _userManagementService.UpdateRoles(dto, User.Identity.Name);
+            var result = await _userManagementService.UpdateRoles(dto, User.Identity.Name, cancellationToken: HttpContext.RequestAborted);
             return this.ToActionResult(result);
         }
 
@@ -80,7 +80,7 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
         public async Task<ActionResult<Response>> ToggleLock(string userId)
         {
-            var result = await _userManagementService.ToggleLock(userId, User.Identity.Name);
+            var result = await _userManagementService.ToggleLock(userId, User.Identity.Name, cancellationToken: HttpContext.RequestAborted);
             return this.ToActionResult(result);
         }
 
@@ -92,7 +92,7 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status409Conflict)]
         public async Task<ActionResult<Response>> Delete(string userId)
         {
-            var result = await _userManagementService.Delete(userId, User.Identity.Name);
+            var result = await _userManagementService.Delete(userId, User.Identity.Name, cancellationToken: HttpContext.RequestAborted);
             return this.ToActionResult(result);
         }
     }

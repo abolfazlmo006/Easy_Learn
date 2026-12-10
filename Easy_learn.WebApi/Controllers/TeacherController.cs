@@ -25,7 +25,7 @@ namespace Easy_learn.WebApi.Controllers
         [Authorize(Policy = PolicyNames.TeacherOnly)]
         public async Task<ActionResult<TeacherDashboardDto>> Dashboard()
         {
-            return Ok(await _dashboardService.GetDashboardAsync(User.Identity.Name));
+            return Ok(await _dashboardService.GetDashboardAsync(User.Identity.Name, cancellationToken: HttpContext.RequestAborted));
         }
 
         /// <summary>Details of one of the teacher's own courses</summary>
@@ -33,7 +33,7 @@ namespace Easy_learn.WebApi.Controllers
         [Authorize(Policy = PolicyNames.TeacherOnly)]
         public async Task<ActionResult<TeacherCourseDetailDto>> CourseDetail(int id)
         {
-            var result = await _dashboardService.GetCourseDetailAsync(id, User.Identity.Name);
+            var result = await _dashboardService.GetCourseDetailAsync(id, User.Identity.Name, cancellationToken: HttpContext.RequestAborted);
             if (result == null)
             {
                 return NotFound();
@@ -47,7 +47,7 @@ namespace Easy_learn.WebApi.Controllers
         public async Task<ActionResult<PagedDto<TeacherQuestionDto>>> Questions(
             [FromQuery] int page = 1, [FromQuery] int pageSize = 10)
         {
-            return Ok(await _dashboardService.GetQuestionsAsync(User.Identity.Name, page, pageSize));
+            return Ok(await _dashboardService.GetQuestionsAsync(User.Identity.Name, page, pageSize, cancellationToken: HttpContext.RequestAborted));
         }
 
         /// <summary>Comments on the teacher's courses</summary>
@@ -56,7 +56,7 @@ namespace Easy_learn.WebApi.Controllers
         public async Task<ActionResult<PagedDto<TeacherCommentDto>>> Comments(
             [FromQuery] int page = 1, [FromQuery] int pageSize = 10)
         {
-            return Ok(await _dashboardService.GetCommentsAsync(User.Identity.Name, page, pageSize));
+            return Ok(await _dashboardService.GetCommentsAsync(User.Identity.Name, page, pageSize, cancellationToken: HttpContext.RequestAborted));
         }
 
         /// <summary>Sales and revenue of the teacher's courses</summary>
@@ -65,7 +65,7 @@ namespace Easy_learn.WebApi.Controllers
         public async Task<ActionResult<TeacherSalesDto>> Sales(
             [FromQuery] int page = 1, [FromQuery] int pageSize = 10)
         {
-            return Ok(await _dashboardService.GetSalesAsync(User.Identity.Name, page, pageSize));
+            return Ok(await _dashboardService.GetSalesAsync(User.Identity.Name, page, pageSize, cancellationToken: HttpContext.RequestAborted));
         }
 
         [HttpPost("RequestForTeacher")]
@@ -80,7 +80,7 @@ namespace Easy_learn.WebApi.Controllers
             var Roles = await _userManager.GetRolesAsync(user);
             if (Roles.Count == 1)
             {
-                var result = await _service.RequestForTeacher(dto, User.Identity.Name);
+                var result = await _service.RequestForTeacher(dto, User.Identity.Name, cancellationToken: HttpContext.RequestAborted);
                 return this.ToActionResult(result);
             }
             return Forbid();
@@ -90,7 +90,7 @@ namespace Easy_learn.WebApi.Controllers
         [Authorize(Policy = PolicyNames.AdminOnly)]
         public async Task<ActionResult> VerifyRequestForTeacher(int RequestForTeacher_Id)
         {
-            await _service.VerifyRequestForTeacher(RequestForTeacher_Id);
+            await _service.VerifyRequestForTeacher(RequestForTeacher_Id, cancellationToken: HttpContext.RequestAborted);
 
             return NoContent();
         }
@@ -114,7 +114,7 @@ namespace Easy_learn.WebApi.Controllers
                 });
             }
 
-            var result = await _service.RejectRequestForTeacher(RequestForTeacher_Id, reason.Trim());
+            var result = await _service.RejectRequestForTeacher(RequestForTeacher_Id, reason.Trim(), cancellationToken: HttpContext.RequestAborted);
             return this.ToActionResult(result);
         }
 
@@ -122,7 +122,7 @@ namespace Easy_learn.WebApi.Controllers
         [Authorize(Policy = PolicyNames.AdminOnly)]
         public async Task<ActionResult<List<GetRequestForTeacherDto>>> GetRequestForTeacher()
         {
-            var result = await _service.GetRequestForTeacher();
+            var result = await _service.GetRequestForTeacher(cancellationToken: HttpContext.RequestAborted);
             return Ok(result);
         }
     }

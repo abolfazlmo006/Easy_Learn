@@ -9,10 +9,10 @@ namespace Easy_Learn.Application.Contracts.Queries
     /// </summary>
     public interface ITeacherDashboardQuery
     {
-        Task<TeacherDashboardDto> GetDashboardAsync(string userName);
-        Task<TeacherCourseDetailDto> GetCourseDetailAsync(int courseId, string userName);
-        Task<PagedDto<TeacherQuestionDto>> GetQuestionsAsync(string userName, int page, int pageSize);
-        Task<PagedDto<TeacherCommentDto>> GetCommentsAsync(string userName, int page, int pageSize);
-        Task<TeacherSalesDto> GetSalesAsync(string userName, int page, int pageSize);
+        Task<TeacherDashboardDto> GetDashboardAsync(string userName, CancellationToken cancellationToken = default);
+        Task<TeacherCourseDetailDto> GetCourseDetailAsync(int courseId, string userName, CancellationToken cancellationToken = default);
+        Task<PagedDto<TeacherQuestionDto>> GetQuestionsAsync(string userName, int page, int pageSize, CancellationToken cancellationToken = default);
+        Task<PagedDto<TeacherCommentDto>> GetCommentsAsync(string userName, int page, int pageSize, CancellationToken cancellationToken = default);
+        Task<TeacherSalesDto> GetSalesAsync(string userName, int page, int pageSize, CancellationToken cancellationToken = default);
     }
 }

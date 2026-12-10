@@ -14,7 +14,7 @@ namespace Easy_learn.WebApi.Services
             _userManager = userManager;
         }
 
-        public async Task<Response> Add(CreateQuestionCourseDto dto, string userName)
+        public async Task<Response> Add(CreateQuestionCourseDto dto, string userName, CancellationToken cancellationToken = default)
         {
             var response = new Response();
 
@@ -30,54 +30,54 @@ namespace Easy_learn.WebApi.Services
             map.UserId = user.Id;
             map.CreatedTime = DateTime.Now;
 
-            await _unitOfWork.QuestionCourse.Add(map);
-            await _unitOfWork.SaveChangesAsync();
+            await _unitOfWork.QuestionCourse.Add(map, cancellationToken: cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken: cancellationToken);
 
             response.SuccessFul = true;
             response.Message = "افزودن سوال با موفقیت انجام شد";
             return response;
         }
 
-        public async Task Delete(int Id,string userName)
+        public async Task Delete(int Id,string userName, CancellationToken cancellationToken = default)
         {
             var user = await _userManager.FindByNameAsync(userName);
-            var question = await _unitOfWork.QuestionCourse.GetById(Id);
+            var question = await _unitOfWork.QuestionCourse.GetById(Id, cancellationToken: cancellationToken);
             var role = await _userManager.IsInRoleAsync(user, "Admin");
             if (question.UserId == user.Id || role)
             {
-                await _unitOfWork.QuestionCourse.Delete(Id);
+                await _unitOfWork.QuestionCourse.Delete(Id, cancellationToken: cancellationToken);
             }
         }
 
-        public async Task<GetQuestionCourseDetailDto> GetQuestionDetail(int QuestionId)
+        public async Task<GetQuestionCourseDetailDto> GetQuestionDetail(int QuestionId, CancellationToken cancellationToken = default)
         {
-            var question = await _unitOfWork.QuestionCourse.GetQuestionCourseDetail(QuestionId);
+            var question = await _unitOfWork.QuestionCourse.GetQuestionCourseDetail(QuestionId, cancellationToken: cancellationToken);
             if (question == null)
             {
                 return null;
             }
 
-            question.AnswerQuestions = await _unitOfWork.AnswerQuestion.GetForQuestion(question.Id);
+            question.AnswerQuestions = await _unitOfWork.AnswerQuestion.GetForQuestion(question.Id, cancellationToken: cancellationToken);
             return question;
         }
 
-        public async Task<List<GetQuestionCourseListDto>> GetQuestionsForCourse(int CourseId)
+        public async Task<List<GetQuestionCourseListDto>> GetQuestionsForCourse(int CourseId, CancellationToken cancellationToken = default)
         {
-            var questions = await _unitOfWork.QuestionCourse.GetQuestionCourseList(CourseId);
+            var questions = await _unitOfWork.QuestionCourse.GetQuestionCourseList(CourseId, cancellationToken: cancellationToken);
             return questions;
         }
 
-        public async Task<List<GetQuestionCourseListDto>> GetQuestionsForUser(string userName)
+        public async Task<List<GetQuestionCourseListDto>> GetQuestionsForUser(string userName, CancellationToken cancellationToken = default)
         {
             var user = await _userManager.FindByNameAsync(userName);
-            var question = await _unitOfWork.QuestionCourse.GetQuestionCourseListForUser(user.Id);
+            var question = await _unitOfWork.QuestionCourse.GetQuestionCourseListForUser(user.Id, cancellationToken: cancellationToken);
             return question;
         }
 
-        public async Task<Response> Update(UpdateQuestionCourseDto dto)
+        public async Task<Response> Update(UpdateQuestionCourseDto dto, CancellationToken cancellationToken = default)
         {
             var response = new Response();
-            var question = await _unitOfWork.QuestionCourse.GetById(dto.Id);
+            var question = await _unitOfWork.QuestionCourse.GetById(dto.Id, cancellationToken: cancellationToken);
             if (question == null)
             {
                 response.SuccessFul = false;
@@ -88,8 +88,8 @@ namespace Easy_learn.WebApi.Services
 
             question.Description = dto.Description;
             question.Title = dto.Title;
-            await _unitOfWork.QuestionCourse.Update(question);
-            await _unitOfWork.SaveChangesAsync();
+            await _unitOfWork.QuestionCourse.Update(question, cancellationToken: cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken: cancellationToken);
 
             response.SuccessFul = true;
             response.Message = "ویرایش سوال با موفقیت انجام شد";

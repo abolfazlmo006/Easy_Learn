@@ -18,38 +18,38 @@ namespace Easy_learn.WebApi.Services.Repositories.Queries
             _context = context;
         }
 
-        public async Task<AdminDashboardDto> GetDashboardAsync()
+        public async Task<AdminDashboardDto> GetDashboardAsync(CancellationToken cancellationToken = default)
         {
             var today = DateTime.UtcNow.Date;
             var start = today.AddDays(-6);
 
             var dto = new AdminDashboardDto
             {
-                UserCount = await _context.Users.CountAsync(),
-                TeacherCount = await _context.Teachers.CountAsync(),
+                UserCount = await _context.Users.CountAsync(cancellationToken),
+                TeacherCount = await _context.Teachers.CountAsync(cancellationToken),
                 AdminCount = await (
                     from ur in _context.UserRoles
                     join r in _context.Roles on ur.RoleId equals r.Id
                     where r.Name == "Admin"
-                    select ur).CountAsync(),
+                    select ur).CountAsync(cancellationToken),
 
-                CourseCount = await _context.Courses.CountAsync(),
-                PendingCourseCount = await _context.Courses.CountAsync(c => c.Status != CourseStatus.Approved),
+                CourseCount = await _context.Courses.CountAsync(cancellationToken),
+                PendingCourseCount = await _context.Courses.CountAsync(c => c.Status != CourseStatus.Approved, cancellationToken),
 
-                VideoCount = await _context.Videos.CountAsync(),
-                PendingVideoCount = await _context.Videos.CountAsync(v => !v.IsSuccess),
+                VideoCount = await _context.Videos.CountAsync(cancellationToken),
+                PendingVideoCount = await _context.Videos.CountAsync(v => !v.IsSuccess, cancellationToken),
 
-                CommentCount = await _context.Comments.CountAsync(),
-                PendingCommentCount = await _context.Comments.CountAsync(c => !c.IsSuccess),
+                CommentCount = await _context.Comments.CountAsync(cancellationToken),
+                PendingCommentCount = await _context.Comments.CountAsync(c => !c.IsSuccess, cancellationToken),
 
-                OrderCount = await _context.Orders.CountAsync(),
-                PaidOrderCount = await _context.Orders.CountAsync(o => o.IsPaid),
+                OrderCount = await _context.Orders.CountAsync(cancellationToken),
+                PaidOrderCount = await _context.Orders.CountAsync(o => o.IsPaid, cancellationToken),
                 TotalRevenue = await _context.Orders
                     .Where(o => o.IsPaid)
                     .Select(o => (decimal?)o.TotalPrice)
-                    .SumAsync() ?? 0,
+                    .SumAsync(cancellationToken) ?? 0,
 
-                TeacherRequestCount = await _context.RequestForTeachers.CountAsync(),
+                TeacherRequestCount = await _context.RequestForTeachers.CountAsync(cancellationToken),
 
                 RecentOrders = await _context.Orders
                     .AsNoTracking()
@@ -63,7 +63,7 @@ namespace Easy_learn.WebApi.Services.Repositories.Queries
                         BuyTime = o.BuyTime,
                         IsPaid = o.IsPaid
                     })
-                    .ToListAsync(),
+                    .ToListAsync(cancellationToken),
 
                 RecentUsers = await _context.Users
                     .AsNoTracking()
@@ -76,7 +76,7 @@ namespace Easy_learn.WebApi.Services.Repositories.Queries
                         UserName = u.UserName,
                         Email = u.Email
                     })
-                    .ToListAsync()
+                    .ToListAsync(cancellationToken)
             };
 
             var sales = await _context.Orders
@@ -84,7 +84,7 @@ namespace Easy_learn.WebApi.Services.Repositories.Queries
                 .Where(o => o.IsPaid && o.BuyTime != null && o.BuyTime >= start)
                 .GroupBy(o => o.BuyTime!.Value.Date)
                 .Select(g => new { Date = g.Key, Amount = g.Sum(x => (decimal)x.TotalPrice) })
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
 
             dto.SalesLast7Days = Enumerable.Range(0, 7)
                 .Select(i =>

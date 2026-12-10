@@ -20,14 +20,14 @@ namespace Easy_learn.WebApi.Controllers
         [HttpGet("GetOrder")]
         public async Task<ActionResult<GetOrderDetailDto>> GetOrder()
         {
-            var order = await _orderService.GetLastOrderByUserWithIncloude(User.Identity.Name);
+            var order = await _orderService.GetLastOrderByUserWithIncloude(User.Identity.Name, cancellationToken: HttpContext.RequestAborted);
             return Ok(order);
         }
 
         [HttpGet("GetOrderHistories")]
         public async Task<ActionResult<List<GetOrderListDto>>> GetOrderHistories()
         {
-            var orders = await _orderService.GetOrdersByUser(User.Identity.Name);
+            var orders = await _orderService.GetOrdersByUser(User.Identity.Name, cancellationToken: HttpContext.RequestAborted);
 
             return Ok(orders);
         }
@@ -35,7 +35,7 @@ namespace Easy_learn.WebApi.Controllers
         [HttpGet("GetOrderHistoryDetail/{OrderId}")]
         public async Task<ActionResult<List<GetOrderDetailDto>>> GetOrderHistoryDetail(int OrderId)
         {
-            var order = await _orderService.GetOrderByUserWithDetail(OrderId , User.Identity.Name);
+            var order = await _orderService.GetOrderByUserWithDetail(OrderId , User.Identity.Name, cancellationToken: HttpContext.RequestAborted);
 
             return order;
         }
@@ -46,7 +46,7 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status500InternalServerError)]
         public async Task<ActionResult<Response>> Buy()
         {
-            var result = await _orderService.Buy(User.Identity.Name);
+            var result = await _orderService.Buy(User.Identity.Name, cancellationToken: HttpContext.RequestAborted);
             return this.ToActionResult(result);
         }
     }

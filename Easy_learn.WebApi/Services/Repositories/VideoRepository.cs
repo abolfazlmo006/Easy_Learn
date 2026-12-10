@@ -10,29 +10,29 @@ namespace Easy_learn.WebApi.Services.Repositories
             _context = context;
         }
 
-        public async Task Delete(int Id)
+        public async Task Delete(int Id, CancellationToken cancellationToken = default)
         {
-            await _context.Videos.Where(x => x.Id == Id).ExecuteDeleteAsync();
+            await _context.Videos.Where(x => x.Id == Id).ExecuteDeleteAsync(cancellationToken);
         }
 
-        public async Task<List<VideoEntity>> GetVideosByAdmin()
+        public async Task<List<VideoEntity>> GetVideosByAdmin(CancellationToken cancellationToken = default)
         {
-            var videos = await _context.Videos.AsNoTracking().Where(x => !x.IsSuccess).ToListAsync();
+            var videos = await _context.Videos.AsNoTracking().Where(x => !x.IsSuccess).ToListAsync(cancellationToken);
             return videos;
         }
 
-        public async Task<List<VideosDto>> GetVideosByCourse(int CourseId)
+        public async Task<List<VideosDto>> GetVideosByCourse(int CourseId, CancellationToken cancellationToken = default)
         {
             var videos = await _context.Videos.AsNoTracking().Where(x => x.CourseId == CourseId && x.IsSuccess).Select(v => new VideosDto()
             {
                 Id = v.Id,
                 VideoAddress = v.VideoAddress,
                 VideoTitle = v.VideoTitle
-            }).ToListAsync();
+            }).ToListAsync(cancellationToken);
             return videos;
         }
 
-        public async Task Verify(int Id)
+        public async Task Verify(int Id, CancellationToken cancellationToken = default)
         {
             var video = await GetById(Id);
             video.IsSuccess = true;

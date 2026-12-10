@@ -18,7 +18,7 @@ namespace Easy_learn.WebApi.Controllers
         [HttpGet("GetByUser")]
         public async Task<ActionResult<List<string>>> GetByUser()
         {
-            var result = await _favoriteService.GetByUser(User.Identity.Name);
+            var result = await _favoriteService.GetByUser(User.Identity.Name, cancellationToken: HttpContext.RequestAborted);
             return result;
         }
 
@@ -27,14 +27,14 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status401Unauthorized)]
         public async Task<ActionResult<Response>> Add(int CourseId)
         {
-            var result = await _favoriteService.Add(CourseId, User.Identity.Name);
+            var result = await _favoriteService.Add(CourseId, User.Identity.Name, cancellationToken: HttpContext.RequestAborted);
             return this.ToActionResult(result);
         }
 
         [HttpDelete("{CourseId}")]
         public async Task<ActionResult> Delete(int CourseId)
         {
-            await _favoriteService.Delete(CourseId, User.Identity.Name);
+            await _favoriteService.Delete(CourseId, User.Identity.Name, cancellationToken: HttpContext.RequestAborted);
             return NoContent();
         }
     }

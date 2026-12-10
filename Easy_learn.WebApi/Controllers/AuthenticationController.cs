@@ -20,7 +20,7 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
         public async Task<ActionResult<Response>> Register(RegisterDto dto)
         {
-            var result = await _userService.Register(dto);
+            var result = await _userService.Register(dto, cancellationToken: HttpContext.RequestAborted);
             return this.ToActionResult(result);
         }
 
@@ -30,7 +30,7 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status403Forbidden)]
         public async Task<ActionResult<LoginResponse>> Login(LoginDto dto)
         {
-            var result = await _userService.Login(dto);
+            var result = await _userService.Login(dto, cancellationToken: HttpContext.RequestAborted);
             return this.ToActionResult(result);
         }
 
@@ -40,7 +40,7 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
         public async Task<ActionResult<Response>> ConfirmEmail([FromBody] ConfirmEmailDto dto)
         {
-            var result = await _userService.ConfirmEmail(dto.UserName, dto.Token);
+            var result = await _userService.ConfirmEmail(dto.UserName, dto.Token, cancellationToken: HttpContext.RequestAborted);
             return this.ToActionResult(result);
         }
     }

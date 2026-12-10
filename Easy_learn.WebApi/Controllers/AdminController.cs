@@ -38,7 +38,7 @@ namespace Easy_learn.WebApi.Controllers
         [HttpGet("Dashboard")]
         public async Task<ActionResult<AdminDashboardDto>> Dashboard()
         {
-            return Ok(await _dashboardService.GetDashboardAsync());
+            return Ok(await _dashboardService.GetDashboardAsync(cancellationToken: HttpContext.RequestAborted));
         }
 
         /// <summary>Order list filtered by user, status and date range</summary>
@@ -51,7 +51,7 @@ namespace Easy_learn.WebApi.Controllers
             [FromQuery] DateTime? fromDate = null,
             [FromQuery] DateTime? toDate = null)
         {
-            var result = await _orderService.GetPaged(page, pageSize, search, status, fromDate, toDate);
+            var result = await _orderService.GetPaged(page, pageSize, search, status, fromDate, toDate, cancellationToken: HttpContext.RequestAborted);
             return Ok(result);
         }
 
@@ -63,7 +63,7 @@ namespace Easy_learn.WebApi.Controllers
             [FromQuery] string search = null,
             [FromQuery] string status = null)
         {
-            return Ok(await _courseService.GetPaged(page, pageSize, search, status));
+            return Ok(await _courseService.GetPaged(page, pageSize, search, status, cancellationToken: HttpContext.RequestAborted));
         }
 
         /// <summary>Reject a course with a reason</summary>
@@ -85,7 +85,7 @@ namespace Easy_learn.WebApi.Controllers
                 });
             }
 
-            return this.ToActionResult(await _courseService.Reject(id, reason.Trim(), User.Identity.Name));
+            return this.ToActionResult(await _courseService.Reject(id, reason.Trim(), User.Identity.Name, cancellationToken: HttpContext.RequestAborted));
         }
 
         /// <summary>Questions with paging and search</summary>
@@ -95,7 +95,7 @@ namespace Easy_learn.WebApi.Controllers
             [FromQuery] int pageSize = 10,
             [FromQuery] string search = null)
         {
-            return Ok(await _questionService.GetPaged(page, pageSize, search));
+            return Ok(await _questionService.GetPaged(page, pageSize, search, cancellationToken: HttpContext.RequestAborted));
         }
 
         /// <summary>Delete a question and all of its answers</summary>
@@ -106,7 +106,7 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status404NotFound)]
         public async Task<ActionResult<Response>> DeleteQuestion(int id)
         {
-            return this.ToActionResult(await _questionService.DeleteQuestion(id, User.Identity.Name));
+            return this.ToActionResult(await _questionService.DeleteQuestion(id, User.Identity.Name, cancellationToken: HttpContext.RequestAborted));
         }
 
         /// <summary>Delete a single answer</summary>
@@ -117,7 +117,7 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status404NotFound)]
         public async Task<ActionResult<Response>> DeleteAnswer(int id)
         {
-            return this.ToActionResult(await _questionService.DeleteAnswer(id, User.Identity.Name));
+            return this.ToActionResult(await _questionService.DeleteAnswer(id, User.Identity.Name, cancellationToken: HttpContext.RequestAborted));
         }
 
         /// <summary>Order report exported as CSV with the same filters</summary>
@@ -128,7 +128,7 @@ namespace Easy_learn.WebApi.Controllers
             [FromQuery] DateTime? fromDate = null,
             [FromQuery] DateTime? toDate = null)
         {
-            var csv = await _orderService.ExportCsv(search, status, fromDate, toDate);
+            var csv = await _orderService.ExportCsv(search, status, fromDate, toDate, cancellationToken: HttpContext.RequestAborted);
             return Content(csv, "text/csv; charset=utf-8");
         }
 
@@ -136,7 +136,7 @@ namespace Easy_learn.WebApi.Controllers
         [HttpGet("Order/{id:int}")]
         public async Task<ActionResult<AdminOrderDetailDto>> Order(int id)
         {
-            var order = await _orderService.GetById(id);
+            var order = await _orderService.GetById(id, cancellationToken: HttpContext.RequestAborted);
             if (order == null)
             {
                 return NotFound();
@@ -148,13 +148,14 @@ namespace Easy_learn.WebApi.Controllers
         [HttpPost("Notification/Broadcast")]
         public async Task<ActionResult<Response>> Broadcast([FromBody] BroadcastNotificationDto dto)
         {
-            var count = await _notificationService.Broadcast(dto.Title, dto.Message, dto.Audience);
+            var count = await _notificationService.Broadcast(dto.Title, dto.Message, dto.Audience, cancellationToken: HttpContext.RequestAborted);
 
             await _auditService.LogAsync(
                 User.Identity.Name,
                 "Notification-Broadcast",
                 $"audience={dto.Audience}, count={count}",
-                HttpContext.Connection.RemoteIpAddress?.ToString());
+                HttpContext.Connection.RemoteIpAddress?.ToString(),
+                cancellationToken: HttpContext.RequestAborted);
 
             return Ok(new Response
             {

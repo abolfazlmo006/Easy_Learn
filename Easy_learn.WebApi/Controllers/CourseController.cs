@@ -21,7 +21,7 @@ namespace Easy_learn.WebApi.Controllers
         [HttpGet]
         public async Task<ActionResult<List<CourseListDto>>> Get()
         {
-            var courses = await _courseSerivce.GetAll();
+            var courses = await _courseSerivce.GetAll(cancellationToken: HttpContext.RequestAborted);
             return Ok(courses);
         }
 
@@ -38,7 +38,7 @@ namespace Easy_learn.WebApi.Controllers
             [FromQuery] string priceType = null,
             [FromQuery] string sort = null)
         {
-            var (items, total) = await _courseSerivce.GetFiltered(page, pageSize, search, categoryId, level, priceType, sort);
+            var (items, total) = await _courseSerivce.GetFiltered(page, pageSize, search, categoryId, level, priceType, sort, cancellationToken: HttpContext.RequestAborted);
 
             return Ok(new PagedDto<CourseListDto>
             {
@@ -53,9 +53,9 @@ namespace Easy_learn.WebApi.Controllers
         [HttpGet("{id}")]
         public async Task<ActionResult<CourseDetailDto>> Get(int id)
         {
-            var course = await _courseSerivce.Get(id , User.Identity.Name);
+            var course = await _courseSerivce.Get(id , User.Identity.Name, cancellationToken: HttpContext.RequestAborted);
 
-            course.Comments = await _commentService.GetByCourse(course.Id,User.Identity.Name);
+            course.Comments = await _commentService.GetByCourse(course.Id,User.Identity.Name, cancellationToken: HttpContext.RequestAborted);
            
             return Ok(course);
         }
@@ -69,7 +69,7 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
         public async Task<ActionResult<Response>> Post([FromBody] CreateCourseDto dto)
         {
-            var result = await _courseSerivce.Add(dto, User.Identity.Name);
+            var result = await _courseSerivce.Add(dto, User.Identity.Name, cancellationToken: HttpContext.RequestAborted);
             return this.ToActionResult(result);
         }
 
@@ -84,7 +84,7 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
         public async Task<ActionResult<Response>> Put(int id, [FromBody] UpdateCourseDto dto)
         {
-            var result = await _courseSerivce.Update(dto, id, User.IsInRole(RoleNames.Admin));
+            var result = await _courseSerivce.Update(dto, id, User.IsInRole(RoleNames.Admin), cancellationToken: HttpContext.RequestAborted);
             return this.ToActionResult(result);
         }
 
@@ -93,7 +93,7 @@ namespace Easy_learn.WebApi.Controllers
         [Authorize(Policy = PolicyNames.AdminOnly)]
         public async Task<ActionResult> Delete(int id)
         {
-            await _courseSerivce.Delete(id);
+            await _courseSerivce.Delete(id, cancellationToken: HttpContext.RequestAborted);
             return NoContent();
         }
 
@@ -101,7 +101,7 @@ namespace Easy_learn.WebApi.Controllers
         [Authorize(Policy = PolicyNames.AdminOnly)]
         public async Task<ActionResult<List<CourseDetailDto>>> GetByAdmin()
         {
-            var courses = await _courseSerivce.GetByAdmin();
+            var courses = await _courseSerivce.GetByAdmin(cancellationToken: HttpContext.RequestAborted);
 
             return Ok(courses);
         }
@@ -110,7 +110,7 @@ namespace Easy_learn.WebApi.Controllers
         [Authorize(Policy = PolicyNames.AdminOnly)]
         public async Task<ActionResult> Verify(int CourseId)
         {
-            await _courseSerivce.Verify(CourseId);
+            await _courseSerivce.Verify(CourseId, cancellationToken: HttpContext.RequestAborted);
 
             return NoContent();
         }
@@ -119,7 +119,7 @@ namespace Easy_learn.WebApi.Controllers
         [Authorize(Policy = PolicyNames.AuthenticatedUser)]
         public async Task<ActionResult<List<CourseDetailDto>>> GetByUser()
         {
-            var result = await _courseSerivce.GetByUser(User.Identity.Name);
+            var result = await _courseSerivce.GetByUser(User.Identity.Name, cancellationToken: HttpContext.RequestAborted);
             return Ok(result);
         }
 
@@ -127,14 +127,14 @@ namespace Easy_learn.WebApi.Controllers
         [Authorize(Policy = PolicyNames.TeacherOnly)]
         public async Task<ActionResult<List<CourseListDto>>> GetByTeacher()
         {
-            var result = await _courseSerivce.GetByTeacher(User.Identity.Name);
+            var result = await _courseSerivce.GetByTeacher(User.Identity.Name, cancellationToken: HttpContext.RequestAborted);
             return Ok(result);
         }
 
         [HttpGet("GetByCategory/{categoryId}")]
         public async Task<ActionResult<List<CourseListDto>>> GetByCategory(int categoryId)
         {
-            var result = await _courseSerivce.GetByCategory(categoryId);
+            var result = await _courseSerivce.GetByCategory(categoryId, cancellationToken: HttpContext.RequestAborted);
             return Ok(result);
         }
     }

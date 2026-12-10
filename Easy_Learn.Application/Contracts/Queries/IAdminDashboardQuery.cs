@@ -8,6 +8,6 @@ namespace Easy_Learn.Application.Contracts.Queries
     /// </summary>
     public interface IAdminDashboardQuery
     {
-        Task<AdminDashboardDto> GetDashboardAsync();
+        Task<AdminDashboardDto> GetDashboardAsync(CancellationToken cancellationToken = default);
     }
 }

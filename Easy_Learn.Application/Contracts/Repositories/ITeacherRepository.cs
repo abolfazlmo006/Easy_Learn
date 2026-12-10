@@ -5,13 +5,13 @@ namespace Easy_Learn.Application.Contracts.Repositories
 {
     public interface ITeacherRepository : IGenericRepository<TeacherEntity>
     {
-        Task Delete(int Id);
-        Task RequestForTeacher(RequestForTeacherEntity entity);
-        Task<string> VerifyRequestForTeacher(int RequestForTeacher_Id);
-        Task<bool> RejectRequestForTeacher(int RequestForTeacher_Id, string reason);
-        Task<List<GetRequestForTeacherDto>> GetRequestForTeacher();
+        Task Delete(int Id, CancellationToken cancellationToken = default);
+        Task RequestForTeacher(RequestForTeacherEntity entity, CancellationToken cancellationToken = default);
+        Task<string> VerifyRequestForTeacher(int RequestForTeacher_Id, CancellationToken cancellationToken = default);
+        Task<bool> RejectRequestForTeacher(int RequestForTeacher_Id, string reason, CancellationToken cancellationToken = default);
+        Task<List<GetRequestForTeacherDto>> GetRequestForTeacher(CancellationToken cancellationToken = default);
         /// <summary>Teacher profile (with its courses) of a user, or null.</summary>
-        Task<TeacherEntity> GetByUserIdWithCourses(string userId);
-        Task<bool> AnyByUserId(string userId);
+        Task<TeacherEntity> GetByUserIdWithCourses(string userId, CancellationToken cancellationToken = default);
+        Task<bool> AnyByUserId(string userId, CancellationToken cancellationToken = default);
     }
 }

@@ -2,7 +2,7 @@
 {
     public interface IOrderDetailRepository : IGenericRepository<OrderDetailEntity>
     {
-        Task Delete(int Id);
-        Task<List<int>> GetCourseId(int orderId);
+        Task Delete(int Id, CancellationToken cancellationToken = default);
+        Task<List<int>> GetCourseId(int orderId, CancellationToken cancellationToken = default);
     }
 }
