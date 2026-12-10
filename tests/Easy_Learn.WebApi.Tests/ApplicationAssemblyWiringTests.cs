@@ -55,6 +55,16 @@ public class ApplicationAssemblyWiringTests : IClassFixture<EasyLearnApiFactory>
     }
 
     [Fact]
+    public void AutoMapperConfiguration_IsValid()
+    {
+        var mapper = _factory.Services.GetRequiredService<IMapper>();
+
+        // Every map in AutoMapperProfile must be fully resolved: no unmapped
+        // destination member, no broken ReverseMap, no entity -> DTO read map.
+        mapper.ConfigurationProvider.AssertConfigurationIsValid();
+    }
+
+    [Fact]
     public async Task InvalidDto_Returns422_FromFilterWithoutReachingService()
     {
         var spy = new SpyCategoryService();

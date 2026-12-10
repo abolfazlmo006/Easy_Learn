@@ -1,5 +1,7 @@
+using System.Linq.Expressions;
 using System.Text;
 using Easy_Learn.Application.Common;
+using Easy_Learn.Application.DTOs.AdminDto;
 using Easy_Learn.Domain.Entities;
 
 namespace Easy_learn.WebApi.Services.Repositories
@@ -7,9 +9,22 @@ namespace Easy_learn.WebApi.Services.Repositories
     /// <summary>
     /// Audit log persistence and reporting queries. Kept in the repository layer
     /// so <see cref="Services.AuditService"/> contains only orchestration.
+    /// Reads project to <see cref="AuditLogDto"/> explicitly - the entity never
+    /// leaves the repository.
     /// </summary>
     public class AuditLogRepository : IAuditLogRepository
     {
+        private static readonly Expression<Func<AuditLogEntity, AuditLogDto>> AuditLogProjection = l => new AuditLogDto
+        {
+            Id = l.Id,
+            UserName = l.UserName,
+            Action = l.Action,
+            Description = l.Description,
+            IpAddress = l.IpAddress,
+            DateTime = l.DateTime,
+            Details = l.Details
+        };
+
         private readonly Easy_LearnDbContext _context;
 
         public AuditLogRepository(Easy_LearnDbContext context)
@@ -23,16 +38,17 @@ namespace Easy_learn.WebApi.Services.Repositories
             return Task.CompletedTask;
         }
 
-        public async Task<List<AuditLogEntity>> GetLogs(int limit = 200, CancellationToken cancellationToken = default)
+        public async Task<List<AuditLogDto>> GetLogs(int limit = 200, CancellationToken cancellationToken = default)
         {
             return await _context.AuditLogs
                 .AsNoTracking()
                 .OrderByDescending(l => l.DateTime)
                 .Take(limit)
+                .Select(AuditLogProjection)
                 .ToListAsync(cancellationToken);
         }
 
-        public async Task<PagedDto<AuditLogEntity>> GetPagedLogs(int page, int pageSize, string type, string user, int rangeDays, string search, CancellationToken cancellationToken = default)
+        public async Task<PagedDto<AuditLogDto>> GetPagedLogs(int page, int pageSize, string type, string user, int rangeDays, string search, CancellationToken cancellationToken = default)
         {
             if (page < 1) page = 1;
             if (pageSize < 1) pageSize = 20;
@@ -46,9 +62,10 @@ namespace Easy_learn.WebApi.Services.Repositories
                 .OrderByDescending(l => l.DateTime)
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
+                .Select(AuditLogProjection)
                 .ToListAsync(cancellationToken);
 
-            return new PagedDto<AuditLogEntity>
+            return new PagedDto<AuditLogDto>
             {
                 Items = items,
                 Page = page,
@@ -57,18 +74,21 @@ namespace Easy_learn.WebApi.Services.Repositories
             };
         }
 
-        public async Task<AuditLogEntity> GetLogById(long id, CancellationToken cancellationToken = default)
+        public async Task<AuditLogDto> GetLogById(long id, CancellationToken cancellationToken = default)
         {
             return await _context.AuditLogs
                 .AsNoTracking()
-                .FirstOrDefaultAsync(l => l.Id == id, cancellationToken);
+                .Where(l => l.Id == id)
+                .Select(AuditLogProjection)
+                .FirstOrDefaultAsync(cancellationToken);
         }
 
-        public async Task<List<AuditLogEntity>> GetFilteredLogs(int limit, string type, string user, int rangeDays, string search, CancellationToken cancellationToken = default)
+        public async Task<List<AuditLogDto>> GetFilteredLogs(int limit, string type, string user, int rangeDays, string search, CancellationToken cancellationToken = default)
         {
             return await BuildFilteredQuery(type, user, rangeDays, search)
                 .OrderByDescending(l => l.DateTime)
                 .Take(limit)
+                .Select(AuditLogProjection)
                 .ToListAsync(cancellationToken);
         }
 
@@ -77,6 +97,7 @@ namespace Easy_learn.WebApi.Services.Repositories
             var rows = await BuildFilteredQuery(type, user, rangeDays, search)
                 .OrderByDescending(l => l.DateTime)
                 .Take(10000)
+                .Select(AuditLogProjection)
                 .ToListAsync(cancellationToken);
 
             var sb = new StringBuilder();

@@ -154,8 +154,9 @@
                     return response;
                 }
             }
-            course.ShortDescription = dto.ShortDescription;
-            course.Price = dto.Price ?? course.Price;
+            // One write strategy: the editable fields come from the UpdateCourseDto map
+            // (Price is kept when omitted and Status is ignored there).
+            _mapper.Map(dto, course);
             course.UpdateTime = _timeProvider.GetUtcNow().UtcDateTime;
             // Non-admins cannot change moderation state; admins may transition it
             // from the admin edit form. Invalid values keep the stored status.
@@ -163,12 +164,6 @@
             {
                 course.Status = CourseStatusExtensions.FromString(dto.Status, course.Status);
             }
-            course.CourseLevel = dto.CourseLevel;
-            course.CategoryId = dto.CategoryId;
-            course.Description = dto.Description;
-            course.Image = dto.Image;
-            course.IsFree = dto.IsFree;
-            course.Name = dto.Name;
 
             await _unitOfWork.Course.Update(course, cancellationToken: cancellationToken);
 

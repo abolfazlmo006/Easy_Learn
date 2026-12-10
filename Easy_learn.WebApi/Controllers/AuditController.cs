@@ -1,4 +1,4 @@
-﻿using Easy_Learn.Domain.Entities;
+﻿using Easy_Learn.Application.DTOs.AdminDto;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -20,7 +20,7 @@ namespace Easy_learn.WebApi.Controllers
         /// </summary>
         [Authorize(Policy = PolicyNames.AdminOnly)]
         [HttpGet("Logs")]
-        public async Task<ActionResult<PagedDto<AuditLogEntity>>> Logs(
+        public async Task<ActionResult<PagedDto<AuditLogDto>>> Logs(
             [FromQuery] int page = 1,
             [FromQuery] int pageSize = 20,
             [FromQuery] string type = null,
@@ -34,7 +34,7 @@ namespace Easy_learn.WebApi.Controllers
         /// <summary>Full details of a log record - admin only</summary>
         [Authorize(Policy = PolicyNames.AdminOnly)]
         [HttpGet("Log/{id}")]
-        public async Task<ActionResult<AuditLogEntity>> Log(long id, CancellationToken cancellationToken)
+        public async Task<ActionResult<AuditLogDto>> Log(long id, CancellationToken cancellationToken)
         {
             var log = await _auditService.GetLogById(id, cancellationToken: cancellationToken);
             if (log == null) return NotFound();

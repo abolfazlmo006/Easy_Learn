@@ -1,4 +1,5 @@
-﻿using Easy_Learn.Domain.Entities;
+﻿using Easy_Learn.Application.DTOs.AdminDto;
+using Easy_Learn.Domain.Entities;
 using Serilog;
 
 namespace Easy_learn.WebApi.Services
@@ -13,14 +14,14 @@ namespace Easy_learn.WebApi.Services
         Task LogAsync(string userName, string action, string description = null, string ipAddress = null, CancellationToken cancellationToken = default);
         /// <summary>Record an error with technical details (stack trace or HTTP request)</summary>
         Task LogErrorAsync(string source, string description, string details, string userName = null, string ipAddress = null, CancellationToken cancellationToken = default);
-        Task<List<AuditLogEntity>> GetLogs(int limit = 200, CancellationToken cancellationToken = default);
+        Task<List<AuditLogDto>> GetLogs(int limit = 200, CancellationToken cancellationToken = default);
         /// <summary>Report with filters: action type, user, day range and text search</summary>
-        Task<List<AuditLogEntity>> GetFilteredLogs(int limit, string type, string user, int rangeDays, string search, CancellationToken cancellationToken = default);
+        Task<List<AuditLogDto>> GetFilteredLogs(int limit, string type, string user, int rangeDays, string search, CancellationToken cancellationToken = default);
         /// <summary>Paged report with the same filters</summary>
-        Task<PagedDto<AuditLogEntity>> GetPagedLogs(int page, int pageSize, string type, string user, int rangeDays, string search, CancellationToken cancellationToken = default);
+        Task<PagedDto<AuditLogDto>> GetPagedLogs(int page, int pageSize, string type, string user, int rangeDays, string search, CancellationToken cancellationToken = default);
         /// <summary>Filtered report exported as CSV (details truncated for readability)</summary>
         Task<string> ExportCsv(string type, string user, int rangeDays, string search, CancellationToken cancellationToken = default);
-        Task<AuditLogEntity> GetLogById(long id, CancellationToken cancellationToken = default);
+        Task<AuditLogDto> GetLogById(long id, CancellationToken cancellationToken = default);
     }
 
     public class AuditService : IAuditService
@@ -80,16 +81,16 @@ namespace Easy_learn.WebApi.Services
             }
         }
 
-        public Task<List<AuditLogEntity>> GetLogs(int limit = 200, CancellationToken cancellationToken = default)
+        public Task<List<AuditLogDto>> GetLogs(int limit = 200, CancellationToken cancellationToken = default)
             => _unitOfWork.AuditLog.GetLogs(limit, cancellationToken: cancellationToken);
 
-        public Task<PagedDto<AuditLogEntity>> GetPagedLogs(int page, int pageSize, string type, string user, int rangeDays, string search, CancellationToken cancellationToken = default)
+        public Task<PagedDto<AuditLogDto>> GetPagedLogs(int page, int pageSize, string type, string user, int rangeDays, string search, CancellationToken cancellationToken = default)
             => _unitOfWork.AuditLog.GetPagedLogs(page, pageSize, type, user, rangeDays, search, cancellationToken: cancellationToken);
 
-        public Task<AuditLogEntity> GetLogById(long id, CancellationToken cancellationToken = default)
+        public Task<AuditLogDto> GetLogById(long id, CancellationToken cancellationToken = default)
             => _unitOfWork.AuditLog.GetLogById(id, cancellationToken: cancellationToken);
 
-        public Task<List<AuditLogEntity>> GetFilteredLogs(int limit, string type, string user, int rangeDays, string search, CancellationToken cancellationToken = default)
+        public Task<List<AuditLogDto>> GetFilteredLogs(int limit, string type, string user, int rangeDays, string search, CancellationToken cancellationToken = default)
             => _unitOfWork.AuditLog.GetFilteredLogs(limit, type, user, rangeDays, search, cancellationToken: cancellationToken);
 
         public Task<string> ExportCsv(string type, string user, int rangeDays, string search, CancellationToken cancellationToken = default)

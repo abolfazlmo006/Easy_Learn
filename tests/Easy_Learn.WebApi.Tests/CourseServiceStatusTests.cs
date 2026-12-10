@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using Easy_Learn.Application.Mapping_Profile;
 using Easy_Learn.Domain.Entities;
 using Easy_Learn.Domain.Enums;
 using Easy_Learn.Application.Contracts;
@@ -6,6 +7,7 @@ using Easy_Learn.Application.Contracts.Repositories;
 using Easy_Learn.Application.DTOs.CourseDto;
 using Easy_learn.WebApi.Services;
 using FluentAssertions;
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 
 namespace Easy_Learn.WebApi.Tests;
@@ -111,8 +113,13 @@ public class CourseServiceStatusTests
         var currentUser = new Mock<ICurrentUser>();
         currentUser.SetupGet(c => c.UserName).Returns("teacher");
 
-        return (new CourseService(uow.Object, Mock.Of<IMapper>(), null!, currentUser.Object, TimeProvider.System), entity);
+        return (new CourseService(uow.Object, CreateMapper(), null!, currentUser.Object, TimeProvider.System), entity);
     }
+
+    /// <summary>Real profile so the update path is exercised through the actual map, not a mock.</summary>
+    private static IMapper CreateMapper() =>
+        new MapperConfiguration(cfg => cfg.AddProfile<AutoMapperProfile>(), NullLoggerFactory.Instance)
+            .CreateMapper();
 
     private static UpdateCourseDto ValidUpdateDto(string status) => new()
     {

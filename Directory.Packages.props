@@ -18,7 +18,7 @@
   </ItemGroup>
 
   <ItemGroup Label="Application libraries">
-    <PackageVersion Include="AutoMapper" Version="16.2.0" />
+    <PackageVersion Include="AutoMapper" Version="16.3.0" />
     <PackageVersion Include="FluentValidation" Version="12.2.0" />
     <PackageVersion Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
     <PackageVersion Include="LocalStorage" Version="2.1.0" />

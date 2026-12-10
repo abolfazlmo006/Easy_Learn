@@ -1,5 +1,6 @@
 ﻿global using Easy_Learn.Data;
 global using Microsoft.EntityFrameworkCore;
+using System.Linq.Expressions;
 using Easy_Learn.Application.Common;
 using Easy_Learn.Application.DTOs.AdminDto;
 using Easy_Learn.Application.DTOs.Category;
@@ -8,6 +9,33 @@ namespace Easy_learn.WebApi.Services.Repositories
 {
     public class CourseRepository : GenericRepository<CourseEntity>, ICourseRepository
     {
+        /// <summary>
+        /// Single source for the course-detail read model: the admin list and the
+        /// public detail page must expose exactly the same fields.
+        /// </summary>
+        private static readonly Expression<Func<CourseEntity, CourseDetailDto>> CourseDetailProjection = c => new CourseDetailDto()
+        {
+            Id = c.Id,
+            CreateTime = c.CreateTime,
+            ShortDescription = c.ShortDescription,
+            Description = c.Description,
+            Price = c.Price,
+            IsFree = c.IsFree,
+            CourseLevel = c.CourseLevel,
+            Name = c.Name,
+            Number_Video = c.Videos.Count,
+            Status = c.Status.ToString(),
+            UpdateTime = c.UpdateTime,
+            Teacher_Name = c.Teacher.User.Full_Name,
+            IsSuccess = c.Status == CourseStatus.Approved,
+            Image = c.Image,
+            Category = new GetCategoryDto()
+            {
+                Id = c.CategoryId,
+                Title = c.Category.Title
+            }
+        };
+
         private readonly Easy_LearnDbContext _context;
         public CourseRepository(Easy_LearnDbContext context) : base(context)
         {
@@ -30,56 +58,19 @@ namespace Easy_learn.WebApi.Services.Repositories
 
         public async Task<CourseDetailDto> Get(int Id, CancellationToken cancellationToken = default)
         {
-            var course = await _context.Courses.AsNoTracking().Select(c=> new CourseDetailDto()
-            {
-                Id = c.Id,
-                CreateTime = c.CreateTime,
-                ShortDescription = c.ShortDescription,
-                Description = c.Description,
-                Price = c.Price,
-                IsFree = c.IsFree,
-                CourseLevel = c.CourseLevel,
-                Name = c.Name,
-                Number_Video = c.Videos.Count,
-                Status = c.Status.ToString(),
-                UpdateTime = c.UpdateTime,
-                Teacher_Name = c.Teacher.User.Full_Name,
-                IsSuccess = c.Status == CourseStatus.Approved,
-                Image = c.Image,
-                Category = new GetCategoryDto()
-                {
-                    Id = c.CategoryId,
-                    Title = c.Category.Title
-                }
-            }).FirstOrDefaultAsync(c=> c.Id == Id, cancellationToken);
-            return course;
+            return await _context.Courses
+                .AsNoTracking()
+                .Where(c => c.Id == Id)
+                .Select(CourseDetailProjection)
+                .FirstOrDefaultAsync(cancellationToken);
         }
 
         public async Task<List<CourseDetailDto>> GetByAdmin(CancellationToken cancellationToken = default)
         {
-            var course = await _context.Courses.AsNoTracking().Select(c => new CourseDetailDto()
-            {
-                Id = c.Id,
-                CreateTime = c.CreateTime,
-                Description = c.Description,
-                ShortDescription = c.ShortDescription,
-                IsFree = c.IsFree,
-                Price = c.Price,
-                CourseLevel = c.CourseLevel,
-                Name = c.Name,
-                Number_Video = c.Videos.Count,
-                Status = c.Status.ToString(),
-                UpdateTime = c.UpdateTime,
-                Teacher_Name = c.Teacher.User.Full_Name,
-                IsSuccess = c.Status == CourseStatus.Approved,
-                Image = c.Image,
-                Category = new GetCategoryDto()
-                {
-                    Id = c.CategoryId,
-                    Title = c.Category.Title
-                }
-            }).ToListAsync(cancellationToken);
-            return course;
+            return await _context.Courses
+                .AsNoTracking()
+                .Select(CourseDetailProjection)
+                .ToListAsync(cancellationToken);
         }
 
         public async Task<List<CourseListDto>> GetCourseByCategory(int CategoryId, CancellationToken cancellationToken = default)

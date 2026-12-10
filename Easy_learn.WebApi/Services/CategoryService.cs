@@ -49,8 +49,10 @@ namespace Easy_learn.WebApi.Services
         public async Task<List<GetCategoryDto>> GetAll(CancellationToken cancellationToken = default)
         {
             var categories = await _unitOfWork.Category.GetAll(cancellationToken: cancellationToken);
-            var map = _mapper.Map<List<GetCategoryDto>>(categories);
-            return map;
+            // Read direction: explicit projection, never an entity -> DTO AutoMapper map.
+            return categories
+                .Select(c => new GetCategoryDto { Id = c.Id, Title = c.Title, Description = c.Description })
+                .ToList();
         }
 
         public async Task<Response> Update(UpdateCategoryDto dto , int Id, CancellationToken cancellationToken = default)
@@ -66,8 +68,7 @@ namespace Easy_learn.WebApi.Services
                     response.ErrorType = ResponseErrorType.NotFound;
                     return response;
                 }
-                category.Title = dto.Title;
-                category.Description = dto.Description;
+                _mapper.Map(dto, category);
                 await _unitOfWork.Category.Update(category, cancellationToken: cancellationToken);
                 await _unitOfWork.SaveChangesAsync(cancellationToken: cancellationToken);
             }

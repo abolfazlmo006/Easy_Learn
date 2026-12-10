@@ -49,15 +49,18 @@ namespace Easy_learn.WebApi.Services
         public async Task<List<VideosDto>> GetByAdmin(CancellationToken cancellationToken = default)
         {
             var videos = await _unitOfWork.Video.GetVideosByAdmin(cancellationToken: cancellationToken);
-            var map = _mapper.Map<List<VideosDto>>(videos);
-            return map;
+            // Read direction: explicit projection, never an entity -> DTO AutoMapper map.
+            return videos
+                .Select(v => new VideosDto { Id = v.Id, VideoAddress = v.VideoAddress, VideoTitle = v.VideoTitle })
+                .ToList();
         }
 
         public async Task<List<VideosDto>> GetByCourse(int CourseId, CancellationToken cancellationToken = default)
         {
             var videos = await _unitOfWork.Video.GetVideosByCourse(CourseId, cancellationToken: cancellationToken);
-            var map = _mapper.Map<List<VideosDto>>(videos);
-            return map;
+            return videos
+                .Select(v => new VideosDto { Id = v.Id, VideoAddress = v.VideoAddress, VideoTitle = v.VideoTitle })
+                .ToList();
         }
 
         public async Task<Response> Update(CreateVideoDto dto, int Id, CancellationToken cancellationToken = default)
