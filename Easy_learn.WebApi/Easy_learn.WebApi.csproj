@@ -29,6 +29,10 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<InternalsVisibleTo Include="Easy_Learn.WebApi.Tests" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<ProjectReference Include="..\Easy_Learn.Application\Easy_Learn.Application.csproj" />
 		<ProjectReference Include="..\Easy_Learn.Data\Easy_Learn.Data.csproj" />
 		<ProjectReference Include="..\PersianTranslation\PersianTranslation.csproj" />
