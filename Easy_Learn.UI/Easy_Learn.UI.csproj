@@ -7,14 +7,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Content Remove="wwwroot\js\Answer.js" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <_ContentIncludedByDefault Remove="wwwroot\js\Answer.js" />
-  </ItemGroup>
-
-  <ItemGroup>
     <PackageReference Include="AutoMapper" />
     <PackageReference Include="LocalStorage" />
     <PackageReference Include="MailKit" />
@@ -28,10 +20,6 @@
   <ItemGroup>
     <Folder Include="wwwroot\Images\course\" />
     <Folder Include="wwwroot\Videos\" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <None Include="wwwroot\js\Answer.js" />
   </ItemGroup>
 
   <ItemGroup>
