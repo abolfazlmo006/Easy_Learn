@@ -40,8 +40,8 @@ namespace Easy_Learn.UI.Services
                 SecureSocketOptions.Auto,
                 cancellationToken);
             await client.AuthenticateAsync(
-                _configuration["EmailSetting:Email"], // without @gmail.com
-                _configuration["EmailSetting:Password"],
+                _configuration["EmailSetting:Email"]!, // without @gmail.com
+                _configuration["EmailSetting:Password"]!,
                 cancellationToken);
             await client.SendAsync(emailMessage, cancellationToken);
             await client.DisconnectAsync(quit: true, cancellationToken);

@@ -1,43 +1,21 @@
-﻿using System.Net;
-using System.Net.Mail;
-
-namespace Easy_learn.WebApi.Services
+﻿namespace Easy_learn.WebApi.Services
 {
-    public class MessageSender : IMessageSender
+    /// <summary>
+    /// Application-level facade: decides the message content and delegates the
+    /// actual delivery to <see cref="IEmailSender"/> without blocking the caller.
+    /// </summary>
+    public sealed class MessageSender : IMessageSender
     {
-        private readonly IConfiguration _configuration;
+        private readonly IEmailSender _emailSender;
 
-        public MessageSender(IConfiguration configuration)
+        public MessageSender(IEmailSender emailSender)
         {
-            _configuration = configuration;
+            _emailSender = emailSender;
         }
 
         public async Task SendEmailAsync(string toEmail, string subject, string message, bool isMessageHtml = false, CancellationToken cancellationToken = default)
         {
-            using (var client = new SmtpClient())
-            {
-                var credentials = new NetworkCredential()
-                {
-                    UserName = _configuration["EmailSetting:Email"], // without @gmail.com
-                    Password = _configuration["EmailSetting:Password"]
-                };
-                client.UseDefaultCredentials = false;
-                client.Credentials = credentials;
-                client.Host = _configuration["EmailSetting:Host"];
-                client.Port = int.Parse(_configuration["EmailSetting:Port"]);
-                client.EnableSsl = true;
-                using var emailMessage = new MailMessage()
-                {
-                    To = { new MailAddress(toEmail) },
-                    From = new MailAddress(_configuration["EmailSetting:Email_Complete"]), // with @gmail.com
-                    Subject = subject,
-                    Body = message,
-                    IsBodyHtml = isMessageHtml
-                };
-
-                client.Send(emailMessage);
-            }
-
+            await _emailSender.SendAsync(toEmail, subject, message, isMessageHtml, cancellationToken);
         }
     }
 }
