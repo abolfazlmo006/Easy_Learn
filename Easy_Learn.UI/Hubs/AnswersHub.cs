@@ -7,13 +7,17 @@ namespace Easy_Learn.UI.Hubs
     {
         private const string SessionExpiredMessage = "نشست شما منقضی شده است. لطفاً دوباره وارد شوید.";
         private readonly IClient _client;
+        private readonly ITokenStore _tokenStore;
 
-        public AnswersHub(IClient client)
+        public AnswersHub(IClient client, ITokenStore tokenStore)
         {
             _client = client;
+            _tokenStore = tokenStore;
         }
 
-        private string? AccessToken => Context.GetHttpContext()?.GetAccessToken();
+        // Same source as BearerTokenHandler: the guard and the outgoing header
+        // can never disagree about whether a session token exists.
+        private string? AccessToken => _tokenStore.Get();
 
         public async Task CreateAnswer(string answer, int questionId)
         {

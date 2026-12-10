@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using Easy_Learn.UI.Services;
 using Easy_Learn.UI.Services.Auth;
+using Microsoft.AspNetCore.Http;
 
 namespace Easy_Learn.UI.Tests;
 
@@ -60,6 +61,24 @@ public sealed class BearerTokenHandlerTests
         var (client, inner) = CreateClient(token);
 
         var response = await client.GetAsync("https://api.test/api/Course");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Null(inner.LastRequest!.Headers.Authorization);
+    }
+
+    [Fact]
+    public async Task SendAsync_WithNoHttpContext_SendsRequestWithoutAuthorizationHeader()
+    {
+        // Outside a request (or when the ambient context is gone) the session
+        // backed store returns null; the request must still be sent, unauthenticated.
+        var httpContextAccessor = new HttpContextAccessor { HttpContext = null };
+        var inner = new RecordingHandler();
+        var handler = new BearerTokenHandler(new SessionTokenStore(httpContextAccessor))
+        {
+            InnerHandler = inner
+        };
+
+        var response = await new HttpClient(handler).GetAsync("https://api.test/api/Course");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Null(inner.LastRequest!.Headers.Authorization);
