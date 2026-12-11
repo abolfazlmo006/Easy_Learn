@@ -251,25 +251,37 @@ dotnet restore
 ```
 
 ### 2. Configure the API
-Edit `Easy_learn.WebApi/appsettings.Development.json`:
 
-```json
-{
-  "ConnectionStrings": {
-    "DefaultConnection": "Server=.;Database=Easy_Learn;Trusted_Connection=True;TrustServerCertificate=True;"
-  },
-  "JWT": {
-    "ValidAudience": "https://localhost:7224",
-    "ValidIssuer": "https://localhost:7297",
-    "Secret": "<a long random secret>"
-  }
-}
+Secrets are never committed. In development they live in
+[user-secrets](https://learn.microsoft.com/aspnet/core/security/app-secrets); in production use environment
+variables or your platform's secret store. `Easy_learn.WebApi/appsettings.example.json` lists every key.
+
+```bash
+# The UserSecretsId is already set in Easy_learn.WebApi.csproj
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=.;Database=Easy_Learn;Trusted_Connection=True;TrustServerCertificate=True;" --project Easy_learn.WebApi
+dotnet user-secrets set "JWT:Secret" "<a long random secret>" --project Easy_learn.WebApi
+dotnet user-secrets set "JWT:ValidIssuer" "https://localhost:7297" --project Easy_learn.WebApi
+dotnet user-secrets set "JWT:ValidAudience" "https://localhost:7297" --project Easy_learn.WebApi
+
+# Optional: SMTP, needed for email confirmation and password reset
+dotnet user-secrets set "EmailSetting:Host" "<smtp-host>" --project Easy_learn.WebApi
+dotnet user-secrets set "EmailSetting:Port" "587" --project Easy_learn.WebApi
+dotnet user-secrets set "EmailSetting:Email" "<smtp-user>" --project Easy_learn.WebApi
+dotnet user-secrets set "EmailSetting:Email_Complete" "<sender@example.com>" --project Easy_learn.WebApi
+dotnet user-secrets set "EmailSetting:Password" "<smtp-password>" --project Easy_learn.WebApi
 ```
 
-Also set `EmailSetting` (`Host`, `Port`, `Email`, `Email_Complete`, `Password`) if you need email features.
+The API validates its configuration at startup: it stops with a clear message when
+`ConnectionStrings:DefaultConnection`, `JWT:Secret`, `JWT:ValidIssuer` or `JWT:ValidAudience` is missing,
+and when `EmailSetting` is only partially configured.
+
+In production, provide the same keys as environment variables (`:` becomes `__`):
+`ConnectionStrings__DefaultConnection`, `JWT__Secret`, `JWT__ValidIssuer`, `JWT__ValidAudience`,
+`EmailSetting__Host`, `EmailSetting__Port`, `EmailSetting__Email`, `EmailSetting__Email_Complete`,
+`EmailSetting__Password` and `SeedData__AdminPassword`.
 
 ### 3. Configure the UI
-Edit `Easy_Learn.UI/appsettings.Development.json`:
+`BaseAddress` is not a secret and stays in `Easy_Learn.UI/appsettings.Development.json`:
 
 ```json
 {
@@ -277,7 +289,12 @@ Edit `Easy_Learn.UI/appsettings.Development.json`:
 }
 ```
 
-`BaseAddress` must match the API URL.
+`BaseAddress` must match the API URL. The UI's SMTP credentials (if the UI sends email itself) go to
+user-secrets too:
+
+```bash
+dotnet user-secrets set "EmailSetting:Password" "<smtp-password>" --project Easy_Learn.UI
+```
 
 ### 4. Create / update the database
 Migrations live in `Easy_Learn.Infrastructure`; the API project is the startup project:
@@ -315,7 +332,13 @@ dotnet run --project Easy_Learn.UI
 | `BaseAddress` | UI | API base URL used by the typed client |
 | `Serilog:*` | API & UI | Log levels, sinks, file paths |
 
-> Secrets in `appsettings*.json` are for local development only. Use user-secrets or environment variables for real deployments and never commit them.
+> Secrets never belong in `appsettings*.json`. Use user-secrets in development and environment variables
+> (`ConnectionStrings__DefaultConnection`, `JWT__Secret`, `EmailSetting__Password`, …) or a secret store in
+> production. `appsettings.example.json` in each project lists the expected keys with placeholders.
+>
+> **Rotate every credential that was ever committed.** Git history still contains the old SQL password,
+> JWT signing key and SMTP password. Removing them from the current files does not revoke them: change the
+> database password, the SMTP password, and the JWT secret (which invalidates all issued tokens).
 
 ---
 

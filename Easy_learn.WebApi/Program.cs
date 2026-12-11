@@ -4,6 +4,7 @@ using Easy_Learn.Application.Services;
 using Easy_Learn.Infrastructure.Persistence;
 using Easy_Learn.Infrastructure.Services;
 using Easy_Learn.Infrastructure.Services.Auditing;
+using Easy_learn.WebApi;
 using Easy_learn.WebApi.Filters;
 using Easy_learn.WebApi.Middleware;
 using Easy_learn.WebApi.Services;
@@ -145,7 +146,13 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 
-var secret = builder.Configuration["JWT:Secret"] ?? throw new InvalidOperationException("Secret not configured");
+// Read the JWT settings lazily: the test host adds its configuration after this
+// code runs, and StartupConfigurationValidator rejects a missing secret at startup.
+string SigningKey() => builder.Configuration["JWT:Secret"]
+    ?? throw new InvalidOperationException(
+        "JWT:Secret is not configured. Set it with " +
+        "`dotnet user-secrets set \"JWT:Secret\" \"<value>\" --project Easy_learn.WebApi` in development " +
+        "or the JWT__Secret environment variable in production. See README.md.");
 
 builder.Services.AddAuthentication(options =>
 {
@@ -162,7 +169,7 @@ builder.Services.AddAuthentication(options =>
         ValidateAudience = true,
         ValidIssuer = builder.Configuration["JWT:ValidIssuer"],
         ValidAudience = builder.Configuration["JWT:ValidAudience"],
-        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret))
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(SigningKey()))
     };
 });
 builder.Services.AddCors(o =>
@@ -175,6 +182,10 @@ builder.Services.AddCors(o =>
 });
 
 var app = builder.Build();
+
+// Fail fast when a required secret is missing. Values are supplied by
+// user-secrets in development and by the environment in production.
+StartupConfigurationValidator.Validate(app.Configuration, app.Environment);
 
 // Seed development data (idempotent) and validate the Production seed configuration.
 using (var scope = app.Services.CreateScope())

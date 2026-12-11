@@ -253,25 +253,34 @@ dotnet restore
 ```
 
 ### ۲. تنظیم API
-فایل `Easy_learn.WebApi/appsettings.Development.json` را ویرایش کنید:
 
-```json
-{
-  "ConnectionStrings": {
-    "DefaultConnection": "Server=.;Database=Easy_Learn;Trusted_Connection=True;TrustServerCertificate=True;"
-  },
-  "JWT": {
-    "ValidAudience": "https://localhost:7224",
-    "ValidIssuer": "https://localhost:7297",
-    "Secret": "<یک کلید تصادفی طولانی>"
-  }
-}
+مقادیر حساس هرگز commit نمی‌شوند. در توسعه در user-secrets
+([مستندات](https://learn.microsoft.com/aspnet/core/security/app-secrets)) و در محیط واقعی در متغیرهای محیطی یا secret store قرار می‌گیرند. فایل `Easy_learn.WebApi/appsettings.example.json` همه‌ی کلیدها را با مقدار نمونه نشان می‌دهد.
+
+```bash
+# UserSecretsId از قبل در Easy_learn.WebApi.csproj تنظیم شده است
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=.;Database=Easy_Learn;Trusted_Connection=True;TrustServerCertificate=True;" --project Easy_learn.WebApi
+dotnet user-secrets set "JWT:Secret" "<یک کلید تصادفی طولانی>" --project Easy_learn.WebApi
+dotnet user-secrets set "JWT:ValidIssuer" "https://localhost:7297" --project Easy_learn.WebApi
+dotnet user-secrets set "JWT:ValidAudience" "https://localhost:7297" --project Easy_learn.WebApi
+
+# اختیاری: SMTP برای تأیید ایمیل و بازیابی رمز
+dotnet user-secrets set "EmailSetting:Host" "<smtp-host>" --project Easy_learn.WebApi
+dotnet user-secrets set "EmailSetting:Port" "587" --project Easy_learn.WebApi
+dotnet user-secrets set "EmailSetting:Email" "<smtp-user>" --project Easy_learn.WebApi
+dotnet user-secrets set "EmailSetting:Email_Complete" "<sender@example.com>" --project Easy_learn.WebApi
+dotnet user-secrets set "EmailSetting:Password" "<smtp-password>" --project Easy_learn.WebApi
 ```
 
-در صورت نیاز به قابلیت‌های ایمیل، بخش `EmailSetting` (`Host`، `Port`، `Email`، `Email_Complete`، `Password`) را هم تنظیم کنید.
+API هنگام شروع تنظیمات را بررسی می‌کند: اگر `ConnectionStrings:DefaultConnection`، `JWT:Secret`، `JWT:ValidIssuer` یا `JWT:ValidAudience` نبود با پیام واضح متوقف می‌شود و اگر `EmailSetting` فقط بخشی‌اش تنظیم شده باشد هم خطا می‌دهد.
+
+در محیط واقعی همان کلیدها را به‌صورت متغیر محیطی بدهید (`:` به `__` تبدیل می‌شود):
+`ConnectionStrings__DefaultConnection`، `JWT__Secret`، `JWT__ValidIssuer`، `JWT__ValidAudience`،
+`EmailSetting__Host`، `EmailSetting__Port`، `EmailSetting__Email`، `EmailSetting__Email_Complete`،
+`EmailSetting__Password` و `SeedData__AdminPassword`.
 
 ### ۳. تنظیم UI
-فایل `Easy_Learn.UI/appsettings.Development.json` را ویرایش کنید:
+`BaseAddress` محرمانه نیست و در `Easy_Learn.UI/appsettings.Development.json` می‌ماند:
 
 ```json
 {
@@ -279,7 +288,11 @@ dotnet restore
 }
 ```
 
-مقدار `BaseAddress` باید با آدرس API یکسان باشد.
+مقدار `BaseAddress` باید با آدرس API یکسان باشد. رمز SMTP مربوط به UI (اگر خود UI ایمیل می‌فرستد) هم در user-secrets قرار می‌گیرد:
+
+```bash
+dotnet user-secrets set "EmailSetting:Password" "<smtp-password>" --project Easy_Learn.UI
+```
 
 ### ۴. ساخت / به‌روزرسانی پایگاه داده
 مهاجرت‌ها در `Easy_Learn.Infrastructure` قرار دارند و پروژه‌ی API به‌عنوان Startup Project استفاده می‌شود:
@@ -317,7 +330,12 @@ dotnet run --project Easy_Learn.UI
 | `BaseAddress` | UI | آدرس پایه‌ی API برای کلاینت تایپ‌شده |
 | `Serilog:*` | API و UI | سطح لاگ، مقصد و مسیر فایل‌ها |
 
-> مقادیر حساس در `appsettings*.json` فقط برای توسعه‌ی محلی هستند. برای استقرار واقعی از user-secrets یا متغیرهای محیطی استفاده کنید و هرگز آن‌ها را commit نکنید.
+> مقادیر حساس هرگز نباید در `appsettings*.json` باشند. در توسعه از user-secrets و در محیط واقعی از متغیرهای محیطی
+> (`ConnectionStrings__DefaultConnection`، `JWT__Secret`، `EmailSetting__Password`، …) یا secret store استفاده کنید.
+> فایل `appsettings.example.json` در هر پروژه کلیدهای مورد انتظار را با مقدار نمونه نشان می‌دهد.
+>
+> **هر اعتبارنامه‌ای که قبلاً commit شده باید تغییر کند.** تاریخچه‌ی Git هنوز رمز SQL، کلید امضای JWT و رمز SMTP قدیمی را دارد؛
+> حذف آن‌ها از فایل‌های فعلی آن‌ها را باطل نمی‌کند: رمز پایگاه‌داده، رمز SMTP و `JWT:Secret` (که همه‌ی توکن‌های صادرشده را باطل می‌کند) را عوض کنید.
 
 ---
 
