@@ -6,18 +6,20 @@ namespace Easy_Learn.Application.Services
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IUserAccountManager _userManager;
+        private readonly ICurrentUser _currentUser;
         private readonly Serilog.ILogger _logger = Log.ForContext<OrderDetailService>();
 
-        public OrderDetailService(IUnitOfWork unitOfWork, IUserAccountManager userManager)
+        public OrderDetailService(IUnitOfWork unitOfWork, IUserAccountManager userManager, ICurrentUser currentUser)
         {
             _unitOfWork = unitOfWork;
             _userManager = userManager;
+            _currentUser = currentUser;
         }
 
         public async Task<Response> Add(int CourseId, string UserName, CancellationToken cancellationToken = default)
         {
             var response = new Response();
-            var user = await _userManager.FindByNameAsync(UserName);
+            var user = await _currentUser.FindUserAsync(_userManager, UserName, cancellationToken);
             var course = await _unitOfWork.Course.GetById(CourseId, cancellationToken: cancellationToken);
             if (!course.IsFree)
             {

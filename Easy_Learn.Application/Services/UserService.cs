@@ -8,7 +8,8 @@
         private readonly IMessageSender _messageSender;
         private readonly IUnitOfWork _unitOfWork;
         private readonly IAuditService _auditService;
-        public UserService(IUserAccountManager userManager, IMapper mapper, ITokenFactory tokenFactory, IMessageSender messageSender, IUnitOfWork unitOfWork, IAuditService auditService)
+        private readonly ICurrentUser _currentUser;
+        public UserService(IUserAccountManager userManager, IMapper mapper, ITokenFactory tokenFactory, IMessageSender messageSender, IUnitOfWork unitOfWork, IAuditService auditService, ICurrentUser currentUser)
         {
             _userManager = userManager;
             _mapper = mapper;
@@ -16,12 +17,13 @@
             _messageSender = messageSender;
             _unitOfWork = unitOfWork;
             _auditService = auditService;
+            _currentUser = currentUser;
         }
 
         public async Task<Response> ChangePassword(ChangePasswordDto dto , string userName, CancellationToken cancellationToken = default)
         {
             var response = new Response();
-            var user = await _userManager.FindByNameAsync(userName);
+            var user = await _currentUser.FindUserAsync(_userManager, userName, cancellationToken);
             var result = await _userManager.ChangePasswordAsync(user, dto.currentPassword, dto.newPassword);
             if (!result.Succeeded)
             {
@@ -94,7 +96,7 @@
         public async Task<ProfileUserDto> GetProfile(string userName, CancellationToken cancellationToken = default)
         {
             const int recent = 3;
-            var user = await _userManager.FindByNameAsync(userName);
+            var user = await _currentUser.FindUserAsync(_userManager, userName, cancellationToken);
             var comment = await _unitOfWork.Comment.GetRecentByUser(userName, recent, cancellationToken);
             var course = await _unitOfWork.Course.GetRecentByUser(user.Id, recent, cancellationToken);
             var question = await _unitOfWork.QuestionCourse.GetRecentForUser(user.Id, recent, cancellationToken);

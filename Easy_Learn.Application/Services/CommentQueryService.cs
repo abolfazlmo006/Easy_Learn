@@ -8,11 +8,13 @@ namespace Easy_Learn.Application.Services
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IUserAccountManager _userManager;
+        private readonly ICurrentUser _currentUser;
 
-        public CommentQueryService(IUnitOfWork unitOfWork, IUserAccountManager userManager)
+        public CommentQueryService(IUnitOfWork unitOfWork, IUserAccountManager userManager, ICurrentUser currentUser)
         {
             _unitOfWork = unitOfWork;
             _userManager = userManager;
+            _currentUser = currentUser;
         }
 
         public async Task<List<CommentsDto>> GetByAdmin(CancellationToken cancellationToken = default)
@@ -24,7 +26,7 @@ namespace Easy_Learn.Application.Services
         {
             if (UserName != null)
             {
-                var user = await _userManager.FindByNameAsync(UserName);
+                var user = await _currentUser.FindUserAsync(_userManager, UserName, cancellationToken);
                 var userRole = await _userManager.GetRolesAsync(user);
 
                 foreach (var item in userRole)

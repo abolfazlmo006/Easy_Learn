@@ -9,13 +9,15 @@ namespace Easy_Learn.Application.Services
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
         private readonly IUserAccountManager _userManager;
+        private readonly ICurrentUser _currentUser;
         private readonly TimeProvider _timeProvider;
 
-        public CommentCommandService(IUnitOfWork unitOfWork, IMapper mapper, IUserAccountManager userManager, TimeProvider timeProvider)
+        public CommentCommandService(IUnitOfWork unitOfWork, IMapper mapper, IUserAccountManager userManager, ICurrentUser currentUser, TimeProvider timeProvider)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
             _userManager = userManager;
+            _currentUser = currentUser;
             _timeProvider = timeProvider;
         }
 
@@ -25,7 +27,7 @@ namespace Easy_Learn.Application.Services
 
             var map = _mapper.Map<CommentEntity>(dto);
 
-            var user = await _userManager.FindByNameAsync(UserName);
+            var user = await _currentUser.FindUserAsync(_userManager, UserName, cancellationToken);
             map.CreateTime = _timeProvider.GetUtcNow().UtcDateTime;
             map.UserId = user.Id;
             map.CourseId = CourseId;
@@ -40,7 +42,7 @@ namespace Easy_Learn.Application.Services
         public async Task Delete(int Id, string userName, CancellationToken cancellationToken = default)
         {
             var comment = await _unitOfWork.Comment.GetById(Id, cancellationToken: cancellationToken);
-            var user = await _userManager.FindByNameAsync(userName);
+            var user = await _currentUser.FindUserAsync(_userManager, userName, cancellationToken);
             var role = await _userManager.IsInRoleAsync(user, "Admin");
             if (comment.UserId == user.Id || role)
             {
@@ -53,7 +55,7 @@ namespace Easy_Learn.Application.Services
         {
             var response = new Response();
             var comment = await _unitOfWork.Comment.GetById(Id, cancellationToken: cancellationToken);
-            var user = await _userManager.FindByNameAsync(UserName);
+            var user = await _currentUser.FindUserAsync(_userManager, UserName, cancellationToken);
 
             if (comment.UserId != user.Id)
             {
@@ -86,7 +88,7 @@ namespace Easy_Learn.Application.Services
                 return response;
             }
 
-            var user = await _userManager.FindByNameAsync(userName);
+            var user = await _currentUser.FindUserAsync(_userManager, userName, cancellationToken);
 
             var comment = await _unitOfWork.Comment.GetById(dto.CommentId, cancellationToken: cancellationToken);
             if (comment == null)
@@ -123,7 +125,7 @@ namespace Easy_Learn.Application.Services
                 return response;
             }
 
-            var user = await _userManager.FindByNameAsync(userName);
+            var user = await _currentUser.FindUserAsync(_userManager, userName, cancellationToken);
             var reply = await _unitOfWork.CommentReply.GetById(replyId, cancellationToken: cancellationToken);
 
             if (reply == null)
@@ -154,7 +156,7 @@ namespace Easy_Learn.Application.Services
 
         public async Task DeleteReply(int replyId, string userName, CancellationToken cancellationToken = default)
         {
-            var user = await _userManager.FindByNameAsync(userName);
+            var user = await _currentUser.FindUserAsync(_userManager, userName, cancellationToken);
             var reply = await _unitOfWork.CommentReply.GetById(replyId, cancellationToken: cancellationToken);
             if (reply == null) return;
             var isAdmin = await _userManager.IsInRoleAsync(user, "Admin");

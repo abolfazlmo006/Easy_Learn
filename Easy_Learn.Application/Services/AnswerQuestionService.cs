@@ -21,7 +21,7 @@ namespace Easy_Learn.Application.Services
         public async Task<Response> Add(CreateAnswerQuestionDto dto, string userName, CancellationToken cancellationToken = default)
         {
             var response = new Response();
-            var user = await _userManager.FindByNameAsync(userName);
+            var user = await _currentUser.FindUserAsync(_userManager, userName, cancellationToken);
             if (user == null)
             {
                 response.SuccessFul = false;
@@ -79,7 +79,7 @@ namespace Easy_Learn.Application.Services
 
         public async Task<List<GetAnswerQuestionListDto>> GetAnswersForUser(string userName, CancellationToken cancellationToken = default)
         {
-            var user = await _userManager.FindByNameAsync(userName);
+            var user = await _currentUser.FindUserAsync(_userManager, userName, cancellationToken);
             var answers = await _unitOfWork.AnswerQuestion.GetForUser(user.Id, cancellationToken: cancellationToken);
             return answers;
         }

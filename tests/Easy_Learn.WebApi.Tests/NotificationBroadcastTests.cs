@@ -140,7 +140,7 @@ public sealed class NotificationBroadcastTests : IDisposable
     }
 
     private NotificationService CreateService()
-        => new(Mock.Of<IUserAccountManager>(), _unitOfWork);
+        => new(Mock.Of<IUserAccountManager>(), _unitOfWork, Mock.Of<ICurrentUser>());
 
     private UserEntity AddUser(string userName, bool deleted = false)
     {

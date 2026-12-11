@@ -58,7 +58,7 @@
             await _unitOfWork.CourseEntityUserEntity.Add(new CourseEntityUserEntity()
             {
                 CourseId = CourseId,
-                UserId = (await _userManager.FindByNameAsync(UserName)).Id
+                UserId = (await _currentUser.FindUserAsync(_userManager, UserName, cancellationToken)).Id
             }, cancellationToken: cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken: cancellationToken);
         }
@@ -74,7 +74,7 @@
             var course = await _unitOfWork.Course.Get(Id, cancellationToken: cancellationToken);
             if (UserName != null)
             {
-                var user = await _userManager.FindByNameAsync(UserName);
+                var user = await _currentUser.FindUserAsync(_userManager, UserName, cancellationToken);
                 course.IsStudent = await _unitOfWork.User.IsStudent(user.Id, Id, cancellationToken: cancellationToken);
             }
             course.Videos = await _unitOfWork.Video.GetVideosByCourse(Id, cancellationToken: cancellationToken);
@@ -122,7 +122,7 @@
 
         public async Task<PagedDto<CourseListDto>> GetByUser(string UserName, int page = 1, int pageSize = 20, CancellationToken cancellationToken = default)
         {
-            var user = await _userManager.FindByNameAsync(UserName);
+            var user = await _currentUser.FindUserAsync(_userManager, UserName, cancellationToken);
             var courses = await _unitOfWork.Course.GetCourseByUser(user.Id, page, pageSize, cancellationToken: cancellationToken);
 
             return courses;

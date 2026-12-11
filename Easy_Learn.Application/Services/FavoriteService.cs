@@ -4,16 +4,18 @@
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IUserAccountManager _userManager;
-        public FavoriteService(IUnitOfWork unitOfWork, IUserAccountManager userManager)
+        private readonly ICurrentUser _currentUser;
+        public FavoriteService(IUnitOfWork unitOfWork, IUserAccountManager userManager, ICurrentUser currentUser)
         {
             _unitOfWork = unitOfWork;
             _userManager = userManager;
+            _currentUser = currentUser;
         }
 
         public async Task<Response> Add(int courseId, string userName, CancellationToken cancellationToken = default)
         {
             var response = new Response();
-            var user = await _userManager.FindByNameAsync(userName);
+            var user = await _currentUser.FindUserAsync(_userManager, userName, cancellationToken);
             if (user == null)
             {
                 response.SuccessFul = false;
@@ -33,13 +35,13 @@
 
         public async Task Delete(int courseId, string userName, CancellationToken cancellationToken = default)
         {
-            var user = await _userManager.FindByNameAsync(userName);
+            var user = await _currentUser.FindUserAsync(_userManager, userName, cancellationToken);
             await _unitOfWork.Favorite.Delete(user.Id, courseId, cancellationToken: cancellationToken);
         }
 
         public async Task<List<string>> GetByUser(string userName, CancellationToken cancellationToken = default)
         {
-            var user = await _userManager.FindByNameAsync(userName);
+            var user = await _currentUser.FindUserAsync(_userManager, userName, cancellationToken);
             var course_Names = await _unitOfWork.Favorite.GetByUser(user.Id, cancellationToken: cancellationToken);
             return course_Names;
         }

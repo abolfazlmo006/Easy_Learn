@@ -7,12 +7,14 @@ namespace Easy_Learn.Application.Services
         private IUnitOfWork _unitOfWork;
         private IMapper _mapper;
         private IUserAccountManager _userManager;
+        private readonly ICurrentUser _currentUser;
         private readonly TimeProvider _timeProvider;
-        public QuestionCourseService(IUnitOfWork unitOfWork, IMapper mapper, IUserAccountManager userManager, TimeProvider timeProvider)
+        public QuestionCourseService(IUnitOfWork unitOfWork, IMapper mapper, IUserAccountManager userManager, ICurrentUser currentUser, TimeProvider timeProvider)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
             _userManager = userManager;
+            _currentUser = currentUser;
             _timeProvider = timeProvider;
         }
 
@@ -20,7 +22,7 @@ namespace Easy_Learn.Application.Services
         {
             var response = new Response();
 
-            var user = await _userManager.FindByNameAsync(userName);
+            var user = await _currentUser.FindUserAsync(_userManager, userName, cancellationToken);
             if (user == null)
             {
                 response.SuccessFul=false;
@@ -42,7 +44,7 @@ namespace Easy_Learn.Application.Services
 
         public async Task Delete(int Id,string userName, CancellationToken cancellationToken = default)
         {
-            var user = await _userManager.FindByNameAsync(userName);
+            var user = await _currentUser.FindUserAsync(_userManager, userName, cancellationToken);
             var question = await _unitOfWork.QuestionCourse.GetById(Id, cancellationToken: cancellationToken);
             var role = await _userManager.IsInRoleAsync(user, "Admin");
             if (question.UserId == user.Id || role)
@@ -71,7 +73,7 @@ namespace Easy_Learn.Application.Services
 
         public async Task<List<GetQuestionCourseListDto>> GetQuestionsForUser(string userName, CancellationToken cancellationToken = default)
         {
-            var user = await _userManager.FindByNameAsync(userName);
+            var user = await _currentUser.FindUserAsync(_userManager, userName, cancellationToken);
             var question = await _unitOfWork.QuestionCourse.GetQuestionCourseListForUser(user.Id, cancellationToken: cancellationToken);
             return question;
         }

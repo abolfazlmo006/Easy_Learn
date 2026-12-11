@@ -53,7 +53,7 @@ public sealed class OrderServicePurchaseTests : IDisposable
         _userManager
             .Setup(m => m.FindByNameAsync(user.UserName!, It.IsAny<CancellationToken>()))
             .ReturnsAsync(user);
-        var service = new OrderService(_unitOfWork, _userManager.Object);
+        var service = new OrderService(_unitOfWork, _userManager.Object, Mock.Of<ICurrentUser>());
 
         _counter.Count = 0;
         var response = await service.Buy(user.UserName!);
@@ -83,7 +83,7 @@ public sealed class OrderServicePurchaseTests : IDisposable
         _userManager
             .Setup(m => m.FindByNameAsync(user.UserName!, It.IsAny<CancellationToken>()))
             .ReturnsAsync(user);
-        var service = new OrderService(_unitOfWork, _userManager.Object);
+        var service = new OrderService(_unitOfWork, _userManager.Object, Mock.Of<ICurrentUser>());
 
         _counter.Count = 0;
         var response = await service.Buy(user.UserName!);

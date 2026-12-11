@@ -7,11 +7,13 @@ namespace Easy_Learn.Application.Services
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
         private readonly IUserAccountManager _userManager;
-        public TeacherService(IUnitOfWork unitOfWork, IMapper mapper, IUserAccountManager userManager)
+        private readonly ICurrentUser _currentUser;
+        public TeacherService(IUnitOfWork unitOfWork, IMapper mapper, IUserAccountManager userManager, ICurrentUser currentUser)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
             _userManager = userManager;
+            _currentUser = currentUser;
         }
 
         public async Task Delete(int Id, CancellationToken cancellationToken = default)
@@ -28,7 +30,7 @@ namespace Easy_Learn.Application.Services
         public async Task<Response> RequestForTeacher(RequestForTeacherDto dto ,string UseName, CancellationToken cancellationToken = default)
         {
             var response = new Response();
-            var user = await _userManager.FindByNameAsync(UseName);
+            var user = await _currentUser.FindUserAsync(_userManager, UseName, cancellationToken);
             if (user == null)
             {
                 response.Message = "کاربری با این مشخصات یافت نشد";

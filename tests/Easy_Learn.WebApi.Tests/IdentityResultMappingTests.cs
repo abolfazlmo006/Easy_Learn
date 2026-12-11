@@ -152,7 +152,8 @@ public sealed class IdentityResultMappingTests
             Mock.Of<ITokenFactory>(),
             Mock.Of<IMessageSender>(),
             Mock.Of<IUnitOfWork>(),
-            Mock.Of<IAuditService>());
+            Mock.Of<IAuditService>(),
+            Mock.Of<ICurrentUser>());
     }
 
     private static Mock<IUserAccountManager> CreateUserManager()

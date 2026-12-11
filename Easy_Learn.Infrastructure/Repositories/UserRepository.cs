@@ -29,12 +29,12 @@
             }
         }
 
-        public async Task<bool> IsStudent(string userId, int courseId, CancellationToken cancellationToken = default)
+        public Task<bool> IsStudent(string userId, int courseId, CancellationToken cancellationToken = default)
         {
-
-            var result = await _context.CourseEntityUserEntities.AsNoTracking().FirstOrDefaultAsync(o=> o.CourseId == courseId && o.UserId == userId, cancellationToken);
-
-            return result == null ? false : true;
+            // Existence check: never materialize the enrollment row, let the database
+            // answer with EXISTS/SELECT 1.
+            return _context.CourseEntityUserEntities.AsNoTracking()
+                .AnyAsync(o => o.CourseId == courseId && o.UserId == userId, cancellationToken);
         }
     }
 }

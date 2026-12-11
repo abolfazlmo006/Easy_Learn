@@ -7,22 +7,24 @@ namespace Easy_Learn.Application.Services
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IUserAccountManager _userManager;
+        private readonly ICurrentUser _currentUser;
 
-        public NotificationService(IUserAccountManager userManager, IUnitOfWork unitOfWork)
+        public NotificationService(IUserAccountManager userManager, IUnitOfWork unitOfWork, ICurrentUser currentUser)
         {
             _userManager = userManager;
             _unitOfWork = unitOfWork;
+            _currentUser = currentUser;
         }
 
         public async Task DeleteAllForUser(string UserNane, CancellationToken cancellationToken = default)
         {
-            var user = await _userManager.FindByNameAsync(UserNane);
+            var user = await _currentUser.FindUserAsync(_userManager, UserNane, cancellationToken);
             await _unitOfWork.Notification.DeleteAllForUser(user.Id, cancellationToken: cancellationToken);
         }
 
         public async Task<List<GetNotificationDto>> GetByUser(string UserNane, CancellationToken cancellationToken = default)
         {
-            var user = await _userManager.FindByNameAsync(UserNane);
+            var user = await _currentUser.FindUserAsync(_userManager, UserNane, cancellationToken);
             var result = await _unitOfWork.Notification.GetByUser(user.Id, cancellationToken: cancellationToken);
             return result;
         }

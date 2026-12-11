@@ -36,8 +36,8 @@ namespace Easy_Learn.Infrastructure.Services
         /// </summary>
         internal CommentService(IUnitOfWork unitOfWork, IMapper mapper, IUserAccountManager userManager, ICurrentUser currentUser, TimeProvider timeProvider)
             : this(
-                new CommentQueryService(unitOfWork, userManager),
-                new CommentCommandService(unitOfWork, mapper, userManager, timeProvider),
+                new CommentQueryService(unitOfWork, userManager, currentUser),
+                new CommentCommandService(unitOfWork, mapper, userManager, currentUser, timeProvider),
                 new CommentModerationService(unitOfWork, currentUser, timeProvider),
                 new CommentReactionService(unitOfWork, currentUser, timeProvider))
         {

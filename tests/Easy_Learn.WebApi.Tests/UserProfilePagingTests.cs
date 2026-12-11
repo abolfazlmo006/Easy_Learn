@@ -132,7 +132,8 @@ public sealed class UserProfilePagingTests : IDisposable
             Mock.Of<ITokenFactory>(),
             Mock.Of<IMessageSender>(),
             _unitOfWork,
-            Mock.Of<IAuditService>());
+            Mock.Of<IAuditService>(),
+            Mock.Of<ICurrentUser>());
     }
 
     private (UserEntity User, UserEntity EmptyUser) Seed()

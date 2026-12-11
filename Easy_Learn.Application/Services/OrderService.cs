@@ -7,12 +7,14 @@ namespace Easy_Learn.Application.Services
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IUserAccountManager _userManager;
+        private readonly ICurrentUser _currentUser;
         private readonly Serilog.ILogger _logger = Log.ForContext<OrderService>();
 
-        public OrderService(IUnitOfWork unitOfWork, IUserAccountManager userManager)
+        public OrderService(IUnitOfWork unitOfWork, IUserAccountManager userManager, ICurrentUser currentUser)
         {
             _unitOfWork = unitOfWork;
             _userManager = userManager;
+            _currentUser = currentUser;
         }
 
         public async Task<Response> Buy(string UserName, CancellationToken cancellationToken = default)
@@ -20,7 +22,7 @@ namespace Easy_Learn.Application.Services
             var response = new Response();
             try
             {
-                var user = await _userManager.FindByNameAsync(UserName, cancellationToken);
+                var user = await _currentUser.FindUserAsync(_userManager, UserName, cancellationToken);
                 if (user == null)
                 {
                     return Fail(response, "کاربر یافت نشد", ResponseErrorType.Unauthorized);

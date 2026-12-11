@@ -1,3 +1,5 @@
+using Easy_Learn.Domain.Entities;
+
 namespace Easy_Learn.Application.Contracts;
 
 /// <summary>
@@ -14,4 +16,12 @@ public interface ICurrentUser
     string? UserName { get; }
 
     bool IsInRole(string role);
+
+    /// <summary>
+    /// The current caller's user entity, resolved through the Identity seam and
+    /// cached for the lifetime of the request scope. Use this instead of
+    /// <c>IUserAccountManager.FindByNameAsync(ICurrentUser.UserName)</c>; lookups of
+    /// a <em>different</em> user must keep using the explicit name and are not cached.
+    /// </summary>
+    Task<UserEntity?> GetUserAsync(CancellationToken cancellationToken = default);
 }
