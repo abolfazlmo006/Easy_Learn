@@ -256,7 +256,13 @@ namespace Easy_Learn.UI.Controllers
                 var map = _mapper.Map<List<CourseListVM>>(apiresponse.Items);
                 SetPaginationRouteValues(apiresponse.PageSize);
 
-                return View(new PagedViewModel<CourseListVM>(map, apiresponse.Page, apiresponse.PageSize, apiresponse.TotalCount));
+                return View(new TeacherCoursePageVM(
+                    map,
+                    apiresponse.Page,
+                    apiresponse.PageSize,
+                    apiresponse.TotalCount,
+                    apiresponse.ApprovedCount,
+                    apiresponse.PendingCount));
             }
             catch (Exception ex)
             {

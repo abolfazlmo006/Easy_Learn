@@ -97,13 +97,17 @@ namespace Easy_Learn.Infrastructure.Repositories
             return Paging.ToPage(courses, page, pageSize, total);
         }
 
-        public async Task<PagedDto<CourseListDto>> GetCourseByTeacher(int TeacherId, int page = 1, int pageSize = 20, CancellationToken cancellationToken = default)
+        public async Task<TeacherCoursePageDto> GetCourseByTeacher(int TeacherId, int page = 1, int pageSize = 20, CancellationToken cancellationToken = default)
         {
             (page, pageSize) = Paging.Normalize(page, pageSize);
 
             var query = _context.Courses.AsNoTracking().Where(c => c.TeacherId == TeacherId);
 
             var total = await query.CountAsync(cancellationToken);
+
+            // Per-status totals over the whole teacher filter, not just the page:
+            // the panel counters must not change when the user pages.
+            var approved = await query.CountAsync(c => c.Status == CourseStatus.Approved, cancellationToken);
 
             var courses = await query.OrderBy(c => c.Id).Skip((page - 1) * pageSize).Take(pageSize).Select(c => new CourseListDto()
             {
@@ -119,7 +123,15 @@ namespace Easy_Learn.Infrastructure.Repositories
                 Teacher_Name = c.Teacher.User.Full_Name,
             }).ToListAsync(cancellationToken);
 
-            return Paging.ToPage(courses, page, pageSize, total);
+            return new TeacherCoursePageDto
+            {
+                Items = courses,
+                Page = page,
+                PageSize = pageSize,
+                TotalCount = total,
+                ApprovedCount = approved,
+                PendingCount = total - approved
+            };
         }
 
         public async Task<PagedDto<CourseListDto>> GetCourseByUser(string UserId, int page = 1, int pageSize = 20, CancellationToken cancellationToken = default)

@@ -11,7 +11,7 @@
         Task Verify(int CourseId, CancellationToken cancellationToken = default);
         Task Buy(int CourseId , string UserName, CancellationToken cancellationToken = default);
         Task<PagedDto<CourseListDto>> GetByUser (string UserName, int page = 1, int pageSize = 20, CancellationToken cancellationToken = default);
-        Task<PagedDto<CourseListDto>> GetByTeacher(string UserName, int page = 1, int pageSize = 20, CancellationToken cancellationToken = default);
+        Task<TeacherCoursePageDto> GetByTeacher(string UserName, int page = 1, int pageSize = 20, CancellationToken cancellationToken = default);
         Task<PagedDto<CourseListDto>> GetByCategory(int CategoryId, int page = 1, int pageSize = 20, CancellationToken cancellationToken = default);
         /// <summary>Courses with advanced filters + paging</summary>
         Task<(List<CourseListDto> Items, int Total)> GetFiltered(

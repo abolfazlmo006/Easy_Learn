@@ -1,4 +1,4 @@
-@model PagedViewModel<CourseListVM>
+@model TeacherCoursePageVM
 @{
     ViewData["Title"] = "مدیریت دوره‌ها";
     Layout = "~/Views/Shared/_LayoutTeacher.cshtml";
@@ -151,14 +151,14 @@
     <div class="manage-header-stat">
         <div class="stat-icon green"><i class="fas fa-check-circle"></i></div>
         <div>
-            <div class="manage-header-stat-value">@(Model?.Items.Count(m => m.IsSuccess) ?? 0)</div>
+            <div class="manage-header-stat-value">@(Model?.ApprovedCount ?? 0)</div>
             <div class="manage-header-stat-label">تایید شده</div>
         </div>
     </div>
     <div class="manage-header-stat">
         <div class="stat-icon orange"><i class="fas fa-clock"></i></div>
         <div>
-            <div class="manage-header-stat-value">@(Model?.Items.Count(m => !m.IsSuccess) ?? 0)</div>
+            <div class="manage-header-stat-value">@(Model?.PendingCount ?? 0)</div>
             <div class="manage-header-stat-label">در انتظار تایید</div>
         </div>
     </div>

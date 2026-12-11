@@ -262,12 +262,12 @@ namespace Easy_Learn.UI.Services.Base
 
         /// <returns>Success</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        System.Threading.Tasks.Task<PagedVM<CourseListDto>> GetByTeacherAsync(int page, int pageSize);
+        System.Threading.Tasks.Task<TeacherCoursePagedVM> GetByTeacherAsync(int page, int pageSize);
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>Success</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        System.Threading.Tasks.Task<PagedVM<CourseListDto>> GetByTeacherAsync(int page, int pageSize, System.Threading.CancellationToken cancellationToken);
+        System.Threading.Tasks.Task<TeacherCoursePagedVM> GetByTeacherAsync(int page, int pageSize, System.Threading.CancellationToken cancellationToken);
 
         /// <returns>Success</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
@@ -2725,7 +2725,7 @@ namespace Easy_Learn.UI.Services.Base
 
         /// <returns>Success</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual System.Threading.Tasks.Task<PagedVM<CourseListDto>> GetByTeacherAsync(int page, int pageSize)
+        public virtual System.Threading.Tasks.Task<TeacherCoursePagedVM> GetByTeacherAsync(int page, int pageSize)
         {
             return GetByTeacherAsync(page, pageSize, System.Threading.CancellationToken.None);
         }
@@ -2733,7 +2733,7 @@ namespace Easy_Learn.UI.Services.Base
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>Success</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual async System.Threading.Tasks.Task<PagedVM<CourseListDto>> GetByTeacherAsync(int page, int pageSize, System.Threading.CancellationToken cancellationToken)
+        public virtual async System.Threading.Tasks.Task<TeacherCoursePagedVM> GetByTeacherAsync(int page, int pageSize, System.Threading.CancellationToken cancellationToken)
         {
             var client_ = _httpClient;
             var disposeClient_ = false;
@@ -2775,7 +2775,7 @@ namespace Easy_Learn.UI.Services.Base
                         var status_ = (int)response_.StatusCode;
                         if (status_ == 200)
                         {
-                            var objectResponse_ = await ReadObjectResponseAsync<PagedVM<CourseListDto>>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            var objectResponse_ = await ReadObjectResponseAsync<TeacherCoursePagedVM>(response_, headers_, cancellationToken).ConfigureAwait(false);
                             if (objectResponse_.Object == null)
                             {
                                 throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);

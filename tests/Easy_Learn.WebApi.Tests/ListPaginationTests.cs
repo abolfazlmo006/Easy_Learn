@@ -125,6 +125,30 @@ public sealed class ListPaginationTests : IDisposable
     }
 
     [Fact]
+    public async Task GetCourseByTeacher_StatusCountsCoverTheWholeFilter_NotJustThePage()
+    {
+        // The only approved course is the last id, i.e. it is not on page 1.
+        var courses = await _context.Courses.OrderBy(c => c.Id).ToListAsync();
+        foreach (var course in courses)
+        {
+            course.Status = CourseStatus.Pending;
+        }
+        courses[^1].Status = CourseStatus.Approved;
+        await _context.SaveChangesAsync();
+
+        var repository = new CourseRepository(_context);
+        var teacherId = (await _context.Teachers.SingleAsync()).Id;
+
+        var page = await repository.GetCourseByTeacher(teacherId, 1, 2);
+
+        page.Items.Should().HaveCount(2);
+        page.Items.Should().NotContain(c => c.IsSuccess);
+        page.ApprovedCount.Should().Be(1);
+        page.PendingCount.Should().Be(Seeded - 1);
+        page.TotalCount.Should().Be(Seeded);
+    }
+
+    [Fact]
     public async Task EveryList_ClampsPageSizeToOneHundred()
     {
         var courseRepository = new CourseRepository(_context);

@@ -112,7 +112,7 @@
             return await _unitOfWork.Course.GetFiltered(page, pageSize, search, categoryId, level, priceType, sort, cancellationToken: cancellationToken);
         }
 
-        public async Task<PagedDto<CourseListDto>> GetByTeacher(string UserName, int page = 1, int pageSize = 20, CancellationToken cancellationToken = default)
+        public async Task<TeacherCoursePageDto> GetByTeacher(string UserName, int page = 1, int pageSize = 20, CancellationToken cancellationToken = default)
         {
             var teacherid = await _unitOfWork.User.GetWithIncludeId(UserName, "Teacher", cancellationToken: cancellationToken);
             var courses = await _unitOfWork.Course.GetCourseByTeacher((int)teacherid, page, pageSize, cancellationToken: cancellationToken);

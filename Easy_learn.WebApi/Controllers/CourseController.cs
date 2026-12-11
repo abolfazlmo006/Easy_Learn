@@ -136,7 +136,7 @@ namespace Easy_learn.WebApi.Controllers
 
         [HttpGet("GetByTeacher")]
         [Authorize(Policy = PolicyNames.TeacherOnly)]
-        public async Task<ActionResult<PagedDto<CourseListDto>>> GetByTeacher(
+        public async Task<ActionResult<TeacherCoursePageDto>> GetByTeacher(
             [FromQuery] int page = 1,
             [FromQuery] int pageSize = 20,
             CancellationToken cancellationToken = default)

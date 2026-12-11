@@ -15,7 +15,7 @@ namespace Easy_Learn.Application.Contracts.Repositories
         Task<PagedDto<CourseListDto>> GetCourseByUser(string UserId, int page = 1, int pageSize = 20, CancellationToken cancellationToken = default);
         /// <summary>Newest <paramref name="take"/> courses a user is enrolled in plus the total, paged in SQL.</summary>
         Task<(List<CourseListDto> Items, int Total)> GetRecentByUser(string UserId, int take, CancellationToken cancellationToken = default);
-        Task<PagedDto<CourseListDto>> GetCourseByTeacher(int TeacherId, int page = 1, int pageSize = 20, CancellationToken cancellationToken = default);
+        Task<TeacherCoursePageDto> GetCourseByTeacher(int TeacherId, int page = 1, int pageSize = 20, CancellationToken cancellationToken = default);
         Task<PagedDto<CourseListDto>> GetCourseByCategory(int CategoryId, int page = 1, int pageSize = 20, CancellationToken cancellationToken = default);
         /// <summary>Courses with advanced filters + paging (approved courses only)</summary>
         Task<(List<CourseListDto> Items, int Total)> GetFiltered(
