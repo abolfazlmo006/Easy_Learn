@@ -25,30 +25,59 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         // GET: HomeController
         public async Task<ActionResult> Index()
         {
-            var dashboard = new AdminDashboardVM();
-            try
+            // The two calls are independent: start both, then wait once. Each
+            // helper catches its own exception so one failure cannot hide the
+            // other panel's result.
+            var dashboardTask = FetchDashboardAsync();
+            var coursesTask = FetchCoursesAsync();
+
+            await Task.WhenAll(dashboardTask, coursesTask);
+
+            var dashboard = await dashboardTask;
+            var courses = await coursesTask;
+
+            if (dashboard.Error is { } dashboardError)
             {
-                dashboard = await _client.AdminDashboardAsync();
-            }
-            catch (Exception ex)
-            {
-                _errorReporter.Report(ex, "داشبورد مدیر — دریافت آمار");
+                _errorReporter.Report(dashboardError, "داشبورد مدیر — دریافت آمار");
                 ViewBag.Error = "دریافت آمار داشبورد از سرور با خطا مواجه شد";
             }
 
-            var courses = new List<CourseDetailVM>();
-            try
+            if (courses.Error is { } coursesError)
             {
-                var apiresponse = await _client.GetByAdmin2Async(HttpContext.RequestAborted);
-                courses = _mapper.Map<List<CourseDetailVM>>(apiresponse);
-            }
-            catch (Exception ex)
-            {
-                _errorReporter.Report(ex, "داشبورد مدیر — دریافت دوره‌ها");
+                _errorReporter.Report(coursesError, "داشبورد مدیر — دریافت دوره‌ها");
                 ViewBag.CourseError = "دریافت لیست دوره‌ها از سرور با خطا مواجه شد";
             }
 
-            return View(new AdminHomeVM { Dashboard = dashboard, Courses = courses });
+            return View(new AdminHomeVM
+            {
+                Dashboard = dashboard.Value ?? new AdminDashboardVM(),
+                Courses = courses.Value ?? new List<CourseDetailVM>()
+            });
+        }
+
+        private async Task<(AdminDashboardVM? Value, Exception? Error)> FetchDashboardAsync()
+        {
+            try
+            {
+                return (await _client.AdminDashboardAsync(), null);
+            }
+            catch (Exception ex)
+            {
+                return (null, ex);
+            }
+        }
+
+        private async Task<(List<CourseDetailVM>? Value, Exception? Error)> FetchCoursesAsync()
+        {
+            try
+            {
+                var apiresponse = await _client.GetByAdmin2Async(HttpContext.RequestAborted);
+                return (_mapper.Map<List<CourseDetailVM>>(apiresponse), null);
+            }
+            catch (Exception ex)
+            {
+                return (null, ex);
+            }
         }
 
         public async Task<ActionResult> Requests()

@@ -181,21 +181,9 @@ namespace Easy_Learn.UI.Controllers
         [ValidateAntiForgeryToken]
         public async Task<object> CreateCourse(CreateCourseVM vM)
         {
-            List<GetCategoryVM> categorymap;
-            try
-            {
-                var category = await _client.GetAsync(HttpContext.RequestAborted);
-                categorymap = _mapper.Map<List<GetCategoryVM>>(category);
-            }
-            catch (Exception ex)
-            {
-                return this.UiError(_errorReporter, ex, "ایجاد دوره توسط مدرس — دریافت دسته‌بندی‌ها");
-            }
-
             if (!ModelState.IsValid)
             {
-                ViewBag.category = categorymap;
-                return View("Create", vM);
+                return await CreateViewWithCategoriesAsync(vM);
             }
             try
             {
@@ -203,8 +191,7 @@ namespace Easy_Learn.UI.Controllers
                 if (name != ".png" && name != ".jpeg" && name != ".jpg")
                 {
                     ModelState.AddModelError("Image", "فرمت های قابل قبول (png,jpg,jpeg)");
-                    ViewBag.category = categorymap;
-                    return View("Create", vM);
+                    return await CreateViewWithCategoriesAsync(vM);
                 }
 
                 var map = _mapper.Map<CreateCourseDto>(vM);
@@ -235,16 +222,31 @@ namespace Easy_Learn.UI.Controllers
                     {
                         ViewBag.Message = apiresponse.Message;
                     }
-                    ViewBag.category = categorymap;
-                    return View("Create", vM);
+                    return await CreateViewWithCategoriesAsync(vM);
                 }
 
             }
             catch (Exception ex)
             {
                 _errorReporter.Report(ex, "ایجاد دوره توسط مدرس", $"Course={vM?.Name}");
-                ViewBag.category = categorymap;
+                return await CreateViewWithCategoriesAsync(vM);
+            }
+        }
+
+        // Categories are only needed when the form is shown again. Fetching them
+        // once here removes the extra API call from the successful save path and
+        // keeps every re-render branch sharing the same fetch.
+        private async Task<ActionResult> CreateViewWithCategoriesAsync(CreateCourseVM vM)
+        {
+            try
+            {
+                var category = await _client.GetAsync(HttpContext.RequestAborted);
+                ViewBag.category = _mapper.Map<List<GetCategoryVM>>(category);
                 return View("Create", vM);
+            }
+            catch (Exception ex)
+            {
+                return this.UiError(_errorReporter, ex, "ایجاد دوره توسط مدرس — دریافت دسته‌بندی‌ها");
             }
         }
 
