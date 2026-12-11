@@ -72,9 +72,15 @@ namespace Easy_Learn.Infrastructure.Repositories
                 .ToListAsync(cancellationToken);
         }
 
-        public async Task<List<CourseListDto>> GetCourseByCategory(int CategoryId, CancellationToken cancellationToken = default)
+        public async Task<PagedDto<CourseListDto>> GetCourseByCategory(int CategoryId, int page = 1, int pageSize = 20, CancellationToken cancellationToken = default)
         {
-            var courses = await _context.Courses.AsNoTracking().Where(c => c.CategoryId == CategoryId && c.Status == CourseStatus.Approved).Select(c => new CourseListDto()
+            (page, pageSize) = Paging.Normalize(page, pageSize);
+
+            var query = _context.Courses.AsNoTracking().Where(c => c.CategoryId == CategoryId && c.Status == CourseStatus.Approved);
+
+            var total = await query.CountAsync(cancellationToken);
+
+            var courses = await query.OrderBy(c => c.Id).Skip((page - 1) * pageSize).Take(pageSize).Select(c => new CourseListDto()
             {
                 Id = c.Id,
                 IsSuccess = c.Status == CourseStatus.Approved,
@@ -88,13 +94,18 @@ namespace Easy_Learn.Infrastructure.Repositories
                 Teacher_Name = c.Teacher.User.Full_Name,
             }).ToListAsync(cancellationToken);
 
-            
-            return courses;
+            return Paging.ToPage(courses, page, pageSize, total);
         }
 
-        public async Task<List<CourseListDto>> GetCourseByTeacher(int TeacherId, CancellationToken cancellationToken = default)
+        public async Task<PagedDto<CourseListDto>> GetCourseByTeacher(int TeacherId, int page = 1, int pageSize = 20, CancellationToken cancellationToken = default)
         {
-            var courses = await _context.Courses.AsNoTracking().Where(c => c.TeacherId == TeacherId).Select(c => new CourseListDto()
+            (page, pageSize) = Paging.Normalize(page, pageSize);
+
+            var query = _context.Courses.AsNoTracking().Where(c => c.TeacherId == TeacherId);
+
+            var total = await query.CountAsync(cancellationToken);
+
+            var courses = await query.OrderBy(c => c.Id).Skip((page - 1) * pageSize).Take(pageSize).Select(c => new CourseListDto()
             {
                 Id = c.Id,
                 IsSuccess = c.Status == CourseStatus.Approved,
@@ -108,13 +119,18 @@ namespace Easy_Learn.Infrastructure.Repositories
                 Teacher_Name = c.Teacher.User.Full_Name,
             }).ToListAsync(cancellationToken);
 
-
-            return courses;
+            return Paging.ToPage(courses, page, pageSize, total);
         }
 
-        public async Task<List<CourseListDto>> GetCourseByUser(string UserId, CancellationToken cancellationToken = default)
+        public async Task<PagedDto<CourseListDto>> GetCourseByUser(string UserId, int page = 1, int pageSize = 20, CancellationToken cancellationToken = default)
         {
-            var courses = await _context.CourseEntityUserEntities.AsNoTracking().Where(c=> c.UserId == UserId).Select(c => new CourseListDto()
+            (page, pageSize) = Paging.Normalize(page, pageSize);
+
+            var query = _context.CourseEntityUserEntities.AsNoTracking().Where(c=> c.UserId == UserId);
+
+            var total = await query.CountAsync(cancellationToken);
+
+            var courses = await query.OrderBy(c => c.CourseId).Skip((page - 1) * pageSize).Take(pageSize).Select(c => new CourseListDto()
             {
                 Id = c.CourseId,
                 IsSuccess = c.Course.Status == CourseStatus.Approved,
@@ -126,8 +142,7 @@ namespace Easy_Learn.Infrastructure.Repositories
                 Teacher_Name = c.Course.Teacher.User.Full_Name,
             }).ToListAsync(cancellationToken);
 
-
-            return courses;
+            return Paging.ToPage(courses, page, pageSize, total);
         }
 
         public async Task<(List<CourseListDto> Items, int Total)> GetRecentByUser(string UserId, int take, CancellationToken cancellationToken = default)
@@ -154,9 +169,15 @@ namespace Easy_Learn.Infrastructure.Repositories
             return (items, total);
         }
 
-        public async Task<List<CourseListDto>> GetList(CancellationToken cancellationToken = default)
+        public async Task<PagedDto<CourseListDto>> GetList(int page = 1, int pageSize = 20, CancellationToken cancellationToken = default)
         {
-            var list = await _context.Courses.Select(c => new CourseListDto
+            (page, pageSize) = Paging.Normalize(page, pageSize);
+
+            var query = _context.Courses.AsNoTracking().Where(c => c.Status == CourseStatus.Approved);
+
+            var total = await query.CountAsync(cancellationToken);
+
+            var list = await query.OrderBy(c => c.Id).Skip((page - 1) * pageSize).Take(pageSize).Select(c => new CourseListDto
             {
                 Id = c.Id,
                 Name = c.Name,
@@ -168,9 +189,9 @@ namespace Easy_Learn.Infrastructure.Repositories
                 Teacher_Name = c.Teacher.User.Full_Name,
                 IsSuccess = c.Status == CourseStatus.Approved,
                 Image = c.Image
-            }).AsNoTrackingWithIdentityResolution().Where(c=> c.IsSuccess).ToListAsync(cancellationToken);
+            }).ToListAsync(cancellationToken);
 
-            return list;
+            return Paging.ToPage(list, page, pageSize, total);
         }
 
         /// <summary>

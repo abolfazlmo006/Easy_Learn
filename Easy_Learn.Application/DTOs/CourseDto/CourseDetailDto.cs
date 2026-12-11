@@ -20,6 +20,9 @@ namespace Easy_Learn.Application.DTOs.CourseDto
         public DateTime CreateTime { get; set; }
         public DateTime UpdateTime { get; set; }
         public List<CommentsDto>? Comments { get; set; }
+        public int CommentsPage { get; set; }
+        public int CommentsPageSize { get; set; }
+        public int CommentsTotalCount { get; set; }
         public bool IsSuccess { get; set; }
         public bool IsFree { get; set; }
         public bool IsStudent { get; set; }

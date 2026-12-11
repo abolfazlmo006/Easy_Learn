@@ -11,7 +11,7 @@ namespace Easy_Learn.Application.Contracts.Repositories
         Task<List<AdminOrderListDto>> GetAdminList(
             string search, string status, DateTime? fromDate, DateTime? toDate, CancellationToken cancellationToken = default);
         Task<AdminOrderDetailDto> GetAdminDetail(int id, CancellationToken cancellationToken = default);
-        Task<List<GetOrderListDto>> GetOrdersByUser(string UserName, CancellationToken cancellationToken = default);
+        Task<PagedDto<GetOrderListDto>> GetOrdersByUser(string UserName, int page = 1, int pageSize = 20, CancellationToken cancellationToken = default);
         Task<List<GetOrderDetailDto>> GetOrderByUserWithDetail(int OrderId , string UserName, CancellationToken cancellationToken = default);
         Task<OrderEntity> GetLastOrderByUser(string UserName, CancellationToken cancellationToken = default);
         Task<OrderEntity> Buy(string UserName, CancellationToken cancellationToken = default);

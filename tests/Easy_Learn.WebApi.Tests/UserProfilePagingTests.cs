@@ -54,7 +54,7 @@ public sealed class UserProfilePagingTests : IDisposable
 
         // The legacy path: load everything, then TakeLast(3)/Count() in memory.
         var legacyComments = await _unitOfWork.Comment.GetCommentByUser(_user.UserName!);
-        var legacyCourses = await _unitOfWork.Course.GetCourseByUser(_user.Id);
+        var legacyCourses = (await _unitOfWork.Course.GetCourseByUser(_user.Id)).Items;
         var legacyQuestions = await _unitOfWork.QuestionCourse.GetQuestionCourseListForUser(_user.Id);
         var legacyAnswers = await _unitOfWork.AnswerQuestion.GetForUser(_user.Id);
 

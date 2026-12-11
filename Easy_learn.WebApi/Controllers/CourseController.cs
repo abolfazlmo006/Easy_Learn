@@ -16,9 +16,12 @@ namespace Easy_learn.WebApi.Controllers
 
         // GET: api/<CourseController>
         [HttpGet]
-        public async Task<ActionResult<List<CourseListDto>>> Get(CancellationToken cancellationToken)
+        public async Task<ActionResult<PagedDto<CourseListDto>>> Get(
+            [FromQuery] int page = 1,
+            [FromQuery] int pageSize = 20,
+            CancellationToken cancellationToken = default)
         {
-            var courses = await _courseSerivce.GetAll(cancellationToken: cancellationToken);
+            var courses = await _courseSerivce.GetAll(page, pageSize, cancellationToken: cancellationToken);
             return Ok(courses);
         }
 
@@ -48,12 +51,20 @@ namespace Easy_learn.WebApi.Controllers
 
         // GET api/<CourseController>/5
         [HttpGet("{id}")]
-        public async Task<ActionResult<CourseDetailDto>> Get(int id, CancellationToken cancellationToken)
+        public async Task<ActionResult<CourseDetailDto>> Get(
+            int id,
+            [FromQuery] int commentPage = 1,
+            [FromQuery] int commentPageSize = 20,
+            CancellationToken cancellationToken = default)
         {
             var course = await _courseSerivce.Get(id , User.Identity.Name, cancellationToken: cancellationToken);
 
-            course.Comments = await _commentService.GetByCourse(course.Id,User.Identity.Name, cancellationToken: cancellationToken);
-           
+            var comments = await _commentService.GetByCourse(course.Id, User.Identity.Name, commentPage, commentPageSize, cancellationToken: cancellationToken);
+            course.Comments = comments.Items;
+            course.CommentsPage = comments.Page;
+            course.CommentsPageSize = comments.PageSize;
+            course.CommentsTotalCount = comments.TotalCount;
+
             return Ok(course);
         }
 
@@ -114,24 +125,34 @@ namespace Easy_learn.WebApi.Controllers
 
         [HttpGet("GetByUser")]
         [Authorize(Policy = PolicyNames.AuthenticatedUser)]
-        public async Task<ActionResult<List<CourseDetailDto>>> GetByUser(CancellationToken cancellationToken)
+        public async Task<ActionResult<PagedDto<CourseListDto>>> GetByUser(
+            [FromQuery] int page = 1,
+            [FromQuery] int pageSize = 20,
+            CancellationToken cancellationToken = default)
         {
-            var result = await _courseSerivce.GetByUser(User.Identity.Name, cancellationToken: cancellationToken);
+            var result = await _courseSerivce.GetByUser(User.Identity.Name, page, pageSize, cancellationToken: cancellationToken);
             return Ok(result);
         }
 
         [HttpGet("GetByTeacher")]
         [Authorize(Policy = PolicyNames.TeacherOnly)]
-        public async Task<ActionResult<List<CourseListDto>>> GetByTeacher(CancellationToken cancellationToken)
+        public async Task<ActionResult<PagedDto<CourseListDto>>> GetByTeacher(
+            [FromQuery] int page = 1,
+            [FromQuery] int pageSize = 20,
+            CancellationToken cancellationToken = default)
         {
-            var result = await _courseSerivce.GetByTeacher(User.Identity.Name, cancellationToken: cancellationToken);
+            var result = await _courseSerivce.GetByTeacher(User.Identity.Name, page, pageSize, cancellationToken: cancellationToken);
             return Ok(result);
         }
 
         [HttpGet("GetByCategory/{categoryId}")]
-        public async Task<ActionResult<List<CourseListDto>>> GetByCategory(int categoryId, CancellationToken cancellationToken)
+        public async Task<ActionResult<PagedDto<CourseListDto>>> GetByCategory(
+            int categoryId,
+            [FromQuery] int page = 1,
+            [FromQuery] int pageSize = 20,
+            CancellationToken cancellationToken = default)
         {
-            var result = await _courseSerivce.GetByCategory(categoryId, cancellationToken: cancellationToken);
+            var result = await _courseSerivce.GetByCategory(categoryId, page, pageSize, cancellationToken: cancellationToken);
             return Ok(result);
         }
     }

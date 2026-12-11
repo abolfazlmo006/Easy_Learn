@@ -238,11 +238,11 @@ public sealed class DeletionPolicyTests : IDisposable
         await _context.SaveChangesAsync();
 
         var repository = new CommentRepository(_context);
-        (await repository.GetCommentByCourse(course.Id, null)).Should().HaveCount(1);
+        (await repository.GetCommentByCourse(course.Id, null)).Items.Should().HaveCount(1);
 
         await SoftDeleteCourseAsync(course);
 
-        (await repository.GetCommentByCourse(course.Id, null)).Should().BeEmpty();
+        (await repository.GetCommentByCourse(course.Id, null)).Items.Should().BeEmpty();
     }
 
     [Fact]

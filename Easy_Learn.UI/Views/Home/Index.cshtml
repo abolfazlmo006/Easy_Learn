@@ -1,4 +1,4 @@
-﻿@model List<CourseListVM>
+﻿@model PagedViewModel<CourseListVM>
 @{
     ViewData["Title"] = "آموزش آنلاین برنامه‌نویسی";
     ViewData["MetaDescription"] = "ایزی لرن، پلتفرم آموزش آنلاین برنامه‌نویسی با بیش از ۵۰ دوره و ۲۰۰۰ دانشجو. آموزش پایتون، جاوااسکریپت، React و سایر زبان‌ها با پشتیبانی ۲۴ ساعته و ضمانت بازگشت وجه.";
@@ -51,11 +51,12 @@
             <div class="section-header-text"><h2>جدیدترین دوره‌ها</h2><p>آخرین دوره‌های آموزشی برنامه‌نویسی را از دست ندهید</p></div>
         </div>
         <div class="row">
-            @foreach (var course in Model)
+            @foreach (var course in Model.Items)
             {
                 <partial name="_CoursePartial" model="course"></partial>
             }
         </div>
+        <partial name="_Pagination" model="Model" />
         <div class="home-courses-more">
                 <a asp-controller="course" asp-action="index" class="btn-home-more">
                     <span>مشاهده همه دوره‌ها</span>

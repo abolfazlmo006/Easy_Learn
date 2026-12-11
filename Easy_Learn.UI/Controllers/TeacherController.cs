@@ -248,14 +248,15 @@ namespace Easy_Learn.UI.Controllers
             }
         }
 
-        public async Task<ActionResult> Manage()
+        public async Task<ActionResult> Manage(int page = 1, int pageSize = 10)
         {
             try
             {
-                var apiresponse = await _client.GetByTeacherAsync(HttpContext.RequestAborted);
-                var map = _mapper.Map<List<CourseListVM>>(apiresponse);
+                var apiresponse = await _client.GetByTeacherAsync(page, pageSize, HttpContext.RequestAborted);
+                var map = _mapper.Map<List<CourseListVM>>(apiresponse.Items);
+                SetPaginationRouteValues(apiresponse.PageSize);
 
-                return View(map);
+                return View(new PagedViewModel<CourseListVM>(map, apiresponse.Page, apiresponse.PageSize, apiresponse.TotalCount));
             }
             catch (Exception ex)
             {
@@ -472,7 +473,7 @@ namespace Easy_Learn.UI.Controllers
         {
             try
             {
-                var course = await _client.CourseGETAsync(Id, HttpContext.RequestAborted);
+                var course = await _client.CourseGETAsync(Id, 1, 20, HttpContext.RequestAborted);
 
                 var category = await _client.GetAsync(HttpContext.RequestAborted);
                 var categorymap = _mapper.Map<List<GetCategoryVM>>(category);

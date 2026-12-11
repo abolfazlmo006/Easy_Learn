@@ -31,7 +31,7 @@ public sealed class HomeControllerErrorHandlingTests
         var exception = ApiError(500);
         var client = new Mock<IClient>();
         client
-            .Setup(c => c.CourseGETAsync(42, It.IsAny<CancellationToken>()))
+            .Setup(c => c.CourseGETAsync(42, 1, 10, It.IsAny<CancellationToken>()))
             .ThrowsAsync(exception);
         var reporter = new Mock<IUiErrorReporter>();
 

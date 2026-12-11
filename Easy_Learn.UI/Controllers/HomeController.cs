@@ -2,6 +2,7 @@ using Easy_Learn.UI.Helpers;
 using Easy_Learn.UI.Models;
 using Easy_Learn.UI.Services;
 using Easy_Learn.UI.Services.Base;
+using Easy_Learn.UI.ViewModels.Common;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
@@ -23,13 +24,13 @@ namespace Easy_Learn.UI.Controllers
             _errorReporter = errorReporter;
         }
 
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(int page = 1, int pageSize = 20)
         {
             try
             {
-                var apiresponse = await _client.CourseAllAsync(HttpContext.RequestAborted);
-                var map = _mapper.Map<List<CourseListVM>>(apiresponse);
-                return View(map);
+                var apiresponse = await _client.CourseAllAsync(page, pageSize, HttpContext.RequestAborted);
+                var map = _mapper.Map<List<CourseListVM>>(apiresponse.Items);
+                return View(new PagedViewModel<CourseListVM>(map, apiresponse.Page, apiresponse.PageSize, apiresponse.TotalCount));
             }
             catch (Exception ex)
             {
@@ -38,11 +39,11 @@ namespace Easy_Learn.UI.Controllers
         }
 
         [Route("Details/{Id:int}")]
-        public async Task<ActionResult<CourseDetailVM>> Details(int Id)
+        public async Task<ActionResult<CourseDetailVM>> Details(int Id, int page = 1, int pageSize = 10)
         {
             try
             {
-                var apiresponse = await _client.CourseGETAsync(Id, HttpContext.RequestAborted);
+                var apiresponse = await _client.CourseGETAsync(Id, page, pageSize, HttpContext.RequestAborted);
                 var map = _mapper.Map<CourseDetailVM>(apiresponse);
 
                 return View(map);
@@ -54,14 +55,14 @@ namespace Easy_Learn.UI.Controllers
         }
 
         [Route("Details/{Id:int}/Questions")]
-        public async Task<ActionResult> QuestionsCourse(int Id)
+        public async Task<ActionResult> QuestionsCourse(int Id, int page = 1, int pageSize = 10)
         {
             try
             {
-                var apiresponse = await _client.GetForCourseAsync(Id, HttpContext.RequestAborted);
-                var map = _mapper.Map<List<GetQuestionCourseListVM>>(apiresponse);
+                var apiresponse = await _client.GetForCourseAsync(Id, page, pageSize, HttpContext.RequestAborted);
+                var map = _mapper.Map<List<GetQuestionCourseListVM>>(apiresponse.Items);
                 ViewData["Id"] = Id;
-                return View(map);
+                return View(new PagedViewModel<GetQuestionCourseListVM>(map, apiresponse.Page, apiresponse.PageSize, apiresponse.TotalCount));
             }
             catch (Exception ex)
             {

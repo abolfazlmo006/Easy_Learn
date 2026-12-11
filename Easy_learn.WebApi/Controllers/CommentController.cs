@@ -30,9 +30,13 @@ namespace Easy_learn.WebApi.Controllers
 
         // GET api/<CommentController>/5
         [HttpGet("GetByCourse/{CourseId}")]
-        public async Task<ActionResult<List<CommentsDto>>> GetByCourse(int CourseId, CancellationToken cancellationToken)
+        public async Task<ActionResult<PagedDto<CommentsDto>>> GetByCourse(
+            int CourseId,
+            [FromQuery] int page = 1,
+            [FromQuery] int pageSize = 20,
+            CancellationToken cancellationToken = default)
         {
-            var comments = await _commentService.GetByCourse(CourseId,User.Identity.Name, cancellationToken: cancellationToken);
+            var comments = await _commentService.GetByCourse(CourseId, User.Identity.Name, page, pageSize, cancellationToken: cancellationToken);
             return Ok(comments);
         }
 

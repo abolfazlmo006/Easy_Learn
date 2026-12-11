@@ -63,9 +63,9 @@ namespace Easy_Learn.Application.Services
             return question;
         }
 
-        public async Task<List<GetQuestionCourseListDto>> GetQuestionsForCourse(int CourseId, CancellationToken cancellationToken = default)
+        public async Task<PagedDto<GetQuestionCourseListDto>> GetQuestionsForCourse(int CourseId, int page = 1, int pageSize = 20, CancellationToken cancellationToken = default)
         {
-            var questions = await _unitOfWork.QuestionCourse.GetQuestionCourseList(CourseId, cancellationToken: cancellationToken);
+            var questions = await _unitOfWork.QuestionCourse.GetQuestionCourseList(CourseId, page, pageSize, cancellationToken: cancellationToken);
             return questions;
         }
 

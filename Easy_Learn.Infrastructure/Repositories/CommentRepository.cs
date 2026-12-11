@@ -1,4 +1,5 @@
-﻿using Easy_Learn.Application.DTOs.CommentDto;
+﻿using Easy_Learn.Application.Common;
+using Easy_Learn.Application.DTOs.CommentDto;
 
 namespace Easy_Learn.Infrastructure.Repositories
 {
@@ -42,11 +43,22 @@ namespace Easy_Learn.Infrastructure.Repositories
             }).AsNoTrackingWithIdentityResolution().ToListAsync(cancellationToken);
         }
 
-        public async Task<List<CommentsDto>> GetCommentByCourse(int CourseId , string UserName , string Role = null, CancellationToken cancellationToken = default )
+        public async Task<PagedDto<CommentsDto>> GetCommentByCourse(int CourseId , string UserName , string Role = null, int page = 1, int pageSize = 20, CancellationToken cancellationToken = default )
         {
+            (page, pageSize) = Paging.Normalize(page, pageSize);
+
             // A comment of a soft-deleted course is not public: filter on the course
             // explicitly instead of relying on a cross-entity global filter.
-            var comments = await _context.Comments.Where(c => !c.Course.IsDeleted).Select(c => new CommentsDto()
+            var query = _context.Comments
+                .AsNoTracking()
+                .Where(c => !c.Course.IsDeleted
+                    && c.IsSuccess
+                    && c.CourseId == CourseId
+                    && (Role == "Teacher" || !c.Private || c.User.UserName == UserName));
+
+            var total = await query.CountAsync(cancellationToken);
+
+            var comments = await query.OrderBy(c => c.Id).Skip((page - 1) * pageSize).Take(pageSize).Select(c => new CommentsDto()
             {
                 Id = c.Id,
                 DateTime = (DateTime)(c.ModifiedAt == null ? c.CreateTime:c.ModifiedAt),
@@ -70,7 +82,7 @@ namespace Easy_Learn.Infrastructure.Repositories
                         UserName = r.User.UserName,
                         CommentId = r.CommentId
                     }).ToList()
-            }).AsNoTrackingWithIdentityResolution().Where(c=> c.IsSuccess == true && c.CourseId == CourseId && (Role == "Teacher" ? (c.Private || !c.Private) : !c.Private || c.UserName == UserName )).ToListAsync(cancellationToken);
+            }).ToListAsync(cancellationToken);
 
             // Get user reactions if user is logged in
             if (UserName != null)
@@ -91,7 +103,7 @@ namespace Easy_Learn.Infrastructure.Repositories
                 }
             }
 
-            return comments;
+            return Paging.ToPage(comments, page, pageSize, total);
         }
 
         public async Task<List<CommentsDto>> GetCommentByUser(string UserName, CancellationToken cancellationToken = default)

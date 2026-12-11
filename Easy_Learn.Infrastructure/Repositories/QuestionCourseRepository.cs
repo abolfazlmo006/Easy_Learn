@@ -33,9 +33,15 @@ namespace Easy_Learn.Infrastructure.Repositories
             return question;
         }
 
-        public async Task<List<GetQuestionCourseListDto>> GetQuestionCourseList(int CourseId, CancellationToken cancellationToken = default)
+        public async Task<PagedDto<GetQuestionCourseListDto>> GetQuestionCourseList(int CourseId, int page = 1, int pageSize = 20, CancellationToken cancellationToken = default)
         {
-            var questions = await  _context.QuestionsCourse.AsNoTracking().Where(q => q.CourseId == CourseId).Select(q=> new GetQuestionCourseListDto()
+            (page, pageSize) = Paging.Normalize(page, pageSize);
+
+            var query = _context.QuestionsCourse.AsNoTracking().Where(q => q.CourseId == CourseId);
+
+            var total = await query.CountAsync(cancellationToken);
+
+            var questions = await query.OrderBy(q => q.Id).Skip((page - 1) * pageSize).Take(pageSize).Select(q=> new GetQuestionCourseListDto()
             {
                 Id = q.Id,
                 CreatedTime = q.CreatedTime,
@@ -45,7 +51,7 @@ namespace Easy_Learn.Infrastructure.Repositories
                 AnswerCount = q.AnswersQuestion.Count
             }).ToListAsync(cancellationToken);
 
-            return questions;
+            return Paging.ToPage(questions, page, pageSize, total);
         }
 
         public async Task<List<GetQuestionCourseListDto>> GetQuestionCourseListForUser(string UserId, CancellationToken cancellationToken = default)

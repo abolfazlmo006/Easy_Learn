@@ -52,8 +52,8 @@ namespace Easy_Learn.Infrastructure.Services
         public Task<List<CommentsDto>> GetByAdmin(CancellationToken cancellationToken = default)
             => _query.GetByAdmin(cancellationToken);
 
-        public Task<List<CommentsDto>> GetByCourse(int CourseId, string? UserName, CancellationToken cancellationToken = default)
-            => _query.GetByCourse(CourseId, UserName, cancellationToken);
+        public Task<PagedDto<CommentsDto>> GetByCourse(int CourseId, string? UserName, int page = 1, int pageSize = 20, CancellationToken cancellationToken = default)
+            => _query.GetByCourse(CourseId, UserName, page, pageSize, cancellationToken);
 
         public Task<List<CommentsDto>> GetByUser(string UserName, CancellationToken cancellationToken = default)
             => _query.GetByUser(UserName, cancellationToken);

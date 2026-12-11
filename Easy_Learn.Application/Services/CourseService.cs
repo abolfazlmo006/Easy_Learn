@@ -83,9 +83,9 @@
             return course;
         }
 
-        public async Task<List<CourseListDto>> GetAll(CancellationToken cancellationToken = default)
+        public async Task<PagedDto<CourseListDto>> GetAll(int page = 1, int pageSize = 20, CancellationToken cancellationToken = default)
         {
-            var courses = await _unitOfWork.Course.GetList(cancellationToken: cancellationToken);
+            var courses = await _unitOfWork.Course.GetList(page, pageSize, cancellationToken: cancellationToken);
             return courses;
         }
 
@@ -96,9 +96,9 @@
             return courses;
         }
 
-        public async Task<List<CourseListDto>> GetByCategory(int CategoryId, CancellationToken cancellationToken = default)
+        public async Task<PagedDto<CourseListDto>> GetByCategory(int CategoryId, int page = 1, int pageSize = 20, CancellationToken cancellationToken = default)
         {
-            var courses = await _unitOfWork.Course.GetCourseByCategory(CategoryId, cancellationToken: cancellationToken);
+            var courses = await _unitOfWork.Course.GetCourseByCategory(CategoryId, page, pageSize, cancellationToken: cancellationToken);
             return courses;
         }
 
@@ -112,18 +112,18 @@
             return await _unitOfWork.Course.GetFiltered(page, pageSize, search, categoryId, level, priceType, sort, cancellationToken: cancellationToken);
         }
 
-        public async Task<List<CourseListDto>> GetByTeacher(string UserName, CancellationToken cancellationToken = default)
+        public async Task<PagedDto<CourseListDto>> GetByTeacher(string UserName, int page = 1, int pageSize = 20, CancellationToken cancellationToken = default)
         {
             var teacherid = await _unitOfWork.User.GetWithIncludeId(UserName, "Teacher", cancellationToken: cancellationToken);
-            var courses = await _unitOfWork.Course.GetCourseByTeacher((int)teacherid, cancellationToken: cancellationToken);
+            var courses = await _unitOfWork.Course.GetCourseByTeacher((int)teacherid, page, pageSize, cancellationToken: cancellationToken);
 
             return courses;
         }
 
-        public async Task<List<CourseListDto>> GetByUser(string UserName, CancellationToken cancellationToken = default)
+        public async Task<PagedDto<CourseListDto>> GetByUser(string UserName, int page = 1, int pageSize = 20, CancellationToken cancellationToken = default)
         {
             var user = await _userManager.FindByNameAsync(UserName);
-            var courses = await _unitOfWork.Course.GetCourseByUser(user.Id, cancellationToken: cancellationToken);
+            var courses = await _unitOfWork.Course.GetCourseByUser(user.Id, page, pageSize, cancellationToken: cancellationToken);
 
             return courses;
         }

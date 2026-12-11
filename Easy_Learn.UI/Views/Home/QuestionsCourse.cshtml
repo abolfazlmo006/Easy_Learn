@@ -1,4 +1,4 @@
-﻿@model List<GetQuestionCourseListVM>
+﻿@model PagedViewModel<GetQuestionCourseListVM>
 @{
     ViewData["Title"] = "پرسش و پاسخ دوره";
     ViewData["MetaDescription"] = "پرسش و پاسخ‌های مرتبط با دوره‌های آموزشی ایزی لرن. سوالات برنامه‌نویسی خود را مطرح کنید.";
@@ -16,7 +16,7 @@
             </div>
             <div class="qa-page-header-text">
                 <h1 class="qa-page-title">پرسش و پاسخ دوره</h1>
-                <p class="qa-page-subtitle">@(Model?.Count ?? 0) پرسش ثبت شده</p>
+                <p class="qa-page-subtitle">@(Model?.TotalCount ?? 0) پرسش ثبت شده</p>
             </div>
         </div>
         @if (User.Identity.IsAuthenticated)
@@ -28,10 +28,10 @@
         }
     </div>
 
-    @if (Model != null && Model.Any())
+    @if (Model != null && Model.Items.Any())
     {
         <div class="qa-list-modern">
-            @foreach (var item in Model)
+            @foreach (var item in Model.Items)
             {
                 <div class="qa-item-modern">
                     <a asp-controller="Questions" asp-action="Index" asp-route-id="@item.Id" class="qa-item-modern-link">
@@ -70,6 +70,7 @@
                 </div>
             }
         </div>
+        <partial name="_Pagination" model="Model" />
     }
     else
     {

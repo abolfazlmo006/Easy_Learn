@@ -1,6 +1,7 @@
 ﻿using Easy_Learn.UI.Helpers;
 using Easy_Learn.UI.Services;
 using Easy_Learn.UI.Services.Base;
+using Easy_Learn.UI.ViewModels.Common;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 
@@ -77,13 +78,13 @@ namespace Easy_Learn.UI.Controllers
         }
 
         [Route("OrderHistory")]
-        public async Task<ActionResult> OrderHistory()
+        public async Task<ActionResult> OrderHistory(int page = 1, int pageSize = 10)
         {
             try
             {
-                var apiresponse = await _client.GetOrderHistoriesAsync(HttpContext.RequestAborted);
-                var map = _mapper.Map<List<GetOrderListVM>>(apiresponse);
-                return View(map);
+                var apiresponse = await _client.GetOrderHistoriesAsync(page, pageSize, HttpContext.RequestAborted);
+                var map = _mapper.Map<List<GetOrderListVM>>(apiresponse.Items);
+                return View(new PagedViewModel<GetOrderListVM>(map, apiresponse.Page, apiresponse.PageSize, apiresponse.TotalCount));
             }
             catch (Exception ex)
             {

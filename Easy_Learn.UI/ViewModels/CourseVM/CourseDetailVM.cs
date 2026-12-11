@@ -23,6 +23,9 @@
         public DateTimeOffset UpdateTime { get; set; }
 
         public ICollection<CommentsVM> Comments { get; set; }
+        public int CommentsPage { get; set; }
+        public int CommentsPageSize { get; set; }
+        public int CommentsTotalCount { get; set; }
 
         public bool IsSuccess { get; set; }
 

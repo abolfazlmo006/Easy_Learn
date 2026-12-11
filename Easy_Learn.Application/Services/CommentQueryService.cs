@@ -20,7 +20,7 @@ namespace Easy_Learn.Application.Services
             return await _unitOfWork.Comment.GetCommentByAdmin(cancellationToken: cancellationToken);
         }
 
-        public async Task<List<CommentsDto>> GetByCourse(int CourseId, string? UserName, CancellationToken cancellationToken = default)
+        public async Task<PagedDto<CommentsDto>> GetByCourse(int CourseId, string? UserName, int page = 1, int pageSize = 20, CancellationToken cancellationToken = default)
         {
             if (UserName != null)
             {
@@ -31,14 +31,14 @@ namespace Easy_Learn.Application.Services
                 {
                     if (item == "Teacher")
                     {
-                        return await _unitOfWork.Comment.GetCommentByCourse(CourseId, UserName, "Teacher", cancellationToken: cancellationToken);
+                        return await _unitOfWork.Comment.GetCommentByCourse(CourseId, UserName, "Teacher", page, pageSize, cancellationToken: cancellationToken);
                     }
                 }
-                return await _unitOfWork.Comment.GetCommentByCourse(CourseId, UserName, cancellationToken: cancellationToken);
+                return await _unitOfWork.Comment.GetCommentByCourse(CourseId, UserName, page: page, pageSize: pageSize, cancellationToken: cancellationToken);
             }
             else
             {
-                return await _unitOfWork.Comment.GetCommentByCourse(CourseId, UserName, cancellationToken: cancellationToken);
+                return await _unitOfWork.Comment.GetCommentByCourse(CourseId, UserName, page: page, pageSize: pageSize, cancellationToken: cancellationToken);
             }
         }
 

@@ -1,4 +1,4 @@
-@model List<CourseListVM>
+@model PagedViewModel<CourseListVM>
 @{
     ViewData["Title"] = "مدیریت دوره‌ها";
     Layout = "~/Views/Shared/_LayoutTeacher.cshtml";
@@ -144,21 +144,21 @@
     <div class="manage-header-stat">
         <div class="stat-icon blue"><i class="fas fa-book-open"></i></div>
         <div>
-            <div class="manage-header-stat-value">@Model.Count</div>
+            <div class="manage-header-stat-value">@Model.TotalCount</div>
             <div class="manage-header-stat-label">کل دوره‌ها</div>
         </div>
     </div>
     <div class="manage-header-stat">
         <div class="stat-icon green"><i class="fas fa-check-circle"></i></div>
         <div>
-            <div class="manage-header-stat-value">@(Model?.Count(m => m.IsSuccess) ?? 0)</div>
+            <div class="manage-header-stat-value">@(Model?.Items.Count(m => m.IsSuccess) ?? 0)</div>
             <div class="manage-header-stat-label">تایید شده</div>
         </div>
     </div>
     <div class="manage-header-stat">
         <div class="stat-icon orange"><i class="fas fa-clock"></i></div>
         <div>
-            <div class="manage-header-stat-value">@(Model?.Count(m => !m.IsSuccess) ?? 0)</div>
+            <div class="manage-header-stat-value">@(Model?.Items.Count(m => !m.IsSuccess) ?? 0)</div>
             <div class="manage-header-stat-label">در انتظار تایید</div>
         </div>
     </div>
@@ -169,14 +169,14 @@
     <div class="page-card-header">
         <span class="page-card-title">
             <i class="fas fa-list-check" style="color:var(--primary);margin-left:8px;"></i> دوره‌های من
-            <span class="badge badge-primary ms-1">@Model.Count</span>
+            <span class="badge badge-primary ms-1">@Model.TotalCount</span>
         </span>
         <a asp-controller="Teacher" asp-action="CreateCourse" class="header-btn header-btn-primary"><i class="fas fa-plus"></i> دوره جدید</a>
     </div>
     <div class="page-card-body">
-        @if (Model != null && Model.Any())
+        @if (Model != null && Model.Items.Any())
         {
-            @foreach (var item in Model)
+            @foreach (var item in Model.Items)
             {
                 <div class="teacher-course-card-modern">
                     <div class="teacher-course-card-top">
@@ -215,6 +215,7 @@
                     </div>
                 </div>
             }
+            <partial name="_Pagination" model="Model" />
         }
         else
         {

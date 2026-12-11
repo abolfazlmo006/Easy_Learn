@@ -7,7 +7,7 @@ namespace Easy_Learn.Application.Contracts.Services
         Task Delete(int Id , string userName, CancellationToken cancellationToken = default);
         Task<Response> Add(CreateCommentDto dto , string UserName, int CourseId, CancellationToken cancellationToken = default);
         Task<Response> Update(UpdateCommentDto dto , string UserName , int Id, CancellationToken cancellationToken = default);
-        Task<List<CommentsDto>> GetByCourse(int CourseId , string? UserName, CancellationToken cancellationToken = default);
+        Task<PagedDto<CommentsDto>> GetByCourse(int CourseId , string? UserName, int page = 1, int pageSize = 20, CancellationToken cancellationToken = default);
         Task<List<CommentsDto>> GetByUser(string UserName, CancellationToken cancellationToken = default);
         Task<List<CommentsDto>> GetByAdmin(CancellationToken cancellationToken = default);
         Task<Response> Verify(int CommentId, CancellationToken cancellationToken = default);

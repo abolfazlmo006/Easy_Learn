@@ -103,9 +103,9 @@ namespace Easy_Learn.Application.Services
             return await _unitOfWork.Order.GetOrderByUserWithDetail(OrderId, UserName, cancellationToken: cancellationToken);
         }
 
-        public async Task<List<GetOrderListDto>> GetOrdersByUser(string UserName, CancellationToken cancellationToken = default)
+        public async Task<PagedDto<GetOrderListDto>> GetOrdersByUser(string UserName, int page = 1, int pageSize = 20, CancellationToken cancellationToken = default)
         {
-            return await _unitOfWork.Order.GetOrdersByUser(UserName, cancellationToken: cancellationToken);
+            return await _unitOfWork.Order.GetOrdersByUser(UserName, page, pageSize, cancellationToken: cancellationToken);
         }
     }
 }

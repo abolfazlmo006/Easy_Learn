@@ -1,4 +1,4 @@
-@model List<Easy_Learn.UI.ViewModels.UserVM.GetOrderListVM>
+@model PagedViewModel<Easy_Learn.UI.ViewModels.UserVM.GetOrderListVM>
 @{
     ViewData["Title"] = "تاریخچه خرید";
 }
@@ -13,7 +13,7 @@
                 <span class="uds-page-card-title"><i class="fas fa-clock-rotate-left"></i> تاریخچه خرید</span>
             </div>
             <div class="uds-page-card-body">
-                @if (Model != null && Model.Any())
+                @if (Model != null && Model.Items.Any())
                 {
                     <div class="table-responsive">
                         <table class="uds-table">
@@ -28,7 +28,7 @@
                             </thead>
                             <tbody>
                                 @{ var i = 1; }
-                                @foreach (var item in Model)
+                                @foreach (var item in Model.Items)
                                 {
                                     <tr>
                                         <td>@i</td>
@@ -55,6 +55,7 @@
                             </tbody>
                         </table>
                     </div>
+                    <partial name="_Pagination" model="Model" />
                 }
                 else
                 {

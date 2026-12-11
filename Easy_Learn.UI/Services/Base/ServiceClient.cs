@@ -136,12 +136,12 @@ namespace Easy_Learn.UI.Services.Base
 
         /// <returns>Success</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        System.Threading.Tasks.Task<System.Collections.Generic.ICollection<CommentsDto>> GetByCourseAsync(int courseId);
+        System.Threading.Tasks.Task<PagedVM<CommentsDto>> GetByCourseAsync(int courseId, int page, int pageSize);
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>Success</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        System.Threading.Tasks.Task<System.Collections.Generic.ICollection<CommentsDto>> GetByCourseAsync(int courseId, System.Threading.CancellationToken cancellationToken);
+        System.Threading.Tasks.Task<PagedVM<CommentsDto>> GetByCourseAsync(int courseId, int page, int pageSize, System.Threading.CancellationToken cancellationToken);
 
         /// <returns>Success</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
@@ -190,12 +190,12 @@ namespace Easy_Learn.UI.Services.Base
 
         /// <returns>Success</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        System.Threading.Tasks.Task<System.Collections.Generic.ICollection<CourseListDto>> CourseAllAsync();
+        System.Threading.Tasks.Task<PagedVM<CourseListDto>> CourseAllAsync(int page, int pageSize);
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>Success</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        System.Threading.Tasks.Task<System.Collections.Generic.ICollection<CourseListDto>> CourseAllAsync(System.Threading.CancellationToken cancellationToken);
+        System.Threading.Tasks.Task<PagedVM<CourseListDto>> CourseAllAsync(int page, int pageSize, System.Threading.CancellationToken cancellationToken);
 
         /// <returns>Success</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
@@ -208,12 +208,12 @@ namespace Easy_Learn.UI.Services.Base
 
         /// <returns>Success</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        System.Threading.Tasks.Task<CourseDetailDto> CourseGETAsync(int id);
+        System.Threading.Tasks.Task<CourseDetailDto> CourseGETAsync(int id, int commentPage, int commentPageSize);
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>Success</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        System.Threading.Tasks.Task<CourseDetailDto> CourseGETAsync(int id, System.Threading.CancellationToken cancellationToken);
+        System.Threading.Tasks.Task<CourseDetailDto> CourseGETAsync(int id, int commentPage, int commentPageSize, System.Threading.CancellationToken cancellationToken);
 
         /// <returns>Success</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
@@ -253,30 +253,30 @@ namespace Easy_Learn.UI.Services.Base
 
         /// <returns>Success</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        System.Threading.Tasks.Task<System.Collections.Generic.ICollection<CourseDetailDto>> GetByUser2Async();
+        System.Threading.Tasks.Task<PagedVM<CourseDetailDto>> GetByUser2Async(int page, int pageSize);
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>Success</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        System.Threading.Tasks.Task<System.Collections.Generic.ICollection<CourseDetailDto>> GetByUser2Async(System.Threading.CancellationToken cancellationToken);
+        System.Threading.Tasks.Task<PagedVM<CourseDetailDto>> GetByUser2Async(int page, int pageSize, System.Threading.CancellationToken cancellationToken);
 
         /// <returns>Success</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        System.Threading.Tasks.Task<System.Collections.Generic.ICollection<CourseListDto>> GetByTeacherAsync();
-
-        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
-        /// <returns>Success</returns>
-        /// <exception cref="ApiException">A server side error occurred.</exception>
-        System.Threading.Tasks.Task<System.Collections.Generic.ICollection<CourseListDto>> GetByTeacherAsync(System.Threading.CancellationToken cancellationToken);
-
-        /// <returns>Success</returns>
-        /// <exception cref="ApiException">A server side error occurred.</exception>
-        System.Threading.Tasks.Task<System.Collections.Generic.ICollection<CourseListDto>> GetByCategoryAsync(int categoryId);
+        System.Threading.Tasks.Task<PagedVM<CourseListDto>> GetByTeacherAsync(int page, int pageSize);
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>Success</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        System.Threading.Tasks.Task<System.Collections.Generic.ICollection<CourseListDto>> GetByCategoryAsync(int categoryId, System.Threading.CancellationToken cancellationToken);
+        System.Threading.Tasks.Task<PagedVM<CourseListDto>> GetByTeacherAsync(int page, int pageSize, System.Threading.CancellationToken cancellationToken);
+
+        /// <returns>Success</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<PagedVM<CourseListDto>> GetByCategoryAsync(int categoryId, int page, int pageSize);
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <returns>Success</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<PagedVM<CourseListDto>> GetByCategoryAsync(int categoryId, int page, int pageSize, System.Threading.CancellationToken cancellationToken);
 
         /// <returns>Success</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
@@ -334,12 +334,12 @@ namespace Easy_Learn.UI.Services.Base
 
         /// <returns>Success</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        System.Threading.Tasks.Task<System.Collections.Generic.ICollection<GetOrderListDto>> GetOrderHistoriesAsync();
+        System.Threading.Tasks.Task<PagedVM<GetOrderListDto>> GetOrderHistoriesAsync(int page, int pageSize);
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>Success</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        System.Threading.Tasks.Task<System.Collections.Generic.ICollection<GetOrderListDto>> GetOrderHistoriesAsync(System.Threading.CancellationToken cancellationToken);
+        System.Threading.Tasks.Task<PagedVM<GetOrderListDto>> GetOrderHistoriesAsync(int page, int pageSize, System.Threading.CancellationToken cancellationToken);
 
         /// <returns>Success</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
@@ -379,12 +379,12 @@ namespace Easy_Learn.UI.Services.Base
 
         /// <returns>Success</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        System.Threading.Tasks.Task<System.Collections.Generic.ICollection<GetQuestionCourseListDto>> GetForCourseAsync(int courseId);
+        System.Threading.Tasks.Task<PagedVM<GetQuestionCourseListDto>> GetForCourseAsync(int courseId, int page, int pageSize);
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>Success</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        System.Threading.Tasks.Task<System.Collections.Generic.ICollection<GetQuestionCourseListDto>> GetForCourseAsync(int courseId, System.Threading.CancellationToken cancellationToken);
+        System.Threading.Tasks.Task<PagedVM<GetQuestionCourseListDto>> GetForCourseAsync(int courseId, int page, int pageSize, System.Threading.CancellationToken cancellationToken);
 
         /// <returns>Success</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
@@ -1584,15 +1584,15 @@ namespace Easy_Learn.UI.Services.Base
 
         /// <returns>Success</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual System.Threading.Tasks.Task<System.Collections.Generic.ICollection<CommentsDto>> GetByCourseAsync(int courseId)
+        public virtual System.Threading.Tasks.Task<PagedVM<CommentsDto>> GetByCourseAsync(int courseId, int page, int pageSize)
         {
-            return GetByCourseAsync(courseId, System.Threading.CancellationToken.None);
+            return GetByCourseAsync(courseId, page, pageSize, System.Threading.CancellationToken.None);
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>Success</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual async System.Threading.Tasks.Task<System.Collections.Generic.ICollection<CommentsDto>> GetByCourseAsync(int courseId, System.Threading.CancellationToken cancellationToken)
+        public virtual async System.Threading.Tasks.Task<PagedVM<CommentsDto>> GetByCourseAsync(int courseId, int page, int pageSize, System.Threading.CancellationToken cancellationToken)
         {
             if (courseId == null)
                 throw new System.ArgumentNullException("courseId");
@@ -1611,6 +1611,7 @@ namespace Easy_Learn.UI.Services.Base
                     // Operation Path: "api/Comment/GetByCourse/{CourseId}"
                     urlBuilder_.Append("api/Comment/GetByCourse/");
                     urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(courseId, System.Globalization.CultureInfo.InvariantCulture)));
+                    urlBuilder_.Append($"?page={page}&pageSize={pageSize}");
 
                     PrepareRequest(client_, request_, urlBuilder_);
 
@@ -1637,7 +1638,7 @@ namespace Easy_Learn.UI.Services.Base
                         var status_ = (int)response_.StatusCode;
                         if (status_ == 200)
                         {
-                            var objectResponse_ = await ReadObjectResponseAsync<System.Collections.Generic.ICollection<CommentsDto>>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            var objectResponse_ = await ReadObjectResponseAsync<PagedVM<CommentsDto>>(response_, headers_, cancellationToken).ConfigureAwait(false);
                             if (objectResponse_.Object == null)
                             {
                                 throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
@@ -2076,15 +2077,15 @@ namespace Easy_Learn.UI.Services.Base
 
         /// <returns>Success</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual System.Threading.Tasks.Task<System.Collections.Generic.ICollection<CourseListDto>> CourseAllAsync()
+        public virtual System.Threading.Tasks.Task<PagedVM<CourseListDto>> CourseAllAsync(int page, int pageSize)
         {
-            return CourseAllAsync(System.Threading.CancellationToken.None);
+            return CourseAllAsync(page, pageSize, System.Threading.CancellationToken.None);
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>Success</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual async System.Threading.Tasks.Task<System.Collections.Generic.ICollection<CourseListDto>> CourseAllAsync(System.Threading.CancellationToken cancellationToken)
+        public virtual async System.Threading.Tasks.Task<PagedVM<CourseListDto>> CourseAllAsync(int page, int pageSize, System.Threading.CancellationToken cancellationToken)
         {
             var client_ = _httpClient;
             var disposeClient_ = false;
@@ -2099,6 +2100,7 @@ namespace Easy_Learn.UI.Services.Base
                     if (!string.IsNullOrEmpty(_baseUrl)) urlBuilder_.Append(_baseUrl);
                     // Operation Path: "api/Course"
                     urlBuilder_.Append("api/Course");
+                    urlBuilder_.Append($"?page={page}&pageSize={pageSize}");
 
                     PrepareRequest(client_, request_, urlBuilder_);
 
@@ -2125,7 +2127,7 @@ namespace Easy_Learn.UI.Services.Base
                         var status_ = (int)response_.StatusCode;
                         if (status_ == 200)
                         {
-                            var objectResponse_ = await ReadObjectResponseAsync<System.Collections.Generic.ICollection<CourseListDto>>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            var objectResponse_ = await ReadObjectResponseAsync<PagedVM<CourseListDto>>(response_, headers_, cancellationToken).ConfigureAwait(false);
                             if (objectResponse_.Object == null)
                             {
                                 throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
@@ -2240,15 +2242,15 @@ namespace Easy_Learn.UI.Services.Base
 
         /// <returns>Success</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual System.Threading.Tasks.Task<CourseDetailDto> CourseGETAsync(int id)
+        public virtual System.Threading.Tasks.Task<CourseDetailDto> CourseGETAsync(int id, int commentPage, int commentPageSize)
         {
-            return CourseGETAsync(id, System.Threading.CancellationToken.None);
+            return CourseGETAsync(id, commentPage, commentPageSize, System.Threading.CancellationToken.None);
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>Success</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual async System.Threading.Tasks.Task<CourseDetailDto> CourseGETAsync(int id, System.Threading.CancellationToken cancellationToken)
+        public virtual async System.Threading.Tasks.Task<CourseDetailDto> CourseGETAsync(int id, int commentPage, int commentPageSize, System.Threading.CancellationToken cancellationToken)
         {
             if (id == null)
                 throw new System.ArgumentNullException("id");
@@ -2267,6 +2269,7 @@ namespace Easy_Learn.UI.Services.Base
                     // Operation Path: "api/Course/{id}"
                     urlBuilder_.Append("api/Course/");
                     urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(id, System.Globalization.CultureInfo.InvariantCulture)));
+                    urlBuilder_.Append($"?commentPage={commentPage}&commentPageSize={commentPageSize}");
 
                     PrepareRequest(client_, request_, urlBuilder_);
 
@@ -2643,15 +2646,15 @@ namespace Easy_Learn.UI.Services.Base
 
         /// <returns>Success</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual System.Threading.Tasks.Task<System.Collections.Generic.ICollection<CourseDetailDto>> GetByUser2Async()
+        public virtual System.Threading.Tasks.Task<PagedVM<CourseDetailDto>> GetByUser2Async(int page, int pageSize)
         {
-            return GetByUser2Async(System.Threading.CancellationToken.None);
+            return GetByUser2Async(page, pageSize, System.Threading.CancellationToken.None);
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>Success</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual async System.Threading.Tasks.Task<System.Collections.Generic.ICollection<CourseDetailDto>> GetByUser2Async(System.Threading.CancellationToken cancellationToken)
+        public virtual async System.Threading.Tasks.Task<PagedVM<CourseDetailDto>> GetByUser2Async(int page, int pageSize, System.Threading.CancellationToken cancellationToken)
         {
             var client_ = _httpClient;
             var disposeClient_ = false;
@@ -2666,6 +2669,7 @@ namespace Easy_Learn.UI.Services.Base
                     if (!string.IsNullOrEmpty(_baseUrl)) urlBuilder_.Append(_baseUrl);
                     // Operation Path: "api/Course/GetByUser"
                     urlBuilder_.Append("api/Course/GetByUser");
+                    urlBuilder_.Append($"?page={page}&pageSize={pageSize}");
 
                     PrepareRequest(client_, request_, urlBuilder_);
 
@@ -2692,7 +2696,7 @@ namespace Easy_Learn.UI.Services.Base
                         var status_ = (int)response_.StatusCode;
                         if (status_ == 200)
                         {
-                            var objectResponse_ = await ReadObjectResponseAsync<System.Collections.Generic.ICollection<CourseDetailDto>>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            var objectResponse_ = await ReadObjectResponseAsync<PagedVM<CourseDetailDto>>(response_, headers_, cancellationToken).ConfigureAwait(false);
                             if (objectResponse_.Object == null)
                             {
                                 throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
@@ -2721,15 +2725,15 @@ namespace Easy_Learn.UI.Services.Base
 
         /// <returns>Success</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual System.Threading.Tasks.Task<System.Collections.Generic.ICollection<CourseListDto>> GetByTeacherAsync()
+        public virtual System.Threading.Tasks.Task<PagedVM<CourseListDto>> GetByTeacherAsync(int page, int pageSize)
         {
-            return GetByTeacherAsync(System.Threading.CancellationToken.None);
+            return GetByTeacherAsync(page, pageSize, System.Threading.CancellationToken.None);
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>Success</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual async System.Threading.Tasks.Task<System.Collections.Generic.ICollection<CourseListDto>> GetByTeacherAsync(System.Threading.CancellationToken cancellationToken)
+        public virtual async System.Threading.Tasks.Task<PagedVM<CourseListDto>> GetByTeacherAsync(int page, int pageSize, System.Threading.CancellationToken cancellationToken)
         {
             var client_ = _httpClient;
             var disposeClient_ = false;
@@ -2744,6 +2748,7 @@ namespace Easy_Learn.UI.Services.Base
                     if (!string.IsNullOrEmpty(_baseUrl)) urlBuilder_.Append(_baseUrl);
                     // Operation Path: "api/Course/GetByTeacher"
                     urlBuilder_.Append("api/Course/GetByTeacher");
+                    urlBuilder_.Append($"?page={page}&pageSize={pageSize}");
 
                     PrepareRequest(client_, request_, urlBuilder_);
 
@@ -2770,7 +2775,7 @@ namespace Easy_Learn.UI.Services.Base
                         var status_ = (int)response_.StatusCode;
                         if (status_ == 200)
                         {
-                            var objectResponse_ = await ReadObjectResponseAsync<System.Collections.Generic.ICollection<CourseListDto>>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            var objectResponse_ = await ReadObjectResponseAsync<PagedVM<CourseListDto>>(response_, headers_, cancellationToken).ConfigureAwait(false);
                             if (objectResponse_.Object == null)
                             {
                                 throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
@@ -2799,15 +2804,15 @@ namespace Easy_Learn.UI.Services.Base
 
         /// <returns>Success</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual System.Threading.Tasks.Task<System.Collections.Generic.ICollection<CourseListDto>> GetByCategoryAsync(int categoryId)
+        public virtual System.Threading.Tasks.Task<PagedVM<CourseListDto>> GetByCategoryAsync(int categoryId, int page, int pageSize)
         {
-            return GetByCategoryAsync(categoryId, System.Threading.CancellationToken.None);
+            return GetByCategoryAsync(categoryId, page, pageSize, System.Threading.CancellationToken.None);
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>Success</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual async System.Threading.Tasks.Task<System.Collections.Generic.ICollection<CourseListDto>> GetByCategoryAsync(int categoryId, System.Threading.CancellationToken cancellationToken)
+        public virtual async System.Threading.Tasks.Task<PagedVM<CourseListDto>> GetByCategoryAsync(int categoryId, int page, int pageSize, System.Threading.CancellationToken cancellationToken)
         {
             if (categoryId == null)
                 throw new System.ArgumentNullException("categoryId");
@@ -2826,6 +2831,7 @@ namespace Easy_Learn.UI.Services.Base
                     // Operation Path: "api/Course/GetByCategory/{categoryId}"
                     urlBuilder_.Append("api/Course/GetByCategory/");
                     urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(categoryId, System.Globalization.CultureInfo.InvariantCulture)));
+                    urlBuilder_.Append($"?page={page}&pageSize={pageSize}");
 
                     PrepareRequest(client_, request_, urlBuilder_);
 
@@ -2852,7 +2858,7 @@ namespace Easy_Learn.UI.Services.Base
                         var status_ = (int)response_.StatusCode;
                         if (status_ == 200)
                         {
-                            var objectResponse_ = await ReadObjectResponseAsync<System.Collections.Generic.ICollection<CourseListDto>>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            var objectResponse_ = await ReadObjectResponseAsync<PagedVM<CourseListDto>>(response_, headers_, cancellationToken).ConfigureAwait(false);
                             if (objectResponse_.Object == null)
                             {
                                 throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
@@ -3347,15 +3353,15 @@ namespace Easy_Learn.UI.Services.Base
 
         /// <returns>Success</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual System.Threading.Tasks.Task<System.Collections.Generic.ICollection<GetOrderListDto>> GetOrderHistoriesAsync()
+        public virtual System.Threading.Tasks.Task<PagedVM<GetOrderListDto>> GetOrderHistoriesAsync(int page, int pageSize)
         {
-            return GetOrderHistoriesAsync(System.Threading.CancellationToken.None);
+            return GetOrderHistoriesAsync(page, pageSize, System.Threading.CancellationToken.None);
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>Success</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual async System.Threading.Tasks.Task<System.Collections.Generic.ICollection<GetOrderListDto>> GetOrderHistoriesAsync(System.Threading.CancellationToken cancellationToken)
+        public virtual async System.Threading.Tasks.Task<PagedVM<GetOrderListDto>> GetOrderHistoriesAsync(int page, int pageSize, System.Threading.CancellationToken cancellationToken)
         {
             var client_ = _httpClient;
             var disposeClient_ = false;
@@ -3370,6 +3376,7 @@ namespace Easy_Learn.UI.Services.Base
                     if (!string.IsNullOrEmpty(_baseUrl)) urlBuilder_.Append(_baseUrl);
                     // Operation Path: "api/Order/GetOrderHistories"
                     urlBuilder_.Append("api/Order/GetOrderHistories");
+                    urlBuilder_.Append($"?page={page}&pageSize={pageSize}");
 
                     PrepareRequest(client_, request_, urlBuilder_);
 
@@ -3396,7 +3403,7 @@ namespace Easy_Learn.UI.Services.Base
                         var status_ = (int)response_.StatusCode;
                         if (status_ == 200)
                         {
-                            var objectResponse_ = await ReadObjectResponseAsync<System.Collections.Generic.ICollection<GetOrderListDto>>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            var objectResponse_ = await ReadObjectResponseAsync<PagedVM<GetOrderListDto>>(response_, headers_, cancellationToken).ConfigureAwait(false);
                             if (objectResponse_.Object == null)
                             {
                                 throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
@@ -3753,15 +3760,15 @@ namespace Easy_Learn.UI.Services.Base
 
         /// <returns>Success</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual System.Threading.Tasks.Task<System.Collections.Generic.ICollection<GetQuestionCourseListDto>> GetForCourseAsync(int courseId)
+        public virtual System.Threading.Tasks.Task<PagedVM<GetQuestionCourseListDto>> GetForCourseAsync(int courseId, int page, int pageSize)
         {
-            return GetForCourseAsync(courseId, System.Threading.CancellationToken.None);
+            return GetForCourseAsync(courseId, page, pageSize, System.Threading.CancellationToken.None);
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>Success</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual async System.Threading.Tasks.Task<System.Collections.Generic.ICollection<GetQuestionCourseListDto>> GetForCourseAsync(int courseId, System.Threading.CancellationToken cancellationToken)
+        public virtual async System.Threading.Tasks.Task<PagedVM<GetQuestionCourseListDto>> GetForCourseAsync(int courseId, int page, int pageSize, System.Threading.CancellationToken cancellationToken)
         {
             if (courseId == null)
                 throw new System.ArgumentNullException("courseId");
@@ -3780,6 +3787,7 @@ namespace Easy_Learn.UI.Services.Base
                     // Operation Path: "api/QuestionCourse/GetForCourse/{CourseId}"
                     urlBuilder_.Append("api/QuestionCourse/GetForCourse/");
                     urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(courseId, System.Globalization.CultureInfo.InvariantCulture)));
+                    urlBuilder_.Append($"?page={page}&pageSize={pageSize}");
 
                     PrepareRequest(client_, request_, urlBuilder_);
 
@@ -3806,7 +3814,7 @@ namespace Easy_Learn.UI.Services.Base
                         var status_ = (int)response_.StatusCode;
                         if (status_ == 200)
                         {
-                            var objectResponse_ = await ReadObjectResponseAsync<System.Collections.Generic.ICollection<GetQuestionCourseListDto>>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            var objectResponse_ = await ReadObjectResponseAsync<PagedVM<GetQuestionCourseListDto>>(response_, headers_, cancellationToken).ConfigureAwait(false);
                             if (objectResponse_.Object == null)
                             {
                                 throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
@@ -5502,6 +5510,15 @@ namespace Easy_Learn.UI.Services.Base
 
         [Newtonsoft.Json.JsonProperty("comments", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public System.Collections.Generic.ICollection<CommentsDto>? Comments { get; set; } = default!;
+
+        [Newtonsoft.Json.JsonProperty("commentsPage", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        public int CommentsPage { get; set; } = default!;
+
+        [Newtonsoft.Json.JsonProperty("commentsPageSize", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        public int CommentsPageSize { get; set; } = default!;
+
+        [Newtonsoft.Json.JsonProperty("commentsTotalCount", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        public int CommentsTotalCount { get; set; } = default!;
 
         [Newtonsoft.Json.JsonProperty("isSuccess", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public bool IsSuccess { get; set; } = default!;

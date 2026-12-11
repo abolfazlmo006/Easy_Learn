@@ -25,9 +25,12 @@ namespace Easy_learn.WebApi.Controllers
         }
 
         [HttpGet("GetOrderHistories")]
-        public async Task<ActionResult<List<GetOrderListDto>>> GetOrderHistories(CancellationToken cancellationToken)
+        public async Task<ActionResult<PagedDto<GetOrderListDto>>> GetOrderHistories(
+            [FromQuery] int page = 1,
+            [FromQuery] int pageSize = 20,
+            CancellationToken cancellationToken = default)
         {
-            var orders = await _orderService.GetOrdersByUser(User.Identity.Name, cancellationToken: cancellationToken);
+            var orders = await _orderService.GetOrdersByUser(User.Identity.Name, page, pageSize, cancellationToken: cancellationToken);
 
             return Ok(orders);
         }

@@ -80,9 +80,15 @@ namespace Easy_Learn.Infrastructure.Repositories
             return order;
         }
 
-        public async Task<List<GetOrderListDto>> GetOrdersByUser(string UserName, CancellationToken cancellationToken = default)
+        public async Task<PagedDto<GetOrderListDto>> GetOrdersByUser(string UserName, int page = 1, int pageSize = 20, CancellationToken cancellationToken = default)
         {
-            var orders = await _context.Orders.AsNoTracking().Where(o => o.User.UserName == UserName).Select(o=> new GetOrderListDto()
+            (page, pageSize) = Paging.Normalize(page, pageSize);
+
+            var query = _context.Orders.AsNoTracking().Where(o => o.User.UserName == UserName);
+
+            var total = await query.CountAsync(cancellationToken);
+
+            var orders = await query.OrderBy(o => o.Id).Skip((page - 1) * pageSize).Take(pageSize).Select(o=> new GetOrderListDto()
             {
                 BuyTime = o.BuyTime,
                 Id = o.Id,
@@ -91,7 +97,7 @@ namespace Easy_Learn.Infrastructure.Repositories
                 TotalPrice = o.TotalPrice
             }).ToListAsync(cancellationToken);
 
-            return orders;
+            return Paging.ToPage(orders, page, pageSize, total);
         }
 
         public async Task<PagedDto<AdminOrderListDto>> GetAdminPaged(

@@ -38,7 +38,7 @@ namespace Easy_Learn.UI.Controllers
                 {
                     try
                     {
-                        var course = await _client.CourseGETAsync(courseId, HttpContext.RequestAborted);
+                        var course = await _client.CourseGETAsync(courseId, 1, 20, HttpContext.RequestAborted);
                         courses.Add(new CourseListVM
                         {
                             Id = course.Id,

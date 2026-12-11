@@ -16,9 +16,13 @@ namespace Easy_learn.WebApi.Controllers
         }
 
         [HttpGet("GetForCourse/{CourseId}")]
-        public async Task<ActionResult<List<GetQuestionCourseListDto>>> GetForCourse(int CourseId, CancellationToken cancellationToken)
+        public async Task<ActionResult<PagedDto<GetQuestionCourseListDto>>> GetForCourse(
+            int CourseId,
+            [FromQuery] int page = 1,
+            [FromQuery] int pageSize = 20,
+            CancellationToken cancellationToken = default)
         {
-            var questions = await _questionCourseService.GetQuestionsForCourse(CourseId, cancellationToken: cancellationToken);
+            var questions = await _questionCourseService.GetQuestionsForCourse(CourseId, page, pageSize, cancellationToken: cancellationToken);
             return Ok(questions);
         }
 
