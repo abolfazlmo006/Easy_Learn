@@ -13,6 +13,7 @@ using FluentValidation;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
@@ -62,6 +63,16 @@ public class ApplicationAssemblyWiringTests : IClassFixture<EasyLearnApiFactory>
         // Every map in AutoMapperProfile must be fully resolved: no unmapped
         // destination member, no broken ReverseMap, no entity -> DTO read map.
         mapper.ConfigurationProvider.AssertConfigurationIsValid();
+    }
+
+    [Fact]
+    public void CategoryService_Resolves_BecauseMemoryCacheIsRegistered()
+    {
+        using var scope = _factory.Services.CreateScope();
+
+        scope.ServiceProvider.GetService<IMemoryCache>().Should().NotBeNull(
+            "Program.cs must register the memory cache the reference-data service depends on");
+        scope.ServiceProvider.GetRequiredService<ICategoryService>().Should().NotBeNull();
     }
 
     [Fact]

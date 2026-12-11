@@ -36,6 +36,9 @@ builder.Services.AddProblemDetails();
 builder.Services.AddSingleton<IAuditQueue, AuditQueue>();
 builder.Services.AddHostedService<AuditQueueWorker>();
 builder.Services.AddSingleton(TimeProvider.System);
+// Process-wide memory cache for shared reference data (categories, ...). Never used
+// for per-user or per-request values.
+builder.Services.AddMemoryCache();
 
 // Register all FluentValidation validators from the Application assembly automatically
 builder.Services.AddValidatorsFromAssembly(typeof(AutoMapperProfile).Assembly);

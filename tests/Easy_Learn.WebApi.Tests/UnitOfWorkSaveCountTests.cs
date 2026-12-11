@@ -10,6 +10,7 @@ using Easy_learn.WebApi.Services;
 using Easy_Learn.Infrastructure.Repositories;
 using FluentAssertions;
 using Microsoft.Data.Sqlite;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Moq;
@@ -146,7 +147,8 @@ public sealed class UnitOfWorkSaveCountTests : IDisposable
         var mapper = new Mock<IMapper>();
         mapper.Setup(m => m.Map<CategoryEntity>(It.IsAny<CreateCategoryDto>()))
             .Returns(new CategoryEntity { Title = "programming", Description = new string('d', 30) });
-        var service = new CategoryService(_unitOfWork, mapper.Object, Mock.Of<IMessageSender>());
+        var service = new CategoryService(
+            _unitOfWork, mapper.Object, Mock.Of<IMessageSender>(), new MemoryCache(new MemoryCacheOptions()));
 
         _counter.Count = 0;
 
