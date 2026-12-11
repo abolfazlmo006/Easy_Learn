@@ -172,13 +172,43 @@ builder.Services.AddAuthentication(options =>
         IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(SigningKey()))
     };
 });
+// CORS: only the UI origins listed in Cors:AllowedOrigins may call the API from a
+// browser. Development falls back to the UI's launchSettings URLs; outside
+// Development an empty list is a startup error (StartupConfigurationValidator).
+var allowedOrigins = builder.Configuration
+    .GetSection("Cors:AllowedOrigins")
+    .Get<string[]>()?
+    .Where(origin => !string.IsNullOrWhiteSpace(origin))
+    .Select(origin => origin.Trim().TrimEnd('/'))
+    .Distinct(StringComparer.OrdinalIgnoreCase)
+    .ToArray() ?? [];
+
+if (allowedOrigins.Length == 0 && builder.Environment.IsDevelopment())
+{
+    allowedOrigins =
+    [
+        "https://localhost:7224",
+        "http://localhost:5126",
+    ];
+}
+
 builder.Services.AddCors(o =>
 {
     o.AddPolicy("CorsPolicy", b =>
-    b.AllowAnyOrigin()
-    .AllowAnyMethod()
-    .AllowAnyHeader()
-    );
+    {
+        // No origins means no cross-origin access at all: the browser request is
+        // rejected because the response carries no Access-Control-Allow-Origin.
+        if (allowedOrigins.Length == 0)
+        {
+            return;
+        }
+
+        // The UI authenticates with a Bearer header, not cookies, so credentials
+        // are not allowed. Headers/methods are limited to what the UI sends.
+        b.WithOrigins(allowedOrigins)
+            .WithMethods("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS")
+            .WithHeaders("Authorization", "Content-Type", "Accept", "X-Requested-With");
+    });
 });
 
 var app = builder.Build();

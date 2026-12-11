@@ -61,6 +61,20 @@ public static class StartupConfigurationValidator
             throw new InvalidOperationException(
                 "EmailSetting:Port must be a number. " + SetupHint);
         }
+
+        // CORS: Development falls back to the UI's local origins in Program.cs, but
+        // outside Development there is no safe default - an empty list would
+        // silently block (or, worse, later be "fixed" with a wildcard) the UI.
+        if (!environment.IsDevelopment())
+        {
+            var allowedOrigins = configuration.GetSection("Cors:AllowedOrigins").Get<string[]>();
+            if (allowedOrigins is null || allowedOrigins.All(string.IsNullOrWhiteSpace))
+            {
+                throw new InvalidOperationException(
+                    "Cors:AllowedOrigins must list at least one UI origin outside Development " +
+                    $"(for example Cors__AllowedOrigins__0=https://ui.example.com). {SetupHint}");
+            }
+        }
     }
 
     private static void Require(IConfiguration configuration, string key, List<string> missing)

@@ -279,6 +279,11 @@ API هنگام شروع تنظیمات را بررسی می‌کند: اگر `Co
 `EmailSetting__Host`، `EmailSetting__Port`، `EmailSetting__Email`، `EmailSetting__Email_Complete`،
 `EmailSetting__Password` و `SeedData__AdminPassword`.
 
+CORS فقط مبدأهای UI را که در `Cors:AllowedOrigins` (یک آرایه‌ی رشته) آمده‌اند می‌پذیرد. در توسعه به‌صورت پیش‌فرض
+از مبدأهای `launchSettings.json` مربوط به UI (`https://localhost:7224` و `http://localhost:5126`) استفاده می‌شود؛
+خارج از توسعه این فهرست الزامی است، مثلاً `Cors__AllowedOrigins__0=https://ui.example.com`
+(و `Cors__AllowedOrigins__1` و … برای مبدأهای بیشتر).
+
 ### ۳. تنظیم UI
 `BaseAddress` محرمانه نیست و در `Easy_Learn.UI/appsettings.Development.json` می‌ماند:
 
@@ -326,6 +331,7 @@ dotnet run --project Easy_Learn.UI
 | `ConnectionStrings:DefaultConnection` | API | رشته‌ی اتصال SQL Server |
 | `JWT:Secret` | API | کلید امضای متقارن |
 | `JWT:ValidIssuer` / `JWT:ValidAudience` | API | اعتبارسنجی issuer/audience توکن |
+| `Cors:AllowedOrigins` | API | مبدأهای UI که اجازه‌ی فراخوانی API از مرورگر را دارند (خارج از توسعه الزامی است) |
 | `EmailSetting:Host` / `Port` / `Email` / `Email_Complete` / `Password` | API و UI | تنظیمات SMTP |
 | `BaseAddress` | UI | آدرس پایه‌ی API برای کلاینت تایپ‌شده |
 | `Serilog:*` | API و UI | سطح لاگ، مقصد و مسیر فایل‌ها |
@@ -356,7 +362,7 @@ dotnet nswag run easylearn.nswag
 ## نکات و محدودیت‌ها
 
 - هنوز پروژه‌ی تست خودکار وجود ندارد و بررسی به‌صورت دستی انجام می‌شود.
-- سیاست CORS در API فعلاً هر مبدأیی را می‌پذیرد؛ برای محیط عملیاتی آن را محدود کنید.
+- سیاست CORS در API فقط مبدأهای `Cors:AllowedOrigins` را می‌پذیرد (در توسعه پیش‌فرض همان مبدأهای محلی UI است) و فقط متدها/هدرهایی را که UI استفاده می‌کند مجاز می‌کند.
 - مهاجرت‌ها در پروژه‌ی API قرار دارند (`Initial`، `TeacherRequestStatus`، `CourseRejectReason`)؛ پس از تغییر مدل، مهاجرت جدید بسازید.
 - `Directory.Build.props` مقدار `AllowMissingPrunePackageData` را برای دور زدن مشکل داده‌ی pruning در SDK 10 تنظیم می‌کند.
 - README قبلی به ASP.NET Core 7 اشاره می‌کرد؛ در حالی که راه‌حل اکنون **.NET 10** را هدف می‌گیرد.

@@ -280,6 +280,11 @@ In production, provide the same keys as environment variables (`:` becomes `__`)
 `EmailSetting__Host`, `EmailSetting__Port`, `EmailSetting__Email`, `EmailSetting__Email_Complete`,
 `EmailSetting__Password` and `SeedData__AdminPassword`.
 
+CORS only allows the UI origins listed in `Cors:AllowedOrigins` (a string array). In Development it
+defaults to the UI's `launchSettings.json` origins (`https://localhost:7224` and `http://localhost:5126`);
+outside Development the list is required, e.g. `Cors__AllowedOrigins__0=https://ui.example.com`
+(and `Cors__AllowedOrigins__1`, … for more origins).
+
 ### 3. Configure the UI
 `BaseAddress` is not a secret and stays in `Easy_Learn.UI/appsettings.Development.json`:
 
@@ -328,6 +333,7 @@ dotnet run --project Easy_Learn.UI
 | `ConnectionStrings:DefaultConnection` | API | SQL Server connection string |
 | `JWT:Secret` | API | Symmetric signing key |
 | `JWT:ValidIssuer` / `JWT:ValidAudience` | API | JWT issuer/audience validation |
+| `Cors:AllowedOrigins` | API | UI origins allowed to call the API from a browser (required outside Development) |
 | `EmailSetting:Host` / `Port` / `Email` / `Email_Complete` / `Password` | API & UI | SMTP settings |
 | `BaseAddress` | UI | API base URL used by the typed client |
 | `Serilog:*` | API & UI | Log levels, sinks, file paths |
@@ -359,7 +365,7 @@ Configuration lives in `easylearn.nswag` (input: `https://localhost:7297/swagger
 ## Notes & limitations
 
 - There is no automated test project yet; verification is manual.
-- The API's CORS policy currently allows any origin — restrict it for production.
+- The API's CORS policy allows only the origins in `Cors:AllowedOrigins` (Development defaults to the UI's local origins) and only the methods/headers the UI uses.
 - Migrations live in the API project (`Initial`, `TeacherRequestStatus`, `CourseRejectReason`); add new migrations after model changes.
 - `Directory.Build.props` sets `AllowMissingPrunePackageData` to work around a .NET 10 SDK pruning-data issue.
 - The previous README mentioned ASP.NET Core 7; the solution now targets **.NET 10**.
