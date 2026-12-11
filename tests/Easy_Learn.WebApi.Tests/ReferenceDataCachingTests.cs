@@ -141,10 +141,13 @@ public sealed class ReferenceDataCachingTests : IDisposable
     {
         await _service.GetAll();
 
-        // Another request scope / user: its own DbContext and UnitOfWork, but the
-        // same process-wide cache.
+        // Another request scope / user: its own intercepted DbContext and UnitOfWork,
+        // but the same process-wide cache.
         using var otherContext = new Easy_LearnDbContext(
-            new DbContextOptionsBuilder<Easy_LearnDbContext>().UseSqlite(_connection).Options);
+            new DbContextOptionsBuilder<Easy_LearnDbContext>()
+                .UseSqlite(_connection)
+                .AddInterceptors(_counter)
+                .Options);
         var otherService = CreateCategoryService(new UnitOfWork(otherContext, TimeProvider.System), _cache);
 
         _counter.Reset();
@@ -152,6 +155,15 @@ public sealed class ReferenceDataCachingTests : IDisposable
 
         result.Should().HaveCount(2);
         _counter.SelectCount.Should().Be(0, "reference data is shared, not per user");
+
+        // Control: with the shared entry gone the *same* second service must query,
+        // proving the interceptor on its context is live and the 0 above is a cache hit.
+        _cache.Remove(CategoryService.CategoriesCacheKey);
+        _counter.Reset();
+        var afterEviction = await otherService.GetAll();
+
+        afterEviction.Should().HaveCount(2);
+        _counter.SelectCount.Should().Be(1, "an evicted entry forces the second caller to query");
     }
 
     [Fact]
