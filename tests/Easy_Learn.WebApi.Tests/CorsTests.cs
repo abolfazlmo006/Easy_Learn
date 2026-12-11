@@ -18,10 +18,12 @@ public class CorsTests : IClassFixture<EasyLearnApiFactory>
     private const string AllowedOrigin = "https://localhost:7224";
     private const string DisallowedOrigin = "https://evil.example.test";
 
+    private readonly EasyLearnApiFactory _factory;
     private readonly HttpClient _client;
 
     public CorsTests(EasyLearnApiFactory factory)
     {
+        _factory = factory;
         _client = factory.CreateClient(new WebApplicationFactoryClientOptions
         {
             BaseAddress = new Uri("https://localhost")
@@ -71,6 +73,34 @@ public class CorsTests : IClassFixture<EasyLearnApiFactory>
         var allowedHeaders = string.Join(",", response.Headers.GetValues("Access-Control-Allow-Headers"));
         allowedHeaders.Should().ContainEquivalentOf("Authorization")
             .And.ContainEquivalentOf("Content-Type");
+    }
+
+    [Fact]
+    public async Task ConfiguredOrigin_IsTheOnlyAllowedOrigin()
+    {
+        // Proves the value really comes from Cors:AllowedOrigins: a wrong section
+        // name or broken array binding would leave only the Development fallback.
+        const string ConfiguredOrigin = "https://configured.example";
+        using var factory = _factory.WithWebHostBuilder(builder =>
+            builder.UseSetting("Cors:AllowedOrigins:0", ConfiguredOrigin));
+
+        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            BaseAddress = new Uri("https://localhost")
+        });
+
+        using var allowedRequest = new HttpRequestMessage(HttpMethod.Get, "/api/Courses");
+        allowedRequest.Headers.Add("Origin", ConfiguredOrigin);
+        var allowedResponse = await client.SendAsync(allowedRequest);
+        allowedResponse.Headers.GetValues("Access-Control-Allow-Origin")
+            .Should().ContainSingle().Which.Should().Be(ConfiguredOrigin);
+
+        // The Development fallback is not configured in this host, so it must not
+        // be allowed even though the base test host runs in Development.
+        using var fallbackRequest = new HttpRequestMessage(HttpMethod.Get, "/api/Courses");
+        fallbackRequest.Headers.Add("Origin", AllowedOrigin);
+        var fallbackResponse = await client.SendAsync(fallbackRequest);
+        fallbackResponse.Headers.Contains("Access-Control-Allow-Origin").Should().BeFalse();
     }
 
     [Fact]
