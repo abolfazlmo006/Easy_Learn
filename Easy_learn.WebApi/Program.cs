@@ -237,10 +237,11 @@ if (app.Environment.IsDevelopment())
 app.UseHsts();
 app.UseHttpsRedirection();
 app.UseCors("CorsPolicy");
-// Before authentication: an over-limit request is rejected without doing any
-// Identity/JWT work, and the auth controller's stricter policy is selected here.
-app.UseRateLimiter();
 app.UseAuthentication();
+// After authentication so authenticated callers are partitioned by user id, and
+// before authorization so an over-limit request never reaches endpoint code. The
+// auth controller's stricter policy is selected from the endpoint metadata here.
+app.UseRateLimiter();
 app.UseAuthorization();
 app.UseSerilogRequestLogging(); // لاگ هر درخواست HTTP با مدت‌زمان پاسخ
 

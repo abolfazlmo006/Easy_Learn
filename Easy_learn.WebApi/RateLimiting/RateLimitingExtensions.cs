@@ -1,3 +1,6 @@
+using System.Net;
+using System.Net.Sockets;
+using System.Security.Claims;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
 
@@ -8,8 +11,9 @@ namespace Easy_learn.WebApi.RateLimiting;
 /// endpoints and a token bucket for everything else. The limits come from
 /// configuration (<c>RateLimiting:*</c>) so an operator can tune them per
 /// environment instead of being stuck with constants baked into the policy.
-/// Requests are partitioned by client IP; the limiter state is in-memory, so
-/// each API instance enforces its own share of the limit (see README).
+/// Requests are partitioned by authenticated user id, or by client IP for
+/// anonymous callers; the limiter state is in-memory, so each API instance
+/// enforces its own share of the limit (see README).
 /// </summary>
 public static class RateLimitingExtensions
 {
@@ -23,7 +27,10 @@ public static class RateLimitingExtensions
     public const string GeneralReplenishmentSecondsKey = "RateLimiting:General:ReplenishmentSeconds";
 
     // Used only when a key is absent or invalid; appsettings.example.json documents them.
-    private const int DefaultAuthPermitLimit = 5;
+    // The auth window is shared by every user behind the same IP (the UI server calls
+    // the API on their behalf), so 30 per minute keeps a small site usable while still
+    // slowing brute force - Identity's per-account lockout caps password guessing.
+    private const int DefaultAuthPermitLimit = 30;
     private const int DefaultAuthWindowSeconds = 60;
     private const int DefaultGeneralTokenLimit = 60;
     private const int DefaultGeneralTokensPerPeriod = 30;
@@ -59,8 +66,8 @@ public static class RateLimitingExtensions
             };
 
             // Authentication is the most attractive brute-force target: a tight
-            // fixed window (5 requests per minute per IP by default) covers login,
-            // register, refresh, revoke and confirm-email together.
+            // fixed window covers login, register, refresh, revoke and confirm-email
+            // together. These calls are anonymous, so the partition is the client IP.
             options.AddPolicy(AuthPolicy, httpContext =>
                 RateLimitPartition.GetFixedWindowLimiter(
                     PartitionKey(httpContext),
@@ -90,10 +97,51 @@ public static class RateLimitingExtensions
         return services;
     }
 
-    // TestServer (and some proxies) expose no remote address; a shared constant
-    // partition keeps the limiter working instead of throwing.
-    private static string PartitionKey(HttpContext context) =>
-        context.Connection.RemoteIpAddress?.ToString() ?? UnknownPartition;
+    /// <summary>
+    /// Authenticated callers get one budget per user, so several users behind the
+    /// same proxy IP do not share a bucket. Anonymous callers (including the auth
+    /// endpoints) are partitioned by IP, with IPv6 reduced to its /64 prefix.
+    /// </summary>
+    private static string PartitionKey(HttpContext context)
+    {
+        var userId = context.User.FindFirst(ClaimTypes.NameIdentifier)?.Value
+            ?? context.User.FindFirst("sub")?.Value;
+
+        if (context.User.Identity?.IsAuthenticated == true && !string.IsNullOrWhiteSpace(userId))
+        {
+            return $"user:{userId}";
+        }
+
+        return $"ip:{NormalizeAddress(context.Connection.RemoteIpAddress)}";
+    }
+
+    /// <summary>
+    /// A single IPv6 client normally owns a whole /64, so keying on the full address
+    /// would let it create effectively unlimited partitions (one limiter + timer per
+    /// address). Keeping only the /64 network prefix bounds that. IPv4 addresses (and
+    /// IPv4-mapped IPv6) are used as-is.
+    /// </summary>
+    internal static string NormalizeAddress(IPAddress? address)
+    {
+        if (address is null)
+        {
+            return UnknownPartition;
+        }
+
+        if (address.IsIPv4MappedToIPv6)
+        {
+            address = address.MapToIPv4();
+        }
+
+        if (address.AddressFamily == AddressFamily.InterNetworkV6)
+        {
+            var bytes = address.GetAddressBytes();
+            Array.Clear(bytes, 8, 8); // keep the first 64 bits, zero the interface/host part
+            address = new IPAddress(bytes);
+        }
+
+        return address.ToString();
+    }
 
     private static int Positive(IConfiguration configuration, string key, int fallback)
     {
