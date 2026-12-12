@@ -102,7 +102,7 @@ The API is the only project that talks to the database. The UI never touches SQL
 | API docs | Swagger / Swashbuckle |
 | API client | NSwag (`easylearn.nswag` → `Services/Base/ServiceClient.cs`) |
 | Logging | Serilog (console + rolling file sinks) |
-| Email | SMTP (`System.Net.Mail`) |
+| Email | MailKit SMTP |
 | Front end assets | Bootstrap 5 RTL, Vazir font, CKEditor 5, SignalR JS via LibMan |
 
 ---
@@ -366,15 +366,33 @@ dotnet run --project Easy_Learn.UI
 
 ## Regenerating the API client
 
-The UI's typed client (`Easy_Learn.UI/Services/Base/ServiceClient.cs` and `IClient.cs`) is generated from the API's Swagger document using NSwag:
+The UI's typed client (`Easy_Learn.UI/Services/Base/ServiceClient.cs` and `IClient.cs`) is generated from the API's Swagger document using NSwag. `easylearn.nswag` reads the live document from `https://localhost:7297/swagger/v1/swagger.json` (start the API first) and writes `Easy_Learn.UI/Services/Base/ServiceClient.cs`.
+
+The NSwag CLI is **not** pinned in `dotnet-tools.json` (it is not available offline here), so install it once:
 
 ```bash
-# with the API running
-dotnet tool restore
-dotnet nswag run easylearn.nswag
+dotnet tool install --global NSwag.ConsoleCore
 ```
 
-Configuration lives in `easylearn.nswag` (input: `https://localhost:7297/swagger/v1/swagger.json`).
+Then, from the repository root, with the API running:
+
+```bash
+nswag run easylearn.nswag
+```
+
+`runtime` is `Net80` (the newest token NSwag exposes); the generated code is compiled by the UI's `net10.0` project.
+
+> **Warning:** regeneration rewrites `ServiceClient.cs` as a whole. The checked-in file contains hand edits
+> (for example the corrected `GetByUser2Async` signature), and they will be lost. Review `git diff` afterwards
+> and re-apply anything still needed - never commit the regenerated file blindly.
+
+---
+
+## Deployment model
+
+- **Single instance assumed.** The UI keeps sessions and tokens in process memory, and the API's rate limiter and caches are in-memory too. Nothing is shared between instances, so running more than one UI or API instance would need sticky sessions plus a shared cache/rate limiter - which is not implemented.
+- **Migrations are applied out of band.** The app does not migrate the database at startup. Apply the SQL Server migrations from `Easy_Learn.Infrastructure` as a deployment step (or manually) before rolling out a new version.
+- **Secrets come from the environment.** The connection string, JWT signing key, SMTP password and seed credentials are supplied through environment variables (`ConnectionStrings__DefaultConnection`, `JWT__Secret`, `EmailSetting__Password`, ...) or a secret store - never committed in `appsettings*.json`.
 
 ---
 
@@ -383,7 +401,7 @@ Configuration lives in `easylearn.nswag` (input: `https://localhost:7297/swagger
 - There is no automated test project yet; verification is manual.
 - The API's CORS policy allows only the origins in `Cors:AllowedOrigins` (Development defaults to the UI's local origins) and only the methods/headers the UI uses.
 - Rate limiting is in-memory and per API instance, so limits are not shared between instances, and its partition cache has no eviction yet (see the setup section).
-- Migrations live in the API project (`Initial`, `TeacherRequestStatus`, `CourseRejectReason`); add new migrations after model changes.
+- Migrations live in `Easy_Learn.Infrastructure` (`Initial`, `TeacherRequestStatus`, `CourseRejectReason`); add new migrations there after model changes.
 - `Directory.Build.props` sets `AllowMissingPrunePackageData` to work around a .NET 10 SDK pruning-data issue.
 - The previous README mentioned ASP.NET Core 7; the solution now targets **.NET 10**.
 

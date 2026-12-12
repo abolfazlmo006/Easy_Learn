@@ -104,7 +104,7 @@
 | مستندات API | Swagger / Swashbuckle |
 | کلاینت API | NSwag (`easylearn.nswag` → `Services/Base/ServiceClient.cs`) |
 | لاگ‌گیری | Serilog (کنسول + فایل چرخشی) |
-| ایمیل | SMTP (`System.Net.Mail`) |
+| ایمیل | MailKit SMTP |
 | دارایی‌های فرانت‌اند | Bootstrap 5 RTL، فونت وزیر، CKEditor 5، SignalR JS با LibMan |
 
 ---
@@ -361,15 +361,33 @@ dotnet run --project Easy_Learn.UI
 
 ## تولید مجدد کلاینت API
 
-کلاینت تایپ‌شده‌ی UI (`Easy_Learn.UI/Services/Base/ServiceClient.cs` و `IClient.cs`) با NSwag از روی مستند Swagger مربوط به API ساخته می‌شود:
+کلاینت تایپ‌شده‌ی UI (`Easy_Learn.UI/Services/Base/ServiceClient.cs` و `IClient.cs`) با NSwag از روی مستند Swagger مربوط به API ساخته می‌شود. فایل `easylearn.nswag` مستند زنده‌ی `https://localhost:7297/swagger/v1/swagger.json` را می‌خواند (اول API را اجرا کنید) و خروجی را در `Easy_Learn.UI/Services/Base/ServiceClient.cs` می‌نویسد.
+
+ابزار CLI مربوط به NSwag در `dotnet-tools.json` پین نشده است (در این محیط به‌صورت آفلاین در دسترس نیست)؛ یک‌بار نصبش کنید:
 
 ```bash
-# در حالی که API در حال اجراست
-dotnet tool restore
-dotnet nswag run easylearn.nswag
+dotnet tool install --global NSwag.ConsoleCore
 ```
 
-تنظیمات در فایل `easylearn.nswag` است (ورودی: `https://localhost:7297/swagger/v1/swagger.json`).
+سپس از ریشه‌ی مخزن و در حالی که API در حال اجراست:
+
+```bash
+nswag run easylearn.nswag
+```
+
+مقدار `runtime` برابر `Net80` است (جدیدترین مقدار پشتیبانی‌شده توسط NSwag) و کد تولیدشده در پروژه‌ی `net10.0` مربوط به UI کامپایل می‌شود.
+
+> **هشدار:** تولید مجدد، فایل `ServiceClient.cs` را کامل بازنویسی می‌کند. فایل فعلی تغییرات دستی دارد
+> (مثلاً امضای اصلاح‌شده‌ی `GetByUser2Async`) و آن‌ها از بین می‌روند. بعد از اجرا `git diff` را بررسی کنید
+> و هر چیزی که لازم است را دوباره اعمال کنید - فایل تولیدشده را هرگز بدون بررسی commit نکنید.
+
+---
+
+## مدل استقرار
+
+- **فرض تک‌نمونه‌ای است.** UI نشست‌ها و توکن‌ها را در حافظه‌ی فرایند نگه می‌دارد و rate limiter و کش‌های API هم در حافظه‌اند. هیچ‌چیز بین نمونه‌ها مشترک نیست؛ اجرای بیش از یک نمونه‌ی UI یا API به sticky session و کش/rate limiter مشترک نیاز دارد که پیاده‌سازی نشده است.
+- **مهاجرت‌ها خارج از برنامه اعمال می‌شوند.** برنامه در زمان شروع، پایگاه‌داده را migrate نمی‌کند. مهاجرت‌های SQL Server از `Easy_Learn.Infrastructure` را به‌عنوان بخشی از استقرار (یا دستی) قبل از انتشار نسخه‌ی جدید اعمال کنید.
+- **مقادیر حساس از محیط می‌آیند.** رشته‌ی اتصال، کلید امضای JWT، رمز SMTP و اطلاعات seed از طریق متغیرهای محیطی (`ConnectionStrings__DefaultConnection`، `JWT__Secret`، `EmailSetting__Password`، …) یا secret store تأمین می‌شوند - هرگز در `appsettings*.json` commit نشوند.
 
 ---
 
@@ -378,7 +396,7 @@ dotnet nswag run easylearn.nswag
 - هنوز پروژه‌ی تست خودکار وجود ندارد و بررسی به‌صورت دستی انجام می‌شود.
 - سیاست CORS در API فقط مبدأهای `Cors:AllowedOrigins` را می‌پذیرد (در توسعه پیش‌فرض همان مبدأهای محلی UI است) و فقط متدها/هدرهایی را که UI استفاده می‌کند مجاز می‌کند.
 - محدودیت نرخ در حافظه و برای هر نمونه‌ی API جداست؛ بین نمونه‌ها مشترک نیست و کش partition آن هنوز حذف (eviction) ندارد (بخش راه‌اندازی را ببینید).
-- مهاجرت‌ها در پروژه‌ی API قرار دارند (`Initial`، `TeacherRequestStatus`، `CourseRejectReason`)؛ پس از تغییر مدل، مهاجرت جدید بسازید.
+- مهاجرت‌ها در `Easy_Learn.Infrastructure` قرار دارند (`Initial`، `TeacherRequestStatus`، `CourseRejectReason`)؛ پس از تغییر مدل، مهاجرت جدید را همان‌جا بسازید.
 - `Directory.Build.props` مقدار `AllowMissingPrunePackageData` را برای دور زدن مشکل داده‌ی pruning در SDK 10 تنظیم می‌کند.
 - README قبلی به ASP.NET Core 7 اشاره می‌کرد؛ در حالی که راه‌حل اکنون **.NET 10** را هدف می‌گیرد.
 

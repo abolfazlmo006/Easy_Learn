@@ -41,6 +41,11 @@ jobs:
       - name: Build
         run: dotnet build -c Release --no-restore
 
+      # Fails when a model change was made without a matching migration. It only
+      # compares the model to the snapshot, so it needs no database connection.
+      - name: Check for pending model changes
+        run: dotnet ef migrations has-pending-model-changes --project Easy_Learn.Infrastructure --startup-project Easy_learn.WebApi
+
       # coverlet.collector writes one Cobertura XML per test project.
       - name: Test with coverage
         run: >
