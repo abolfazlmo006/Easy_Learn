@@ -10,7 +10,7 @@ namespace Easy_learn.WebApi.Services
     public static class ResponseMapping
     {
         /// <summary>
-        /// Maps <see cref="Response.ErrorType"/> to 200/401/403/404/409/422/500.
+        /// Maps <see cref="Response.ErrorType"/> to 200/401/403/404/409/422/429/500.
         /// <see cref="ResponseErrorType.None"/> keeps the historical 200 answer so
         /// services that have not classified a failure yet stay backward compatible.
         /// </summary>
@@ -35,6 +35,8 @@ namespace Easy_learn.WebApi.Services
                     return controller.Conflict(response);
                 case ResponseErrorType.Unexpected:
                     return controller.StatusCode(StatusCodes.Status500InternalServerError, response);
+                case ResponseErrorType.TooManyRequests:
+                    return controller.StatusCode(StatusCodes.Status429TooManyRequests, response);
                 default:
                     // 204 must not carry a body.
                     return successStatusCode == StatusCodes.Status204NoContent

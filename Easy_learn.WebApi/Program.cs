@@ -59,17 +59,21 @@ builder.Services.AddDbContextPool<Easy_LearnDbContext>(options =>
                 sql.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery);
             });
 });
-builder.Services.AddIdentity<UserEntity, IdentityRole>(options =>
+// AddIdentityCore, not AddIdentity: the API authenticates with JWT bearer tokens, so it
+// must not register Identity's cookie schemes (Identity.Application/Identity.External).
+// Roles, the EF stores, SignInManager (lockout-aware password checks) and the token
+// providers (email confirmation, password reset) are still needed.
+builder.Services.AddIdentityCore<UserEntity>(options =>
 {
     // Password settings.
     options.Password.RequireDigit = true;
     options.Password.RequireLowercase = true;
     options.Password.RequireNonAlphanumeric = true;
     options.Password.RequireUppercase = true;
-    options.Password.RequiredLength = 6;
+    options.Password.RequiredLength = 8;
     options.Password.RequiredUniqueChars = 1;
 
-    // Lockout settings.
+    // Lockout settings: five wrong passwords lock the account for five minutes.
     options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
     options.Lockout.MaxFailedAccessAttempts = 5;
     options.Lockout.AllowedForNewUsers = true;
@@ -78,11 +82,16 @@ builder.Services.AddIdentity<UserEntity, IdentityRole>(options =>
     options.User.AllowedUserNameCharacters =
     "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._@";
     options.User.RequireUniqueEmail = true;
+
+    // A user must confirm the email address before signing in.
     options.SignIn.RequireConfirmedEmail = true;
     options.SignIn.RequireConfirmedAccount = true;
-}).AddEntityFrameworkStores<Easy_LearnDbContext>()
-                .AddDefaultTokenProviders()
-                .AddErrorDescriber<PersianIdentityErrorDescriber>();
+})
+    .AddRoles<IdentityRole>()
+    .AddEntityFrameworkStores<Easy_LearnDbContext>()
+    .AddSignInManager()
+    .AddDefaultTokenProviders()
+    .AddErrorDescriber<PersianIdentityErrorDescriber>();
 
 // Application-facing seam over Identity: use cases depend on IUserAccountManager,
 // Infrastructure owns UserManager and the EF stores.

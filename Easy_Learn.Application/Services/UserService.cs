@@ -120,24 +120,39 @@
         {
             var user = await _userManager.FindByNameAsync(dto.UserName);
 
-            if (user == null || !await _userManager.CheckPasswordAsync(user, dto.Password))
+            if (user == null)
             {
-                var response = new LoginResponse();
-                response.Message = "اطلاعات اشتباه است";
-                response.SuccessFul = false;
-                response.ErrorType = ResponseErrorType.Unauthorized;
-                await _auditService.LogAsync(dto.UserName, "Login-Failed", "نام کاربری یا رمز عبور اشتباه بود", cancellationToken: cancellationToken);
-                return response;
+                return await FailedLogin(
+                    dto.UserName, "اطلاعات اشتباه است", "نام کاربری یا رمز عبور اشتباه بود",
+                    ResponseErrorType.Unauthorized, cancellationToken);
             }
 
-            if (!user.EmailConfirmed)
+            // Goes through Identity's sign-in manager: a wrong password increments the
+            // failed-attempt counter (and eventually locks the account), a locked account
+            // is reported as such, and an unconfirmed email is rejected before issue.
+            var signIn = await _userManager.CheckPasswordSignInAsync(user, dto.Password, lockoutOnFailure: true, cancellationToken);
+
+            if (signIn.IsLockedOut)
             {
-                var response = new LoginResponse();
-                response.Message = "لطفاً ایمیل خود را تایید کنید";
-                response.SuccessFul = false;
-                response.ErrorType = ResponseErrorType.Forbidden;
-                await _auditService.LogAsync(dto.UserName, "Login-Failed", "ایمیل تایید نشده بود", cancellationToken: cancellationToken);
-                return response;
+                const string lockoutMessage =
+                    "حساب کاربری به دلیل تلاش‌های ناموفق موقتاً قفل شده است. لطفاً چند دقیقه بعد دوباره تلاش کنید";
+                return await FailedLogin(
+                    dto.UserName, lockoutMessage, lockoutMessage,
+                    ResponseErrorType.TooManyRequests, cancellationToken);
+            }
+
+            if (signIn.IsNotAllowed)
+            {
+                return await FailedLogin(
+                    dto.UserName, "لطفاً ایمیل خود را تایید کنید", "ایمیل تایید نشده بود",
+                    ResponseErrorType.Forbidden, cancellationToken);
+            }
+
+            if (!signIn.Succeeded)
+            {
+                return await FailedLogin(
+                    dto.UserName, "اطلاعات اشتباه است", "نام کاربری یا رمز عبور اشتباه بود",
+                    ResponseErrorType.Unauthorized, cancellationToken);
             }
 
             var roles = await _userManager.GetRolesAsync(user);
@@ -152,6 +167,23 @@
                 Data = tokens.AccessToken,
                 RefreshToken = tokens.RefreshToken,
                 FullName = user.Full_Name
+            };
+        }
+
+        private async Task<LoginResponse> FailedLogin(
+            string userName,
+            string message,
+            string auditMessage,
+            ResponseErrorType errorType,
+            CancellationToken cancellationToken)
+        {
+            await _auditService.LogAsync(userName, "Login-Failed", auditMessage, cancellationToken: cancellationToken);
+
+            return new LoginResponse
+            {
+                Message = message,
+                SuccessFul = false,
+                ErrorType = errorType
             };
         }
 

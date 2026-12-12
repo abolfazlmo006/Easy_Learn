@@ -12,10 +12,12 @@ namespace Easy_Learn.Infrastructure.Services;
 public sealed class UserAccountManager : IUserAccountManager
 {
     private readonly UserManager<UserEntity> _userManager;
+    private readonly SignInManager<UserEntity> _signInManager;
 
-    public UserAccountManager(UserManager<UserEntity> userManager)
+    public UserAccountManager(UserManager<UserEntity> userManager, SignInManager<UserEntity> signInManager)
     {
         _userManager = userManager;
+        _signInManager = signInManager;
     }
 
     public Task<UserEntity?> FindByNameAsync(string userName, CancellationToken cancellationToken = default) => _userManager.FindByNameAsync(userName);
@@ -44,7 +46,7 @@ public sealed class UserAccountManager : IUserAccountManager
 
     public Task<IdentityResult> SetLockoutEndDateAsync(UserEntity user, DateTimeOffset? endDate, CancellationToken cancellationToken = default) => _userManager.SetLockoutEndDateAsync(user, endDate);
 
-    public Task<bool> CheckPasswordAsync(UserEntity user, string password, CancellationToken cancellationToken = default) => _userManager.CheckPasswordAsync(user, password);
+    public Task<SignInResult> CheckPasswordSignInAsync(UserEntity user, string password, bool lockoutOnFailure, CancellationToken cancellationToken = default) => _signInManager.CheckPasswordSignInAsync(user, password, lockoutOnFailure);
 
     public Task<IdentityResult> ChangePasswordAsync(UserEntity user, string currentPassword, string newPassword, CancellationToken cancellationToken = default) => _userManager.ChangePasswordAsync(user, currentPassword, newPassword);
 

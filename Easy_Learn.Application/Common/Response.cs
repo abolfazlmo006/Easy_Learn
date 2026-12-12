@@ -19,7 +19,9 @@
         /// <summary>The request conflicts with the current state, e.g. a duplicate (HTTP 409).</summary>
         Conflict = 6,
         /// <summary>An unclassified server-side failure (HTTP 500).</summary>
-        Unexpected = 7
+        Unexpected = 7,
+        /// <summary>The caller is temporarily blocked, e.g. a locked-out account (HTTP 429).</summary>
+        TooManyRequests = 8
     }
 
     public class Response

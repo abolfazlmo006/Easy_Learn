@@ -32,7 +32,13 @@ public interface IUserAccountManager
     Task<IdentityResult> DeleteAsync(UserEntity user, CancellationToken cancellationToken = default);
     Task<IdentityResult> SetLockoutEndDateAsync(UserEntity user, DateTimeOffset? endDate, CancellationToken cancellationToken = default);
 
-    Task<bool> CheckPasswordAsync(UserEntity user, string password, CancellationToken cancellationToken = default);
+    /// <summary>
+    /// Validates the password through Identity's sign-in manager so a wrong password
+    /// counts toward the per-account lockout, a locked account is reported as
+    /// <see cref="SignInResult.IsLockedOut"/>, and an unconfirmed email as
+    /// <see cref="SignInResult.IsNotAllowed"/>.
+    /// </summary>
+    Task<SignInResult> CheckPasswordSignInAsync(UserEntity user, string password, bool lockoutOnFailure, CancellationToken cancellationToken = default);
     Task<IdentityResult> ChangePasswordAsync(UserEntity user, string currentPassword, string newPassword, CancellationToken cancellationToken = default);
 
     Task<string> GenerateEmailConfirmationTokenAsync(UserEntity user, CancellationToken cancellationToken = default);

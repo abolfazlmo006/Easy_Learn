@@ -103,6 +103,7 @@ public sealed class IdentityResultMappingTests
     [InlineData(ResponseErrorType.Concurrency, 409)]
     [InlineData(ResponseErrorType.Conflict, 409)]
     [InlineData(ResponseErrorType.Unexpected, 500)]
+    [InlineData(ResponseErrorType.TooManyRequests, 429)]
     public void ErrorType_MapsToHttpStatus(ResponseErrorType errorType, int expectedStatus)
     {
         var controller = new UserController(Mock.Of<IUserService>());

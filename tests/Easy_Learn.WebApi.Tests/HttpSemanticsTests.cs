@@ -36,8 +36,9 @@ public class HttpSemanticsTests : IClassFixture<EasyLearnApiFactory>
         var userManager = new Mock<IUserAccountManager>();
         userManager.Setup(m => m.FindByNameAsync("wrong-user"))
             .ReturnsAsync(new UserEntity { UserName = "wrong-user" });
-        userManager.Setup(m => m.CheckPasswordAsync(It.IsAny<UserEntity>(), "wrong-pass"))
-            .ReturnsAsync(false);
+        userManager.Setup(m => m.CheckPasswordSignInAsync(
+                It.IsAny<UserEntity>(), "wrong-pass", true, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(SignInResult.Failed);
 
         using var factory = _factory.WithWebHostBuilder(builder =>
         {

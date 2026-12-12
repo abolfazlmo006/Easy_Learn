@@ -54,7 +54,15 @@ public sealed class CurrentUserCachingTests : IDisposable
             new IdentityErrorDescriber(),
             null!,
             NullLogger<UserManager<UserEntity>>.Instance);
-        _accountManager = new UserAccountManager(userManager);
+        var signInManager = new SignInManager<UserEntity>(
+            userManager,
+            Mock.Of<IHttpContextAccessor>(),
+            Mock.Of<IUserClaimsPrincipalFactory<UserEntity>>(),
+            Options.Create(new IdentityOptions()),
+            NullLogger<SignInManager<UserEntity>>.Instance,
+            Mock.Of<Microsoft.AspNetCore.Authentication.IAuthenticationSchemeProvider>(),
+            new DefaultUserConfirmation<UserEntity>());
+        _accountManager = new UserAccountManager(userManager, signInManager);
 
         _accessor = new HttpContextAccessor
         {
