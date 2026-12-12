@@ -1,4 +1,4 @@
-﻿namespace Easy_Learn.UI.ViewModels.CommentVM
+namespace Easy_Learn.UI.ViewModels.CommentVM
 {
     public class CommentsVM
     {

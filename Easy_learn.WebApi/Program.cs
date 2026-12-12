@@ -1,4 +1,4 @@
-﻿using Easy_Learn.Application.Contracts.Queries;
+using Easy_Learn.Application.Contracts.Queries;
 using Easy_Learn.Application.Mapping_Profile;
 using Easy_Learn.Application.Services;
 using Easy_Learn.Infrastructure.Persistence;

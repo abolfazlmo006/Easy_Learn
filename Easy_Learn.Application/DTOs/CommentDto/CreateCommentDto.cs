@@ -1,4 +1,4 @@
-﻿namespace Easy_Learn.Application.DTOs.CommentDto
+namespace Easy_Learn.Application.DTOs.CommentDto
 {
     public class CreateCommentDto
     {

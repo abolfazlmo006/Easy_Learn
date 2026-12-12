@@ -1,4 +1,4 @@
-﻿using Easy_Learn.Application.DTOs.TeacherDto;
+using Easy_Learn.Application.DTOs.TeacherDto;
 
 namespace Easy_Learn.Application.Services
 {
@@ -27,7 +27,7 @@ namespace Easy_Learn.Application.Services
             return requests;
         }
 
-        public async Task<Response> RequestForTeacher(RequestForTeacherDto dto ,string UseName, CancellationToken cancellationToken = default)
+        public async Task<Response> RequestForTeacher(RequestForTeacherDto dto, string UseName, CancellationToken cancellationToken = default)
         {
             var response = new Response();
             var user = await _currentUser.FindUserAsync(_userManager, UseName, cancellationToken);

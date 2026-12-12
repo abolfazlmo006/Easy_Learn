@@ -1,4 +1,4 @@
-﻿using Easy_Learn.UI.Services.Base;
+using Easy_Learn.UI.Services.Base;
 using Easy_Learn.UI.ViewModels.CourseVM;
 using System.Net.Http.Json;
 

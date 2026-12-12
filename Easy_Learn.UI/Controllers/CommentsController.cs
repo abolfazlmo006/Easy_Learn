@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 using Easy_Learn.UI.Helpers;
@@ -21,8 +21,8 @@ namespace Easy_Learn.UI.Controllers
             _errorReporter = errorReporter;
         }
 
-        
-        public async Task<ActionResult> Delete(int Id ,int? courseId = null)
+
+        public async Task<ActionResult> Delete(int Id, int? courseId = null)
         {
             try
             {
@@ -41,7 +41,7 @@ namespace Easy_Learn.UI.Controllers
             return Redirect("/user");
         }
 
-        public async Task<ActionResult> Edit(int Id , int? courseId = null)
+        public async Task<ActionResult> Edit(int Id, int? courseId = null)
         {
             ViewData["CourseId"] = courseId;
             ViewData["CommentId"] = Id;
@@ -62,7 +62,7 @@ namespace Easy_Learn.UI.Controllers
                 return this.UiError(_errorReporter, ex, "ویرایش دیدگاه — دریافت اطلاعات", $"CommentId={Id}");
             }
         }
-        
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<ActionResult> Edit(int Id, UpdateCommentVM vM, int? courseId = null)

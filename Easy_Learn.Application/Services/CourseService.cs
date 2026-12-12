@@ -1,4 +1,4 @@
-﻿namespace Easy_Learn.Application.Services
+namespace Easy_Learn.Application.Services
 {
     public class CourseService : ICourseService
     {
@@ -16,7 +16,7 @@
             _timeProvider = timeProvider;
         }
 
-        public async Task<Response> Add(CreateCourseDto dto ,string UserName, CancellationToken cancellationToken = default)
+        public async Task<Response> Add(CreateCourseDto dto, string UserName, CancellationToken cancellationToken = default)
         {
             var response = new Response();
             var map = _mapper.Map<CourseEntity>(dto);
@@ -53,7 +53,7 @@
             return response;
         }
 
-        public async Task Buy(int CourseId , string UserName, CancellationToken cancellationToken = default)
+        public async Task Buy(int CourseId, string UserName, CancellationToken cancellationToken = default)
         {
             await _unitOfWork.CourseEntityUserEntity.Add(new CourseEntityUserEntity()
             {
@@ -69,7 +69,7 @@
             await _unitOfWork.SaveChangesAsync(cancellationToken: cancellationToken);
         }
 
-        public async Task<CourseDetailDto> Get(int Id , string? UserName, CancellationToken cancellationToken = default)
+        public async Task<CourseDetailDto> Get(int Id, string? UserName, CancellationToken cancellationToken = default)
         {
             var course = await _unitOfWork.Course.Get(Id, cancellationToken: cancellationToken);
             if (UserName != null)
@@ -128,7 +128,7 @@
             return courses;
         }
 
-        public async Task<Response> Update(UpdateCourseDto dto , int Id, bool canChangeStatus, CancellationToken cancellationToken = default)
+        public async Task<Response> Update(UpdateCourseDto dto, int Id, bool canChangeStatus, CancellationToken cancellationToken = default)
         {
             var response = new Response();
             var course = await _unitOfWork.Course.GetById(Id, cancellationToken: cancellationToken);

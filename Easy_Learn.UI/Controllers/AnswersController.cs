@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 using Easy_Learn.UI.Helpers;
 using Easy_Learn.UI.Services;
@@ -39,20 +39,20 @@ namespace Easy_Learn.UI.Controllers
                     {
                         ViewBag.Message = apiresponse.Message;
                     }
-                    return RedirectToAction("Index","Questions",vM);
+                    return RedirectToAction("Index", "Questions", vM);
                 }
             }
             catch (ApiException ex)
             {
                 TempData["Error"] = ex.ToUserMessage();
-                return RedirectToAction("Index","Questions",vM);
+                return RedirectToAction("Index", "Questions", vM);
             }
 
             return Redirect($"/Question/{Id}");
         }
 
 
-        public async Task<ActionResult> Delete(int Id,int? questionId = null)
+        public async Task<ActionResult> Delete(int Id, int? questionId = null)
         {
             try
             {

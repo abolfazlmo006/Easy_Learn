@@ -1,4 +1,4 @@
-﻿using System.Net.Http.Json;
+using System.Net.Http.Json;
 using Easy_Learn.UI.ViewModels.UserVM;
 
 namespace Easy_Learn.UI.Services.Base

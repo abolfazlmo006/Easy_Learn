@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 
 namespace Easy_Learn.Domain.Entities
 {

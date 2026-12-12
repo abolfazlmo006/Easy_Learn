@@ -1,4 +1,4 @@
-﻿using Easy_Learn.UI.Contracts;
+using Easy_Learn.UI.Contracts;
 
 namespace Easy_Learn.UI.Services
 {

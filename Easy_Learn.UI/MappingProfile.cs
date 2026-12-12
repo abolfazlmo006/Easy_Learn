@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 
 namespace Easy_Learn.UI
 {
@@ -40,7 +40,7 @@ namespace Easy_Learn.UI
             CreateMap<UpdateCategoryDto, UpdateCategoryVM>().ReverseMap();
             CreateMap<CreateAnswerQuestionDto, CreateAnswerQuestionVM>().ReverseMap();
             CreateMap<UpdateAnswerQuestionDto, UpdateAnswerQuestionVM>().ReverseMap();
-            CreateMap<ProfileUserVM,ProfileUserDto>().ReverseMap();
+            CreateMap<ProfileUserVM, ProfileUserDto>().ReverseMap();
             CreateMap<GetUserDto, GetUserVM>();
         }
     }

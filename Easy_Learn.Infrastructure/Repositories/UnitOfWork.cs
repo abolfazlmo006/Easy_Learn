@@ -1,4 +1,4 @@
-﻿namespace Easy_Learn.Infrastructure.Repositories
+namespace Easy_Learn.Infrastructure.Repositories
 {
     public class UnitOfWork : IUnitOfWork
     {
@@ -19,7 +19,7 @@
             OrderDetail = new OrderDetailRepository(_context);
             Category = new CategoryRepository(_context);
             QuestionCourse = new QuestionCourseRepository(_context);
-            AnswerQuestion  = new AnswerQuestionRepository(_context);
+            AnswerQuestion = new AnswerQuestionRepository(_context);
             Favorite = new FavoriteRepository(_context);
             Notification = new NotificationRepository(_context);
             CommentReply = new CommentReplyRepository(_context);

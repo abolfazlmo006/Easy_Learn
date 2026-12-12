@@ -1,4 +1,4 @@
-﻿using Easy_Learn.UI.Contracts;
+using Easy_Learn.UI.Contracts;
 using Easy_Learn.UI.Hubs;
 using Easy_Learn.UI.Services;
 using Easy_Learn.UI.Services.Auth;

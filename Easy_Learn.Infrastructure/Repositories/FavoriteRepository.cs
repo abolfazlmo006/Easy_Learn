@@ -1,4 +1,4 @@
-﻿using Microsoft.Identity.Client;
+using Microsoft.Identity.Client;
 
 namespace Easy_Learn.Infrastructure.Repositories
 {
@@ -17,7 +17,7 @@ namespace Easy_Learn.Infrastructure.Repositories
 
         public async Task<List<string>> GetByUser(string userId, CancellationToken cancellationToken = default)
         {
-            var names = await _context.Favorites.AsNoTracking().Where(f => f.UserId == userId).Select(f=> f.Course.Name).ToListAsync(cancellationToken);
+            var names = await _context.Favorites.AsNoTracking().Where(f => f.UserId == userId).Select(f => f.Course.Name).ToListAsync(cancellationToken);
             return names;
         }
     }

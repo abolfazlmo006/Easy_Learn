@@ -1,4 +1,4 @@
-﻿using Easy_Learn.UI.Services;
+using Easy_Learn.UI.Services;
 using Easy_Learn.UI.ViewModels;
 using Easy_Learn.UI.ViewModels.Common;
 using Microsoft.AspNetCore.Authorization;
@@ -67,7 +67,8 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         }
 
         // GET: Admin/Audit/Details/5 - full details of an error (stack trace / curl)
-        public async Task<ActionResult> Details(long id)        {
+        public async Task<ActionResult> Details(long id)
+        {
             AuditLogVM log;
             try
             {

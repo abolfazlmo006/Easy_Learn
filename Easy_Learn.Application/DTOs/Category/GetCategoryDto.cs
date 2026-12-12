@@ -1,4 +1,4 @@
-﻿namespace Easy_Learn.Application.DTOs.Category
+namespace Easy_Learn.Application.DTOs.Category
 {
     public class GetCategoryDto
     {

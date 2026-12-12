@@ -1,4 +1,4 @@
-﻿using Easy_Learn.Application.DTOs.Order_OrderDetail_Dto;
+using Easy_Learn.Application.DTOs.Order_OrderDetail_Dto;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics.CodeAnalysis;
@@ -38,7 +38,7 @@ namespace Easy_learn.WebApi.Controllers
         [HttpGet("GetOrderHistoryDetail/{OrderId}")]
         public async Task<ActionResult<List<GetOrderDetailDto>>> GetOrderHistoryDetail(int OrderId, CancellationToken cancellationToken)
         {
-            var order = await _orderService.GetOrderByUserWithDetail(OrderId , User.Identity.Name, cancellationToken: cancellationToken);
+            var order = await _orderService.GetOrderByUserWithDetail(OrderId, User.Identity.Name, cancellationToken: cancellationToken);
 
             return order;
         }

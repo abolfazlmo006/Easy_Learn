@@ -1,4 +1,4 @@
-﻿namespace Easy_Learn.Application.Contracts.Repositories
+namespace Easy_Learn.Application.Contracts.Repositories
 {
     public interface IOrderDetailRepository : IGenericRepository<OrderDetailEntity>
     {

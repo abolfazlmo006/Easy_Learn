@@ -1,4 +1,4 @@
-﻿using Easy_Learn.Application.Contracts.Queries;
+using Easy_Learn.Application.Contracts.Queries;
 using Easy_Learn.Application.Contracts.Services;
 using Easy_Learn.Application.DTOs.AdminDto;
 

@@ -126,7 +126,8 @@ public sealed class BearerTokenHandlerTests
         var inner = new ScriptedHandler(_ => Ok());
         var handler = new BearerTokenHandler(
             new FakeTokenStore("jwt-token"),
-            new FakeRefresher(null)) { InnerHandler = inner };
+            new FakeRefresher(null))
+        { InnerHandler = inner };
 
         await new HttpClient(handler).GetAsync("https://api.test/api/Course");
 
@@ -159,7 +160,8 @@ public sealed class BearerTokenHandlerTests
         var inner = new ScriptedHandler(_ => Ok());
         var handler = new BearerTokenHandler(
             new SessionTokenStore(httpContextAccessor),
-            new FakeRefresher(null)) { InnerHandler = inner };
+            new FakeRefresher(null))
+        { InnerHandler = inner };
 
         var response = await new HttpClient(handler).GetAsync("https://api.test/api/Course");
 

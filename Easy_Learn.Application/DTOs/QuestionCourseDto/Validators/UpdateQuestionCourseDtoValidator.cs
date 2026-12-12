@@ -1,8 +1,8 @@
-﻿namespace Easy_Learn.Application.DTOs.QuestionCourseDto.Validators
+namespace Easy_Learn.Application.DTOs.QuestionCourseDto.Validators
 {
     public class UpdateQuestionCourseDtoValidator : AbstractValidator<UpdateQuestionCourseDto>
     {
-        public UpdateQuestionCourseDtoValidator() 
+        public UpdateQuestionCourseDtoValidator()
         {
             RuleFor(q => q.Id).NotEmpty().WithMessage("شناسه سوال اجباری است").NotNull().WithMessage("شناسه سوال اجباری است");
 

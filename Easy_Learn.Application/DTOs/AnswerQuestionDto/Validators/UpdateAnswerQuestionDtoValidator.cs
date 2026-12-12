@@ -1,4 +1,4 @@
-﻿namespace Easy_Learn.Application.DTOs.AnswerQuestionDto.Validators
+namespace Easy_Learn.Application.DTOs.AnswerQuestionDto.Validators
 {
     public class UpdateAnswerQuestionDtoValidator : AbstractValidator<UpdateAnswerQuestionDto>
     {

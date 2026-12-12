@@ -1,4 +1,4 @@
-﻿namespace Easy_Learn.Application.Contracts.Services
+namespace Easy_Learn.Application.Contracts.Services
 {
     public interface IMessageSender
     {

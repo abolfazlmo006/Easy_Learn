@@ -1,4 +1,4 @@
-﻿using Easy_Learn.Application.Common;
+using Easy_Learn.Application.Common;
 using Easy_Learn.Application.DTOs.CommentDto;
 
 namespace Easy_Learn.Infrastructure.Repositories
@@ -43,7 +43,7 @@ namespace Easy_Learn.Infrastructure.Repositories
             }).AsNoTrackingWithIdentityResolution().ToListAsync(cancellationToken);
         }
 
-        public async Task<PagedDto<CommentsDto>> GetCommentByCourse(int CourseId , string UserName , string Role = null, int page = 1, int pageSize = 20, CancellationToken cancellationToken = default )
+        public async Task<PagedDto<CommentsDto>> GetCommentByCourse(int CourseId, string UserName, string Role = null, int page = 1, int pageSize = 20, CancellationToken cancellationToken = default)
         {
             (page, pageSize) = Paging.Normalize(page, pageSize);
 
@@ -61,7 +61,7 @@ namespace Easy_Learn.Infrastructure.Repositories
             var comments = await query.OrderBy(c => c.Id).Skip((page - 1) * pageSize).Take(pageSize).Select(c => new CommentsDto()
             {
                 Id = c.Id,
-                DateTime = (DateTime)(c.ModifiedAt == null ? c.CreateTime:c.ModifiedAt),
+                DateTime = (DateTime)(c.ModifiedAt == null ? c.CreateTime : c.ModifiedAt),
                 Full_Name = c.User.Full_Name,
                 IsSuccess = c.IsSuccess,
                 Private = c.Private,

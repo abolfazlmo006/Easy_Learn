@@ -1,4 +1,4 @@
-﻿using System.Net.Http.Headers;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using Easy_Learn.UI.Services.Base;
 using Easy_Learn.UI.ViewModels;
@@ -38,7 +38,7 @@ namespace Easy_Learn.UI.Services
 
             return result ?? new PagedVM<AuditLogVM>();
         }
-        
+
         public async Task<AuditLogVM> GetLogByIdAsync(long id)
         {
             return await _client.HttpClient.GetFromJsonAsync<AuditLogVM>($"api/Audit/Log/{id}");

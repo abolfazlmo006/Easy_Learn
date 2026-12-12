@@ -29,4 +29,4 @@ namespace Easy_Learn.Application.Contracts
         IAuditLogRepository AuditLog { get; }
         IRefreshTokenRepository RefreshToken { get; }
     }
-}
+}

@@ -1,4 +1,4 @@
-﻿namespace Easy_Learn.UI.ViewModels.QuestionVM
+namespace Easy_Learn.UI.ViewModels.QuestionVM
 {
     public class UpdateQuestionCourseVM
     {

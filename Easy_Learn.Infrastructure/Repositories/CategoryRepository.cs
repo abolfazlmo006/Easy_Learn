@@ -1,4 +1,4 @@
-﻿namespace Easy_Learn.Infrastructure.Repositories
+namespace Easy_Learn.Infrastructure.Repositories
 {
     public class CategoryRepository : GenericRepository<CategoryEntity>, ICategoryRepository
     {

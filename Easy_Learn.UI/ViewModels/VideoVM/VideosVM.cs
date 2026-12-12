@@ -1,4 +1,4 @@
-﻿namespace Easy_Learn.UI.ViewModels.VideoVM
+namespace Easy_Learn.UI.ViewModels.VideoVM
 {
     public class VideosVM
     {

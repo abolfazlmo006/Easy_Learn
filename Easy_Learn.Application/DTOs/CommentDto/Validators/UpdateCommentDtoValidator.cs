@@ -1,4 +1,4 @@
-﻿namespace Easy_Learn.Application.DTOs.CommentDto.Validators
+namespace Easy_Learn.Application.DTOs.CommentDto.Validators
 {
     public class UpdateCommentDtoValidator : AbstractValidator<UpdateCommentDto>
     {

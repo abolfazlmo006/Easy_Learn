@@ -1,4 +1,4 @@
-﻿namespace Easy_Learn.UI.Services.Base
+namespace Easy_Learn.UI.Services.Base
 {
     public partial interface IClient
     {

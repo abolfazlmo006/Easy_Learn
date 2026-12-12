@@ -1,4 +1,4 @@
-﻿using Easy_Learn.Application.DTOs.CommentDto;
+using Easy_Learn.Application.DTOs.CommentDto;
 using Easy_Learn.Domain.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -71,7 +71,7 @@ namespace Easy_learn.WebApi.Controllers
         [Authorize]
         public async Task<ActionResult> Delete(int id, CancellationToken cancellationToken)
         {
-            await _commentService.Delete(id , User.Identity.Name, cancellationToken: cancellationToken);
+            await _commentService.Delete(id, User.Identity.Name, cancellationToken: cancellationToken);
             return NoContent();
         }
 

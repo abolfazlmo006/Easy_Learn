@@ -1,4 +1,4 @@
-﻿namespace Easy_Learn.Application.DTOs.AdminDto
+namespace Easy_Learn.Application.DTOs.AdminDto
 {
     /// <summary>
     /// Aggregated admin dashboard statistics.

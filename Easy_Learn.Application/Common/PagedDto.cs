@@ -1,4 +1,4 @@
-﻿namespace Easy_Learn.Application.Common
+namespace Easy_Learn.Application.Common
 {
     /// <summary>
     /// Generic paged result - for the action report and user management

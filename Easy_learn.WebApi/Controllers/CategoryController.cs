@@ -1,4 +1,4 @@
-﻿using Easy_Learn.Application.DTOs.Category;
+using Easy_Learn.Application.DTOs.Category;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -42,7 +42,7 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status500InternalServerError)]
-        public async Task<ActionResult<Response>> Update(UpdateCategoryDto dto , int Id, CancellationToken cancellationToken)
+        public async Task<ActionResult<Response>> Update(UpdateCategoryDto dto, int Id, CancellationToken cancellationToken)
         {
             var result = await _categoryService.Update(dto, Id, cancellationToken: cancellationToken);
             return this.ToActionResult(result);

@@ -1,4 +1,4 @@
-﻿namespace Easy_Learn.Application.Services
+namespace Easy_Learn.Application.Services
 {
     public class UserService : IUserService
     {
@@ -20,7 +20,7 @@
             _currentUser = currentUser;
         }
 
-        public async Task<Response> ChangePassword(ChangePasswordDto dto , string userName, CancellationToken cancellationToken = default)
+        public async Task<Response> ChangePassword(ChangePasswordDto dto, string userName, CancellationToken cancellationToken = default)
         {
             var response = new Response();
             var user = await _currentUser.FindUserAsync(_userManager, userName, cancellationToken);
@@ -76,7 +76,8 @@
             if (user == null)
             {
                 response.SuccessFul = false;
-            }else
+            }
+            else
             {
                 var resetPasswordToken = await _userManager.GeneratePasswordResetTokenAsync(user, cancellationToken);
 

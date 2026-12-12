@@ -1,4 +1,4 @@
-﻿namespace Easy_Learn.UI.Contracts
+namespace Easy_Learn.UI.Contracts
 {
     public interface IMessageSender
     {

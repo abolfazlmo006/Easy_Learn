@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 using Easy_Learn.UI.Helpers;
 using Easy_Learn.UI.Services;
@@ -75,7 +75,7 @@ namespace Easy_Learn.UI.Controllers
         }
 
         [Authorize]
-        public async Task<ActionResult> Delete(int Id,int? courseId = null)
+        public async Task<ActionResult> Delete(int Id, int? courseId = null)
         {
             try
             {

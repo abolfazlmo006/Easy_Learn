@@ -1,4 +1,4 @@
-﻿using Easy_Learn.Application.Contracts.Queries;
+using Easy_Learn.Application.Contracts.Queries;
 using Easy_Learn.Application.DTOs.UserDto;
 using Easy_Learn.Application.Common;
 using Easy_Learn.Domain.Entities;

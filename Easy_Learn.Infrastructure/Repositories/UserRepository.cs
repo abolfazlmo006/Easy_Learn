@@ -1,4 +1,4 @@
-﻿namespace Easy_Learn.Infrastructure.Repositories
+namespace Easy_Learn.Infrastructure.Repositories
 {
     public class UserRepository : IUserRepository
     {
@@ -14,7 +14,7 @@
             switch (include)
             {
                 case "Teacher":
-                    var u = await _context.Users.AsNoTracking().Where(u=> u.UserName == username).Select(u=> u.Teacher.Id)
+                    var u = await _context.Users.AsNoTracking().Where(u => u.UserName == username).Select(u => u.Teacher.Id)
                       .FirstOrDefaultAsync(cancellationToken);
                     return u;
                 case "RequestForTeacher":

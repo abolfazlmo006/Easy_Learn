@@ -1,4 +1,4 @@
-﻿namespace Easy_Learn.Infrastructure.Services
+namespace Easy_Learn.Infrastructure.Services
 {
     /// <summary>
     /// Application-level facade: decides the message content and delegates the

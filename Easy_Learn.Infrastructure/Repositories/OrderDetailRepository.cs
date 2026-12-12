@@ -1,4 +1,4 @@
-﻿namespace Easy_Learn.Infrastructure.Repositories
+namespace Easy_Learn.Infrastructure.Repositories
 {
     public class OrderDetailRepository : GenericRepository<OrderDetailEntity>, IOrderDetailRepository
     {
@@ -10,7 +10,7 @@
 
         public new async Task Delete(int Id, CancellationToken cancellationToken = default)
         {
-            var orderDetail = await _context.OrderDetails.Include(o=> o.Order).SingleOrDefaultAsync(o => o.Id == Id, cancellationToken);
+            var orderDetail = await _context.OrderDetails.Include(o => o.Order).SingleOrDefaultAsync(o => o.Id == Id, cancellationToken);
             if (orderDetail == null)
             {
                 return;
@@ -30,7 +30,7 @@
                 _context.Orders.Update(orderDetail.Order);
             }
 
-            await _context.OrderDetails.Where(o=> o.Id == Id).ExecuteDeleteAsync(cancellationToken);
+            await _context.OrderDetails.Where(o => o.Id == Id).ExecuteDeleteAsync(cancellationToken);
         }
 
         public async Task<List<int>> GetCourseId(int orderId, CancellationToken cancellationToken = default)

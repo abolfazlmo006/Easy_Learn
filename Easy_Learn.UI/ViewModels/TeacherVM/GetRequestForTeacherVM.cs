@@ -1,4 +1,4 @@
-﻿namespace Easy_Learn.UI.ViewModels.TeacherVM
+namespace Easy_Learn.UI.ViewModels.TeacherVM
 {
     public class GetRequestForTeacherVM
     {

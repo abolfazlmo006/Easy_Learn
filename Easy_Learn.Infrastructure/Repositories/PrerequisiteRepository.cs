@@ -1,4 +1,4 @@
-﻿namespace Easy_Learn.Infrastructure.Repositories
+namespace Easy_Learn.Infrastructure.Repositories
 {
     public class PrerequisiteRepository : GenericRepository<PrerequisiteEntity>, IPrerequisiteRepository
     {
@@ -10,7 +10,7 @@
 
         public async Task<List<string>> GetPrerequisiteForCourse(int courseId, CancellationToken cancellationToken = default)
         {
-            var prerequisites = await _context.Prerequisites.AsNoTracking().Where(p=> p.CourseId == courseId).Select(p=> p.Name).ToListAsync(cancellationToken);
+            var prerequisites = await _context.Prerequisites.AsNoTracking().Where(p => p.CourseId == courseId).Select(p => p.Name).ToListAsync(cancellationToken);
             return prerequisites;
         }
         public async Task DeleteByCourse(int courseId, CancellationToken cancellationToken = default)

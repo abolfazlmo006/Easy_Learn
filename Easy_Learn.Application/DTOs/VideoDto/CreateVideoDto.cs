@@ -1,4 +1,4 @@
-﻿namespace Easy_Learn.Application.DTOs.VideoDto
+namespace Easy_Learn.Application.DTOs.VideoDto
 {
     public class CreateVideoDto
     {

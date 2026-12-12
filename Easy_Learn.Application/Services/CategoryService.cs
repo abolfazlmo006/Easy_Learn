@@ -1,4 +1,4 @@
-﻿using Easy_Learn.Application.DTOs.Category;
+using Easy_Learn.Application.DTOs.Category;
 using Microsoft.Extensions.Caching.Memory;
 using Serilog;
 
@@ -82,7 +82,7 @@ namespace Easy_Learn.Application.Services
             return Clone(projected);
         }
 
-        public async Task<Response> Update(UpdateCategoryDto dto , int Id, CancellationToken cancellationToken = default)
+        public async Task<Response> Update(UpdateCategoryDto dto, int Id, CancellationToken cancellationToken = default)
         {
             var response = new Response();
             try

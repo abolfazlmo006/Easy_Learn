@@ -1,4 +1,4 @@
-﻿using Easy_Learn.UI.Services;
+using Easy_Learn.UI.Services;
 using Easy_Learn.UI.Services.Base;
 using Microsoft.AspNetCore.Authorization;
 

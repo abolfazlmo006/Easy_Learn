@@ -1,4 +1,4 @@
-﻿using Easy_Learn.Application.DTOs.VideoDto;
+using Easy_Learn.Application.DTOs.VideoDto;
 
 namespace Easy_Learn.Application.Contracts.Repositories
 {

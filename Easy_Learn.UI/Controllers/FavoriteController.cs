@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 using Easy_Learn.UI.Helpers;
 using Easy_Learn.UI.Services;

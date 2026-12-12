@@ -1,4 +1,4 @@
-﻿using Easy_Learn.UI.Services.ErrorReporting;
+using Easy_Learn.UI.Services.ErrorReporting;
 using Serilog;
 
 namespace Easy_Learn.UI.Services

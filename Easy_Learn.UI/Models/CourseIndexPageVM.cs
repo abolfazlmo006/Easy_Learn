@@ -1,4 +1,4 @@
-﻿namespace Easy_Learn.UI.Models
+namespace Easy_Learn.UI.Models
 {
     /// <summary>
     /// Courses page model - filtered course list + categories for filtering + current parameters

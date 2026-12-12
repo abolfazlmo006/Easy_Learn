@@ -1,4 +1,4 @@
-﻿// For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+// For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
 
 namespace Easy_learn.WebApi.Controllers
 {
@@ -57,7 +57,7 @@ namespace Easy_learn.WebApi.Controllers
             [FromQuery] int commentPageSize = 20,
             CancellationToken cancellationToken = default)
         {
-            var course = await _courseSerivce.Get(id , User.Identity.Name, cancellationToken: cancellationToken);
+            var course = await _courseSerivce.Get(id, User.Identity.Name, cancellationToken: cancellationToken);
 
             var comments = await _commentService.GetByCourse(course.Id, User.Identity.Name, commentPage, commentPageSize, cancellationToken: cancellationToken);
             course.Comments = comments.Items;

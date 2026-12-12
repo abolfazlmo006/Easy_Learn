@@ -1,4 +1,4 @@
-﻿using Easy_Learn.UI.Helpers;
+using Easy_Learn.UI.Helpers;
 using Easy_Learn.UI.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -131,7 +131,7 @@ namespace Easy_Learn.UI.Controllers
             {
                 var apiresponse = await _client.GetByUser4Async(HttpContext.RequestAborted);
 
-                var map = _mapper.Map<List<GetNotificationVM>>(apiresponse.OrderByDescending(a=> a.Id));
+                var map = _mapper.Map<List<GetNotificationVM>>(apiresponse.OrderByDescending(a => a.Id));
 
                 return View(map);
             }

@@ -1,4 +1,4 @@
-﻿using Easy_Learn.Application.Common;
+using Easy_Learn.Application.Common;
 using Easy_Learn.Application.DTOs.AdminDto;
 using Easy_Learn.Application.DTOs.CourseDto;
 using Easy_Learn.Application.DTOs.Order_OrderDetail_Dto;
@@ -26,7 +26,7 @@ namespace Easy_Learn.Infrastructure.Repositories
 
         public async Task<OrderEntity> GetLastOrderByUser(string UserName, CancellationToken cancellationToken = default)
         {
-            var order = await _context.Orders.Include(o=> o.OrderDetails).FirstOrDefaultAsync(o => o.User.UserName == UserName && !o.IsPaid, cancellationToken);
+            var order = await _context.Orders.Include(o => o.OrderDetails).FirstOrDefaultAsync(o => o.User.UserName == UserName && !o.IsPaid, cancellationToken);
 
             if (order == null)
             {
@@ -37,7 +37,7 @@ namespace Easy_Learn.Infrastructure.Repositories
 
         public async Task<GetOrderDetailDto> GetLastOrderByUserWithIncloude(string UserName, CancellationToken cancellationToken = default)
         {
-            var order = await _context.Orders.AsNoTracking().Where(o=> !o.IsPaid && o.User.UserName == UserName).Select(o => new GetOrderDetailDto()
+            var order = await _context.Orders.AsNoTracking().Where(o => !o.IsPaid && o.User.UserName == UserName).Select(o => new GetOrderDetailDto()
             {
                 Id = o.Id,
                 FinalyTime = o.BuyTime,
@@ -65,7 +65,7 @@ namespace Easy_Learn.Infrastructure.Repositories
                 Id = o.Id,
                 FinalyTime = o.BuyTime,
                 TotalPrice = o.TotalPrice,
-                CourseListDtos =  o.OrderDetails.Select(od => new CourseListDto()
+                CourseListDtos = o.OrderDetails.Select(od => new CourseListDto()
                 {
                     Id = od.Id,
                     Name = od.Course.Name,
@@ -88,7 +88,7 @@ namespace Easy_Learn.Infrastructure.Repositories
 
             var total = await query.CountAsync(cancellationToken);
 
-            var orders = await query.OrderBy(o => o.Id).Skip((page - 1) * pageSize).Take(pageSize).Select(o=> new GetOrderListDto()
+            var orders = await query.OrderBy(o => o.Id).Skip((page - 1) * pageSize).Take(pageSize).Select(o => new GetOrderListDto()
             {
                 BuyTime = o.BuyTime,
                 Id = o.Id,

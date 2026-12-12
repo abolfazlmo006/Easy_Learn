@@ -1,4 +1,4 @@
-﻿namespace Easy_Learn.Application.DTOs.Category.Validators
+namespace Easy_Learn.Application.DTOs.Category.Validators
 {
     public class CreateCategoryDtoValidator : AbstractValidator<CreateCategoryDto>
     {

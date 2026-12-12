@@ -1,4 +1,4 @@
-﻿using Easy_Learn.UI.Helpers;
+using Easy_Learn.UI.Helpers;
 using Easy_Learn.UI.Models;
 using Easy_Learn.UI.Services;
 using Easy_Learn.UI.ViewModels.CategoryVM;

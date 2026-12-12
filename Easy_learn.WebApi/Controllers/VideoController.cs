@@ -1,4 +1,4 @@
-﻿using Easy_Learn.Application.DTOs.VideoDto;
+using Easy_Learn.Application.DTOs.VideoDto;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -33,7 +33,7 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status403Forbidden)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
-        public async Task<ActionResult<Response>> Post([FromBody] CreateVideoDto dto , int CourseId, CancellationToken cancellationToken)
+        public async Task<ActionResult<Response>> Post([FromBody] CreateVideoDto dto, int CourseId, CancellationToken cancellationToken)
         {
             var result = await _videoService.Add(dto, CourseId, cancellationToken: cancellationToken);
 
@@ -50,7 +50,7 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
         public async Task<ActionResult<Response>> Put(int Id, [FromBody] CreateVideoDto dto, CancellationToken cancellationToken)
         {
-            var result = await _videoService.Update(dto,Id, cancellationToken: cancellationToken);
+            var result = await _videoService.Update(dto, Id, cancellationToken: cancellationToken);
 
             return this.ToActionResult(result);
         }

@@ -1,4 +1,4 @@
-﻿namespace Easy_Learn.Application.DTOs.QuestionCourseDto
+namespace Easy_Learn.Application.DTOs.QuestionCourseDto
 {
     public class GetQuestionCourseListDto
     {

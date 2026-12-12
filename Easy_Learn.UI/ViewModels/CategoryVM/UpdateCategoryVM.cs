@@ -1,4 +1,4 @@
-﻿namespace Easy_Learn.UI.ViewModels.CategoryVM
+namespace Easy_Learn.UI.ViewModels.CategoryVM
 {
     public class UpdateCategoryVM
     {

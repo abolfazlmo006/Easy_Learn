@@ -1,4 +1,4 @@
-﻿namespace Easy_Learn.Application.DTOs.Order_OrderDetail_Dto
+namespace Easy_Learn.Application.DTOs.Order_OrderDetail_Dto
 {
     public class GetOrderListDto
     {

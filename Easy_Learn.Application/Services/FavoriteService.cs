@@ -1,4 +1,4 @@
-﻿namespace Easy_Learn.Application.Services
+namespace Easy_Learn.Application.Services
 {
     public class FavoriteService : IFavoriteService
     {

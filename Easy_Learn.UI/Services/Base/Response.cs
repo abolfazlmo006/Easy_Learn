@@ -1,4 +1,4 @@
-﻿namespace Easy_Learn.UI.Services
+namespace Easy_Learn.UI.Services
 {
     public class Response<T>
     {

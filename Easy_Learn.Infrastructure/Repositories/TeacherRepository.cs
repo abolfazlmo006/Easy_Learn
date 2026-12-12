@@ -1,4 +1,4 @@
-﻿using Easy_Learn.Application.DTOs.TeacherDto;
+using Easy_Learn.Application.DTOs.TeacherDto;
 using Easy_Learn.Application.DTOs.TeacherDto.Validators;
 
 namespace Easy_Learn.Infrastructure.Repositories
@@ -13,7 +13,7 @@ namespace Easy_Learn.Infrastructure.Repositories
 
         public new async Task Delete(int Id, CancellationToken cancellationToken = default)
         {
-            await _context.Teachers.Where(t=> t.Id == Id).ExecuteDeleteAsync(cancellationToken);
+            await _context.Teachers.Where(t => t.Id == Id).ExecuteDeleteAsync(cancellationToken);
         }
 
         public async Task<List<GetRequestForTeacherDto>> GetRequestForTeacher(CancellationToken cancellationToken = default)

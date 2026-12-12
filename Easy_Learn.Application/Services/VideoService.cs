@@ -1,4 +1,4 @@
-﻿ using Easy_Learn.Application.DTOs.VideoDto;
+using Easy_Learn.Application.DTOs.VideoDto;
 
 namespace Easy_Learn.Application.Services
 {
@@ -14,7 +14,7 @@ namespace Easy_Learn.Application.Services
             _timeProvider = timeProvider;
         }
 
-        public async Task<Response> Add(CreateVideoDto dto , int CourseId, CancellationToken cancellationToken = default)
+        public async Task<Response> Add(CreateVideoDto dto, int CourseId, CancellationToken cancellationToken = default)
         {
             var response = new Response();
 
@@ -26,7 +26,7 @@ namespace Easy_Learn.Application.Services
             video.CourseId = CourseId;
             await _unitOfWork.Video.Add(video, cancellationToken: cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken: cancellationToken);
-            
+
 
             response.Message = "عملیات افزودن ویدیو با موفقیت انجام شد و بعد از بررسی ویدیو توسط ادمین قرار میگیرد";
             response.SuccessFul = true;
@@ -66,7 +66,7 @@ namespace Easy_Learn.Application.Services
         {
             var response = new Response();
             var video = await _unitOfWork.Video.GetById(Id, cancellationToken: cancellationToken);
-            
+
 
             if (video == null)
             {

@@ -1,4 +1,4 @@
-﻿namespace Easy_Learn.UI.ViewModels
+namespace Easy_Learn.UI.ViewModels
 {
     /// <summary>
     /// ViewModel for displaying audit logs in the admin panel.

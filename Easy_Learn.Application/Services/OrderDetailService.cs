@@ -1,4 +1,4 @@
-﻿using Serilog;
+using Serilog;
 
 namespace Easy_Learn.Application.Services
 {
@@ -53,7 +53,7 @@ namespace Easy_Learn.Application.Services
                             }
                         }
                     }
-                    
+
                     var orderdetail = await _unitOfWork.OrderDetail.Add(new OrderDetailEntity()
                     {
                         Course = course,

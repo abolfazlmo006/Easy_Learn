@@ -1,4 +1,4 @@
-﻿using Easy_Learn.Domain.Enums;
+using Easy_Learn.Domain.Enums;
 
 namespace Easy_Learn.Domain.Entities
 {

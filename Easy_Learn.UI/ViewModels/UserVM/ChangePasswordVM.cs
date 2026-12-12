@@ -1,4 +1,4 @@
-﻿namespace Easy_Learn.UI.ViewModels.UserVM
+namespace Easy_Learn.UI.ViewModels.UserVM
 {
     public class ChangePasswordVM
     {

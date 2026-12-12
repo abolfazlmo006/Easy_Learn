@@ -1,4 +1,4 @@
-﻿namespace Easy_Learn.UI.Services.Base
+namespace Easy_Learn.UI.Services.Base
 {
     /// <summary>
     /// Paged result - mirror of the API-side PagedDto

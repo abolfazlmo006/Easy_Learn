@@ -1,4 +1,4 @@
-﻿
+
 using Easy_Learn.Application.DTOs.NotificationDto;
 
 namespace Easy_Learn.Infrastructure.Repositories
@@ -36,7 +36,7 @@ namespace Easy_Learn.Infrastructure.Repositories
 
         public async Task<List<GetNotificationDto>> GetByUser(string UserId, CancellationToken cancellationToken = default)
         {
-            var result = await _context.Notifications.AsNoTracking().Where(n => n.UserId == UserId).Select(n=> new GetNotificationDto()
+            var result = await _context.Notifications.AsNoTracking().Where(n => n.UserId == UserId).Select(n => new GetNotificationDto()
             {
                 Id = n.Id,
                 DateTime = n.DateTime,

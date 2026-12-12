@@ -1,4 +1,4 @@
-﻿namespace Easy_Learn.Application.DTOs.TeacherDto.Validators
+namespace Easy_Learn.Application.DTOs.TeacherDto.Validators
 {
     public class RequestForTeacherDtoValidator : AbstractValidator<RequestForTeacherDto>
     {

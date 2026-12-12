@@ -1,4 +1,4 @@
-﻿using Easy_Learn.Application.Common;
+using Easy_Learn.Application.Common;
 using Easy_Learn.Application.DTOs.CommentDto;
 
 namespace Easy_Learn.Application.Contracts.Repositories

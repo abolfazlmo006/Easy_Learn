@@ -1,4 +1,4 @@
-﻿using Easy_Learn.Application.DTOs.UserDto;
+using Easy_Learn.Application.DTOs.UserDto;
 using Easy_Learn.Application.Common;
 
 namespace Easy_Learn.Application.Contracts.Services

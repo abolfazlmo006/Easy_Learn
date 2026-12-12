@@ -1,4 +1,4 @@
-﻿namespace Easy_Learn.Application.DTOs.UserDto
+namespace Easy_Learn.Application.DTOs.UserDto
 {
     public class GetUserDto
     {

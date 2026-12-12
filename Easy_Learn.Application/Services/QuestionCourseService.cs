@@ -1,4 +1,4 @@
-﻿using Easy_Learn.Application.DTOs.QuestionCourseDto;
+using Easy_Learn.Application.DTOs.QuestionCourseDto;
 
 namespace Easy_Learn.Application.Services
 {
@@ -25,7 +25,7 @@ namespace Easy_Learn.Application.Services
             var user = await _currentUser.FindUserAsync(_userManager, userName, cancellationToken);
             if (user == null)
             {
-                response.SuccessFul=false;
+                response.SuccessFul = false;
                 response.ErrorType = ResponseErrorType.Unauthorized;
                 response.Message = "افزودن سوال با شکست مواجه شد";
                 return response;
@@ -42,7 +42,7 @@ namespace Easy_Learn.Application.Services
             return response;
         }
 
-        public async Task Delete(int Id,string userName, CancellationToken cancellationToken = default)
+        public async Task Delete(int Id, string userName, CancellationToken cancellationToken = default)
         {
             var user = await _currentUser.FindUserAsync(_userManager, userName, cancellationToken);
             var question = await _unitOfWork.QuestionCourse.GetById(Id, cancellationToken: cancellationToken);

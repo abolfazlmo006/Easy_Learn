@@ -1,4 +1,4 @@
-﻿namespace Easy_Learn.Application.Common
+namespace Easy_Learn.Application.Common
 {
     /// <summary>
     /// Why a <see cref="Response"/> failed, so API controllers can pick the HTTP status:
@@ -34,7 +34,7 @@
         /// <summary>Set when <see cref="SuccessFul"/> is false; defaults to None.</summary>
         public ResponseErrorType ErrorType { get; set; }
     }
-    public class LoginResponse:Response
+    public class LoginResponse : Response
     {
         public string? FullName { get; set; }
 

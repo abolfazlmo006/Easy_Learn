@@ -1,4 +1,4 @@
-﻿using System.Linq.Expressions;
+using System.Linq.Expressions;
 using Easy_Learn.Application.DTOs.CourseDto;
 using Easy_Learn.Application.Common;
 using Easy_Learn.Application.DTOs.AdminDto;
@@ -138,7 +138,7 @@ namespace Easy_Learn.Infrastructure.Repositories
         {
             (page, pageSize) = Paging.Normalize(page, pageSize);
 
-            var query = _context.CourseEntityUserEntities.AsNoTracking().Where(c=> c.UserId == UserId);
+            var query = _context.CourseEntityUserEntities.AsNoTracking().Where(c => c.UserId == UserId);
 
             var total = await query.CountAsync(cancellationToken);
 

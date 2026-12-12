@@ -1,4 +1,4 @@
-﻿using Easy_Learn.Domain.Entities;
+using Easy_Learn.Domain.Entities;
 using Easy_Learn.Application.Common;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;

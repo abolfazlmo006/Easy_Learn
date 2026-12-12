@@ -1,4 +1,4 @@
-﻿using Easy_Learn.Application.DTOs.VideoDto;
+using Easy_Learn.Application.DTOs.VideoDto;
 
 namespace Easy_Learn.Application.Contracts.Services
 {
@@ -6,8 +6,8 @@ namespace Easy_Learn.Application.Contracts.Services
     {
         Task<List<VideosDto>> GetByCourse(int CourseId, CancellationToken cancellationToken = default);
         Task Delete(int Id, CancellationToken cancellationToken = default);
-        Task<Response> Add(CreateVideoDto dto , int CourseId, CancellationToken cancellationToken = default);
-        Task<Response> Update(CreateVideoDto dto , int Id, CancellationToken cancellationToken = default);
+        Task<Response> Add(CreateVideoDto dto, int CourseId, CancellationToken cancellationToken = default);
+        Task<Response> Update(CreateVideoDto dto, int Id, CancellationToken cancellationToken = default);
         Task<List<VideosDto>> GetByAdmin(CancellationToken cancellationToken = default);
         Task Verify(int Id, CancellationToken cancellationToken = default);
     }

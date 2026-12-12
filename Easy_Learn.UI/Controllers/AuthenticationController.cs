@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using Easy_Learn.UI.Contracts;
 using Humanizer;
 using Microsoft.AspNetCore.Authentication;
