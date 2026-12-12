@@ -39,6 +39,41 @@ public class SecurityHeadersTests : IClassFixture<EasyLearnApiFactory>
     }
 
     [Fact]
+    public async Task DevelopmentHost_OverHttpsNonLocalhost_DoesNotSendHsts()
+    {
+        // HSTS is production-only. Over HTTPS on a non-localhost host, a
+        // Development-time UseHsts() would pin the browser for 30 days.
+        using var client = _factory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            BaseAddress = new Uri("https://easylearn.test")
+        });
+
+        using var response = await client.GetAsync("/api/Courses");
+
+        response.Headers.Contains("Strict-Transport-Security").Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task ProductionHost_OverHttpsNonLocalhost_SendsHsts()
+    {
+        using var factory = _factory.WithWebHostBuilder(builder =>
+        {
+            builder.UseEnvironment("Production");
+            // Production requires at least one allowed CORS origin.
+            builder.UseSetting("Cors:AllowedOrigins:0", "https://ui.example");
+        });
+        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            BaseAddress = new Uri("https://easylearn.test")
+        });
+
+        using var response = await client.GetAsync("/api/Courses");
+
+        response.Headers.GetValues("Strict-Transport-Security")
+            .Should().ContainSingle().Which.Should().Contain("max-age=2592000");
+    }
+
+    [Fact]
     public async Task ErrorResponse_StillCarriesSecurityHeaders()
     {
         // The exception handler clears the response before writing ProblemDetails;

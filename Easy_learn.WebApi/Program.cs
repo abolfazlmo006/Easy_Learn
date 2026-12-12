@@ -263,7 +263,13 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-app.UseHsts();
+// HSTS only in production: over HTTPS on a non-localhost Development host it
+// would pin the browser for 30 days. (UseHsts already skips localhost.)
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHsts();
+}
+
 app.UseHttpsRedirection();
 app.UseCors("CorsPolicy");
 app.UseAuthentication();
