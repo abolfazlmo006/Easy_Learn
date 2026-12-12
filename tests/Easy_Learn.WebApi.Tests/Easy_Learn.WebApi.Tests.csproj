@@ -24,6 +24,11 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\Easy_learn.WebApi\Easy_learn.WebApi.csproj" />
+    <!-- ArchitectureTests loads every solution assembly, including the UI, to assert
+         the layering rules; the UI talks to the backend over HTTP and references none
+         of the backend projects. The alias keeps the UI's top-level Program type out of
+         the global namespace, where it would collide with the WebApi's Program. -->
+    <ProjectReference Include="..\..\Easy_Learn.UI\Easy_Learn.UI.csproj" Aliases="ui" />
   </ItemGroup>
 
   <ItemGroup>
