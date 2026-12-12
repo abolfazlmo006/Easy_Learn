@@ -7,6 +7,7 @@ using Easy_Learn.Infrastructure.Services.Auditing;
 using Easy_learn.WebApi;
 using Easy_learn.WebApi.Filters;
 using Easy_learn.WebApi.Middleware;
+using Easy_learn.WebApi.RateLimiting;
 using Easy_learn.WebApi.Services;
 using Easy_Learn.Infrastructure.Repositories.Queries;
 using FluentValidation;
@@ -129,6 +130,8 @@ builder.Services.AddScoped<IDataSeeder, EasyLearnSeeder>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 builder.Services.AddEasyLearnAuthorization();
+// Strict window on the auth endpoints, token bucket for the rest; limits live in RateLimiting:*.
+builder.Services.AddEasyLearnRateLimiting(builder.Configuration);
 
 
 builder.Services.AddSwaggerGen(options =>
@@ -234,7 +237,9 @@ if (app.Environment.IsDevelopment())
 app.UseHsts();
 app.UseHttpsRedirection();
 app.UseCors("CorsPolicy");
-// Rate limiter will go here, before authentication (added in a later task).
+// Before authentication: an over-limit request is rejected without doing any
+// Identity/JWT work, and the auth controller's stricter policy is selected here.
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseSerilogRequestLogging(); // لاگ هر درخواست HTTP با مدت‌زمان پاسخ

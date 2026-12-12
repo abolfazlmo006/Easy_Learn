@@ -285,6 +285,13 @@ defaults to the UI's `launchSettings.json` origins (`https://localhost:7224` and
 outside Development the list is required, e.g. `Cors__AllowedOrigins__0=https://ui.example.com`
 (and `Cors__AllowedOrigins__1`, … for more origins).
 
+Rate limiting is per client IP: `/api/Authentication/*` uses a strict fixed window
+(`RateLimiting:Auth:PermitLimit` requests per `RateLimiting:Auth:WindowSeconds`, default 5 per minute)
+and every other endpoint shares a token bucket (`RateLimiting:General:*`: 60 burst tokens, refilled
+30 per minute by default). Over-limit requests get `429 Too Many Requests`. The limiter state is
+in-memory, so each API instance enforces its own share of the limit; use a distributed limiter
+(for example Redis) if you need one global limit across instances.
+
 ### 3. Configure the UI
 `BaseAddress` is not a secret and stays in `Easy_Learn.UI/appsettings.Development.json`:
 
@@ -336,6 +343,7 @@ dotnet run --project Easy_Learn.UI
 | `JWT:AccessTokenMinutes` | API | Access-token lifetime in minutes (30-60, default 45) |
 | `JWT:RefreshTokenDays` | API | Refresh-token lifetime in days (7-14, default 10) |
 | `Cors:AllowedOrigins` | API | UI origins allowed to call the API from a browser (required outside Development) |
+| `RateLimiting:Auth:*` / `RateLimiting:General:*` | API | Per-IP request limits: strict fixed window on authentication, token bucket for the rest |
 | `EmailSetting:Host` / `Port` / `Email` / `Email_Complete` / `Password` | API & UI | SMTP settings |
 | `BaseAddress` | UI | API base URL used by the typed client |
 | `Serilog:*` | API & UI | Log levels, sinks, file paths |
@@ -368,6 +376,7 @@ Configuration lives in `easylearn.nswag` (input: `https://localhost:7297/swagger
 
 - There is no automated test project yet; verification is manual.
 - The API's CORS policy allows only the origins in `Cors:AllowedOrigins` (Development defaults to the UI's local origins) and only the methods/headers the UI uses.
+- Rate limiting is in-memory and per API instance, so limits are not shared between instances (see the setup section).
 - Migrations live in the API project (`Initial`, `TeacherRequestStatus`, `CourseRejectReason`); add new migrations after model changes.
 - `Directory.Build.props` sets `AllowMissingPrunePackageData` to work around a .NET 10 SDK pruning-data issue.
 - The previous README mentioned ASP.NET Core 7; the solution now targets **.NET 10**.

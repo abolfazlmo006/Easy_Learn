@@ -284,6 +284,13 @@ CORS فقط مبدأهای UI را که در `Cors:AllowedOrigins` (یک آرا�
 خارج از توسعه این فهرست الزامی است، مثلاً `Cors__AllowedOrigins__0=https://ui.example.com`
 (و `Cors__AllowedOrigins__1` و … برای مبدأهای بیشتر).
 
+محدودیت نرخ درخواست بر اساس IP کلاینت اعمال می‌شود: مسیرهای `/api/Authentication/*` یک پنجره‌ی ثابت
+سخت‌گیرانه دارند (`RateLimiting:Auth:PermitLimit` درخواست در هر `RateLimiting:Auth:WindowSeconds`؛ پیش‌فرض
+۵ در دقیقه) و بقیه‌ی endpointها در یک سبد توکن مشترک‌اند (`RateLimiting:General:*`: ۶۰ توکن انفجاری که
+به‌صورت پیش‌فرض دقیقه‌ای ۳۰ تا پر می‌شود). درخواست بیش از حد `429 Too Many Requests` می‌گیرد. وضعیت
+limiter در حافظه است، پس هر نمونه‌ی API سهم خودش را اعمال می‌کند؛ اگر محدودیت سراسری بین نمونه‌ها لازم است
+از limiter توزیع‌شده (مثلاً Redis) استفاده کنید.
+
 ### ۳. تنظیم UI
 `BaseAddress` محرمانه نیست و در `Easy_Learn.UI/appsettings.Development.json` می‌ماند:
 
@@ -332,6 +339,7 @@ dotnet run --project Easy_Learn.UI
 | `JWT:Secret` | API | کلید امضای متقارن |
 | `JWT:ValidIssuer` / `JWT:ValidAudience` | API | اعتبارسنجی issuer/audience توکن |
 | `Cors:AllowedOrigins` | API | مبدأهای UI که اجازه‌ی فراخوانی API از مرورگر را دارند (خارج از توسعه الزامی است) |
+| `RateLimiting:Auth:*` / `RateLimiting:General:*` | API | محدودیت نرخ بر اساس IP: پنجره‌ی سخت‌گیرانه برای احراز هویت و سبد توکن برای بقیه |
 | `EmailSetting:Host` / `Port` / `Email` / `Email_Complete` / `Password` | API و UI | تنظیمات SMTP |
 | `BaseAddress` | UI | آدرس پایه‌ی API برای کلاینت تایپ‌شده |
 | `Serilog:*` | API و UI | سطح لاگ، مقصد و مسیر فایل‌ها |
@@ -363,6 +371,7 @@ dotnet nswag run easylearn.nswag
 
 - هنوز پروژه‌ی تست خودکار وجود ندارد و بررسی به‌صورت دستی انجام می‌شود.
 - سیاست CORS در API فقط مبدأهای `Cors:AllowedOrigins` را می‌پذیرد (در توسعه پیش‌فرض همان مبدأهای محلی UI است) و فقط متدها/هدرهایی را که UI استفاده می‌کند مجاز می‌کند.
+- محدودیت نرخ در حافظه و برای هر نمونه‌ی API جداست؛ بین نمونه‌ها مشترک نیست (بخش راه‌اندازی را ببینید).
 - مهاجرت‌ها در پروژه‌ی API قرار دارند (`Initial`، `TeacherRequestStatus`، `CourseRejectReason`)؛ پس از تغییر مدل، مهاجرت جدید بسازید.
 - `Directory.Build.props` مقدار `AllowMissingPrunePackageData` را برای دور زدن مشکل داده‌ی pruning در SDK 10 تنظیم می‌کند.
 - README قبلی به ASP.NET Core 7 اشاره می‌کرد؛ در حالی که راه‌حل اکنون **.NET 10** را هدف می‌گیرد.
