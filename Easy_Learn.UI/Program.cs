@@ -138,6 +138,45 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
+// Starter CSP: the allowlist mirrors the CDN hosts the Razor views actually load
+// (cdn.jsdelivr.net: Bootstrap/sweetalert2, cdnjs.cloudflare.com: Vazir font and
+// Font Awesome, cdn.ckeditor.com: CKEditor 5). connect-src allows the SignalR
+// hubs (same-origin negotiate plus WebSockets). 'unsafe-inline' is still needed
+// because views embed inline <script>/<style> blocks, style attributes and inline
+// event handlers; TODO: move them to files or nonces and drop it. 'unsafe-eval'
+// is deliberately absent: CKEditor 5's classic build does not require it, and the
+// SignalR client's new Function("return this") sits in a try/catch with a window
+// fallback.
+const string UiContentSecurityPolicy =
+    "default-src 'self'; " +
+    "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://cdn.ckeditor.com; " +
+    "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://cdn.ckeditor.com; " +
+    "img-src 'self' data:; " +
+    "font-src 'self' data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; " +
+    "connect-src 'self' ws: wss:; " +
+    "media-src 'self'; " +
+    "object-src 'none'; " +
+    "base-uri 'self'; " +
+    "form-action 'self'; " +
+    "frame-ancestors 'none'";
+
+app.Use(async (context, next) =>
+{
+    // OnStarting so the headers also survive the production exception handler,
+    // which clears the response before rendering the error page.
+    context.Response.OnStarting(() =>
+    {
+        var headers = context.Response.Headers;
+        headers["X-Content-Type-Options"] = "nosniff";
+        headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
+        headers["X-Frame-Options"] = "DENY";
+        headers["Content-Security-Policy"] = UiContentSecurityPolicy;
+        return Task.CompletedTask;
+    });
+
+    await next();
+});
+
 app.UseCookiePolicy();
 app.UseHttpsRedirection();
 app.UseStaticFiles();

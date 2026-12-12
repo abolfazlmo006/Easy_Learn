@@ -228,6 +228,35 @@ using (var scope = app.Services.CreateScope())
 // failure (including one thrown by authentication or an endpoint) into a response.
 app.UseExceptionHandler();
 
+// Baseline security headers for every API response. The API only returns JSON,
+// so the CSP can be locked down completely. Swagger UI is the one HTML page and
+// loads CDN assets plus inline styles, so it is exempted (Development only).
+const string ApiContentSecurityPolicy = "default-src 'none'; frame-ancestors 'none'";
+
+app.Use(async (context, next) =>
+{
+    // OnStarting, not an eager assignment: the exception handler clears the
+    // response before writing ProblemDetails, so eagerly set headers would be
+    // lost on exactly the error responses a client most needs to see them on.
+    context.Response.OnStarting(() =>
+    {
+        var headers = context.Response.Headers;
+        headers["X-Content-Type-Options"] = "nosniff";
+        headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
+        headers["X-Frame-Options"] = "DENY";
+
+        // The strict CSP blanks out Swagger UI; keep the other headers there too.
+        if (!context.Request.Path.StartsWithSegments("/swagger"))
+        {
+            headers["Content-Security-Policy"] = ApiContentSecurityPolicy;
+        }
+
+        return Task.CompletedTask;
+    });
+
+    await next();
+});
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();

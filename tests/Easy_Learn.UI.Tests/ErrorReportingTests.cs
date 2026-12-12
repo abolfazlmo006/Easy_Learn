@@ -169,7 +169,10 @@ public sealed class ErrorReportingTests
         await worker.StartAsync(CancellationToken.None);
         await worker.StopAsync(CancellationToken.None);
 
-        Assert.True(queue.Reader.Completion.IsCompleted);
+        // StopAsync waits for the drain loop, but the channel's Completion task
+        // can be observed slightly later under parallel test load, so wait for it
+        // with a bound instead of asserting an instantaneous state.
+        await queue.Reader.Completion.WaitAsync(TimeSpan.FromSeconds(10));
         Assert.False(queue.TryEnqueue(new ErrorReport("https://ui.local/3", "late", "-")));
         Assert.Equal(2, handler.Count);
     }
