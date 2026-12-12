@@ -1,6 +1,7 @@
 using Easy_Learn.UI.Helpers;
 using Easy_Learn.UI.Services;
 using Easy_Learn.UI.Services.Base;
+using Easy_Learn.UI.Services.FileUpload;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 
@@ -99,24 +100,20 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
                 return View(vM);
             }
 
+            var address = vM.OldVideoAddress;
+            UploadResult? upload = null;
             try
             {
-                var address = vM.OldVideoAddress;
                 if (vM.Video != null)
                 {
-                    var ext = Path.GetExtension(vM.Video.FileName).ToLower();
-                    if (ext != ".mp4" && ext != ".webm" && ext != ".ogg" && ext != ".mkv")
+                    upload = await FileUploadService.SaveVideoAsync(vM.Video, HttpContext.RequestAborted);
+                    if (!upload.Success)
                     {
-                        ModelState.AddModelError("Video", "فرمت‌های قابل قبول: mp4, webm, ogg, mkv");
+                        ModelState.AddModelError("Video", upload.ErrorMessage!);
                         return View(vM);
                     }
 
-                    address = Path.GetFileName(vM.Video.FileName);
-                    var newPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "Videos", address);
-                    using (var stream = new FileStream(newPath, FileMode.Create))
-                    {
-                        vM.Video.CopyTo(stream);
-                    }
+                    address = upload.FileName!;
                 }
 
                 var response = await _client.VideoPUTAsync(id, new CreateVideoDto
@@ -127,17 +124,18 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
 
                 if (response.SuccessFul)
                 {
-                    if (vM.Video != null && !string.IsNullOrEmpty(vM.OldVideoAddress))
+                    if (upload != null)
                     {
-                        var oldPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "Videos", vM.OldVideoAddress);
-                        if (System.IO.File.Exists(oldPath))
-                        {
-                            System.IO.File.Delete(oldPath);
-                        }
+                        FileUploadService.DeleteVideo(vM.OldVideoAddress);
                     }
 
                     TempData["Success"] = "ویدیو با موفقیت ویرایش شد";
                     return RedirectToAction(nameof(Index));
+                }
+
+                if (upload != null)
+                {
+                    FileUploadService.DeleteVideo(upload.FileName);
                 }
 
                 ViewBag.Message = response.Message;
@@ -145,6 +143,11 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
             }
             catch (Exception ex)
             {
+                if (upload != null)
+                {
+                    FileUploadService.DeleteVideo(upload.FileName);
+                }
+
                 _errorReporter.Report(ex, "ویرایش ویدیو توسط ادمین", $"videoId={id}");
                 ViewBag.Message = "ویرایش ویدیو با خطا مواجه شد";
                 return View(vM);

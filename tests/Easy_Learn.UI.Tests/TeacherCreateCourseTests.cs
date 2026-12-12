@@ -34,17 +34,27 @@ public sealed class TeacherCreateCourseTests
         return (controller, client);
     }
 
+    private static IFormFile PngImage(string fileName = "course.png")
+    {
+        // 1x1 transparent PNG: the upload service sniffs the magic bytes.
+        var content = Convert.FromBase64String(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==");
+        return new FormFile(new MemoryStream(content), 0, content.Length, "Image", fileName)
+        {
+            Headers = new HeaderDictionary(),
+            ContentType = "image/png"
+        };
+    }
+
     private static CreateCourseVM ValidModel()
     {
-        var image = new Mock<IFormFile>();
-        image.SetupGet(f => f.FileName).Returns("course.png");
         return new CreateCourseVM
         {
             Name = "Course",
             ShortDescription = "Short",
             Description = "Long",
             CourseLevel = "Beginner",
-            Image = image.Object,
+            Image = PngImage(),
             CategoryId = 1
         };
     }
@@ -67,17 +77,19 @@ public sealed class TeacherCreateCourseTests
 
         var imageDirectory = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "Images", "course");
         Directory.CreateDirectory(imageDirectory);
-        var writtenImage = Path.Combine(imageDirectory, "course.png");
+        var existingFiles = Directory.GetFiles(imageDirectory).ToHashSet(StringComparer.Ordinal);
         try
         {
             var result = await controller.CreateCourse(ValidModel());
 
             Assert.IsType<RedirectToActionResult>(result);
             client.Verify(c => c.GetAsync(It.IsAny<CancellationToken>()), Times.Never);
+            // The stored name is generated on the server, so exactly one new file appears.
+            Assert.Single(Directory.GetFiles(imageDirectory), f => !existingFiles.Contains(f));
         }
         finally
         {
-            if (File.Exists(writtenImage))
+            foreach (var writtenImage in Directory.GetFiles(imageDirectory).Where(f => !existingFiles.Contains(f)))
             {
                 File.Delete(writtenImage);
             }

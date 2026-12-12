@@ -1,5 +1,6 @@
 using Easy_Learn.UI.Helpers;
 using Easy_Learn.UI.Services;
+using Easy_Learn.UI.Services.FileUpload;
 using Easy_Learn.UI.ViewModels.AdminVM;
 using Easy_Learn.UI.ViewModels.Common;
 using Easy_Learn.UI.ViewModels.CourseVM;
@@ -124,33 +125,28 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
                 ViewBag.category = categorymap;
                 return View(vM);
             }
+            var upload = await FileUploadService.SaveCourseImageAsync(vM.Image, HttpContext.RequestAborted);
+            if (!upload.Success)
+            {
+                ModelState.AddModelError("Image", upload.ErrorMessage!);
+                ViewBag.category = categorymap;
+                return View(vM);
+            }
+
             try
             {
-                var ext = Path.GetExtension(vM.Image.FileName).ToLower();
-                if (ext != ".png" && ext != ".jpeg" && ext != ".jpg")
-                {
-                    ModelState.AddModelError("Image", "فرمت های قابل قبول (png,jpg,jpeg)");
-                    ViewBag.category = categorymap;
-                    return View(vM);
-                }
-
                 var map = _mapper.Map<CreateCourseDto>(vM);
-                map.Image = Path.GetFileName(vM.Image.FileName);
+                map.Image = upload.FileName;
                 map.Prerequisite = vM.TodoItems;
 
                 var apiresponse = await _client.CoursePOSTAsync(map, HttpContext.RequestAborted);
                 if (apiresponse.SuccessFul)
                 {
-                    string filePath = Path.Combine(Directory.GetCurrentDirectory(),
-                        "wwwroot", "Images", "course", map.Image);
-                    using (var stream = new FileStream(filePath, FileMode.Create))
-                    {
-                        vM.Image.CopyTo(stream);
-                    }
                     return RedirectToAction("Index", "Home", new { area = "Admin" });
                 }
                 else
                 {
+                    FileUploadService.DeleteCourseImage(upload.FileName);
                     if (apiresponse.Errors != null)
                         ViewBag.error = apiresponse.Errors;
                     else
@@ -161,6 +157,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
             }
             catch (Exception ex)
             {
+                FileUploadService.DeleteCourseImage(upload.FileName);
                 _errorReporter.Report(ex, "ایجاد دوره توسط ادمین", $"Course={vM?.Name}");
                 ViewBag.category = categorymap;
                 return View(vM);
@@ -230,46 +227,38 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
                 return View(vM);
             }
 
+            UploadResult? upload = null;
             try
             {
                 if (vM.Image != null)
                 {
-                    var ext = Path.GetExtension(vM.Image.FileName).ToLower();
-                    if (ext != ".png" && ext != ".jpeg" && ext != ".jpg")
+                    upload = await FileUploadService.SaveCourseImageAsync(vM.Image, HttpContext.RequestAborted);
+                    if (!upload.Success)
                     {
-                        ModelState.AddModelError("Image", "فرمت های قابل قبول (png,jpg,jpeg)");
+                        ModelState.AddModelError("Image", upload.ErrorMessage!);
                         return View(vM);
                     }
                 }
 
                 var map = _mapper.Map<UpdateCourseDto>(vM);
-                if (vM.Image == null)
-                {
-                    map.Image = vM.OldImage;
-                }
+                map.Image = upload?.FileName ?? vM.OldImage;
                 map.Prerequisite = vM.TodoItems;
 
                 var apiresponse = await _client.CoursePUTAsync(id, map, HttpContext.RequestAborted);
                 if (apiresponse.SuccessFul)
                 {
-                    if (vM.Image != null)
+                    if (upload != null)
                     {
-                        map.Image = Path.GetFileName(vM.Image.FileName);
-                        var newPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "Images", "course", map.Image);
-                        using (var stream = new FileStream(newPath, FileMode.Create))
-                        {
-                            vM.Image.CopyTo(stream);
-                        }
-
-                        var oldPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "Images", "course", vM.OldImage ?? "");
-                        if (!string.IsNullOrEmpty(vM.OldImage) && System.IO.File.Exists(oldPath))
-                        {
-                            System.IO.File.Delete(oldPath);
-                        }
+                        FileUploadService.DeleteCourseImage(vM.OldImage);
                     }
 
                     TempData["Success"] = "دوره با موفقیت ویرایش شد";
                     return RedirectToAction("Index", "Home", new { area = "Admin" });
+                }
+
+                if (upload != null)
+                {
+                    FileUploadService.DeleteCourseImage(upload.FileName);
                 }
 
                 if (apiresponse.Errors != null)
@@ -281,6 +270,11 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
             }
             catch (Exception ex)
             {
+                if (upload != null)
+                {
+                    FileUploadService.DeleteCourseImage(upload.FileName);
+                }
+
                 _errorReporter.Report(ex, "ویرایش دوره توسط ادمین", $"Course={vM?.Name}");
                 ViewBag.Message = "ویرایش دوره با خطا مواجه شد";
                 return View(vM);
