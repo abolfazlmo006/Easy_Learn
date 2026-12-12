@@ -23,7 +23,11 @@ public sealed class CartHubTests
 
         public string? Get() => _token;
 
+        public string? GetRefreshToken() => null;
+
         public void Set(string token) { }
+
+        public void SetRefreshToken(string token) { }
 
         public void Clear() { }
     }

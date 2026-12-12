@@ -34,6 +34,23 @@ namespace Easy_learn.WebApi.Controllers
             return this.ToActionResult(result);
         }
 
+        [HttpPost("Refresh")]
+        [ProducesResponseType(typeof(LoginResponse), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status401Unauthorized)]
+        public async Task<ActionResult<LoginResponse>> Refresh(RefreshTokenDto dto, CancellationToken cancellationToken)
+        {
+            var result = await _userService.Refresh(dto.RefreshToken, cancellationToken);
+            return this.ToActionResult(result);
+        }
+
+        [HttpPost("Revoke")]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
+        public async Task<ActionResult<Response>> Revoke(RefreshTokenDto dto, CancellationToken cancellationToken)
+        {
+            var result = await _userService.Revoke(dto.RefreshToken, cancellationToken);
+            return this.ToActionResult(result);
+        }
+
         [HttpPut("ConfirmEmail")]
         [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status404NotFound)]

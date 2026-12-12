@@ -87,6 +87,7 @@ builder.Services.AddIdentity<UserEntity, IdentityRole>(options =>
 // Infrastructure owns UserManager and the EF stores.
 builder.Services.AddScoped<IUserAccountManager, UserAccountManager>();
 builder.Services.AddScoped<ITokenFactory, JwtTokenProvider>();
+builder.Services.AddScoped<ITokenService, AuthTokenService>();
 
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
@@ -163,14 +164,9 @@ builder.Services.AddAuthentication(options =>
 .AddJwtBearer(options =>
 {
     options.SaveToken = true;
-    options.TokenValidationParameters = new TokenValidationParameters
-    {
-        ValidateIssuer = true,
-        ValidateAudience = true,
-        ValidIssuer = builder.Configuration["JWT:ValidIssuer"],
-        ValidAudience = builder.Configuration["JWT:ValidAudience"],
-        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(SigningKey()))
-    };
+    // Shared with the tests: issuer, audience, lifetime and signing key are all
+    // validated. Configuration is read lazily so the test host's values are seen.
+    options.TokenValidationParameters = JwtValidationParameters.Create(builder.Configuration);
 });
 // CORS: only the UI origins listed in Cors:AllowedOrigins may call the API from a
 // browser. Development falls back to the UI's launchSettings URLs; outside

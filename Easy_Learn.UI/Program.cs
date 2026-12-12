@@ -67,6 +67,21 @@ builder.Services.AddHttpClient<IClient, Client>(
     })
     .AddHttpMessageHandler<BearerTokenHandler>();
 
+// Refresh runs on its own client: it must not go through the bearer handler that is
+// asking for the refresh. The API endpoint is anonymous and takes the refresh token.
+// The refresher is a singleton so every parallel call (even across requests of one
+// session) shares a single in-flight refresh (see SingleFlightAuthTokenRefresher):
+// rotating twice would make the API treat the second call as reuse and revoke the family.
+builder.Services.AddHttpClient(Easy_Learn.UI.Services.Auth.ApiAuthTokenRefresher.HttpClientName, c =>
+{
+    c.BaseAddress = ad;
+    c.Timeout = TimeSpan.FromSeconds(30);
+});
+builder.Services.AddSingleton<Easy_Learn.UI.Services.Auth.ApiAuthTokenRefresher>();
+builder.Services.AddSingleton<Easy_Learn.UI.Services.Auth.IAuthTokenRefresher>(sp =>
+    new Easy_Learn.UI.Services.Auth.SingleFlightAuthTokenRefresher(
+        sp.GetRequiredService<Easy_Learn.UI.Services.Auth.ApiAuthTokenRefresher>()));
+
 builder.Services.AddSingleton<ILocalStorageService, LocalStorageService>();
 builder.Services.AddSingleton<IMessageSender, MessageSender>();
 builder.Services.AddSingleton<IEmailSender, SmtpEmailSender>();

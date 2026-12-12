@@ -83,6 +83,10 @@ namespace Easy_Learn.UI.Controllers
                     CookieAuthenticationDefaults.AuthenticationScheme));
 
                 _tokenStore.Set(apiresponse.Data);
+                if (!string.IsNullOrEmpty(apiresponse.RefreshToken))
+                {
+                    _tokenStore.SetRefreshToken(apiresponse.RefreshToken);
+                }
 
                 await HttpContext.SignInAsync(
                     CookieAuthenticationDefaults.AuthenticationScheme, user);
@@ -175,6 +179,29 @@ namespace Easy_Learn.UI.Controllers
         [ValidateAntiForgeryToken]
         public async Task<ActionResult> Logout()
         {
+            // End the token family on the API before dropping it locally, so a copied
+            // refresh token cannot be used after the user logs out.
+            var refreshToken = _tokenStore.GetRefreshToken();
+            if (!string.IsNullOrEmpty(refreshToken))
+            {
+                try
+                {
+                    await _client.RevokeAsync(new RefreshTokenDto { RefreshToken = refreshToken }, HttpContext.RequestAborted);
+                }
+                catch (ApiException)
+                {
+                    // Logout must succeed locally even when the API rejects the token.
+                }
+                catch (HttpRequestException)
+                {
+                    // ... and when the API is unreachable.
+                }
+                catch (TaskCanceledException)
+                {
+                    // ... and when the request is aborted (timeout or navigation).
+                }
+            }
+
             _tokenStore.Clear();
             await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
             return RedirectToAction("Login", "Authentication");

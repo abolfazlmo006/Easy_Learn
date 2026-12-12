@@ -35,5 +35,11 @@
     public class LoginResponse:Response
     {
         public string? FullName { get; set; }
+
+        /// <summary>
+        /// Rotating refresh token. Returned on login and on every refresh; the UI keeps it in
+        /// the server-side session and never in the auth cookie.
+        /// </summary>
+        public string? RefreshToken { get; set; }
     }
 }

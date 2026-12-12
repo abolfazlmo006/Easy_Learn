@@ -129,7 +129,7 @@ public sealed class UserProfilePagingTests : IDisposable
         return new UserService(
             userManager.Object,
             Mock.Of<IMapper>(),
-            Mock.Of<ITokenFactory>(),
+            Mock.Of<ITokenService>(),
             Mock.Of<IMessageSender>(),
             _unitOfWork,
             Mock.Of<IAuditService>(),

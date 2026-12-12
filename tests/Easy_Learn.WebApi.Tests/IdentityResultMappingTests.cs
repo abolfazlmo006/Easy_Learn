@@ -149,7 +149,7 @@ public sealed class IdentityResultMappingTests
         return new UserService(
             userManager.Object,
             Mock.Of<IMapper>(),
-            Mock.Of<ITokenFactory>(),
+            Mock.Of<ITokenService>(),
             Mock.Of<IMessageSender>(),
             Mock.Of<IUnitOfWork>(),
             Mock.Of<IAuditService>(),

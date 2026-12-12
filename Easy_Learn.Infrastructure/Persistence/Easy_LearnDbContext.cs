@@ -28,6 +28,7 @@ namespace Easy_Learn.Infrastructure.Persistence
         public DbSet<CommentReplyEntity> CommentReplies { get; set; }
         public DbSet<CommentReactionEntity> CommentReactions { get; set; }
         public DbSet<AuditLogEntity> AuditLogs { get; set; }
+        public DbSet<RefreshTokenEntity> RefreshTokens { get; set; }
 
 
         protected override void OnModelCreating(ModelBuilder builder)

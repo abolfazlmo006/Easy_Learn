@@ -1,3 +1,5 @@
+using Easy_Learn.Infrastructure.Services;
+
 namespace Easy_learn.WebApi;
 
 /// <summary>
@@ -41,6 +43,21 @@ public static class StartupConfigurationValidator
                 $"Missing required configuration: {string.Join(", ", missing)}. {SetupHint}");
         }
 
+        // HMAC-SHA256 needs a 256-bit key. A short "secret" is guessable, so the API
+        // refuses to start rather than silently signing with weak material.
+        var signingKeyBytes = System.Text.Encoding.UTF8.GetByteCount(configuration["JWT:Secret"]!);
+        if (signingKeyBytes < JwtTokenFactory.MinimumSigningKeyBytes)
+        {
+            throw new InvalidOperationException(
+                $"JWT:Secret must be at least {JwtTokenFactory.MinimumSigningKeyBytes} bytes " +
+                $"(it is {signingKeyBytes}). Generate one with `openssl rand -base64 48`. {SetupHint}");
+        }
+
+        // The access token is short-lived and refreshed; keep the configured values in
+        // the documented windows so a typo cannot re-create a long-lived bearer token.
+        RequireRange(configuration, JwtTokenFactory.AccessTokenMinutesKey, 30, 60);
+        RequireRange(configuration, AuthTokenService.RefreshTokenDaysKey, 7, 14);
+
         // Email is optional, but a partially configured SMTP block is a startup
         // error: it would otherwise fail much later, on the first email, with a
         // NullReferenceException. Configure all of it or none of it.
@@ -82,6 +99,22 @@ public static class StartupConfigurationValidator
         if (string.IsNullOrWhiteSpace(configuration[key]))
         {
             missing.Add(key);
+        }
+    }
+
+    /// <summary>Validates an optional numeric setting only when it is present (defaults are valid).</summary>
+    private static void RequireRange(IConfiguration configuration, string key, int minimum, int maximum)
+    {
+        var raw = configuration[key];
+        if (string.IsNullOrWhiteSpace(raw))
+        {
+            return;
+        }
+
+        if (!int.TryParse(raw, out var value) || value < minimum || value > maximum)
+        {
+            throw new InvalidOperationException(
+                $"{key} must be a number between {minimum} and {maximum} (it is '{raw}'). {SetupHint}");
         }
     }
 }

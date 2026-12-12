@@ -4,16 +4,16 @@
     {
         private readonly IUserAccountManager _userManager;
         private readonly IMapper _mapper;
-        private readonly ITokenFactory _tokenFactory;
+        private readonly ITokenService _tokenService;
         private readonly IMessageSender _messageSender;
         private readonly IUnitOfWork _unitOfWork;
         private readonly IAuditService _auditService;
         private readonly ICurrentUser _currentUser;
-        public UserService(IUserAccountManager userManager, IMapper mapper, ITokenFactory tokenFactory, IMessageSender messageSender, IUnitOfWork unitOfWork, IAuditService auditService, ICurrentUser currentUser)
+        public UserService(IUserAccountManager userManager, IMapper mapper, ITokenService tokenService, IMessageSender messageSender, IUnitOfWork unitOfWork, IAuditService auditService, ICurrentUser currentUser)
         {
             _userManager = userManager;
             _mapper = mapper;
-            _tokenFactory = tokenFactory;
+            _tokenService = tokenService;
             _messageSender = messageSender;
             _unitOfWork = unitOfWork;
             _auditService = auditService;
@@ -141,7 +141,7 @@
             }
 
             var roles = await _userManager.GetRolesAsync(user);
-            var token = _tokenFactory.Create(user, roles);
+            var tokens = await _tokenService.IssueAsync(user, roles, cancellationToken);
 
             await _auditService.LogAsync(user.UserName, "Login", "ورود موفق به حساب کاربری", cancellationToken: cancellationToken);
 
@@ -149,8 +149,42 @@
             {
                 Message = "ورود با موفقیت انجام شد",
                 SuccessFul = true,
-                Data = token,
+                Data = tokens.AccessToken,
+                RefreshToken = tokens.RefreshToken,
                 FullName = user.Full_Name
+            };
+        }
+
+        public async Task<LoginResponse> Refresh(string refreshToken, CancellationToken cancellationToken = default)
+        {
+            var tokens = await _tokenService.RefreshAsync(refreshToken, cancellationToken);
+            if (tokens is null)
+            {
+                // Unknown, expired, revoked or replayed: the caller must sign in again.
+                return new LoginResponse
+                {
+                    Message = "نشست شما منقضی شده است. لطفاً دوباره وارد شوید",
+                    SuccessFul = false,
+                    ErrorType = ResponseErrorType.Unauthorized
+                };
+            }
+
+            return new LoginResponse
+            {
+                Message = "نشست با موفقیت تمدید شد",
+                SuccessFul = true,
+                Data = tokens.AccessToken,
+                RefreshToken = tokens.RefreshToken
+            };
+        }
+
+        public async Task<Response> Revoke(string refreshToken, CancellationToken cancellationToken = default)
+        {
+            await _tokenService.RevokeAsync(refreshToken, cancellationToken);
+            return new Response
+            {
+                Message = "خروج با موفقیت انجام شد",
+                SuccessFul = true
             };
         }
 

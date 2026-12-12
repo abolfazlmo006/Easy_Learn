@@ -333,6 +333,8 @@ dotnet run --project Easy_Learn.UI
 | `ConnectionStrings:DefaultConnection` | API | SQL Server connection string |
 | `JWT:Secret` | API | Symmetric signing key |
 | `JWT:ValidIssuer` / `JWT:ValidAudience` | API | JWT issuer/audience validation |
+| `JWT:AccessTokenMinutes` | API | Access-token lifetime in minutes (30-60, default 45) |
+| `JWT:RefreshTokenDays` | API | Refresh-token lifetime in days (7-14, default 10) |
 | `Cors:AllowedOrigins` | API | UI origins allowed to call the API from a browser (required outside Development) |
 | `EmailSetting:Host` / `Port` / `Email` / `Email_Complete` / `Password` | API & UI | SMTP settings |
 | `BaseAddress` | UI | API base URL used by the typed client |
