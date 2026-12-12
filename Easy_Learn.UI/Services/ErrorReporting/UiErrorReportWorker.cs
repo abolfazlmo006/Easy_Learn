@@ -43,6 +43,11 @@ public sealed class UiErrorReportWorker : BackgroundService
     public override async Task StopAsync(CancellationToken cancellationToken)
     {
         _queue.Complete();
+        // BackgroundService schedules ExecuteAsync on the thread pool, so an
+        // immediate shutdown can cancel it before it ever drains the queue.
+        // Wait for the completed queue to be consumed first; the stopping token
+        // only cancels the drain after this wait, bounded by the caller's token.
+        await _queue.Reader.Completion.WaitAsync(cancellationToken);
         await base.StopAsync(cancellationToken);
     }
 

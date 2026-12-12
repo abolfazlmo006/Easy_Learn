@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   build-test-scan:
-    name: Build, test and vulnerability scan
+    name: Build, test, coverage and vulnerability scan
     runs-on: ubuntu-latest
 
     steps:
@@ -21,14 +21,39 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
+      # dotnet-ef is a local tool (dotnet-tools.json); restore it so local
+      # commands and any future migration step resolve the pinned version.
+      - name: Restore tools
+        run: dotnet tool restore
+
       - name: Restore
         run: dotnet restore
 
+      # Only the deterministic fixers are gated. `dotnet format analyzers` is
+      # not: its compiler-warning code fixes rewrite nullable annotations (and
+      # are not idempotent), so it would keep proposing changes across the
+      # whole solution. `whitespace` and `style` are clean and stable.
+      - name: Format check
+        run: |
+          dotnet format whitespace Easy_Learn.sln --verify-no-changes --no-restore
+          dotnet format style Easy_Learn.sln --verify-no-changes --no-restore
+
       - name: Build
-        run: dotnet build -c Release
+        run: dotnet build -c Release --no-restore
 
-      - name: Test
-        run: dotnet test -c Release --no-build
+      # coverlet.collector writes one Cobertura XML per test project.
+      - name: Test with coverage
+        run: >
+          dotnet test -c Release --no-build
+          --collect:"XPlat Code Coverage"
+          --results-directory "${{ runner.temp }}/coverage"
 
+      # Floors live in scripts/check-coverage.sh; they are a ratchet, not a target.
+      - name: Coverage gate
+        run: bash scripts/check-coverage.sh "${{ runner.temp }}"/coverage/*/coverage.cobertura.xml
+
+      # Prints every advisory (transitive included) without failing: the
+      # remaining ones are known transitive dependencies. Flip to a hard gate
+      # once they are upgraded.
       - name: Scan for vulnerable packages
         run: dotnet list package --vulnerable --include-transitive
