@@ -14,11 +14,13 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         private readonly IClient _client;
         private readonly IMapper _mapper;
         private readonly IUiErrorReporter _errorReporter;
-        public VideoController(IClient client, IMapper mapper, IUiErrorReporter errorReporter)
+        private readonly FileUploadService _fileUploadService;
+        public VideoController(IClient client, IMapper mapper, IUiErrorReporter errorReporter, FileUploadService fileUploadService)
         {
             _client = client;
             _mapper = mapper;
             _errorReporter = errorReporter;
+            _fileUploadService = fileUploadService;
         }
 
         public async Task<ActionResult> Index()
@@ -106,7 +108,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
             {
                 if (vM.Video != null)
                 {
-                    upload = await FileUploadService.SaveVideoAsync(vM.Video, HttpContext.RequestAborted);
+                    upload = await _fileUploadService.SaveVideoAsync(vM.Video, HttpContext.RequestAborted);
                     if (!upload.Success)
                     {
                         ModelState.AddModelError("Video", upload.ErrorMessage!);
@@ -126,7 +128,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
                 {
                     if (upload != null)
                     {
-                        FileUploadService.DeleteVideo(vM.OldVideoAddress);
+                        _fileUploadService.DeleteVideo(vM.OldVideoAddress);
                     }
 
                     TempData["Success"] = "ویدیو با موفقیت ویرایش شد";
@@ -135,7 +137,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
 
                 if (upload != null)
                 {
-                    FileUploadService.DeleteVideo(upload.FileName);
+                    _fileUploadService.DeleteVideo(upload.FileName);
                 }
 
                 ViewBag.Message = response.Message;
@@ -145,7 +147,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
             {
                 if (upload != null)
                 {
-                    FileUploadService.DeleteVideo(upload.FileName);
+                    _fileUploadService.DeleteVideo(upload.FileName);
                 }
 
                 _errorReporter.Report(ex, "ویرایش ویدیو توسط ادمین", $"videoId={id}");

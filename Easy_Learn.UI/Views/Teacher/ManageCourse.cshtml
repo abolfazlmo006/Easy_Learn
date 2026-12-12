@@ -178,7 +178,9 @@
                             <div class="d-flex align-center">
                                 <div class="video-item-actions">
                                     <a asp-controller="Teacher" asp-action="EditVideo" asp-route-CourseId="@ViewData["ID"]" asp-route-Id="@item.Id" class="btn-action btn-action-edit" title="ویرایش ویدیو"><i class="fas fa-pen"></i></a>
-                                    <a asp-controller="Teacher" asp-action="DeleteVideo" asp-route-Id="@ViewData["ID"]" asp-route-VideoId="@item.Id" asp-route-Video="@item.VideoAddress" class="btn-action btn-action-delete" title="حذف ویدیو"><i class="fas fa-trash"></i></a>
+                                    <form asp-controller="Teacher" asp-action="DeleteVideo" asp-route-Id="@ViewData["ID"]" asp-route-VideoId="@item.Id" asp-route-Video="@item.VideoAddress" method="post" class="d-inline">
+                                        <button type="submit" class="btn-action btn-action-delete" title="حذف ویدیو"><i class="fas fa-trash"></i></button>
+                                    </form>
                                 </div>
                                 <span class="video-item-chevron"><i class="fas fa-chevron-down"></i></span>
                             </div>

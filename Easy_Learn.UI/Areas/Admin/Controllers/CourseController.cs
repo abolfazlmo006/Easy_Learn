@@ -16,11 +16,13 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         private readonly IClient _client;
         private readonly IMapper _mapper;
         private readonly IUiErrorReporter _errorReporter;
-        public CourseController(IClient client, IMapper mapper, IUiErrorReporter errorReporter)
+        private readonly FileUploadService _fileUploadService;
+        public CourseController(IClient client, IMapper mapper, IUiErrorReporter errorReporter, FileUploadService fileUploadService)
         {
             _client = client;
             _mapper = mapper;
             _errorReporter = errorReporter;
+            _fileUploadService = fileUploadService;
         }
 
         public async Task<ActionResult> Index(int page = 1, int pageSize = 10, string search = null, string status = null)
@@ -125,7 +127,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
                 ViewBag.category = categorymap;
                 return View(vM);
             }
-            var upload = await FileUploadService.SaveCourseImageAsync(vM.Image, HttpContext.RequestAborted);
+            var upload = await _fileUploadService.SaveCourseImageAsync(vM.Image, HttpContext.RequestAborted);
             if (!upload.Success)
             {
                 ModelState.AddModelError("Image", upload.ErrorMessage!);
@@ -146,7 +148,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
                 }
                 else
                 {
-                    FileUploadService.DeleteCourseImage(upload.FileName);
+                    _fileUploadService.DeleteCourseImage(upload.FileName);
                     if (apiresponse.Errors != null)
                         ViewBag.error = apiresponse.Errors;
                     else
@@ -157,7 +159,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
             }
             catch (Exception ex)
             {
-                FileUploadService.DeleteCourseImage(upload.FileName);
+                _fileUploadService.DeleteCourseImage(upload.FileName);
                 _errorReporter.Report(ex, "ایجاد دوره توسط ادمین", $"Course={vM?.Name}");
                 ViewBag.category = categorymap;
                 return View(vM);
@@ -232,7 +234,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
             {
                 if (vM.Image != null)
                 {
-                    upload = await FileUploadService.SaveCourseImageAsync(vM.Image, HttpContext.RequestAborted);
+                    upload = await _fileUploadService.SaveCourseImageAsync(vM.Image, HttpContext.RequestAborted);
                     if (!upload.Success)
                     {
                         ModelState.AddModelError("Image", upload.ErrorMessage!);
@@ -249,7 +251,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
                 {
                     if (upload != null)
                     {
-                        FileUploadService.DeleteCourseImage(vM.OldImage);
+                        _fileUploadService.DeleteCourseImage(vM.OldImage);
                     }
 
                     TempData["Success"] = "دوره با موفقیت ویرایش شد";
@@ -258,7 +260,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
 
                 if (upload != null)
                 {
-                    FileUploadService.DeleteCourseImage(upload.FileName);
+                    _fileUploadService.DeleteCourseImage(upload.FileName);
                 }
 
                 if (apiresponse.Errors != null)
@@ -272,7 +274,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
             {
                 if (upload != null)
                 {
-                    FileUploadService.DeleteCourseImage(upload.FileName);
+                    _fileUploadService.DeleteCourseImage(upload.FileName);
                 }
 
                 _errorReporter.Report(ex, "ویرایش دوره توسط ادمین", $"Course={vM?.Name}");

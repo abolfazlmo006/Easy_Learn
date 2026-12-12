@@ -1,5 +1,7 @@
 using Easy_Learn.UI.Services.FileUpload;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
+using Moq;
 
 namespace Easy_Learn.UI.Tests;
 
@@ -70,6 +72,30 @@ public sealed class FileUploadServiceTests : IDisposable
         yield return new object[] { WebmHeader(), "clip.webm", "video/webm", ".webm" };
         yield return new object[] { MkvHeader(), "clip.mkv", "video/x-matroska", ".mkv" };
         yield return new object[] { OggHeader(), "clip.ogg", "video/ogg", ".ogg" };
+    }
+
+    [Fact]
+    public void UploadDirectories_ComeFromTheHostWebRoot_NotTheWorkingDirectory()
+    {
+        var webRoot = Path.Combine(_root, "wwwroot");
+        var environment = new Mock<IWebHostEnvironment>();
+        environment.SetupGet(e => e.WebRootPath).Returns(webRoot);
+        var service = new FileUploadService(environment.Object);
+
+        Assert.Equal(Path.Combine(webRoot, "Images", "course"), service.CourseImageDirectory);
+        Assert.Equal(Path.Combine(webRoot, "Videos"), service.VideoDirectory);
+    }
+
+    [Fact]
+    public void UploadDirectories_FallBackToContentRoot_WhenWebRootIsMissing()
+    {
+        var contentRoot = Path.Combine(_root, "content");
+        var environment = new Mock<IWebHostEnvironment>();
+        environment.SetupGet(e => e.WebRootPath).Returns(string.Empty);
+        environment.SetupGet(e => e.ContentRootPath).Returns(contentRoot);
+        var service = new FileUploadService(environment.Object);
+
+        Assert.Equal(Path.Combine(contentRoot, "wwwroot", "Videos"), service.VideoDirectory);
     }
 
     [Fact]

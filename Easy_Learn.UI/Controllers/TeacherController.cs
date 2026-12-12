@@ -14,11 +14,13 @@ namespace Easy_Learn.UI.Controllers
         private readonly IClient _client;
         private readonly IMapper _mapper;
         private readonly IUiErrorReporter _errorReporter;
-        public TeacherController(IClient client, IMapper mapper, IUiErrorReporter errorReporter)
+        private readonly FileUploadService _fileUploadService;
+        public TeacherController(IClient client, IMapper mapper, IUiErrorReporter errorReporter, FileUploadService fileUploadService)
         {
             _client = client;
             _mapper = mapper;
             _errorReporter = errorReporter;
+            _fileUploadService = fileUploadService;
         }
 
         public async Task<ActionResult> Index()
@@ -187,7 +189,7 @@ namespace Easy_Learn.UI.Controllers
                 return await CreateViewWithCategoriesAsync(vM);
             }
 
-            var upload = await FileUploadService.SaveCourseImageAsync(vM.Image, HttpContext.RequestAborted);
+            var upload = await _fileUploadService.SaveCourseImageAsync(vM.Image, HttpContext.RequestAborted);
             if (!upload.Success)
             {
                 ModelState.AddModelError("Image", upload.ErrorMessage!);
@@ -205,7 +207,7 @@ namespace Easy_Learn.UI.Controllers
                     return RedirectToAction(nameof(Index));
                 }
 
-                FileUploadService.DeleteCourseImage(upload.FileName);
+                _fileUploadService.DeleteCourseImage(upload.FileName);
                 if (apiresponse.Errors != null)
                 {
                     ViewBag.error = apiresponse.Errors;
@@ -219,7 +221,7 @@ namespace Easy_Learn.UI.Controllers
             }
             catch (Exception ex)
             {
-                FileUploadService.DeleteCourseImage(upload.FileName);
+                _fileUploadService.DeleteCourseImage(upload.FileName);
                 _errorReporter.Report(ex, "ایجاد دوره توسط مدرس", $"Course={vM?.Name}");
                 return await CreateViewWithCategoriesAsync(vM);
             }
@@ -324,7 +326,7 @@ namespace Easy_Learn.UI.Controllers
             {
                 if (vM.Video != null)
                 {
-                    upload = await FileUploadService.SaveVideoAsync(vM.Video, HttpContext.RequestAborted);
+                    upload = await _fileUploadService.SaveVideoAsync(vM.Video, HttpContext.RequestAborted);
                     if (!upload.Success)
                     {
                         ModelState.AddModelError("Video", upload.ErrorMessage!);
@@ -346,7 +348,7 @@ namespace Easy_Learn.UI.Controllers
                 {
                     if (upload != null)
                     {
-                        FileUploadService.DeleteVideo(vM.OldVideoAddress);
+                        _fileUploadService.DeleteVideo(vM.OldVideoAddress);
                     }
 
                     return RedirectToAction(nameof(ManageCourse), new { Id = CourseId });
@@ -355,7 +357,7 @@ namespace Easy_Learn.UI.Controllers
                 {
                     if (upload != null)
                     {
-                        FileUploadService.DeleteVideo(upload.FileName);
+                        _fileUploadService.DeleteVideo(upload.FileName);
                     }
 
                     if (apiresponse.Errors != null)
@@ -373,7 +375,7 @@ namespace Easy_Learn.UI.Controllers
             {
                 if (upload != null)
                 {
-                    FileUploadService.DeleteVideo(upload.FileName);
+                    _fileUploadService.DeleteVideo(upload.FileName);
                 }
 
                 _errorReporter.Report(ex, "ویرایش ویدیو (بدون فایل) توسط مدرس", $"VideoId={Id}");
@@ -397,7 +399,7 @@ namespace Easy_Learn.UI.Controllers
             {
                 return View(vM);
             }
-            var upload = await FileUploadService.SaveVideoAsync(vM.Video, HttpContext.RequestAborted);
+            var upload = await _fileUploadService.SaveVideoAsync(vM.Video, HttpContext.RequestAborted);
             if (!upload.Success)
             {
                 ModelState.AddModelError("Video", upload.ErrorMessage!);
@@ -416,7 +418,7 @@ namespace Easy_Learn.UI.Controllers
                 }
                 else
                 {
-                    FileUploadService.DeleteVideo(upload.FileName);
+                    _fileUploadService.DeleteVideo(upload.FileName);
                     if (apiresponse.Errors != null)
                     {
                         ViewBag.Error = apiresponse.Errors;
@@ -431,21 +433,23 @@ namespace Easy_Learn.UI.Controllers
             }
             catch (Exception ex)
             {
-                FileUploadService.DeleteVideo(upload.FileName);
+                _fileUploadService.DeleteVideo(upload.FileName);
                 _errorReporter.Report(ex, "ویرایش ویدیو توسط مدرس", $"VideoId={Id}");
                 return View(vM);
             }
 
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         [Route("Teacher/ManageCourse/{Id:int}/DeleteVideo/{VideoId:int}/{Video}")]
         public async Task<ActionResult> DeleteVideo(int Id, int VideoId, string Video)
         {
-            FileUploadService.DeleteVideo(Video);
-
             try
             {
+                // The API enforces ownership; only remove the stored file once it succeeded.
                 await _client.VideoDELETEAsync(VideoId, HttpContext.RequestAborted);
+                _fileUploadService.DeleteVideo(Video);
             }
             catch (Easy_Learn.UI.Services.Base.ApiException ex)
             {
@@ -512,7 +516,7 @@ namespace Easy_Learn.UI.Controllers
             {
                 if (vM.Image != null)
                 {
-                    upload = await FileUploadService.SaveCourseImageAsync(vM.Image, HttpContext.RequestAborted);
+                    upload = await _fileUploadService.SaveCourseImageAsync(vM.Image, HttpContext.RequestAborted);
                     if (!upload.Success)
                     {
                         ModelState.AddModelError("Image", upload.ErrorMessage!);
@@ -531,7 +535,7 @@ namespace Easy_Learn.UI.Controllers
                 {
                     if (upload != null)
                     {
-                        FileUploadService.DeleteCourseImage(vM.OldImage);
+                        _fileUploadService.DeleteCourseImage(vM.OldImage);
                     }
 
                     return RedirectToAction(nameof(Index));
@@ -540,7 +544,7 @@ namespace Easy_Learn.UI.Controllers
                 {
                     if (upload != null)
                     {
-                        FileUploadService.DeleteCourseImage(upload.FileName);
+                        _fileUploadService.DeleteCourseImage(upload.FileName);
                     }
 
                     if (apiresponse.Errors != null)
@@ -562,7 +566,7 @@ namespace Easy_Learn.UI.Controllers
                 // submitted values and explain how to retry instead of a generic error.
                 if (upload != null)
                 {
-                    FileUploadService.DeleteCourseImage(upload.FileName);
+                    _fileUploadService.DeleteCourseImage(upload.FileName);
                 }
 
                 ViewBag.Message = "این دوره توسط کاربر دیگری تغییر کرده است؛ لطفاً صفحه را دوباره بارگذاری کرده و ویرایش را مجدداً انجام دهید";
@@ -573,7 +577,7 @@ namespace Easy_Learn.UI.Controllers
             {
                 if (upload != null)
                 {
-                    FileUploadService.DeleteCourseImage(upload.FileName);
+                    _fileUploadService.DeleteCourseImage(upload.FileName);
                 }
 
                 _errorReporter.Report(ex, "ویرایش دوره توسط مدرس", $"CourseId={Id}, Course={vM?.Name}");

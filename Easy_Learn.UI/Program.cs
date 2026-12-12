@@ -82,6 +82,7 @@ builder.Services.AddSingleton<Easy_Learn.UI.Services.Auth.IAuthTokenRefresher>(s
     new Easy_Learn.UI.Services.Auth.SingleFlightAuthTokenRefresher(
         sp.GetRequiredService<Easy_Learn.UI.Services.Auth.ApiAuthTokenRefresher>()));
 
+builder.Services.AddSingleton<Easy_Learn.UI.Services.FileUpload.FileUploadService>();
 builder.Services.AddSingleton<ILocalStorageService, LocalStorageService>();
 builder.Services.AddSingleton<IMessageSender, MessageSender>();
 builder.Services.AddSingleton<IEmailSender, SmtpEmailSender>();

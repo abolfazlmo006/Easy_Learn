@@ -2,8 +2,10 @@ using AutoMapper;
 using Easy_Learn.UI.Controllers;
 using Easy_Learn.UI.Services;
 using Easy_Learn.UI.Services.Base;
+using Easy_Learn.UI.Services.FileUpload;
 using Easy_Learn.UI.ViewModels.CategoryVM;
 using Easy_Learn.UI.ViewModels.CourseVM;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
@@ -16,7 +18,7 @@ public sealed class TeacherCreateCourseTests
     // Teacher create-course POST used to fetch the category list before saving
     // even though it is only needed to render the form again. The list is now
     // fetched lazily, once, and only on the re-render paths.
-    private static (TeacherController Controller, Mock<IClient> Client) CreateController()
+    private static (TeacherController Controller, Mock<IClient> Client, string WebRoot) CreateController()
     {
         var client = new Mock<IClient>();
         var mapper = new Mock<IMapper>();
@@ -27,11 +29,18 @@ public sealed class TeacherCreateCourseTests
             .Setup(m => m.Map<CreateCourseDto>(It.IsAny<object>()))
             .Returns(new CreateCourseDto());
 
-        var controller = new TeacherController(client.Object, mapper.Object, new Mock<IUiErrorReporter>().Object)
+        var webRoot = Path.Combine(Path.GetTempPath(), "easylearn-ui-tests", Guid.NewGuid().ToString("N"));
+        var environment = new Mock<IWebHostEnvironment>();
+        environment.SetupGet(e => e.WebRootPath).Returns(webRoot);
+        environment.SetupGet(e => e.ContentRootPath).Returns(webRoot);
+        var uploads = new FileUploadService(environment.Object);
+
+        var controller = new TeacherController(
+            client.Object, mapper.Object, new Mock<IUiErrorReporter>().Object, uploads)
         {
             ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() }
         };
-        return (controller, client);
+        return (controller, client, webRoot);
     }
 
     private static IFormFile PngImage(string fileName = "course.png")
@@ -69,29 +78,27 @@ public sealed class TeacherCreateCourseTests
     [Fact]
     public async Task Post_WhenSaveSucceeds_DoesNotFetchCategories()
     {
-        var (controller, client) = CreateController();
+        var (controller, client, webRoot) = CreateController();
         SetupCategories(client);
         client
             .Setup(c => c.CoursePOSTAsync(It.IsAny<CreateCourseDto>(), It.IsAny<CancellationToken>()))
             .Returns(() => Task.FromResult(new Response { SuccessFul = true }));
 
-        var imageDirectory = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "Images", "course");
-        Directory.CreateDirectory(imageDirectory);
-        var existingFiles = Directory.GetFiles(imageDirectory).ToHashSet(StringComparer.Ordinal);
+        var imageDirectory = Path.Combine(webRoot, "Images", "course");
         try
         {
             var result = await controller.CreateCourse(ValidModel());
 
             Assert.IsType<RedirectToActionResult>(result);
             client.Verify(c => c.GetAsync(It.IsAny<CancellationToken>()), Times.Never);
-            // The stored name is generated on the server, so exactly one new file appears.
-            Assert.Single(Directory.GetFiles(imageDirectory), f => !existingFiles.Contains(f));
+            // The stored name is generated on the server and lands under the host's web root.
+            Assert.Single(Directory.GetFiles(imageDirectory));
         }
         finally
         {
-            foreach (var writtenImage in Directory.GetFiles(imageDirectory).Where(f => !existingFiles.Contains(f)))
+            if (Directory.Exists(webRoot))
             {
-                File.Delete(writtenImage);
+                Directory.Delete(webRoot, recursive: true);
             }
         }
     }
@@ -99,7 +106,7 @@ public sealed class TeacherCreateCourseTests
     [Fact]
     public async Task Post_WhenSaveFails_FetchesCategoriesOnceForTheForm()
     {
-        var (controller, client) = CreateController();
+        var (controller, client, _) = CreateController();
         SetupCategories(client);
         client
             .Setup(c => c.CoursePOSTAsync(It.IsAny<CreateCourseDto>(), It.IsAny<CancellationToken>()))
@@ -117,7 +124,7 @@ public sealed class TeacherCreateCourseTests
     [Fact]
     public async Task Post_WhenModelInvalid_FetchesCategoriesOnceForTheForm()
     {
-        var (controller, client) = CreateController();
+        var (controller, client, _) = CreateController();
         SetupCategories(client);
         controller.ModelState.AddModelError("Name", "required");
 

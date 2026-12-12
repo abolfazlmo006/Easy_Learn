@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 
 namespace Easy_Learn.UI.Services.FileUpload
@@ -15,8 +16,10 @@ namespace Easy_Learn.UI.Services.FileUpload
     /// it is within the size limit and its magic bytes agree with the declared type. The stored
     /// name is always generated on the server, and every resolved path must stay under its root.
     /// </summary>
-    public static class FileUploadService
+    public sealed class FileUploadService
     {
+        private readonly IWebHostEnvironment _environment;
+
         public const long MaxImageSizeBytes = 5 * 1024 * 1024;
         public const long MaxVideoSizeBytes = 1024L * 1024 * 1024;
 
@@ -93,16 +96,28 @@ namespace Easy_Learn.UI.Services.FileUpload
             Detect = DetectVideo
         };
 
-        public static string CourseImageDirectory =>
-            Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "Images", "course");
+        public FileUploadService(IWebHostEnvironment environment)
+        {
+            _environment = environment;
+        }
 
-        public static string VideoDirectory =>
-            Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "Videos");
+        /// <summary>
+        /// The app's wwwroot, resolved by the host - never the process working
+        /// directory, which is unrelated to the deployed content root.
+        /// </summary>
+        private string WebRoot =>
+            string.IsNullOrEmpty(_environment.WebRootPath)
+                ? Path.Combine(_environment.ContentRootPath, "wwwroot")
+                : _environment.WebRootPath;
 
-        public static Task<UploadResult> SaveCourseImageAsync(IFormFile? file, CancellationToken cancellationToken = default) =>
+        public string CourseImageDirectory => Path.Combine(WebRoot, "Images", "course");
+
+        public string VideoDirectory => Path.Combine(WebRoot, "Videos");
+
+        public Task<UploadResult> SaveCourseImageAsync(IFormFile? file, CancellationToken cancellationToken = default) =>
             SaveImageAsync(file, CourseImageDirectory, cancellationToken);
 
-        public static Task<UploadResult> SaveVideoAsync(IFormFile? file, CancellationToken cancellationToken = default) =>
+        public Task<UploadResult> SaveVideoAsync(IFormFile? file, CancellationToken cancellationToken = default) =>
             SaveVideoAsync(file, VideoDirectory, cancellationToken);
 
         public static Task<UploadResult> SaveImageAsync(IFormFile? file, string rootDirectory, CancellationToken cancellationToken = default) =>
@@ -115,9 +130,9 @@ namespace Easy_Learn.UI.Services.FileUpload
         internal static Task<UploadResult> SaveVideoAsync(IFormFile? file, string rootDirectory, long maxSizeBytes, CancellationToken cancellationToken = default) =>
             SaveAsync(file, rootDirectory, VideoPolicy, cancellationToken, maxSizeBytes);
 
-        public static void DeleteCourseImage(string? fileName) => DeleteFile(CourseImageDirectory, fileName);
+        public void DeleteCourseImage(string? fileName) => DeleteFile(CourseImageDirectory, fileName);
 
-        public static void DeleteVideo(string? fileName) => DeleteFile(VideoDirectory, fileName);
+        public void DeleteVideo(string? fileName) => DeleteFile(VideoDirectory, fileName);
 
         /// <summary>
         /// Deletes a stored file only when the name is a plain file name and the resolved path
