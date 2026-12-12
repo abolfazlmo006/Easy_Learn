@@ -111,6 +111,10 @@ namespace Easy_Learn.UI.Services.FileUpload
         public static Task<UploadResult> SaveVideoAsync(IFormFile? file, string rootDirectory, CancellationToken cancellationToken = default) =>
             SaveAsync(file, rootDirectory, VideoPolicy, cancellationToken);
 
+        // Test hook: lets a test exercise the streaming size guard with a small limit.
+        internal static Task<UploadResult> SaveVideoAsync(IFormFile? file, string rootDirectory, long maxSizeBytes, CancellationToken cancellationToken = default) =>
+            SaveAsync(file, rootDirectory, VideoPolicy, cancellationToken, maxSizeBytes);
+
         public static void DeleteCourseImage(string? fileName) => DeleteFile(CourseImageDirectory, fileName);
 
         public static void DeleteVideo(string? fileName) => DeleteFile(VideoDirectory, fileName);
@@ -148,8 +152,10 @@ namespace Easy_Learn.UI.Services.FileUpload
             IFormFile? file,
             string rootDirectory,
             UploadPolicy policy,
-            CancellationToken cancellationToken)
+            CancellationToken cancellationToken,
+            long? maxSizeBytes = null)
         {
+            var sizeLimit = maxSizeBytes ?? policy.MaxSizeBytes;
             if (file is null || file.Length == 0)
             {
                 return UploadResult.Fail(EmptyFileMessage);
@@ -176,7 +182,7 @@ namespace Easy_Learn.UI.Services.FileUpload
                 }
             }
 
-            if (file.Length > policy.MaxSizeBytes)
+            if (file.Length > sizeLimit)
             {
                 return UploadResult.Fail(policy.SizeMessage);
             }
@@ -187,6 +193,11 @@ namespace Easy_Learn.UI.Services.FileUpload
             if (headerLength == 0)
             {
                 return UploadResult.Fail(EmptyFileMessage);
+            }
+
+            if (headerLength > sizeLimit)
+            {
+                return UploadResult.Fail(policy.SizeMessage);
             }
 
             var detectedKind = policy.Detect(header.AsSpan(0, headerLength));
@@ -215,7 +226,7 @@ namespace Easy_Learn.UI.Services.FileUpload
                 while ((read = await input.ReadAsync(buffer, cancellationToken)) > 0)
                 {
                     total += read;
-                    if (total > policy.MaxSizeBytes)
+                    if (total > sizeLimit)
                     {
                         exceededLimit = true;
                         break;
@@ -223,6 +234,12 @@ namespace Easy_Learn.UI.Services.FileUpload
 
                     await output.WriteAsync(buffer.AsMemory(0, read), cancellationToken);
                 }
+            }
+            catch (OperationCanceledException)
+            {
+                // The client aborted: remove the partial file, then let the request unwind.
+                TryDelete(fullPath);
+                throw;
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException)
             {
