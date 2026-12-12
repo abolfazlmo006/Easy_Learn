@@ -237,18 +237,21 @@ public sealed class BearerTokenHandlerTests
     }
 
     [Fact]
-    public async Task SendAsync_WhenRetryIsAlso401_ReturnsItWithoutLooping()
+    public async Task SendAsync_WhenRetryIsAlso401_ClearsSessionAndThrowsSessionExpired()
     {
         var store = new FakeTokenStore("old-access", "old-refresh");
         var refresher = new FakeRefresher(new RefreshedTokens("new-access", "new-refresh"));
         var inner = new ScriptedHandler(_ => Unauthorized());
         var handler = new BearerTokenHandler(store, refresher) { InnerHandler = inner };
 
-        var response = await new HttpClient(handler).GetAsync("https://api.test/api/Course");
+        await Assert.ThrowsAsync<SessionExpiredException>(
+            () => new HttpClient(handler).GetAsync("https://api.test/api/Course"));
 
-        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        // One refresh, one retry, then the session ends: no loop.
         Assert.Equal(2, inner.Authorizations.Count);
         Assert.Equal(1, refresher.Calls);
+        Assert.Null(store.Get());
+        Assert.Null(store.GetRefreshToken());
     }
 
     [Fact]

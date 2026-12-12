@@ -19,9 +19,16 @@ namespace Easy_Learn.Infrastructure.Repositories
         {
             // Set-based and immediate: the whole family is dead even if the request later
             // fails, and it bypasses the tracked entities of the failed rotation attempt.
+            // Version is bumped too: a rotation that already loaded a successor would
+            // otherwise still match its `WHERE Version = <old>` and resurrect the family
+            // with an unrevoked token.
             return _context.RefreshTokens
                 .Where(t => t.FamilyId == familyId && t.RevokedAt == null)
-                .ExecuteUpdateAsync(setters => setters.SetProperty(t => t.RevokedAt, revokedAt), cancellationToken);
+                .ExecuteUpdateAsync(
+                    setters => setters
+                        .SetProperty(t => t.RevokedAt, revokedAt)
+                        .SetProperty(t => t.Version, t => t.Version + 1),
+                    cancellationToken);
         }
     }
 }

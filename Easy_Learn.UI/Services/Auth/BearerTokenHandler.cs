@@ -43,7 +43,7 @@ public sealed class BearerTokenHandler : DelegatingHandler
         if (!string.IsNullOrEmpty(currentToken) && currentToken != sentToken)
         {
             response.Dispose();
-            return await ResendAsync(request, currentToken, cancellationToken).ConfigureAwait(false);
+            return await RetryOnceAsync(request, currentToken, cancellationToken).ConfigureAwait(false);
         }
 
         var refreshToken = _tokenStore.GetRefreshToken();
@@ -69,7 +69,28 @@ public sealed class BearerTokenHandler : DelegatingHandler
         _tokenStore.SetRefreshToken(refreshed.RefreshToken);
 
         response.Dispose();
-        return await ResendAsync(request, refreshed.AccessToken, cancellationToken).ConfigureAwait(false);
+        return await RetryOnceAsync(request, refreshed.AccessToken, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Resends the request once with a fresh token. A second 401 means the session is
+    /// gone: clear it and ask the middleware to sign the cookie out and redirect to
+    /// login, exactly once (the retry never re-enters this handler, so there is no loop).
+    /// </summary>
+    private async Task<HttpResponseMessage> RetryOnceAsync(
+        HttpRequestMessage request,
+        string accessToken,
+        CancellationToken cancellationToken)
+    {
+        var retried = await ResendAsync(request, accessToken, cancellationToken).ConfigureAwait(false);
+        if (retried.StatusCode == HttpStatusCode.Unauthorized)
+        {
+            retried.Dispose();
+            _tokenStore.Clear();
+            throw new SessionExpiredException();
+        }
+
+        return retried;
     }
 
     private async Task<HttpResponseMessage> ResendAsync(
