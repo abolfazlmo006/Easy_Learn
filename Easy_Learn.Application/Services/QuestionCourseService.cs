@@ -90,6 +90,26 @@ namespace Easy_Learn.Application.Services
                 return response;
             }
 
+            // Same ownership rule as Delete: the author may edit, admins may edit any.
+            // The question stores the Identity user id, so the caller's id is compared
+            // directly; a token without one fails closed.
+            var userId = _currentUser.UserId;
+            if (string.IsNullOrEmpty(userId))
+            {
+                response.SuccessFul = false;
+                response.ErrorType = ResponseErrorType.Unauthorized;
+                response.Message = "ویرایش سوال با شکست مواجه شد";
+                return response;
+            }
+
+            if (question.UserId != userId && !_currentUser.IsInRole(RoleNames.Admin))
+            {
+                response.SuccessFul = false;
+                response.ErrorType = ResponseErrorType.Forbidden;
+                response.Message = "شما اجازه ویرایش این سوال را ندارید";
+                return response;
+            }
+
             question.Description = dto.Description;
             question.Title = dto.Title;
             await _unitOfWork.QuestionCourse.Update(question, cancellationToken: cancellationToken);

@@ -27,7 +27,7 @@ namespace Easy_learn.WebApi.Controllers
 
         // POST api/<VideoController>
         [HttpPost("{CourseId}")]
-        [Authorize(Policy = PolicyNames.TeacherOnly)]
+        [Authorize(Policy = PolicyNames.TeacherOrAdmin)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(typeof(Response), StatusCodes.Status403Forbidden)]
@@ -57,10 +57,16 @@ namespace Easy_learn.WebApi.Controllers
 
         // DELETE api/<VideoController>/5
         [HttpDelete("{Id}")]
-        [Authorize(Policy = PolicyNames.TeacherOnly)]
-        public async Task Delete(int Id, CancellationToken cancellationToken)
+        [Authorize(Policy = PolicyNames.TeacherOrAdmin)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(Response), StatusCodes.Status404NotFound)]
+        public async Task<ActionResult<Response>> Delete(int Id, CancellationToken cancellationToken)
         {
-            await _videoService.Delete(Id, cancellationToken: cancellationToken);
+            var result = await _videoService.Delete(Id, cancellationToken: cancellationToken);
+
+            return this.ToActionResult(result);
         }
 
         [HttpGet("GetByAdmin")]

@@ -6,11 +6,13 @@ namespace Easy_Learn.Application.Services
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
+        private readonly ICurrentUser _currentUser;
         private readonly TimeProvider _timeProvider;
-        public VideoService(IUnitOfWork unitOfWork, IMapper mapper, TimeProvider timeProvider)
+        public VideoService(IUnitOfWork unitOfWork, IMapper mapper, ICurrentUser currentUser, TimeProvider timeProvider)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
+            _currentUser = currentUser;
             _timeProvider = timeProvider;
         }
 
@@ -19,6 +21,16 @@ namespace Easy_Learn.Application.Services
             var response = new Response();
 
             var course = await _unitOfWork.Course.GetById(CourseId, cancellationToken: cancellationToken);
+            if (course == null)
+            {
+                return NotFound(response, "دوره یافت نشد");
+            }
+
+            if (!await CanManageCourseAsync(course, cancellationToken))
+            {
+                return Forbidden(response);
+            }
+
             course.UpdateTime = _timeProvider.GetUtcNow().UtcDateTime;
             await _unitOfWork.Course.Update(course, cancellationToken: cancellationToken);
 
@@ -33,16 +45,36 @@ namespace Easy_Learn.Application.Services
             return response;
         }
 
-        public async Task Delete(int Id, CancellationToken cancellationToken = default)
+        public async Task<Response> Delete(int Id, CancellationToken cancellationToken = default)
         {
+            var response = new Response();
+
             var video = await _unitOfWork.Video.GetById(Id, cancellationToken: cancellationToken);
+            if (video == null)
+            {
+                return NotFound(response, "ویدیوی وجود ندارد");
+            }
 
             var course = await _unitOfWork.Course.GetById(video.CourseId, cancellationToken: cancellationToken);
+            if (course == null)
+            {
+                return NotFound(response, "دوره یافت نشد");
+            }
+
+            if (!await CanManageCourseAsync(course, cancellationToken))
+            {
+                return Forbidden(response);
+            }
+
             course.UpdateTime = _timeProvider.GetUtcNow().UtcDateTime;
             await _unitOfWork.Course.Update(course, cancellationToken: cancellationToken);
 
             await _unitOfWork.Video.Delete(Id, cancellationToken: cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken: cancellationToken);
+
+            response.Message = "حذف ویدیو با موفقیت انجام شد";
+            response.SuccessFul = true;
+            return response;
         }
 
         public async Task<List<VideosDto>> GetByAdmin(CancellationToken cancellationToken = default)
@@ -70,13 +102,20 @@ namespace Easy_Learn.Application.Services
 
             if (video == null)
             {
-                response.Message = "ویدیوی وجود ندارد";
-                response.SuccessFul = false;
-                response.ErrorType = ResponseErrorType.NotFound;
-                return response;
+                return NotFound(response, "ویدیوی وجود ندارد");
             }
 
             var course = await _unitOfWork.Course.GetById(video.CourseId, cancellationToken: cancellationToken);
+            if (course == null)
+            {
+                return NotFound(response, "دوره یافت نشد");
+            }
+
+            if (!await CanManageCourseAsync(course, cancellationToken))
+            {
+                return Forbidden(response);
+            }
+
             course.UpdateTime = _timeProvider.GetUtcNow().UtcDateTime;
             await _unitOfWork.Course.Update(course, cancellationToken: cancellationToken);
 
@@ -94,6 +133,44 @@ namespace Easy_Learn.Application.Services
         {
             await _unitOfWork.Video.Verify(Id, cancellationToken: cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken: cancellationToken);
+        }
+
+        /// <summary>
+        /// Admins may manage every course; a teacher only the courses they own.
+        /// The teacher id is resolved from the authenticated caller exactly like
+        /// <see cref="CourseService.Update"/>, so a missing user fails closed.
+        /// </summary>
+        private async Task<bool> CanManageCourseAsync(CourseEntity course, CancellationToken cancellationToken)
+        {
+            if (_currentUser.IsInRole(RoleNames.Admin))
+            {
+                return true;
+            }
+
+            if (string.IsNullOrWhiteSpace(_currentUser.UserName))
+            {
+                return false;
+            }
+
+            var teacherId = await _unitOfWork.User.GetWithIncludeId(
+                _currentUser.UserName!, "Teacher", cancellationToken: cancellationToken);
+            return teacherId is not null and not 0 && teacherId == course.TeacherId;
+        }
+
+        private static Response NotFound(Response response, string message)
+        {
+            response.Message = message;
+            response.SuccessFul = false;
+            response.ErrorType = ResponseErrorType.NotFound;
+            return response;
+        }
+
+        private static Response Forbidden(Response response)
+        {
+            response.Message = "شما اجازه مدیریت ویدیوهای این دوره را ندارید";
+            response.SuccessFul = false;
+            response.ErrorType = ResponseErrorType.Forbidden;
+            return response;
         }
     }
 }

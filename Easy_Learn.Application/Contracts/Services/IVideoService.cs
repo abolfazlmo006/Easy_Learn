@@ -5,7 +5,7 @@ namespace Easy_Learn.Application.Contracts.Services
     public interface IVideoService
     {
         Task<List<VideosDto>> GetByCourse(int CourseId, CancellationToken cancellationToken = default);
-        Task Delete(int Id, CancellationToken cancellationToken = default);
+        Task<Response> Delete(int Id, CancellationToken cancellationToken = default);
         Task<Response> Add(CreateVideoDto dto, int CourseId, CancellationToken cancellationToken = default);
         Task<Response> Update(CreateVideoDto dto, int Id, CancellationToken cancellationToken = default);
         Task<List<VideosDto>> GetByAdmin(CancellationToken cancellationToken = default);
