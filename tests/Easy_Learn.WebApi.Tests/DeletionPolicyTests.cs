@@ -204,7 +204,7 @@ public sealed class DeletionPolicyTests : IDisposable
         await SoftDeleteCourseAsync(course);
 
         var service = new AdminCourseService(new UnitOfWork(_context, TimeProvider.System), Mock.Of<IAuditService>(), TimeProvider.System);
-        var page = await service.GetPaged(1, 10, null, null);
+        var page = await service.GetPaged(1, 10, null!, null!);
 
         page.Items.Should().ContainSingle(i => i.Id == course.Id && i.IsDeleted);
     }
@@ -238,11 +238,11 @@ public sealed class DeletionPolicyTests : IDisposable
         await _context.SaveChangesAsync();
 
         var repository = new CommentRepository(_context);
-        (await repository.GetCommentByCourse(course.Id, null)).Items.Should().HaveCount(1);
+        (await repository.GetCommentByCourse(course.Id, null!)).Items.Should().HaveCount(1);
 
         await SoftDeleteCourseAsync(course);
 
-        (await repository.GetCommentByCourse(course.Id, null)).Items.Should().BeEmpty();
+        (await repository.GetCommentByCourse(course.Id, null!)).Items.Should().BeEmpty();
     }
 
     [Fact]

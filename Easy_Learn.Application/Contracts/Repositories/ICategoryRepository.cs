@@ -2,6 +2,6 @@
 {
     public interface ICategoryRepository : IGenericRepository<CategoryEntity>
     {
-        Task Delete(int Id, CancellationToken cancellationToken = default);
+        new Task Delete(int Id, CancellationToken cancellationToken = default);
     }
 }

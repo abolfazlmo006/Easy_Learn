@@ -8,7 +8,7 @@
             _context = context;
         }
 
-        public async Task Delete(int Id, CancellationToken cancellationToken = default)
+        public new async Task Delete(int Id, CancellationToken cancellationToken = default)
         {
             await _context.Categories.Where(c => c.Id == Id).ExecuteDeleteAsync(cancellationToken);
         }

@@ -2,7 +2,6 @@ using Easy_Learn.Application.DTOs.UserDto;
 using Easy_Learn.Application.Common;
 using Easy_Learn.Domain.Entities;
 using Microsoft.AspNetCore.Identity;
-using Serilog;
 
 namespace Easy_Learn.Application.Services
 {
@@ -17,7 +16,6 @@ namespace Easy_Learn.Application.Services
         private readonly IUserAccountManager _userManager;
         private readonly IUnitOfWork _unitOfWork;
         private readonly IAuditService _auditService;
-        private readonly Serilog.ILogger _logger = Log.ForContext<UserCommandService>();
 
         public UserCommandService(
             IUserAccountManager userManager,
@@ -32,7 +30,7 @@ namespace Easy_Learn.Application.Services
         public async Task<Response> ToggleEmailConfirm(string userId, string adminUserName, CancellationToken cancellationToken = default)
         {
             var response = new Response();
-            var user = await _userManager.FindByIdAsync(userId);
+            var user = await _userManager.FindByIdAsync(userId, cancellationToken);
             if (user == null)
             {
                 response.Message = "کاربری با این مشخصات یافت نشد";
@@ -51,7 +49,7 @@ namespace Easy_Learn.Application.Services
             }
 
             user.EmailConfirmed = !user.EmailConfirmed;
-            var result = await _userManager.UpdateAsync(user);
+            var result = await _userManager.UpdateAsync(user, cancellationToken);
             if (!result.Succeeded)
             {
                 response.errors = result.Errors.Select(e => e.Description).ToList();
@@ -73,7 +71,7 @@ namespace Easy_Learn.Application.Services
         public async Task<Response> Delete(string userId, string adminUserName, CancellationToken cancellationToken = default)
         {
             var response = new Response();
-            var user = await _userManager.FindByIdAsync(userId);
+            var user = await _userManager.FindByIdAsync(userId, cancellationToken);
             if (user == null)
             {
                 response.Message = "کاربری با این مشخصات یافت نشد";
@@ -101,7 +99,7 @@ namespace Easy_Learn.Application.Services
                 return response;
             }
 
-            var result = await _userManager.DeleteAsync(user);
+            var result = await _userManager.DeleteAsync(user, cancellationToken);
             if (!result.Succeeded)
             {
                 response.errors = result.Errors.Select(e => e.Description).ToList();
@@ -121,7 +119,7 @@ namespace Easy_Learn.Application.Services
         public async Task<Response> UpdateRoles(UpdateUserRolesDto dto, string adminUserName, CancellationToken cancellationToken = default)
         {
             var response = new Response();
-            var user = await _userManager.FindByIdAsync(dto.UserId);
+            var user = await _userManager.FindByIdAsync(dto.UserId, cancellationToken);
             if (user == null)
             {
                 response.Message = "کاربری با این مشخصات یافت نشد";
@@ -157,7 +155,7 @@ namespace Easy_Learn.Application.Services
                 requested.Insert(0, "User");
             }
 
-            var current = await _userManager.GetRolesAsync(user);
+            var current = await _userManager.GetRolesAsync(user, cancellationToken);
             var toAdd = requested.Except(current).ToList();
             var toRemove = current.Except(requested).ToList();
 
@@ -187,7 +185,7 @@ namespace Easy_Learn.Application.Services
 
             if (toAdd.Any())
             {
-                var addResult = await _userManager.AddToRolesAsync(user, toAdd);
+                var addResult = await _userManager.AddToRolesAsync(user, toAdd, cancellationToken);
                 if (!addResult.Succeeded)
                 {
                     response.errors = addResult.Errors.Select(e => e.Description).ToList();
@@ -201,7 +199,7 @@ namespace Easy_Learn.Application.Services
 
             if (toRemove.Any())
             {
-                var removeResult = await _userManager.RemoveFromRolesAsync(user, toRemove);
+                var removeResult = await _userManager.RemoveFromRolesAsync(user, toRemove, cancellationToken);
                 if (!removeResult.Succeeded)
                 {
                     response.errors = removeResult.Errors.Select(e => e.Description).ToList();
@@ -222,7 +220,7 @@ namespace Easy_Learn.Application.Services
         public async Task<Response> ToggleLock(string userId, string adminUserName, CancellationToken cancellationToken = default)
         {
             var response = new Response();
-            var user = await _userManager.FindByIdAsync(userId);
+            var user = await _userManager.FindByIdAsync(userId, cancellationToken);
             if (user == null)
             {
                 response.Message = "کاربری با این مشخصات یافت نشد";
@@ -251,16 +249,16 @@ namespace Easy_Learn.Application.Services
             IdentityResult result;
             if (isLocked)
             {
-                result = await _userManager.SetLockoutEndDateAsync(user, null);
+                result = await _userManager.SetLockoutEndDateAsync(user, null, cancellationToken);
                 response.Message = $"قفل حساب {user.UserName} باز شد";
             }
             else
             {
                 user.LockoutEnabled = true;
-                result = await _userManager.UpdateAsync(user);
+                result = await _userManager.UpdateAsync(user, cancellationToken);
                 if (result.Succeeded)
                 {
-                    result = await _userManager.SetLockoutEndDateAsync(user, DateTimeOffset.UtcNow.AddYears(100));
+                    result = await _userManager.SetLockoutEndDateAsync(user, DateTimeOffset.UtcNow.AddYears(100), cancellationToken);
                 }
                 response.Message = $"حساب {user.UserName} قفل شد";
             }

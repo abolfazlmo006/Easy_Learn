@@ -165,12 +165,12 @@ namespace Easy_learn.WebApi.Middleware
                     request.Body.Position = 0;
                 }
 
-                var body = await new StreamReader(
-                        request.Body,
-                        Encoding.UTF8,
-                        detectEncodingFromByteOrderMarks: false,
-                        leaveOpen: true)
-                    .ReadToEndAsync();
+                using var reader = new StreamReader(
+                    request.Body,
+                    Encoding.UTF8,
+                    detectEncodingFromByteOrderMarks: false,
+                    leaveOpen: true);
+                var body = await reader.ReadToEndAsync();
 
                 if (request.Body.CanSeek)
                 {

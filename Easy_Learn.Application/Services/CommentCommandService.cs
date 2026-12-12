@@ -43,7 +43,7 @@ namespace Easy_Learn.Application.Services
         {
             var comment = await _unitOfWork.Comment.GetById(Id, cancellationToken: cancellationToken);
             var user = await _currentUser.FindUserAsync(_userManager, userName, cancellationToken);
-            var role = await _userManager.IsInRoleAsync(user, "Admin");
+            var role = await _userManager.IsInRoleAsync(user, "Admin", cancellationToken);
             if (comment.UserId == user.Id || role)
             {
                 await _unitOfWork.Comment.Delete(Id, cancellationToken: cancellationToken);
@@ -159,7 +159,7 @@ namespace Easy_Learn.Application.Services
             var user = await _currentUser.FindUserAsync(_userManager, userName, cancellationToken);
             var reply = await _unitOfWork.CommentReply.GetById(replyId, cancellationToken: cancellationToken);
             if (reply == null) return;
-            var isAdmin = await _userManager.IsInRoleAsync(user, "Admin");
+            var isAdmin = await _userManager.IsInRoleAsync(user, "Admin", cancellationToken);
 
             if (reply.UserId == user.Id || isAdmin)
             {

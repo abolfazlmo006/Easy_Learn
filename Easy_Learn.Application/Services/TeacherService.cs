@@ -41,7 +41,7 @@ namespace Easy_Learn.Application.Services
 
             // Only a plain user (exactly one role) may apply to become a teacher;
             // admins and existing teachers are rejected here instead of in the controller.
-            var roles = await _userManager.GetRolesAsync(user);
+            var roles = await _userManager.GetRolesAsync(user, cancellationToken);
             if (roles.Count != 1)
             {
                 response.Message = "شما مجاز به ثبت درخواست تدریس نیستید";
@@ -72,10 +72,10 @@ namespace Easy_Learn.Application.Services
             // Commit the request approval and the teacher profile before touching Identity.
             await _unitOfWork.SaveChangesAsync(cancellationToken: cancellationToken);
 
-            var user = await _userManager.FindByIdAsync(result);
-            if (user != null && !await _userManager.IsInRoleAsync(user, "Teacher"))
+            var user = await _userManager.FindByIdAsync(result, cancellationToken);
+            if (user != null && !await _userManager.IsInRoleAsync(user, "Teacher", cancellationToken))
             {
-                await _userManager.AddToRoleAsync(user, "Teacher");
+                await _userManager.AddToRoleAsync(user, "Teacher", cancellationToken);
             }
         }
 

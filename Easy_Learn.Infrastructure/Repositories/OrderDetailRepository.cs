@@ -8,7 +8,7 @@
             _context = context;
         }
 
-        public async Task Delete(int Id, CancellationToken cancellationToken = default)
+        public new async Task Delete(int Id, CancellationToken cancellationToken = default)
         {
             var orderDetail = await _context.OrderDetails.Include(o=> o.Order).SingleOrDefaultAsync(o => o.Id == Id, cancellationToken);
             if (orderDetail == null)

@@ -7,7 +7,7 @@ namespace Easy_Learn.Application.Contracts.Repositories
     {
         /// <summary>Admin moderation list: includes soft-deleted courses with filters and paging.</summary>
         Task<PagedDto<AdminCourseListDto>> GetPagedForAdmin(int page, int pageSize, string search, string status, CancellationToken cancellationToken = default);
-        Task Delete(int Id, CancellationToken cancellationToken = default);
+        new Task Delete(int Id, CancellationToken cancellationToken = default);
         Task<PagedDto<CourseListDto>> GetList(int page = 1, int pageSize = 20, CancellationToken cancellationToken = default);
         Task<CourseDetailDto> Get(int Id, CancellationToken cancellationToken = default);
         Task<List<CourseDetailDto>> GetByAdmin(CancellationToken cancellationToken = default);

@@ -32,7 +32,7 @@ public class ExceptionPipelineTests : IClassFixture<EasyLearnApiFactory>
         var auditWritten = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         audit.Setup(a => a.LogErrorAsync(
                 It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
-                It.IsAny<string>(), It.IsAny<string>()))
+                It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .Callback(() => auditWritten.TrySetResult(true))
             .Returns(Task.CompletedTask);
 
@@ -71,6 +71,7 @@ public class ExceptionPipelineTests : IClassFixture<EasyLearnApiFactory>
             It.IsAny<string>(),
             It.IsAny<string>(),
             It.IsAny<string>(),
-            It.IsAny<string>()), Times.Once);
+            It.IsAny<string>(),
+            It.IsAny<CancellationToken>()), Times.Once);
     }
 }

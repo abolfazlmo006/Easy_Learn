@@ -11,7 +11,7 @@ namespace Easy_Learn.Infrastructure.Repositories
             _context = context;
         }
 
-        public async Task Delete(int Id, CancellationToken cancellationToken = default)
+        public new async Task Delete(int Id, CancellationToken cancellationToken = default)
         {
             // Soft delete: the DbContext turns Remove into IsDeleted/DeletedAt.
             var comment = await _context.Comments.FindAsync(new object[] { Id }, cancellationToken);

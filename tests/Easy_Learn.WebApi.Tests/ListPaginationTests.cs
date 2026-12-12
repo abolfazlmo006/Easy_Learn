@@ -95,8 +95,8 @@ public sealed class ListPaginationTests : IDisposable
     {
         var repository = new CommentRepository(_context);
 
-        var first = await repository.GetCommentByCourse(_course.Id, null, page: 1, pageSize: PageSize);
-        var second = await repository.GetCommentByCourse(_course.Id, null, page: 2, pageSize: PageSize);
+        var first = await repository.GetCommentByCourse(_course.Id, null!, page: 1, pageSize: PageSize);
+        var second = await repository.GetCommentByCourse(_course.Id, null!, page: 2, pageSize: PageSize);
 
         AssertPage(first, second, c => c.Id, Seeded);
     }
@@ -168,7 +168,7 @@ public sealed class ListPaginationTests : IDisposable
         AssertClamped(await courseRepository.GetCourseByCategory(_category.Id, 1, 1000));
         AssertClamped(await courseRepository.GetCourseByTeacher(teacherId, 1, 1000));
         AssertClamped(await courseRepository.GetCourseByUser(userId, 1, 1000));
-        AssertClamped(await commentRepository.GetCommentByCourse(_course.Id, null, page: 1, pageSize: 1000));
+        AssertClamped(await commentRepository.GetCommentByCourse(_course.Id, null!, page: 1, pageSize: 1000));
         AssertClamped(await questionRepository.GetQuestionCourseList(_course.Id, 1, 1000));
         AssertClamped(await orderRepository.GetOrdersByUser("student", 1, 1000));
     }

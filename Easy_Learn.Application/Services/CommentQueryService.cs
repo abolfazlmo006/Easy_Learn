@@ -27,7 +27,7 @@ namespace Easy_Learn.Application.Services
             if (UserName != null)
             {
                 var user = await _currentUser.FindUserAsync(_userManager, UserName, cancellationToken);
-                var userRole = await _userManager.GetRolesAsync(user);
+                var userRole = await _userManager.GetRolesAsync(user, cancellationToken);
 
                 foreach (var item in userRole)
                 {

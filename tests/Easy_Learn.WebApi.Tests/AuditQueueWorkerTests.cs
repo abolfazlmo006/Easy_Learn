@@ -42,7 +42,7 @@ public class AuditQueueWorkerTests
 
         audit.Verify(a => a.LogErrorAsync(
             It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
-            It.IsAny<string>(), It.IsAny<string>()), Times.Exactly(entries));
+            It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Exactly(entries));
 
         queue.Reader.Count.Should().Be(0);
     }

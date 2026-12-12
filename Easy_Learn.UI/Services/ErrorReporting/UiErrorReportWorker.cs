@@ -34,7 +34,7 @@ public sealed class UiErrorReportWorker : BackgroundService
     {
         // Deliberately not bound to stoppingToken: on shutdown StopAsync completes the
         // queue and the worker drains whatever is left instead of dropping it.
-        await foreach (var report in _queue.Reader.ReadAllAsync())
+        await foreach (var report in _queue.Reader.ReadAllAsync(CancellationToken.None))
         {
             await PostAsync(report);
         }

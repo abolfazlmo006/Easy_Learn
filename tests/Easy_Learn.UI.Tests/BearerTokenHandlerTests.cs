@@ -215,7 +215,7 @@ public sealed class BearerTokenHandlerTests
         await Assert.ThrowsAsync<SessionExpiredException>(
             () => new HttpClient(handler).GetAsync("https://api.test/api/Course"));
 
-        Assert.Equal(1, inner.Authorizations.Count);
+        Assert.Single(inner.Authorizations);
         Assert.Equal(1, refresher.Calls);
         Assert.Null(store.Get());
         Assert.Null(store.GetRefreshToken());

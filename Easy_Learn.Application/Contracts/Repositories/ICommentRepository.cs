@@ -5,7 +5,7 @@ namespace Easy_Learn.Application.Contracts.Repositories
 {
     public interface ICommentRepository : IGenericRepository<CommentEntity>
     {
-        Task Delete(int Id, CancellationToken cancellationToken = default);
+        new Task Delete(int Id, CancellationToken cancellationToken = default);
         Task<PagedDto<CommentsDto>> GetCommentByCourse(int CourseId, string UserName, string Role = null, int page = 1, int pageSize = 20, CancellationToken cancellationToken = default);
         Task<List<CommentsDto>> GetCommentByUser(string UserName, CancellationToken cancellationToken = default);
         /// <summary>Newest <paramref name="take"/> successful comments of a user plus the total, paged in SQL.</summary>

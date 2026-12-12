@@ -27,13 +27,13 @@ namespace Easy_Learn.Application.Services
 
         public async Task<GetUserDetailDto> GetById(string userId, CancellationToken cancellationToken = default)
         {
-            var user = await _userManager.FindByIdAsync(userId);
+            var user = await _userManager.FindByIdAsync(userId, cancellationToken);
             if (user == null)
             {
                 return null;
             }
 
-            var roles = await _userManager.GetRolesAsync(user);
+            var roles = await _userManager.GetRolesAsync(user, cancellationToken);
             return new GetUserDetailDto
             {
                 Id = user.Id,

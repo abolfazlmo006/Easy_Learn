@@ -1,0 +1,74 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.{cs,csx}]
+indent_size = 4
+
+[*.{cshtml,razor}]
+indent_size = 4
+
+[*.{xml,csproj,props,targets,slnx,json,yml,yaml,md}]
+indent_size = 2
+
+# ---------------------------------------------------------------------------
+# .NET analyzer configuration
+#
+# Analyzers are enabled for every project in Directory.Build.props
+# (EnableNETAnalyzers, AnalysisLevel=latest, EnforceCodeStyleInBuild). This
+# file decides which findings are visible and which are enforced.
+#
+# Baseline debt is mostly nullable-reference warnings (CS86xx). Rules below
+# are promoted one at a time as their remaining findings reach zero.
+# ---------------------------------------------------------------------------
+
+[*.cs]
+
+# Standard per-category defaults (same set the Visual Studio template emits).
+# Categories keep their default "suggestion" noise for rules that are enabled
+# by default; only rules listed explicitly below are tuned.
+dotnet_analyzer_diagnostic.category-Design.severity = suggestion
+dotnet_analyzer_diagnostic.category-Documentation.severity = none
+dotnet_analyzer_diagnostic.category-Globalization.severity = none
+dotnet_analyzer_diagnostic.category-Interoperability.severity = none
+dotnet_analyzer_diagnostic.category-Maintainability.severity = suggestion
+dotnet_analyzer_diagnostic.category-Naming.severity = suggestion
+dotnet_analyzer_diagnostic.category-Performance.severity = suggestion
+dotnet_analyzer_diagnostic.category-SingleFile.severity = none
+dotnet_analyzer_diagnostic.category-Reliability.severity = warning
+dotnet_analyzer_diagnostic.category-Security.severity = warning
+dotnet_analyzer_diagnostic.category-Style.severity = suggestion
+dotnet_analyzer_diagnostic.category-Usage.severity = suggestion
+
+# --- Enforced (error) ------------------------------------------------------
+# Cancellation tokens must be forwarded to APIs that accept one (or
+# CancellationToken.None must be passed deliberately). Silently dropping a
+# request token keeps aborted work running.
+dotnet_diagnostic.CA2016.severity = error
+# A ValueTask must be awaited/consumed once. Double consumption is a latent bug.
+dotnet_diagnostic.CA2012.severity = error
+# Do not raise reserved exception types (Exception, SystemException,
+# ApplicationException, ...); throw something meaningful instead.
+dotnet_diagnostic.CA2201.severity = error
+# Unused private fields are dead state; remove them (or start using them).
+dotnet_diagnostic.CA1823.severity = error
+# Members that hide an inherited member must say so with `new`.
+dotnet_diagnostic.CS0108.severity = error
+dotnet_diagnostic.CS0114.severity = error
+# Map endpoints with top-level route registration, not UseEndpoints.
+dotnet_diagnostic.ASP0014.severity = error
+
+# --- Tracked (warning) -----------------------------------------------------
+# Dispose IDisposable objects before losing scope. Test code is excluded
+# below: short-lived handlers/clients in tests produce mostly noise, and the
+# rule is enforced where leaks matter (production code).
+dotnet_diagnostic.CA2000.severity = warning
+
+[tests/**/*.cs]
+dotnet_diagnostic.CA2000.severity = none

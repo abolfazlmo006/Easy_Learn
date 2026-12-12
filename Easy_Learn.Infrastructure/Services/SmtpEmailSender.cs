@@ -21,7 +21,7 @@ namespace Easy_Learn.Infrastructure.Services
 
         public async Task SendAsync(string toEmail, string subject, string body, bool isHtml, CancellationToken cancellationToken = default)
         {
-            var emailMessage = new MimeMessage
+            using var emailMessage = new MimeMessage
             {
                 Subject = subject,
                 Body = new BodyBuilder

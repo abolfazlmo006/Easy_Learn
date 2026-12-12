@@ -84,7 +84,8 @@ namespace Easy_Learn.Infrastructure.Services.Auditing
                     entry.Description,
                     entry.Details,
                     entry.UserName,
-                    entry.IpAddress);
+                    entry.IpAddress,
+                    cancellationToken);
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {

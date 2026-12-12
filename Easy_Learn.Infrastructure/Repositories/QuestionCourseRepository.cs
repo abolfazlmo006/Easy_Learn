@@ -12,7 +12,7 @@ namespace Easy_Learn.Infrastructure.Repositories
             _context = context;
         }
 
-        public async Task Delete(int Id, CancellationToken cancellationToken = default)
+        public new async Task Delete(int Id, CancellationToken cancellationToken = default)
         {
             await _context.AnswerQuestions.Where(a => a.QuestionCourseId == Id).ExecuteDeleteAsync(cancellationToken);
             await _context.QuestionsCourse.Where(q => q.Id == Id).ExecuteDeleteAsync(cancellationToken);

@@ -4,7 +4,7 @@ namespace Easy_Learn.Application.Contracts.Repositories
 {
     public interface ITeacherRepository : IGenericRepository<TeacherEntity>
     {
-        Task Delete(int Id, CancellationToken cancellationToken = default);
+        new Task Delete(int Id, CancellationToken cancellationToken = default);
         Task RequestForTeacher(RequestForTeacherEntity entity, CancellationToken cancellationToken = default);
         Task<string> VerifyRequestForTeacher(int RequestForTeacher_Id, CancellationToken cancellationToken = default);
         Task<bool> RejectRequestForTeacher(int RequestForTeacher_Id, string reason, CancellationToken cancellationToken = default);

@@ -161,12 +161,6 @@ builder.Services.AddSwaggerGen(options =>
 
 // Read the JWT settings lazily: the test host adds its configuration after this
 // code runs, and StartupConfigurationValidator rejects a missing secret at startup.
-string SigningKey() => builder.Configuration["JWT:Secret"]
-    ?? throw new InvalidOperationException(
-        "JWT:Secret is not configured. Set it with " +
-        "`dotnet user-secrets set \"JWT:Secret\" \"<value>\" --project Easy_learn.WebApi` in development " +
-        "or the JWT__Secret environment variable in production. See README.md.");
-
 builder.Services.AddAuthentication(options =>
 {
     options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;

@@ -46,7 +46,7 @@ namespace Easy_Learn.Application.Services
         {
             var user = await _currentUser.FindUserAsync(_userManager, userName, cancellationToken);
             var question = await _unitOfWork.QuestionCourse.GetById(Id, cancellationToken: cancellationToken);
-            var role = await _userManager.IsInRoleAsync(user, "Admin");
+            var role = await _userManager.IsInRoleAsync(user, "Admin", cancellationToken);
             if (question.UserId == user.Id || role)
             {
                 await _unitOfWork.QuestionCourse.Delete(Id, cancellationToken: cancellationToken);

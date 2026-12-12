@@ -4,4 +4,15 @@
   <PropertyGroup>
     <AllowMissingPrunePackageData>true</AllowMissingPrunePackageData>
   </PropertyGroup>
+
+  <!-- .NET analyzers (including the ASP.NET Core and EF Core analyzers that
+       ship with the shared framework / EF packages) for every project.
+       Individual rule severities are configured in .editorconfig. -->
+  <PropertyGroup>
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <!-- IDE-style rules (IDE0005, IDE0051, ...) are evaluated during build
+         once they get a severity; they stay suggestions until then. -->
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+  </PropertyGroup>
 </Project>

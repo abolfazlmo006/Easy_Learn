@@ -45,7 +45,7 @@ public class CommentReactionRaceTests
         uow.Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()))
             .ThrowsAsync(new DbUpdateException(
                 "An error occurred while saving the entity changes.",
-                new Exception(
+                new InvalidOperationException(
                     "Cannot insert duplicate key row in object 'dbo.CommentReactions' with unique index 'IX_CommentReactions_CommentId_UserId'.")));
 
         var currentUser = new Mock<ICurrentUser>();
@@ -76,7 +76,7 @@ public class CommentReactionRaceTests
         uow.Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()))
             .ThrowsAsync(new DbUpdateException(
                 "An error occurred while saving the entity changes.",
-                new Exception("A transport-level error has occurred when receiving results from the server.")));
+                new InvalidOperationException("A transport-level error has occurred when receiving results from the server.")));
 
         var currentUser = new Mock<ICurrentUser>();
         currentUser.SetupGet(u => u.UserId).Returns(UserId);
