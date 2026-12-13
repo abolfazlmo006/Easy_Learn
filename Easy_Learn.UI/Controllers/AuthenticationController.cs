@@ -20,15 +20,13 @@ namespace Easy_Learn.UI.Controllers
         private readonly IClient _client;
         private readonly JwtSecurityTokenHandler _jwtSecurityTokenHandler;
         private readonly IMessageSender _messageSender;
-        private readonly ITokenStore _tokenStore;
         private readonly IUiErrorReporter _errorReporter;
-        public AuthenticationController(IMapper mapper, IClient client, IMessageSender messageSender, ITokenStore tokenStore, IUiErrorReporter errorReporter)
+        public AuthenticationController(IMapper mapper, IClient client, IMessageSender messageSender, IUiErrorReporter errorReporter)
         {
             _mapper = mapper;
             _client = client;
             _jwtSecurityTokenHandler = new JwtSecurityTokenHandler();
             _messageSender = messageSender;
-            _tokenStore = tokenStore;
             _errorReporter = errorReporter;
         }
 
@@ -77,16 +75,13 @@ namespace Easy_Learn.UI.Controllers
             {
                 var tokenContent = _jwtSecurityTokenHandler.ReadJwtToken(apiresponse.Data);
 
-                // Minimal claims only: the raw JWT stays server-side in the session.
+                // The raw JWT rides inside the encrypted, HttpOnly auth cookie so the
+                // BearerTokenHandler can attach it to API calls. It never reaches JS.
                 var claims = AuthenticationClaims.Build(tokenContent, apiresponse.FullName);
+                claims.Add(new Claim(CookieTokenStore.AccessTokenClaimType, apiresponse.Data));
+
                 var user = new ClaimsPrincipal(new ClaimsIdentity(claims,
                     CookieAuthenticationDefaults.AuthenticationScheme));
-
-                _tokenStore.Set(apiresponse.Data);
-                if (!string.IsNullOrEmpty(apiresponse.RefreshToken))
-                {
-                    _tokenStore.SetRefreshToken(apiresponse.RefreshToken);
-                }
 
                 await HttpContext.SignInAsync(
                     CookieAuthenticationDefaults.AuthenticationScheme, user);
@@ -179,30 +174,6 @@ namespace Easy_Learn.UI.Controllers
         [ValidateAntiForgeryToken]
         public async Task<ActionResult> Logout()
         {
-            // End the token family on the API before dropping it locally, so a copied
-            // refresh token cannot be used after the user logs out.
-            var refreshToken = _tokenStore.GetRefreshToken();
-            if (!string.IsNullOrEmpty(refreshToken))
-            {
-                try
-                {
-                    await _client.RevokeAsync(new RefreshTokenDto { RefreshToken = refreshToken }, HttpContext.RequestAborted);
-                }
-                catch (ApiException)
-                {
-                    // Logout must succeed locally even when the API rejects the token.
-                }
-                catch (HttpRequestException)
-                {
-                    // ... and when the API is unreachable.
-                }
-                catch (TaskCanceledException)
-                {
-                    // ... and when the request is aborted (timeout or navigation).
-                }
-            }
-
-            _tokenStore.Clear();
             await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
             return RedirectToAction("Login", "Authentication");
         }

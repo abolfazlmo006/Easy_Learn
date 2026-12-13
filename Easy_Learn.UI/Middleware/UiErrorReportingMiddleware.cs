@@ -50,16 +50,6 @@ namespace Easy_Learn.UI.Middleware
                     return;
                 }
 
-                // The API token could not be refreshed: the bearer handler already
-                // cleared the session. Drop the cookie too, otherwise the login page
-                // would bounce the still-"authenticated" user straight back home.
-                if (ex is SessionExpiredException)
-                {
-                    await context.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-                    context.Response.Redirect("/Authentication/Login");
-                    return;
-                }
-
                 // A 409 means someone else changed the data first: show the friendly retry
                 // page instead of the generic error page (and do not report it as a bug).
                 if (ex is ApiException { StatusCode: 409 })

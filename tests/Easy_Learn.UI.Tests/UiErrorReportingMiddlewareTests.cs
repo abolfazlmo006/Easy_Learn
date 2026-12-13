@@ -1,7 +1,6 @@
 using System.Security.Claims;
 using Easy_Learn.UI.Middleware;
 using Easy_Learn.UI.Services;
-using Easy_Learn.UI.Services.Auth;
 using Easy_Learn.UI.Services.Base;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http;
@@ -113,18 +112,4 @@ public sealed class UiErrorReportingMiddlewareTests
         Assert.Equal("/Home/Error", context.Response.Headers.Location.ToString());
     }
 
-    [Fact]
-    public async Task SessionExpired_SignsOutAndRedirectsToLogin()
-    {
-        var (middleware, context, authentication, tokenStore, _) =
-            Create(new SessionExpiredException(), authenticated: true, "/Teacher/Manage");
-
-        await middleware.InvokeAsync(context, tokenStore.Object);
-
-        authentication.Verify(a => a.SignOutAsync(
-            context,
-            It.IsAny<string?>(),
-            It.IsAny<AuthenticationProperties?>()), Times.Once);
-        Assert.Equal("/Authentication/Login", context.Response.Headers.Location.ToString());
-    }
 }

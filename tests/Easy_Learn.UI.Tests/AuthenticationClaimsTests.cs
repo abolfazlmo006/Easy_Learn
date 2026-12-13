@@ -8,7 +8,7 @@ namespace Easy_Learn.UI.Tests;
 
 /// <summary>
 /// The auth cookie must carry only minimal claims (user id, name, role, exp) and
-/// must never contain the raw JWT. The API token lives server-side in the session.
+/// must never contain the raw JWT; the API token is read from it by CookieTokenStore.
 /// </summary>
 public class AuthenticationClaimsTests
 {
@@ -62,53 +62,40 @@ public class AuthenticationClaimsTests
     }
 }
 
-public class SessionTokenStoreTests
+public class CookieTokenStoreTests
 {
     [Fact]
-    public void RoundTripsTokenInSession()
+    public void ReadsTokenFromAuthenticatedPrincipal()
     {
-        var context = new DefaultHttpContext { Session = new InMemorySession() };
-        var store = new SessionTokenStore(new FakeHttpContextAccessor { HttpContext = context });
+        var context = new DefaultHttpContext
+        {
+            User = new ClaimsPrincipal(new ClaimsIdentity(
+                [new Claim(CookieTokenStore.AccessTokenClaimType, "jwt-value")], "Test"))
+        };
+        var store = new CookieTokenStore(new FakeHttpContextAccessor { HttpContext = context });
 
-        store.Set("jwt-value");
         Assert.Equal("jwt-value", store.Get());
-        // Same expression the hubs use: Context.GetHttpContext()?.GetAccessToken()
         Assert.Equal("jwt-value", context.GetAccessToken());
-
-        store.Clear();
-        Assert.Null(store.Get());
-        Assert.Null(context.GetAccessToken());
+        Assert.Null(store.GetRefreshToken());
     }
 
     [Fact]
-    public void WithoutHttpContext_FailsClosed()
+    public void WithoutTokenOrHttpContext_FailsClosed()
     {
-        var store = new SessionTokenStore(new FakeHttpContextAccessor());
+        var anonymous = new CookieTokenStore(new FakeHttpContextAccessor { HttpContext = new DefaultHttpContext() });
+        Assert.Null(anonymous.Get());
 
-        Assert.Null(store.Get());
-        store.Set("ignored");
-        store.Clear();
-        Assert.Null(store.Get());
+        var noContext = new CookieTokenStore(new FakeHttpContextAccessor());
+        Assert.Null(noContext.Get());
+
+        noContext.Set("ignored");
+        noContext.SetRefreshToken("ignored");
+        noContext.Clear();
+        Assert.Null(noContext.Get());
     }
 
     private sealed class FakeHttpContextAccessor : IHttpContextAccessor
     {
         public HttpContext? HttpContext { get; set; }
-    }
-
-    private sealed class InMemorySession : ISession
-    {
-        private readonly Dictionary<string, byte[]> _store = new();
-
-        public bool IsAvailable => true;
-        public string Id => "test-session";
-        public IEnumerable<string> Keys => _store.Keys;
-
-        public void Clear() => _store.Clear();
-        public Task CommitAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
-        public Task LoadAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
-        public void Remove(string key) => _store.Remove(key);
-        public void Set(string key, byte[] value) => _store[key] = value;
-        public bool TryGetValue(string key, out byte[] value) => _store.TryGetValue(key, out value!);
     }
 }

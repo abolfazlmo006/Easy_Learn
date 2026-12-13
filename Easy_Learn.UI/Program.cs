@@ -28,17 +28,6 @@ builder.Services.Configure<CookiePolicyOptions>(options =>
     options.MinimumSameSitePolicy = SameSiteMode.Lax;
 });
 
-// The API access token lives server-side in the session, never in the auth ticket.
-builder.Services.AddDistributedMemoryCache();
-builder.Services.AddSession(options =>
-{
-    options.IdleTimeout = TimeSpan.FromHours(8);
-    options.Cookie.HttpOnly = true;
-    options.Cookie.IsEssential = true;
-    options.Cookie.SameSite = SameSiteMode.Lax;
-    options.Cookie.SecurePolicy = cookieSecurePolicy;
-});
-
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
                 .AddCookie(option =>
                 {
@@ -67,27 +56,12 @@ builder.Services.AddHttpClient<IClient, Client>(
     })
     .AddHttpMessageHandler<BearerTokenHandler>();
 
-// Refresh runs on its own client: it must not go through the bearer handler that is
-// asking for the refresh. The API endpoint is anonymous and takes the refresh token.
-// The refresher is a singleton so every parallel call (even across requests of one
-// session) shares a single in-flight refresh (see SingleFlightAuthTokenRefresher):
-// rotating twice would make the API treat the second call as reuse and revoke the family.
-builder.Services.AddHttpClient(Easy_Learn.UI.Services.Auth.ApiAuthTokenRefresher.HttpClientName, c =>
-{
-    c.BaseAddress = ad;
-    c.Timeout = TimeSpan.FromSeconds(30);
-});
-builder.Services.AddSingleton<Easy_Learn.UI.Services.Auth.ApiAuthTokenRefresher>();
-builder.Services.AddSingleton<Easy_Learn.UI.Services.Auth.IAuthTokenRefresher>(sp =>
-    new Easy_Learn.UI.Services.Auth.SingleFlightAuthTokenRefresher(
-        sp.GetRequiredService<Easy_Learn.UI.Services.Auth.ApiAuthTokenRefresher>()));
-
 builder.Services.AddSingleton<Easy_Learn.UI.Services.FileUpload.FileUploadService>();
 builder.Services.AddSingleton<ILocalStorageService, LocalStorageService>();
 builder.Services.AddSingleton<IMessageSender, MessageSender>();
 builder.Services.AddSingleton<IEmailSender, SmtpEmailSender>();
 builder.Services.AddHttpContextAccessor();
-builder.Services.AddScoped<Easy_Learn.UI.Services.ITokenStore, Easy_Learn.UI.Services.SessionTokenStore>();
+builder.Services.AddScoped<Easy_Learn.UI.Services.ITokenStore, Easy_Learn.UI.Services.CookieTokenStore>();
 // Error reports leave the request path through a bounded queue and a background
 // worker. The audit endpoint is anonymous, so this named client has no bearer
 // handler; the short timeout keeps shutdown drain fast.
@@ -188,7 +162,6 @@ app.UseMiddleware<Easy_Learn.UI.Middleware.UiErrorReportingMiddleware>();
 
 app.UseRouting();
 
-app.UseSession();
 
 app.UseAuthentication();
 app.UseAuthorization();

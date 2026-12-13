@@ -37,7 +37,6 @@ public sealed class AuthenticationControllerErrorHandlingTests
             mapper.Object,
             client.Object,
             messageSender.Object,
-            Mock.Of<ITokenStore>(),
             reporter.Object)
         {
             ControllerContext = new ControllerContext { HttpContext = httpContext },

@@ -1,10 +1,11 @@
-using Microsoft.AspNetCore.Http.Features;
+using System.Security.Claims;
 
 namespace Easy_Learn.UI.Services;
 
 /// <summary>
-/// Server-side store for the API tokens. The raw JWT and the refresh token never go
-/// into the authentication cookie/ticket; consumers ask this store for them instead.
+/// Store for the API tokens used by the UI. The access token travels inside the
+/// encrypted authentication cookie; the cookie is written by the authentication
+/// controller, so consumers only read from this store.
 /// </summary>
 public interface ITokenStore
 {
@@ -15,33 +16,33 @@ public interface ITokenStore
     void Clear();
 }
 
-/// <summary>Keeps the access and refresh tokens in the ASP.NET Core session.</summary>
-public sealed class SessionTokenStore : ITokenStore
+/// <summary>
+/// Reads the API access token from the signed-in principal. The authentication cookie
+/// is encrypted and HttpOnly, so the token never reaches the browser's JavaScript.
+/// There is no refresh token in this flow: an expired token means signing in again.
+/// </summary>
+public sealed class CookieTokenStore : ITokenStore
 {
-    public const string SessionKey = "access_token";
-    public const string RefreshSessionKey = "refresh_token";
+    public const string AccessTokenClaimType = "access_token";
 
     private readonly IHttpContextAccessor _httpContextAccessor;
 
-    public SessionTokenStore(IHttpContextAccessor httpContextAccessor)
+    public CookieTokenStore(IHttpContextAccessor httpContextAccessor)
     {
         _httpContextAccessor = httpContextAccessor;
     }
 
-    private ISession? Session =>
-        _httpContextAccessor.HttpContext?.Features.Get<ISessionFeature>()?.Session;
+    private ClaimsPrincipal? User => _httpContextAccessor.HttpContext?.User;
 
-    public string? Get() => Session?.GetString(SessionKey);
+    public string? Get() => User?.FindFirst(AccessTokenClaimType)?.Value;
 
-    public string? GetRefreshToken() => Session?.GetString(RefreshSessionKey);
+    public string? GetRefreshToken() => null;
 
-    public void Set(string token) => Session?.SetString(SessionKey, token);
+    // The cookie is the source of truth and is signed in/out by AuthenticationController,
+    // so mutating the store directly would be misleading.
+    public void Set(string token) { }
 
-    public void SetRefreshToken(string token) => Session?.SetString(RefreshSessionKey, token);
+    public void SetRefreshToken(string token) { }
 
-    public void Clear()
-    {
-        Session?.Remove(SessionKey);
-        Session?.Remove(RefreshSessionKey);
-    }
+    public void Clear() { }
 }
