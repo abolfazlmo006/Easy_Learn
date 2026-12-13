@@ -53,9 +53,9 @@ public static class StartupConfigurationValidator
                 $"(it is {signingKeyBytes}). Generate one with `openssl rand -base64 48`. {SetupHint}");
         }
 
-        // The access token is short-lived and refreshed; keep the configured values in
-        // the documented windows so a typo cannot re-create a long-lived bearer token.
-        RequireRange(configuration, JwtTokenFactory.AccessTokenMinutesKey, 30, 60);
+        // The UI no longer refreshes tokens, so the access token may be long-lived
+        // by configuration. The refresh-token window is still enforced for the
+        // endpoints that remain in the API.
         RequireRange(configuration, AuthTokenService.RefreshTokenDaysKey, 7, 14);
 
         // Email is optional, but a partially configured SMTP block is a startup

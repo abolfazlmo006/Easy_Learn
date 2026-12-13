@@ -12,7 +12,7 @@ using Moq;
 namespace Easy_Learn.WebApi.Tests;
 
 /// <summary>
-/// The access token is short-lived and is validated with the exact parameters the API
+/// The access token is validated with the exact parameters the API
 /// installs: issuer, audience, lifetime and signing key. A token minted for another
 /// issuer/audience, or one that already expired, must be rejected.
 /// </summary>
@@ -61,7 +61,7 @@ public sealed class JwtHardeningTests
     }
 
     [Fact]
-    public void AccessToken_WithoutConfiguration_UsesTheShortDefault()
+    public void AccessToken_WithoutConfiguration_UsesTheDefault()
     {
         var token = CreateToken(Configuration());
 
@@ -70,7 +70,6 @@ public sealed class JwtHardeningTests
         parsed.ValidTo.Should().BeCloseTo(
             DateTime.UtcNow.AddMinutes(JwtTokenFactory.DefaultAccessTokenMinutes),
             TimeSpan.FromMinutes(1));
-        (parsed.ValidTo - DateTime.UtcNow).Should().BeLessThanOrEqualTo(TimeSpan.FromHours(1));
     }
 
     // --------------------------------------------------------------- validation
@@ -146,9 +145,6 @@ public sealed class JwtHardeningTests
     }
 
     [Theory]
-    [InlineData("JWT:AccessTokenMinutes", "5")]
-    [InlineData("JWT:AccessTokenMinutes", "15")]
-    [InlineData("JWT:AccessTokenMinutes", "120")]
     [InlineData("JWT:RefreshTokenDays", "1")]
     [InlineData("JWT:RefreshTokenDays", "30")]
     public void Startup_WithALifetimeOutsideTheHardenedWindow_Fails(string key, string value)

@@ -12,7 +12,7 @@ namespace Easy_Learn.UI.ViewModels.CourseVM
         public ICollection<string>? Prerequisite { get; set; }
         public decimal? Price { get; set; }
         // Server-controlled moderation state; kept for DTO compatibility only.
-        public string Status { get; set; }
+        public string? Status { get; set; }
         [Required(ErrorMessage = "فیلد سطح دوره الزامی است")]
         public string CourseLevel { get; set; }
 
@@ -21,7 +21,7 @@ namespace Easy_Learn.UI.ViewModels.CourseVM
         public IFormFile Image { get; set; }
 
         public int CategoryId { get; set; }
-        public List<string> TodoItems { get; set; }
+        public List<string>? TodoItems { get; set; }
 
     }
 }

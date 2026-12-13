@@ -33,8 +33,8 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
                 {
                     option.LoginPath = "/Authentication/Login";
                     option.LogoutPath = "/Authentication/Logout";
-                    // Short-lived, sliding ticket; the API token has its own lifetime.
-                    option.ExpireTimeSpan = TimeSpan.FromHours(8);
+                    // Long-lived, sliding ticket to match the 30-day access token.
+                    option.ExpireTimeSpan = TimeSpan.FromDays(30);
                     option.SlidingExpiration = true;
                     option.Cookie.HttpOnly = true;
                     option.Cookie.SameSite = SameSiteMode.Lax;

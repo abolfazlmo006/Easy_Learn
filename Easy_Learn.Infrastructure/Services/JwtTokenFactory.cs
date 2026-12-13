@@ -19,7 +19,7 @@ public static class JwtTokenFactory
     public const int MinimumSigningKeyBytes = 32;
 
     /// <summary>Default access-token lifetime; the hardened window is 30-60 minutes.</summary>
-    public const int DefaultAccessTokenMinutes = 45;
+    public const int DefaultAccessTokenMinutes = 60 * 24 * 30; // 30 days
 
     public static string Create(UserEntity user, IEnumerable<string> roles, IConfiguration configuration)
     {

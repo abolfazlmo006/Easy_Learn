@@ -360,7 +360,7 @@ dotnet run --project Easy_Learn.UI
 | `ConnectionStrings:DefaultConnection` | API | SQL Server connection string |
 | `JWT:Secret` | API | Symmetric signing key |
 | `JWT:ValidIssuer` / `JWT:ValidAudience` | API | JWT issuer/audience validation |
-| `JWT:AccessTokenMinutes` | API | Access-token lifetime in minutes (30-60, default 45) |
+| `JWT:AccessTokenMinutes` | API | Access-token lifetime in minutes (default 43200 = 30 days) |
 | `JWT:RefreshTokenDays` | API | Refresh-token lifetime in days (7-14, default 10) |
 | `Cors:AllowedOrigins` | API | UI origins allowed to call the API from a browser (required outside Development) |
 | `RateLimiting:Auth:*` / `RateLimiting:General:*` | API | Request limits: strict fixed window on authentication, token bucket elsewhere (per user id, or per IP for anonymous callers) |
