@@ -102,7 +102,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
             try
             {
                 await _client.VerifyRequestForTeacherAsync(Id, HttpContext.RequestAborted);
-                TempData["Success"] = "درخواست تدریس تایید شد";
+                TempData["Success"] = "درخواست تدریس تأیید شد";
             }
             catch (ApiException ex)
             {
@@ -117,7 +117,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         {
             if (string.IsNullOrWhiteSpace(reason) || reason.Trim().Length < 5)
             {
-                TempData["Error"] = "دلیل رد باید حداقل ۵ نویسه باشد";
+                TempData["Error"] = "دلیل رد باید حداقل ۵ نویسه داشته باشد";
                 return RedirectToAction("Requests");
             }
 

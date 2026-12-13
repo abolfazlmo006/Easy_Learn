@@ -98,7 +98,16 @@ namespace Easy_Learn.UI.Controllers
                 return View(vM);
             }
 
-            return RedirectToAction(nameof(Index));
+            return View("RequestTeacherSuccess", new ResultMessageVM
+            {
+                Title = "درخواست شما ثبت شد",
+                Message = "درخواست تدریس شما دریافت شد. تیم مدیریت آن را بررسی می‌کند و نتیجه از طریق ایمیل و اعلان‌های حساب به شما اطلاع داده می‌شود.",
+                Icon = "fa-chalkboard-user",
+                PrimaryText = "بازگشت به خانه",
+                PrimaryUrl = Url.Action("Index", "Home"),
+                SecondaryText = "مشاهده دوره‌ها",
+                SecondaryUrl = Url.Action("Index", "Course")
+            });
         }
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()

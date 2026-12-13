@@ -59,7 +59,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
             try
             {
                 await _client.VerifyPOSTAsync(id, HttpContext.RequestAborted);
-                TempData["Success"] = "دوره تایید شد";
+                TempData["Success"] = "دوره تأیید شد";
             }
             catch (ApiException ex)
             {
@@ -74,7 +74,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
         {
             if (string.IsNullOrWhiteSpace(reason) || reason.Trim().Length < 5)
             {
-                TempData["Error"] = "دلیل رد باید حداقل ۵ نویسه باشد";
+                TempData["Error"] = "دلیل رد باید حداقل ۵ نویسه داشته باشد";
                 return RedirectToAction(nameof(Index));
             }
 
@@ -144,6 +144,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
                 var apiresponse = await _client.CoursePOSTAsync(map, HttpContext.RequestAborted);
                 if (apiresponse.SuccessFul)
                 {
+                    TempData["Success"] = "دوره ایجاد شد";
                     return RedirectToAction("Index", "Home", new { area = "Admin" });
                 }
                 else
@@ -288,6 +289,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
             try
             {
                 await _client.VerifyPOSTAsync(Id, HttpContext.RequestAborted);
+                TempData["Success"] = "دوره تأیید شد";
             }
             catch (ApiException ex)
             {
@@ -301,6 +303,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
             try
             {
                 await _client.CourseDELETEAsync(id, HttpContext.RequestAborted);
+                TempData["Success"] = "دوره حذف شد";
             }
             catch (ApiException ex)
             {

@@ -2,6 +2,7 @@ using Easy_Learn.UI.Helpers;
 using Easy_Learn.UI.Services;
 using Easy_Learn.UI.Services.Base;
 using Easy_Learn.UI.ViewModels.Common;
+using Easy_Learn.UI.ViewModels.UserVM;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 
@@ -39,7 +40,17 @@ namespace Easy_Learn.UI.Controllers
         {
             try
             {
-                await _client.OrderDetailPOSTAsync(Id, HttpContext.RequestAborted);
+                var response = await _client.OrderDetailPOSTAsync(Id, HttpContext.RequestAborted);
+                if (response.SuccessFul)
+                {
+                    TempData["Success"] = "دوره به سبد خرید اضافه شد";
+                }
+                else
+                {
+                    TempData["Error"] = string.IsNullOrWhiteSpace(response.Message)
+                        ? "افزودن دوره به سبد خرید با خطا مواجه شد"
+                        : response.Message;
+                }
             }
             catch (ApiException ex)
             {
@@ -54,6 +65,7 @@ namespace Easy_Learn.UI.Controllers
             try
             {
                 await _client.OrderDetailDELETEAsync(Id, HttpContext.RequestAborted);
+                TempData["Success"] = "دوره از سبد خرید حذف شد";
             }
             catch (ApiException ex)
             {
@@ -63,18 +75,59 @@ namespace Easy_Learn.UI.Controllers
         }
 
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<ActionResult> Pay()
         {
+            // Snapshot the cart being paid before Buy clears it. This is the same
+            // order Buy settles (the user's last unpaid order), and it gives the
+            // result page correct data without relying on history ordering.
+            GetOrderDetailVM? cart = null;
             try
             {
-                await _client.BuyAsync(HttpContext.RequestAborted);
-                TempData["Success"] = "خرید با موفقیت انجام شد";
+                cart = _mapper.Map<GetOrderDetailVM>(await _client.GetOrderAsync(HttpContext.RequestAborted));
+            }
+            catch (Exception ex)
+            {
+                // The summary is optional; the payment itself must still proceed.
+                _errorReporter.Report(ex, "پرداخت — خواندن سبد خرید");
+            }
+
+            try
+            {
+                var response = await _client.BuyAsync(HttpContext.RequestAborted);
+                if (!response.SuccessFul)
+                {
+                    TempData["Error"] = string.IsNullOrWhiteSpace(response.Message)
+                        ? "پرداخت با خطا مواجه شد؛ لطفاً دوباره تلاش کنید"
+                        : response.Message;
+                    return Redirect("/ShowCart");
+                }
+
+                var vM = new PaymentSuccessVM
+                {
+                    OrderId = cart?.Id,
+                    TotalPrice = cart?.TotalPrice ?? 0m,
+                    BuyTime = DateTimeOffset.Now,
+                    Courses = cart?.CourseListDtos?
+                        .Select(c => new PaymentSuccessCourseVM
+                        {
+                            Id = c.Id,
+                            Name = c.Name,
+                            TeacherName = c.Teacher_Name,
+                            IsFree = c.IsFree,
+                            Price = c.Price
+                        })
+                        .ToList() ?? new List<PaymentSuccessCourseVM>()
+                };
+
+                return View("PaymentSuccess", vM);
             }
             catch (ApiException ex)
             {
                 TempData["Error"] = ex.ToUserMessage();
+                return Redirect("/ShowCart");
             }
-            return Redirect("/ShowCart");
         }
 
         [Route("OrderHistory")]

@@ -39,7 +39,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
             try
             {
                 await _client.CommentDELETEAsync(Id, HttpContext.RequestAborted);
-                TempData["Success"] = "نظر حذف شد";
+                TempData["Success"] = "دیدگاه حذف شد";
             }
             catch (ApiException ex)
             {
@@ -54,7 +54,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
             try
             {
                 await _client.VerifyGETAsync(Id, HttpContext.RequestAborted);
-                TempData["Success"] = "نظر تایید شد";
+                TempData["Success"] = "دیدگاه تأیید شد";
             }
             catch (ApiException ex)
             {

@@ -560,3 +560,77 @@ span {
 .dark-mode .error-card {
     box-shadow: 0 12px 24px rgba(0,0,0,.4);
 }
+
+/* ============================================
+   Flash messages (shared by every layout)
+   ============================================ */
+.flash-stack {
+    position: fixed;
+    top: 1rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2000;
+    width: min(92vw, 560px);
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    pointer-events: none;
+}
+
+.flash-stack .flash-alert {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    margin: 0;
+    padding: .8rem 1rem;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, .16);
+    pointer-events: auto;
+    transition: opacity .3s ease;
+}
+
+.flash-stack .flash-alert span {
+    flex: 1;
+}
+
+.flash-stack .flash-alert .btn-close {
+    margin-inline-start: auto;
+}
+
+.dark-mode .flash-stack .flash-alert {
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .45);
+}
+
+/* Result pages: action row + failure variant */
+.auth-success-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+    justify-content: center;
+}
+
+.auth-success-btn-ghost {
+    background: transparent;
+    color: var(--primary, #4f46e5);
+    border: 1.5px solid var(--primary, #4f46e5);
+    border-radius: 10px;
+    font-family: "Vazir", "Yekan Bakh FaNum", sans-serif;
+    font-weight: 700;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+}
+
+.auth-success-btn-ghost:hover {
+    background: rgba(99, 102, 241, .08);
+    color: var(--primary-dark, #4338ca);
+}
+
+.auth-error-icon {
+    background: linear-gradient(135deg, #f87171, #dc2626);
+}
+
+.dark-mode .auth-error-icon {
+    background: linear-gradient(135deg, #fca5a5, #ef4444);
+}

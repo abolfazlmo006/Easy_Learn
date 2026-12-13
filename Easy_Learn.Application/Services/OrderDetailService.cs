@@ -46,7 +46,7 @@ namespace Easy_Learn.Application.Services
                         {
                             if (item.CourseId == course.Id)
                             {
-                                response.Message = "این دوره در سبد خرید شما وجود دارد!!";
+                                response.Message = "این دوره از قبل در سبد خرید شما وجود دارد.";
                                 response.SuccessFul = false;
                                 response.ErrorType = ResponseErrorType.Conflict;
                                 return response;
@@ -72,14 +72,14 @@ namespace Easy_Learn.Application.Services
                         x.Message
                     };
 
-                    response.Message = "عملیات با شکست مواجه شد";
+                    response.Message = "افزودن دوره به سبد خرید با شکست مواجه شد";
                     response.SuccessFul = false;
                     response.ErrorType = ResponseErrorType.Unexpected;
                     return response;
                 }
 
             }
-            response.Message = "عملیات با موفقیت انجام شد";
+            response.Message = "دوره به سبد خرید اضافه شد";
             response.SuccessFul = true;
             return response;
         }

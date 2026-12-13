@@ -180,7 +180,8 @@ namespace Easy_Learn.UI.Hubs
             try
             {
                 var apiresponse = await _client.OrderDetailPOSTAsync(Id, Context.ConnectionAborted);
-                await Clients.Client(Context.ConnectionId).SendAsync("ResponseAddToCart", apiresponse.SuccessFul, apiresponse.Message);
+                var message = apiresponse.SuccessFul ? "دوره به سبد خرید اضافه شد" : apiresponse.Message;
+                await Clients.Client(Context.ConnectionId).SendAsync("ResponseAddToCart", apiresponse.SuccessFul, message);
             }
             catch (ApiException ex)
             {

@@ -25,7 +25,7 @@ connection.on("ResponseDeleteAnswerError", function (message) {
 connection.on("ResponseDeleteAnswer", function () {
     Swal.fire({
         title: "حذف شد!",
-        text: "پاسخ شما با موفقیت حذف شد.",
+        text: "پاسخ شما حذف شد.",
         icon: "success",
         customClass: {
             popup: 'vazir',
@@ -134,7 +134,7 @@ function CreateAnswer(event, questionId) {
 function DeleteAnswer(event, answerId) {
     Swal.fire({
         title: "مطمئن هستید؟",
-        text: "آیا می خواهید این پاسخ حذف شود؟",
+        text: "آیا می‌خواهید این پاسخ حذف شود؟",
         icon: "warning",
         showCancelButton: true,
         cancelButtonText: "خیر",

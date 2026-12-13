@@ -66,11 +66,17 @@ namespace Easy_Learn.UI.Controllers
         {
             try
             {
-                await _client.FavoritePOSTAsync(courseId, HttpContext.RequestAborted);
+                var response = await _client.FavoritePOSTAsync(courseId, HttpContext.RequestAborted);
+                TempData[response.SuccessFul ? "Success" : "Error"] = response.SuccessFul
+                    ? "وضعیت علاقه‌مندی به‌روزرسانی شد"
+                    : (string.IsNullOrWhiteSpace(response.Message) ? "به‌روزرسانی علاقه‌مندی‌ها با خطا مواجه شد" : response.Message);
             }
             catch (Exception ex)
             {
                 _errorReporter.Report(ex, "افزودن/حذف علاقه‌مندی", $"CourseId={courseId}");
+                TempData["Error"] = ex is ApiException api
+                    ? api.ToUserMessage()
+                    : "به‌روزرسانی علاقه‌مندی‌ها با خطا مواجه شد";
             }
 
             return RedirectToAction("Details", "Home", new { id = courseId });
@@ -81,6 +87,7 @@ namespace Easy_Learn.UI.Controllers
             try
             {
                 await _client.FavoriteDELETEAsync(courseId, HttpContext.RequestAborted);
+                TempData["Success"] = "دوره از علاقه‌مندی‌ها حذف شد";
             }
             catch (ApiException ex)
             {

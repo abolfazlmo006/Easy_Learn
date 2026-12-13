@@ -18,7 +18,7 @@ namespace Easy_Learn.UI.Tests;
 /// </summary>
 public sealed class AuthenticationControllerErrorHandlingTests
 {
-    private const string ErrorMessage = "ثبت‌نام انجام شد اما ارسال ایمیل تایید با خطا مواجه شد";
+    private const string ErrorMessage = "ثبت‌نام انجام شد اما ارسال ایمیل تأیید با خطا مواجه شد";
 
     private static AuthenticationController CreateController(
         Mock<IClient> client,

@@ -61,6 +61,7 @@ namespace Easy_Learn.UI.Controllers
                 return View(vM);
             }
 
+            TempData["Success"] = "رمز عبور با موفقیت تغییر کرد";
             return RedirectToAction(nameof(Index));
         }
         public async Task<ActionResult> Edit()
@@ -89,6 +90,7 @@ namespace Easy_Learn.UI.Controllers
 
             // No update-profile endpoint is currently exposed by the API,
             // so the submitted data is simply accepted and the user is redirected back.
+            TempData["Warning"] = "ذخیره‌ی پروفایل در حال حاضر در دسترس نیست؛ تغییری ثبت نشد";
             return RedirectToAction(nameof(Index));
         }
 
@@ -149,6 +151,7 @@ namespace Easy_Learn.UI.Controllers
             try
             {
                 await _client.DeleteAllForUserAsync(HttpContext.RequestAborted);
+                TempData["Success"] = "همه‌ی اعلان‌ها حذف شدند";
             }
             catch (Easy_Learn.UI.Services.Base.ApiException ex)
             {

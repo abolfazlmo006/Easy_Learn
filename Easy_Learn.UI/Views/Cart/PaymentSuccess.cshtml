@@ -1,0 +1,81 @@
+@using Easy_Learn.UI.ViewModels.UserVM
+@model PaymentSuccessVM
+@{
+    ViewData["Title"] = "پرداخت موفق";
+}
+@section css {
+    <link href="~/CSS/user-dashboard.css" rel="stylesheet" />
+}
+
+<div class="cart-shell">
+    <div class="uds-order-page">
+        <div class="uds-page-card">
+            <div class="uds-page-card-body" style="text-align:center;">
+                <div class="auth-success-icon"><i class="fas fa-check"></i></div>
+                <h1 class="auth-success-title">پرداخت با موفقیت انجام شد</h1>
+                <p class="auth-success-text">
+                    دسترسی شما به دوره‌های خریداری‌شده فعال شد؛ می‌توانید همین حالا یادگیری را شروع کنید.
+                </p>
+
+                @if (Model.OrderId != null)
+                {
+                    <div class="uds-order-meta" style="justify-content:center;">
+                        <span><i class="fas fa-receipt"></i><strong>شماره سفارش:</strong> @Model.OrderId</span>
+                        @if (Model.BuyTime != null)
+                        {
+                            <span><i class="fas fa-calendar-check"></i><strong>تاریخ:</strong> @Model.BuyTime.Value.ToString("yyyy/MM/dd HH:mm")</span>
+                        }
+                        <span><i class="fas fa-coins"></i><strong>مبلغ پرداختی:</strong> @Model.TotalPrice.ToString("N0") تومان</span>
+                    </div>
+                }
+            </div>
+        </div>
+
+        @if (Model.Courses.Any())
+        {
+            <div class="uds-page-card" style="margin-top:16px;">
+                <div class="uds-page-card-header">
+                    <span class="uds-page-card-title"><i class="fas fa-graduation-cap"></i> دوره‌های شما</span>
+                </div>
+                <div class="uds-page-card-body">
+                    <div class="table-responsive">
+                        <table class="uds-table">
+                            <thead>
+                                <tr>
+                                    <th>دوره</th>
+                                    <th>مدرس</th>
+                                    <th>قیمت</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var course in Model.Courses)
+                                {
+                                    <tr>
+                                        <td>@course.Name</td>
+                                        <td>@course.TeacherName</td>
+                                        <td>
+                                            @if (course.IsFree)
+                                            {
+                                                <span class="uds-badge uds-badge-success">رایگان</span>
+                                            }
+                                            else
+                                            {
+                                                <span>@course.Price.ToString("N0") تومان</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:18px;">
+            <a asp-controller="User" asp-action="Index" class="uds-btn uds-btn-primary"><i class="fas fa-play"></i> شروع یادگیری</a>
+            <a asp-controller="Cart" asp-action="OrderHistory" class="uds-btn uds-btn-outline"><i class="fas fa-clock-rotate-left"></i> تاریخچه خرید</a>
+            <a asp-controller="Course" asp-action="Index" class="uds-btn uds-btn-outline"><i class="fas fa-compass"></i> ادامه خرید</a>
+        </div>
+    </div>
+</div>

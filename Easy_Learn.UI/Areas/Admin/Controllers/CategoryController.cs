@@ -54,7 +54,10 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
                 var response = await _client.CategoryPOSTAsync(map, HttpContext.RequestAborted);
 
                 if (response.SuccessFul)
+                {
+                    TempData["Success"] = "دسته‌بندی ایجاد شد";
                     return RedirectToAction(nameof(Index));
+                }
 
                 ViewBag.Message = response.Message;
             }

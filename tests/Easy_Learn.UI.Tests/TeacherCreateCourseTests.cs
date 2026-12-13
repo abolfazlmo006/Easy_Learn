@@ -8,6 +8,8 @@ using Easy_Learn.UI.ViewModels.CourseVM;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Routing;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Moq;
 
 namespace Easy_Learn.UI.Tests;
@@ -40,6 +42,11 @@ public sealed class TeacherCreateCourseTests
         {
             ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() }
         };
+        controller.TempData = new TempDataDictionary(
+            controller.ControllerContext.HttpContext, Mock.Of<ITempDataProvider>());
+        // The success path builds links with Url.Action; a bare ActionContext has
+        // no routing services, so provide a minimal IUrlHelper.
+        controller.Url = Mock.Of<IUrlHelper>(u => u.Action(It.IsAny<UrlActionContext>()) == "/");
         return (controller, client, webRoot);
     }
 
@@ -89,7 +96,8 @@ public sealed class TeacherCreateCourseTests
         {
             var result = await controller.CreateCourse(ValidModel());
 
-            Assert.IsType<RedirectToActionResult>(result);
+            var view = Assert.IsType<ViewResult>(result);
+            Assert.Equal("CourseSubmitted", view.ViewName);
             client.Verify(c => c.GetAsync(It.IsAny<CancellationToken>()), Times.Never);
             // The stored name is generated on the server and lands under the host's web root.
             Assert.Single(Directory.GetFiles(imageDirectory));

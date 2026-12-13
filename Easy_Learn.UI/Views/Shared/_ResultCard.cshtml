@@ -1,0 +1,31 @@
+@using Easy_Learn.UI.ViewModels.Common
+@model ResultMessageVM
+
+<div class="auth-container">
+    <div class="auth-card auth-success-card">
+        <div class="auth-success-body">
+            <div class="auth-success-icon @(Model.IsSuccess ? "" : "auth-error-icon")">
+                <i class="fas @Model.Icon"></i>
+            </div>
+            <h1 class="auth-success-title">@Model.Title</h1>
+            @if (!string.IsNullOrWhiteSpace(Model.Message))
+            {
+                <p class="auth-success-text">@Model.Message</p>
+            }
+            <div class="auth-success-actions">
+                @if (!string.IsNullOrWhiteSpace(Model.PrimaryText))
+                {
+                    <a href="@Model.PrimaryUrl" class="form-btn-submit auth-success-btn">
+                        <i class="fas fa-arrow-left"></i> @Model.PrimaryText
+                    </a>
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.SecondaryText))
+                {
+                    <a href="@Model.SecondaryUrl" class="auth-success-btn auth-success-btn-ghost">
+                        @Model.SecondaryText
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+</div>

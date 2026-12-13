@@ -205,7 +205,16 @@ namespace Easy_Learn.UI.Controllers
                 var apiresponse = await _client.CoursePOSTAsync(map, HttpContext.RequestAborted);
                 if (apiresponse.SuccessFul)
                 {
-                    return RedirectToAction(nameof(Index));
+                    return View("CourseSubmitted", new ResultMessageVM
+                    {
+                        Title = "دوره با موفقیت ثبت شد",
+                        Message = "دوره‌ی شما ثبت شد و در انتظار تأیید مدیر است. پس از تأیید، در فهرست دوره‌ها نمایش داده می‌شود.",
+                        Icon = "fa-chalkboard-user",
+                        PrimaryText = "مدیریت دوره‌ها",
+                        PrimaryUrl = Url.Action("Manage", "Teacher"),
+                        SecondaryText = "ایجاد دوره‌ی جدید",
+                        SecondaryUrl = Url.Action("CreateCourse", "Teacher")
+                    });
                 }
 
                 _fileUploadService.DeleteCourseImage(upload.FileName);
@@ -297,6 +306,7 @@ namespace Easy_Learn.UI.Controllers
                 var video = apiresponse.FirstOrDefault(v => v.Id == Id);
                 if (video == null)
                 {
+                    TempData["Error"] = "ویدیوی مورد نظر یافت نشد";
                     return RedirectToAction(nameof(ManageCourse), new { Id = CourseId });
                 }
 
@@ -357,6 +367,7 @@ namespace Easy_Learn.UI.Controllers
                         _fileUploadService.DeleteVideo(vM.OldVideoAddress);
                     }
 
+                    TempData["Success"] = "ویدیو با موفقیت به‌روزرسانی شد";
                     return RedirectToAction(nameof(ManageCourse), new { Id = CourseId });
                 }
                 else
@@ -420,6 +431,7 @@ namespace Easy_Learn.UI.Controllers
                 var apiresponse = await _client.VideoPOSTAsync(Id, map, HttpContext.RequestAborted);
                 if (apiresponse.SuccessFul)
                 {
+                    TempData["Success"] = "ویدیو با موفقیت ثبت شد";
                     return RedirectToAction(nameof(ManageCourse), new { Id = Id });
                 }
                 else
@@ -456,6 +468,7 @@ namespace Easy_Learn.UI.Controllers
                 // The API enforces ownership; only remove the stored file once it succeeded.
                 await _client.VideoDELETEAsync(VideoId, HttpContext.RequestAborted);
                 _fileUploadService.DeleteVideo(Video);
+                TempData["Success"] = "ویدیو حذف شد";
             }
             catch (Easy_Learn.UI.Services.Base.ApiException ex)
             {
@@ -544,6 +557,7 @@ namespace Easy_Learn.UI.Controllers
                         _fileUploadService.DeleteCourseImage(vM.OldImage);
                     }
 
+                    TempData["Success"] = "دوره با موفقیت به‌روزرسانی شد";
                     return RedirectToAction(nameof(Index));
                 }
                 else

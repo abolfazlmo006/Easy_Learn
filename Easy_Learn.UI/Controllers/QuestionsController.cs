@@ -71,6 +71,7 @@ namespace Easy_Learn.UI.Controllers
                 return View(vM);
             }
 
+            TempData["Success"] = "پرسش شما ثبت شد";
             return Redirect($"/Details/{vM.CourseId}/questions");
         }
 
@@ -80,10 +81,14 @@ namespace Easy_Learn.UI.Controllers
             try
             {
                 await _client.QuestionCourseDELETEAsync(Id, HttpContext.RequestAborted);
+                TempData["Success"] = "پرسش حذف شد";
             }
             catch (Exception ex)
             {
                 _errorReporter.Report(ex, "حذف سوال", $"QuestionId={Id}");
+                TempData["Error"] = ex is ApiException api
+                    ? api.ToUserMessage()
+                    : "حذف پرسش با خطا مواجه شد";
             }
             if (courseId != null)
             {
@@ -146,6 +151,7 @@ namespace Easy_Learn.UI.Controllers
                 return View(vM);
             }
 
+            TempData["Success"] = "پرسش به‌روزرسانی شد";
             return Redirect($"/Question/{vM.Id}");
         }
     }

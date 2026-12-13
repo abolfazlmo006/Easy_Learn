@@ -1,0 +1,98 @@
+@{
+    // Read once here: TempData is consumed on read, and every layout renders
+    // this partial, so no message can leak to a later page.
+    var success = TempData["Success"] as string;
+    var error = TempData["Error"] as string;
+    var warning = TempData["Warning"] as string;
+    var info = (TempData["Info"] as string) ?? (TempData["Message"] as string);
+    var hasMessage = !string.IsNullOrWhiteSpace(success) || !string.IsNullOrWhiteSpace(error)
+        || !string.IsNullOrWhiteSpace(warning) || !string.IsNullOrWhiteSpace(info);
+}
+@if (hasMessage)
+{
+    <div class="flash-stack" role="status" aria-live="polite">
+        @if (!string.IsNullOrWhiteSpace(success))
+        {
+            <div class="alert alert-success flash-alert vazir" role="alert">
+                <i class="fas fa-circle-check"></i>
+                <span>@success</span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="بستن"></button>
+            </div>
+        }
+        @if (!string.IsNullOrWhiteSpace(error))
+        {
+            <div class="alert alert-danger flash-alert vazir" role="alert">
+                <i class="fas fa-triangle-exclamation"></i>
+                <span>@error</span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="بستن"></button>
+            </div>
+        }
+        @if (!string.IsNullOrWhiteSpace(warning))
+        {
+            <div class="alert alert-warning flash-alert vazir" role="alert">
+                <i class="fas fa-circle-exclamation"></i>
+                <span>@warning</span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="بستن"></button>
+            </div>
+        }
+        @if (!string.IsNullOrWhiteSpace(info))
+        {
+            <div class="alert alert-info flash-alert vazir" role="alert">
+                <i class="fas fa-circle-info"></i>
+                <span>@info</span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="بستن"></button>
+            </div>
+        }
+    </div>
+    <script>
+        (function () {
+            function run() {
+                var alerts = document.querySelectorAll('.flash-alert');
+                if (!alerts.length) return;
+
+                alerts.forEach(function (alertEl) {
+                    var textEl = alertEl.querySelector('span');
+                    var text = textEl ? textEl.textContent : '';
+                    var icon = alertEl.classList.contains('alert-success') ? 'success'
+                        : alertEl.classList.contains('alert-danger') ? 'error'
+                            : alertEl.classList.contains('alert-warning') ? 'warning' : 'info';
+
+                    // Short-lived feedback becomes a JS toast when SweetAlert2 is on
+                    // the page; otherwise the server-rendered alert stays and fades.
+                    if (window.Swal) {
+                        var Toast = Swal.mixin({
+                            toast: true,
+                            position: 'bottom-end',
+                            showConfirmButton: false,
+                            timer: 4000,
+                            timerProgressBar: true,
+                            didOpen: function (toast) {
+                                toast.onmouseenter = Swal.stopTimer;
+                                toast.onmouseleave = Swal.resumeTimer;
+                            }
+                        });
+                        Toast.fire({
+                            icon: icon,
+                            title: text,
+                            customClass: { popup: 'vazir', title: 'vazir', htmlContainer: 'vazir' }
+                        });
+                        alertEl.remove();
+                    } else {
+                        setTimeout(function () {
+                            alertEl.style.opacity = '0';
+                            setTimeout(function () { alertEl.remove(); }, 300);
+                        }, 6000);
+                    }
+                });
+            }
+
+            // The layout loads SweetAlert2 at the end of the body, after this
+            // inline script, so wait until the document has finished parsing.
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', run);
+            } else {
+                run();
+            }
+        })();
+    </script>
+}

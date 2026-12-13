@@ -31,14 +31,9 @@ namespace Easy_Learn.UI.Controllers
                 var apiresponse = await _client.AnswerQuestionPOSTAsync(map, HttpContext.RequestAborted);
                 if (!apiresponse.SuccessFul)
                 {
-                    if (apiresponse.Errors != null)
-                    {
-                        ViewBag.Error = apiresponse.Errors;
-                    }
-                    else
-                    {
-                        ViewBag.Message = apiresponse.Message;
-                    }
+                    TempData["Error"] = apiresponse.Errors != null && apiresponse.Errors.Any()
+                        ? string.Join(" ", apiresponse.Errors)
+                        : (string.IsNullOrWhiteSpace(apiresponse.Message) ? "ثبت پاسخ با خطا مواجه شد" : apiresponse.Message);
                     return RedirectToAction("Index", "Questions", vM);
                 }
             }
@@ -48,6 +43,7 @@ namespace Easy_Learn.UI.Controllers
                 return RedirectToAction("Index", "Questions", vM);
             }
 
+            TempData["Success"] = "پاسخ شما ثبت شد";
             return Redirect($"/Question/{Id}");
         }
 
@@ -56,11 +52,15 @@ namespace Easy_Learn.UI.Controllers
         {
             try
             {
-                var apiresponse = await _client.AnswerQuestionDELETEAsync(Id, HttpContext.RequestAborted);
+                await _client.AnswerQuestionDELETEAsync(Id, HttpContext.RequestAborted);
+                TempData["Success"] = "پاسخ حذف شد";
             }
             catch (Exception ex)
             {
                 _errorReporter.Report(ex, "حذف پاسخ", $"AnswerId={Id}");
+                TempData["Error"] = ex is ApiException api
+                    ? api.ToUserMessage()
+                    : "حذف پاسخ با خطا مواجه شد";
             }
             if (questionId != null)
             {
@@ -103,6 +103,7 @@ namespace Easy_Learn.UI.Controllers
 
                 if (apiresponse.SuccessFul)
                 {
+                    TempData["Success"] = "پاسخ به‌روزرسانی شد";
                     if (questionId != null)
                     {
                         return Redirect($"Question/{questionId}");

@@ -98,9 +98,12 @@
                             <span>جمع کل</span>
                             <span>@Model.TotalPrice.ToString("N0") تومان</span>
                         </div>
-                        <a asp-action="Pay" class="uds-cart-pay-btn">
-                            <i class="fas fa-lock"></i> پرداخت امن و تکمیل خرید
-                        </a>
+                        <form asp-action="Pay" method="post">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="uds-cart-pay-btn">
+                                <i class="fas fa-lock"></i> پرداخت امن و تکمیل خرید
+                            </button>
+                        </form>
                         <p class="uds-cart-secure-note"><i class="fas fa-shield-halved"></i> پرداخت شما کاملاً امن و رمزنگاری‌شده است</p>
 
                         <div class="uds-cart-trust">

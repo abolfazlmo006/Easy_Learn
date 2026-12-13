@@ -138,7 +138,7 @@ connection.on("ResponseEditComment", function (title, Id) {
 connection.on("ResponseDeleteCommentError", function (message) {
     Swal.fire({
         title: "خطا!",
-        text: message || "حذف نظر با خطا مواجه شد.",
+        text: message || "حذف دیدگاه با خطا مواجه شد.",
         icon: "error",
         customClass: {
             popup: 'vazir',
@@ -150,7 +150,7 @@ connection.on("ResponseDeleteCommentError", function (message) {
 connection.on("ResponseDeleteComment", function () {
     Swal.fire({
         title: "حذف شد!",
-        text: "نظر شما با موفقیت حذف شد.",
+        text: "دیدگاه شما حذف شد.",
         icon: "success",
         customClass: {
             popup: 'vazir',
@@ -424,7 +424,7 @@ function cancelEdit(event) {
 function Delete(event, commentId) {
     Swal.fire({
         title: "مطمئن هستید؟",
-        text: "آیا می خواهید این نظر حذف شود؟",
+        text: "آیا می‌خواهید این دیدگاه حذف شود؟",
         icon: "warning",
         showCancelButton: true,
         cancelButtonText: "خیر",

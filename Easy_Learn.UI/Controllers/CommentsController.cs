@@ -27,10 +27,14 @@ namespace Easy_Learn.UI.Controllers
             try
             {
                 await _client.CommentDELETEAsync(Id, HttpContext.RequestAborted);
+                TempData["Success"] = "دیدگاه حذف شد";
             }
             catch (Exception ex)
             {
                 _errorReporter.Report(ex, "حذف کامنت", $"CommentId={Id}");
+                TempData["Error"] = ex is ApiException api
+                    ? api.ToUserMessage()
+                    : "حذف دیدگاه با خطا مواجه شد";
             }
 
             if (courseId != null)
@@ -71,16 +75,19 @@ namespace Easy_Learn.UI.Controllers
             try
             {
                 var apiresponse = await _client.CommentPUTAsync(Id, map, HttpContext.RequestAborted);
-                if (!apiresponse.SuccessFul)
+                if (apiresponse.SuccessFul)
                 {
-                    if (apiresponse.Errors != null)
-                    {
-                        ViewBag.Error = apiresponse.Errors;
-                    }
-                    else
-                    {
-                        ViewBag.Message = apiresponse.Message;
-                    }
+                    TempData["Success"] = "دیدگاه به‌روزرسانی شد";
+                }
+                else if (apiresponse.Errors != null && apiresponse.Errors.Any())
+                {
+                    TempData["Error"] = string.Join(" ", apiresponse.Errors);
+                }
+                else
+                {
+                    TempData["Error"] = string.IsNullOrWhiteSpace(apiresponse.Message)
+                        ? "به‌روزرسانی دیدگاه با خطا مواجه شد"
+                        : apiresponse.Message;
                 }
             }
             catch (ApiException ex)

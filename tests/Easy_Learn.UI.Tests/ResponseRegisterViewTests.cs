@@ -15,8 +15,9 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Easy_Learn.UI.Tests;
 
 /// <summary>
-/// Compiles and renders the real ResponseRegister view: the registration email
-/// error must be displayed, and reading it must clear it from TempData.
+/// Compiles and renders the real ResponseRegister view. The page text follows
+/// ViewData["EmailFailed"]; the TempData error itself is displayed (and
+/// consumed) once by the shared _FlashMessages partial in the layout.
 /// </summary>
 public sealed class ResponseRegisterViewTests : IClassFixture<WebApplicationFactory<Program>>
 {
@@ -25,13 +26,13 @@ public sealed class ResponseRegisterViewTests : IClassFixture<WebApplicationFact
     public ResponseRegisterViewTests(WebApplicationFactory<Program> factory) => _factory = factory;
 
     [Fact]
-    public async Task ResponseRegister_ShowsRegisterError_AndConsumesIt()
+    public async Task ResponseRegister_ShowsEmailFailureText_AndLeavesTempDataToTheLayout()
     {
         using var scope = _factory.Services.CreateScope();
         var viewEngine = scope.ServiceProvider.GetRequiredService<IRazorViewEngine>();
         var tempDataFactory = scope.ServiceProvider.GetRequiredService<ITempDataDictionaryFactory>();
 
-        const string message = "ارسال ایمیل تایید با خطا مواجه شد";
+        const string message = "ثبت‌نام انجام شد اما ارسال ایمیل تأیید با خطا مواجه شد";
         var httpContext = new DefaultHttpContext { RequestServices = scope.ServiceProvider };
         // No endpoint routing in a bare ActionContext: seed the UrlHelper cache the
         // view's anchor tag helper would otherwise create and fail on.
@@ -47,11 +48,16 @@ public sealed class ResponseRegisterViewTests : IClassFixture<WebApplicationFact
             isMainPage: false);
         Assert.True(viewResult.Success, string.Join(", ", viewResult.SearchedLocations ?? Array.Empty<string>()));
 
+        var viewData = new ViewDataDictionary(new EmptyModelMetadataProvider(), new ModelStateDictionary())
+        {
+            ["EmailFailed"] = true
+        };
+
         using var writer = new StringWriter();
         var viewContext = new ViewContext(
             actionContext,
             viewResult.View,
-            new ViewDataDictionary(new EmptyModelMetadataProvider(), new ModelStateDictionary()),
+            viewData,
             tempData,
             writer,
             new HtmlHelperOptions());
@@ -59,7 +65,8 @@ public sealed class ResponseRegisterViewTests : IClassFixture<WebApplicationFact
         await viewResult.View.RenderAsync(viewContext);
 
         var html = writer.ToString();
-        Assert.Contains(message, html);
-        Assert.Null(tempData["Error"]);
+        Assert.Contains("ارسال ایمیل تأیید با خطا مواجه شد", html);
+        // The layout partial is the single owner of TempData consumption.
+        Assert.Equal(message, tempData["Error"]);
     }
 }

@@ -43,7 +43,7 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
             try
             {
                 await _client.VerifyGET2Async(Id, HttpContext.RequestAborted);
-                TempData["Success"] = "ویدیو تایید شد";
+                TempData["Success"] = "ویدیو تأیید شد";
             }
             catch (ApiException ex)
             {

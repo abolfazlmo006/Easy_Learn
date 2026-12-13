@@ -11,6 +11,7 @@ using System.Security.Policy;
 using System.Text.Encodings.Web;
 using Easy_Learn.UI.Services;
 using Easy_Learn.UI.Services.Base;
+using Easy_Learn.UI.ViewModels.Common;
 
 namespace Easy_Learn.UI.Controllers
 {
@@ -145,7 +146,8 @@ namespace Easy_Learn.UI.Controllers
             {
                 // The account is created; only the confirmation email failed.
                 _errorReporter.Report(ex, "ثبت‌نام — ارسال ایمیل تایید", $"user={vM.UserName}");
-                TempData["Error"] = "ثبت‌نام انجام شد اما ارسال ایمیل تایید با خطا مواجه شد";
+                TempData["Error"] = "ثبت‌نام انجام شد اما ارسال ایمیل تأیید با خطا مواجه شد";
+                ViewBag.EmailFailed = true;
             }
 
             return View("ResponseRegister");
@@ -162,13 +164,27 @@ namespace Easy_Learn.UI.Controllers
             try
             {
                 await _client.ConfirmEmailAsync(map, HttpContext.RequestAborted);
+                return View("ConfirmEmailResult", new ResultMessageVM
+                {
+                    Title = "ایمیل شما تأیید شد",
+                    Message = "حساب شما فعال شد؛ اکنون می‌توانید وارد شوید.",
+                    Icon = "fa-envelope-circle-check",
+                    PrimaryText = "ورود به حساب",
+                    PrimaryUrl = Url.Action("Login", "Authentication")
+                });
             }
             catch (ApiException ex)
             {
-                TempData["Message"] = ex.ToUserMessage();
+                return View("ConfirmEmailResult", new ResultMessageVM
+                {
+                    IsSuccess = false,
+                    Icon = "fa-triangle-exclamation",
+                    Title = "تأیید ایمیل انجام نشد",
+                    Message = $"{ex.ToUserMessage()} می‌توانید دوباره وارد شوید و از صفحه‌ی ورود لینک تازه دریافت کنید.",
+                    PrimaryText = "بازگشت به ورود",
+                    PrimaryUrl = Url.Action("Login", "Authentication")
+                });
             }
-
-            return RedirectToAction("Login", "Authentication");
         }
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -270,7 +286,16 @@ namespace Easy_Learn.UI.Controllers
             ViewBag.Success = response.SuccessFul;
 
             if (response.SuccessFul)
-                return RedirectToAction("Login");
+            {
+                return View("ResetPasswordResult", new ResultMessageVM
+                {
+                    Title = "رمز عبور بازنشانی شد",
+                    Message = "اکنون می‌توانید با رمز جدید وارد شوید.",
+                    Icon = "fa-key",
+                    PrimaryText = "ورود به حساب",
+                    PrimaryUrl = Url.Action("Login", "Authentication")
+                });
+            }
 
             return View(vM);
         }
