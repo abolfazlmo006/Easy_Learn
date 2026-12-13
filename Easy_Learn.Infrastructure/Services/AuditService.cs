@@ -14,6 +14,15 @@ namespace Easy_Learn.Infrastructure.Services
         private readonly IUnitOfWork _unitOfWork;
         private readonly Serilog.ILogger _logger = Log.ForContext<AuditService>();
 
+        // Must match AuditLogEntityConfiguration: Details and Description are 4000.
+        private const int MaxDetailsLength = 4000;
+        private const int MaxDescriptionLength = 4000;
+
+        private static string Truncate(string? value, int maxLength) =>
+            string.IsNullOrEmpty(value) ? "-"
+            : value.Length <= maxLength ? value
+            : value[..maxLength];
+
         public AuditService(IUnitOfWork unitOfWork)
         {
             _unitOfWork = unitOfWork;
@@ -28,7 +37,7 @@ namespace Easy_Learn.Infrastructure.Services
                     UserName = userName ?? "Anonymous",
                     Action = action,
                     // Columns are NOT NULL in the database - nulls are converted to defaults
-                    Description = description ?? "-",
+                    Description = Truncate(description, MaxDescriptionLength),
                     IpAddress = ipAddress ?? "-",
                     Details = "-",
                     DateTime = DateTime.UtcNow
@@ -52,9 +61,9 @@ namespace Easy_Learn.Infrastructure.Services
                 {
                     UserName = userName ?? "Anonymous",
                     Action = $"Error[{source}]",
-                    Description = description ?? "-",
+                    Description = Truncate(description, MaxDescriptionLength),
                     IpAddress = ipAddress ?? "-",
-                    Details = details ?? "-",
+                    Details = Truncate(details, MaxDetailsLength),
                     DateTime = DateTime.UtcNow
                 };
                 await _unitOfWork.AuditLog.Add(entry, cancellationToken: cancellationToken);
