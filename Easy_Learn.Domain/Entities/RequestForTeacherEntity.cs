@@ -15,7 +15,7 @@ namespace Easy_Learn.Domain.Entities
 
         /// <summary>Pending | Approved | Rejected</summary>
         public RequestStatus Status { get; set; } = RequestStatus.Pending;
-        public string RejectReason { get; set; } = null!; // required column
+        public string? RejectReason { get; set; }
         public DateTime? VerifiedTime { get; set; }
     }
 }

@@ -34,7 +34,7 @@ namespace Easy_Learn.Domain.Entities
         /// </summary>
         [NotMapped]
         public bool IsSuccess => Status == CourseStatus.Approved;
-        public string RejectReason { get; set; } = null!; // required column
+        public string? RejectReason { get; set; }
         public bool IsFree { get; set; }
         public int Length { get; set; }
         public string Image { get; set; } = null!; // required column

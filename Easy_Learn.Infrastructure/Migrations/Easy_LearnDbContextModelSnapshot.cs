@@ -284,7 +284,6 @@ namespace Easy_Learn.Infrastructure.Migrations
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("RejectReason")
-                        .IsRequired()
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
 
@@ -578,7 +577,6 @@ namespace Easy_Learn.Infrastructure.Migrations
                         .HasColumnType("nvarchar(32)");
 
                     b.Property<string>("RejectReason")
-                        .IsRequired()
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
 
