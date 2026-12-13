@@ -63,10 +63,15 @@ if (courseFormConfig.includeFreeToggle) {
         const newTodoInput = document.getElementById('new-todo');
         const addTodoButton = document.getElementById('add-todo');
 
+        // Monotonic index: deriving it from children.length reuses an index after
+        // an item is removed, which produces duplicate TodoItems[n] form keys and
+        // breaks model binding.
+        let nextTodoIndex = todoList ? todoList.querySelectorAll('input[type="hidden"]').length : 0;
+
         addTodoButton.addEventListener('click', function () {
             const taskText = newTodoInput.value.trim();
             if (taskText !== '') {
-                const index = todoList.children.length;
+                const index = nextTodoIndex++;
                 const li = document.createElement('li');
                 li.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--light);border:1px solid var(--border-color);border-radius:var(--radius-sm);margin-bottom:8px;color:var(--text-main);';
 
