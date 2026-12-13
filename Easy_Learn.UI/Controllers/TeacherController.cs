@@ -186,6 +186,7 @@ namespace Easy_Learn.UI.Controllers
         {
             if (!ModelState.IsValid)
             {
+
                 return await CreateViewWithCategoriesAsync(vM);
             }
 
@@ -223,6 +224,11 @@ namespace Easy_Learn.UI.Controllers
             {
                 _fileUploadService.DeleteCourseImage(upload.FileName);
                 _errorReporter.Report(ex, "ایجاد دوره توسط مدرس", $"Course={vM?.Name}");
+                if (ex is ApiException apiException)
+                {
+                    // The API's validation/problem message must reach the form, not only the log.
+                    ViewBag.error = new List<string> { apiException.ToUserMessage() };
+                }
                 return await CreateViewWithCategoriesAsync(vM);
             }
         }
@@ -582,6 +588,10 @@ namespace Easy_Learn.UI.Controllers
 
                 _errorReporter.Report(ex, "ویرایش دوره توسط مدرس", $"CourseId={Id}, Course={vM?.Name}");
                 ViewBag.category = categorymap;
+                if (ex is ApiException apiException)
+                {
+                    ViewBag.Message = apiException.ToUserMessage();
+                }
                 return View(vM);
             }
         }

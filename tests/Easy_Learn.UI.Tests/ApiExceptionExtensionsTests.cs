@@ -42,6 +42,16 @@ public class ApiExceptionExtensionsTests
     }
 
     [Fact]
+    public void BadRequest_WithProblemDetails_ReturnsTheValidationErrors()
+    {
+        var ex = Create(
+            400,
+            "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"One or more validation errors occurred.\",\"status\":400,\"errors\":{\"Status\":[\"The Status field is required.\"]},\"traceId\":\"00-abc-def-00\"}");
+
+        Assert.Equal("The Status field is required.", ex.ToUserMessage());
+    }
+
+    [Fact]
     public void Validation_WithBodyMessage_ReturnsBodyMessage()
     {
         var ex = Create(422, "{\"message\":\"دلیل رد باید حداقل ۵ نویسه باشد\",\"successFul\":false}");

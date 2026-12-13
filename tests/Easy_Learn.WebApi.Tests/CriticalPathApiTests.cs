@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using Easy_Learn.Application.Common;
+using Easy_Learn.Application.DTOs.CourseDto;
 using Easy_Learn.Domain.Entities;
 using Easy_Learn.Domain.Enums;
 using Easy_Learn.Infrastructure.Persistence;
@@ -244,6 +245,21 @@ public sealed class CriticalPathApiTests : IDisposable
         }
 
         return user;
+    }
+
+    [Fact]
+    public async Task CreateCourse_WithoutStatus_IsNotReportedAsMissingStatus()
+    {
+        var teacher = await CreateUserAsync("create-course-teacher", RoleNames.Teacher);
+        var client = CreateAuthenticatedClient(teacher, RoleNames.Teacher);
+
+        // Status is optional on the wire: the server decides the initial moderation
+        // state. An implicit "Status is required" 400 must never come back.
+        var response = await client.PostAsJsonAsync("/api/Course", new CreateCourseDto());
+
+        var body = await response.Content.ReadAsStringAsync();
+        body.Should().NotContain("The Status field is required");
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
     }
 
     private HttpClient CreateAuthenticatedClient(UserEntity user, params string[] roles)
