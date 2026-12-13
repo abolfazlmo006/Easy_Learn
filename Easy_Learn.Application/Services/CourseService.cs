@@ -40,14 +40,17 @@ namespace Easy_Learn.Application.Services
             // committed before they can be staged. This is the one documented split save.
             await _unitOfWork.SaveChangesAsync(cancellationToken: cancellationToken);
 
-            await _unitOfWork.Prerequisite.AddRange(
-                dto.Prerequisite.Select(item => new PrerequisiteEntity
-                {
-                    CourseId = map.Id,
-                    Name = item
-                }),
-                cancellationToken: cancellationToken);
-            await _unitOfWork.SaveChangesAsync(cancellationToken: cancellationToken);
+            if (dto.Prerequisite is { Count: > 0 })
+            {
+                await _unitOfWork.Prerequisite.AddRange(
+                    dto.Prerequisite.Select(item => new PrerequisiteEntity
+                    {
+                        CourseId = map.Id,
+                        Name = item
+                    }),
+                    cancellationToken: cancellationToken);
+                await _unitOfWork.SaveChangesAsync(cancellationToken: cancellationToken);
+            }
             response.Message = "عملیات ایجاد دوره با موفقیت انجام شد";
             response.SuccessFul = true;
             return response;
@@ -168,13 +171,16 @@ namespace Easy_Learn.Application.Services
 
             await _unitOfWork.Prerequisite.DeleteByCourse(Id, cancellationToken: cancellationToken);
 
-            await _unitOfWork.Prerequisite.AddRange(
-                dto.Prerequisite.Select(item => new PrerequisiteEntity
-                {
-                    CourseId = Id,
-                    Name = item
-                }),
-                cancellationToken: cancellationToken);
+            if (dto.Prerequisite is { Count: > 0 })
+            {
+                await _unitOfWork.Prerequisite.AddRange(
+                    dto.Prerequisite.Select(item => new PrerequisiteEntity
+                    {
+                        CourseId = Id,
+                        Name = item
+                    }),
+                    cancellationToken: cancellationToken);
+            }
             await _unitOfWork.SaveChangesAsync(cancellationToken: cancellationToken);
             response.Message = "عملیات ویرایش دوره با موفقیت انجام شد";
             response.SuccessFul = true;

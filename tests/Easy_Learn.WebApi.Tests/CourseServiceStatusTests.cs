@@ -19,6 +19,38 @@ namespace Easy_Learn.WebApi.Tests;
 public class CourseServiceStatusTests
 {
     [Fact]
+    public async Task Add_WithoutPrerequisites_DoesNotThrowAndSkipsTheBatch()
+    {
+        var uow = new Mock<IUnitOfWork>();
+        var users = new Mock<IUserRepository>();
+        users.Setup(u => u.GetWithIncludeId("teacher", "Teacher", It.IsAny<CancellationToken>())).ReturnsAsync(1);
+
+        var courses = new Mock<ICourseRepository>();
+        courses.Setup(c => c.Add(It.IsAny<CourseEntity>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((CourseEntity entity, CancellationToken _) => entity);
+
+        var prerequisites = new Mock<IPrerequisiteRepository>();
+
+        uow.SetupGet(u => u.User).Returns(users.Object);
+        uow.SetupGet(u => u.Course).Returns(courses.Object);
+        uow.SetupGet(u => u.Prerequisite).Returns(prerequisites.Object);
+
+        var mapper = new Mock<IMapper>();
+        mapper.Setup(m => m.Map<CourseEntity>(It.IsAny<CreateCourseDto>())).Returns(new CourseEntity());
+
+        var service = new CourseService(uow.Object, mapper.Object, null!, Mock.Of<ICurrentUser>(), TimeProvider.System);
+        var dto = StatusEnumTests.ValidCourseDto();
+        dto.Prerequisite = null;
+
+        var response = await service.Add(dto, "teacher");
+
+        response.SuccessFul.Should().BeTrue();
+        prerequisites.Verify(
+            p => p.AddRange(It.IsAny<IEnumerable<PrerequisiteEntity>>(), It.IsAny<CancellationToken>()),
+            Times.Never);
+    }
+
+    [Fact]
     public async Task Add_TeacherSendsApproved_ResultIsPending()
     {
         CourseEntity? captured = null;
