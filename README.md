@@ -41,7 +41,9 @@ An online learning platform (LMS) built with **ASP.NET Core**, **Entity Framewor
 ### Accounts & security
 - Registration with email confirmation, login, forgot / reset password
 - ASP.NET Core Identity roles: `User`, `Admin`, `Teacher`
-- JWT bearer authentication in the API; cookie authentication in the UI
+- JWT access tokens with rotating refresh tokens in the API; cookie authentication in the UI
+- Policy-based authorization with ownership checks on mutating endpoints
+- Rate limiting on auth/write endpoints, a CORS allow-list and security headers
 - Persian-translated Identity error messages
 - Audit trail of important actions and exception logging
 
@@ -79,7 +81,7 @@ Browser
 | `Easy_Learn.Domain` | Entities and enums |
 | `Easy_Learn.Application` | DTOs, validators, contracts, AutoMapper profile, authorization policies |
 | `Easy_Learn.Infrastructure` | EF Core `Easy_LearnDbContext`, entity configurations, repositories, `UnitOfWork`, migrations, JWT/email helpers |
-| `Easy_learn.WebApi` | REST API: controllers, middleware, filters, application services, `Program.cs` |
+| `Easy_learn.WebApi` | REST API: controllers, middleware, filters, `Program.cs` (composition root) |
 | `Easy_Learn.UI` | MVC front end: controllers, Razor views, view models, typed API client, hubs |
 | `PersianTranslation` | Persian `IdentityErrorDescriber` for Identity messages |
 
@@ -95,9 +97,11 @@ The API is the only project that talks to the database. The UI never touches SQL
 | Web | ASP.NET Core MVC + Web API controllers |
 | Data | Entity Framework Core 10, SQL Server |
 | Identity | ASP.NET Core Identity (`UserEntity : IdentityUser`) |
-| Auth | JWT Bearer (API) · Cookie authentication (UI) |
+| Auth | JWT Bearer with rotating refresh tokens (API) · Cookie authentication (UI) |
 | Mapping | AutoMapper 16 |
 | Validation | FluentValidation 12 (DTO validators) |
+| Testing | xUnit, FluentAssertions, `WebApplicationFactory`, SQLite (integration) |
+| CI | GitHub Actions: build, test, format, coverage gate, vulnerability scan |
 | Realtime | SignalR (`CommentHub`, `AnswersHub`, `CartHub`) |
 | API docs | Swagger / Swashbuckle |
 | API client | NSwag (`easylearn.nswag` → `Services/Base/ServiceClient.cs`) |
@@ -112,14 +116,15 @@ The API is the only project that talks to the database. The UI never touches SQL
 ```
 Easy_Learn/
 ├── Easy_Learn.Domain/
-│   ├── Entities/                  # 19 domain entities
-│   └── Enums/
+│   ├── Entities/                  # domain entities
+│   └── Enums/                     # status enums, role names
 ├── Easy_Learn.Application/
 │   ├── Authorization/Policies/    # authorization policies
-│   ├── Common/                    # shared DTOs (paging, response)
-│   ├── Contracts/                 # repository & service interfaces
+│   ├── Common/                    # shared types (paging, response, auth tokens)
+│   ├── Contracts/                 # repository, query & service interfaces
 │   ├── DTOs/                      # request/response DTOs + FluentValidation
-│   └── Mapping Profile/           # AutoMapper profile
+│   ├── Mapping Profile/           # AutoMapper profile
+│   └── Services/                  # application services (use cases)
 ├── Easy_Learn.Infrastructure/
 │   ├── Migrations/                # EF Core migrations
 │   ├── Persistence/               # DbContext, entity configurations, seeder
@@ -128,8 +133,9 @@ Easy_Learn/
 ├── Easy_learn.WebApi/
 │   ├── Controllers/               # API controllers
 │   ├── Filters/                   # global FluentValidation action filter
-│   ├── Middleware/                # AuditExceptionHandler
-│   ├── Services/                  # application-level services
+│   ├── Middleware/                # exception handler
+│   ├── RateLimiting/              # named rate-limit policies
+│   ├── Services/                  # HTTP-only helpers (CurrentUser, ResponseMapping)
 │   └── Program.cs                 # DI, Identity, JWT, Swagger, CORS, Serilog
 ├── Easy_Learn.UI/
 │   ├── Areas/Admin/               # admin area (controllers + views)
@@ -139,12 +145,20 @@ Easy_Learn/
 │   ├── Services/Base/             # NSwag client + helpers
 │   ├── ViewModels/                # view models per feature
 │   ├── Views/                     # Razor views (storefront, user, teacher, admin)
-│   ├── wwwroot/                   # CSS, JS, CKEditor build, fonts, images
+│   ├── wwwroot/                   # CSS, JS, fonts, images
 │   └── Program.cs                 # cookie auth, HttpClient, hubs, sitemap
 ├── PersianTranslation/
 │   └── PersianIdentityErrorDescriber.cs
-├── easylearn.nswag                # NSwag client generation settings
+├── tests/
+│   ├── Easy_Learn.WebApi.Tests/    # API integration + unit tests
+│   └── Easy_Learn.UI.Tests/        # UI controller/view tests
+├── docs/                          # architecture baseline + planning docs
+├── scripts/check-coverage.sh       # CI coverage gate
+├── .github/workflows/ci.yml        # build, test, format, coverage, vulnerability scan
+├── .editorconfig                  # analyzer/style configuration
 ├── Directory.Build.props
+├── Directory.Packages.props       # central package versions
+├── easylearn.nswag                # NSwag client generation settings
 ├── dotnet-tools.json              # local dotnet-ef tool
 └── Easy_Learn.sln
 ```
@@ -398,10 +412,10 @@ nswag run easylearn.nswag
 
 ## Notes & limitations
 
-- There is no automated test project yet; verification is manual.
+- Automated tests live in `tests/` (xUnit): API integration tests and UI tests. Run them with `dotnet test Easy_Learn.sln`.
 - The API's CORS policy allows only the origins in `Cors:AllowedOrigins` (Development defaults to the UI's local origins) and only the methods/headers the UI uses.
 - Rate limiting is in-memory and per API instance, so limits are not shared between instances, and its partition cache has no eviction yet (see the setup section).
-- Migrations live in `Easy_Learn.Infrastructure` (`Initial`, `TeacherRequestStatus`, `CourseRejectReason`); add new migrations there after model changes.
+- Migrations live in `Easy_Learn.Infrastructure` (11 so far, from `Initial` to `AddRefreshTokens`); add new migrations there after model changes.
 - `Directory.Build.props` sets `AllowMissingPrunePackageData` to work around a .NET 10 SDK pruning-data issue.
 - The previous README mentioned ASP.NET Core 7; the solution now targets **.NET 10**.
 
@@ -409,4 +423,4 @@ nswag run easylearn.nswag
 
 ## Author
 
-**Abolfazl Mohamadi** · [GitHub](https://github.com/abolfazlmo006)
+**Abolfazl Mohammadi** · [GitHub](https://github.com/abolfazlmo006)

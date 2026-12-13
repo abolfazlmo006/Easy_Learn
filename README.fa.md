@@ -43,7 +43,9 @@
 ### حساب و امنیت
 - ثبت‌نام با تأیید ایمیل، ورود، فراموشی / بازیابی رمز عبور
 - نقش‌های ASP.NET Core Identity: `User`، `Admin`، `Teacher`
-- احراز هویت JWT در API و احراز هویت کوکی در UI
+- توکن دسترسی JWT با refresh token چرخشی در API و احراز هویت کوکی در UI
+- مجوزدهی مبتنی بر Policy با بررسی مالکیت منابع در endpointهای تغییردهنده
+- محدودیت نرخ درخواست، فهرست مجاز CORS و هدرهای امنیتی
 - پیام‌های خطای Identity به فارسی
 - ثبت ممیزی عملیات مهم و لاگ استثناها
 
@@ -81,7 +83,7 @@
 | `Easy_Learn.Domain` | موجودیت‌ها و Enumها |
 | `Easy_Learn.Application` | DTOها، اعتبارسنج‌ها، قراردادها، پروفایل AutoMapper، سیاست‌های دسترسی |
 | `Easy_Learn.Infrastructure` | `Easy_LearnDbContext`، تنظیمات موجودیت‌ها، ریپازیتوری‌ها، `UnitOfWork`، مهاجرت‌ها، ابزارهای JWT/ایمیل |
-| `Easy_learn.WebApi` | REST API: کنترلرها، Middleware، فیلترها، سرویس‌های سطح اپلیکیشن، `Program.cs` |
+| `Easy_learn.WebApi` | REST API: کنترلرها، Middleware، فیلترها، `Program.cs` (ریشه‌ی ترکیب) |
 | `Easy_Learn.UI` | رابط کاربری MVC: کنترلرها، Viewهای Razor، ViewModelها، کلاینت تایپ‌شده‌ی API، Hubها |
 | `PersianTranslation` | `IdentityErrorDescriber` فارسی برای پیام‌های Identity |
 
@@ -97,9 +99,11 @@
 | وب | ASP.NET Core MVC + کنترلرهای Web API |
 | داده | Entity Framework Core 10، SQL Server |
 | Identity | ASP.NET Core Identity (`UserEntity : IdentityUser`) |
-| احراز هویت | JWT Bearer (API) · احراز هویت کوکی (UI) |
+| احراز هویت | JWT Bearer با refresh token چرخشی (API) · احراز هویت کوکی (UI) |
 | مپینگ | AutoMapper 16 |
 | اعتبارسنجی | FluentValidation 12 (اعتبارسنج DTOها) |
+| تست | xUnit، FluentAssertions، `WebApplicationFactory`، SQLite (یکپارچه) |
+| CI | GitHub Actions: build، test، format، coverage gate، vulnerability scan |
 | بلادرنگ | SignalR (`CommentHub`، `AnswersHub`، `CartHub`) |
 | مستندات API | Swagger / Swashbuckle |
 | کلاینت API | NSwag (`easylearn.nswag` → `Services/Base/ServiceClient.cs`) |
@@ -114,14 +118,15 @@
 ```
 Easy_Learn/
 ├── Easy_Learn.Domain/
-│   ├── Entities/                  # ۱۹ موجودیت دامنه
-│   └── Enums/
+│   ├── Entities/                  # موجودیت‌های دامنه
+│   └── Enums/                     # Enumهای وضعیت، نام نقش‌ها
 ├── Easy_Learn.Application/
 │   ├── Authorization/Policies/    # سیاست‌های دسترسی
-│   ├── Common/                    # DTOهای مشترک (صفحه‌بندی، پاسخ)
-│   ├── Contracts/                 # اینترفیس ریپازیتوری و سرویس
+│   ├── Common/                    # انواع مشترک (صفحه‌بندی، پاسخ، توکن)
+│   ├── Contracts/                 # اینترفیس ریپازیتوری، کوئری و سرویس
 │   ├── DTOs/                      # DTOهای ورودی/خروجی + FluentValidation
-│   └── Mapping Profile/           # پروفایل AutoMapper
+│   ├── Mapping Profile/           # پروفایل AutoMapper
+│   └── Services/                  # سرویس‌های اپلیکیشن (use caseها)
 ├── Easy_Learn.Infrastructure/
 │   ├── Migrations/                # مهاجرت‌های EF Core
 │   ├── Persistence/               # DbContext، تنظیمات موجودیت‌ها، Seeder
@@ -130,8 +135,9 @@ Easy_Learn/
 ├── Easy_learn.WebApi/
 │   ├── Controllers/               # کنترلرهای API
 │   ├── Filters/                   # فیلتر اکشن سراسری FluentValidation
-│   ├── Middleware/                # AuditExceptionHandler
-│   ├── Services/                  # سرویس‌های سطح اپلیکیشن
+│   ├── Middleware/                # هندلر استثناها
+│   ├── RateLimiting/              # سیاست‌های محدودیت نرخ
+│   ├── Services/                  # ابزارهای صرفاً HTTP (CurrentUser، ResponseMapping)
 │   └── Program.cs                 # DI، Identity، JWT، Swagger، CORS، Serilog
 ├── Easy_Learn.UI/
 │   ├── Areas/Admin/               # ناحیه‌ی مدیریت (کنترلر + View)
@@ -141,12 +147,20 @@ Easy_Learn/
 │   ├── Services/Base/             # کلاینت NSwag + ابزارهای کمکی
 │   ├── ViewModels/                # ViewModel هر قابلیت
 │   ├── Views/                     # Viewهای Razor (فروشگاه، کاربر، مدرس و مدیریت)
-│   ├── wwwroot/                   # CSS، JS، نسخه‌ی CKEditor، فونت، تصاویر
+│   ├── wwwroot/                   # CSS، JS، فونت، تصاویر
 │   └── Program.cs                 # احراز هویت کوکی، HttpClient، Hubها، sitemap
 ├── PersianTranslation/
 │   └── PersianIdentityErrorDescriber.cs
-├── easylearn.nswag                # تنظیمات تولید کلاینت NSwag
+├── tests/
+│   ├── Easy_Learn.WebApi.Tests/    # تست‌های یکپارچه و واحد API
+│   └── Easy_Learn.UI.Tests/        # تست‌های کنترلر/View رابط کاربری
+├── docs/                          # baseline معماری + مستندات برنامه
+├── scripts/check-coverage.sh       # گیت پوشش در CI
+├── .github/workflows/ci.yml        # build، test، format، coverage، vulnerability scan
+├── .editorconfig                  # تنظیمات analyzer و سبک کد
 ├── Directory.Build.props
+├── Directory.Packages.props       # نسخه‌های متمرکز پکیج‌ها
+├── easylearn.nswag                # تنظیمات تولید کلاینت NSwag
 ├── dotnet-tools.json              # ابزار محلی dotnet-ef
 └── Easy_Learn.sln
 ```
@@ -393,10 +407,10 @@ nswag run easylearn.nswag
 
 ## نکات و محدودیت‌ها
 
-- هنوز پروژه‌ی تست خودکار وجود ندارد و بررسی به‌صورت دستی انجام می‌شود.
+- تست‌های خودکار در `tests/` (xUnit) قرار دارند: تست‌های یکپارچه‌ی API و تست‌های UI. اجرا با `dotnet test Easy_Learn.sln`.
 - سیاست CORS در API فقط مبدأهای `Cors:AllowedOrigins` را می‌پذیرد (در توسعه پیش‌فرض همان مبدأهای محلی UI است) و فقط متدها/هدرهایی را که UI استفاده می‌کند مجاز می‌کند.
 - محدودیت نرخ در حافظه و برای هر نمونه‌ی API جداست؛ بین نمونه‌ها مشترک نیست و کش partition آن هنوز حذف (eviction) ندارد (بخش راه‌اندازی را ببینید).
-- مهاجرت‌ها در `Easy_Learn.Infrastructure` قرار دارند (`Initial`، `TeacherRequestStatus`، `CourseRejectReason`)؛ پس از تغییر مدل، مهاجرت جدید را همان‌جا بسازید.
+- مهاجرت‌ها در `Easy_Learn.Infrastructure` قرار دارند (۱۱ مهاجرت تاکنون، از `Initial` تا `AddRefreshTokens`)؛ پس از تغییر مدل، مهاجرت جدید را همان‌جا بسازید.
 - `Directory.Build.props` مقدار `AllowMissingPrunePackageData` را برای دور زدن مشکل داده‌ی pruning در SDK 10 تنظیم می‌کند.
 - README قبلی به ASP.NET Core 7 اشاره می‌کرد؛ در حالی که راه‌حل اکنون **.NET 10** را هدف می‌گیرد.
 
