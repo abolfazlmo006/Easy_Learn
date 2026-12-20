@@ -45,7 +45,7 @@ else if (ViewBag.Message != null)
     </div>
 }
 
-<form asp-action="EditCourse" method="post" enctype="multipart/form-data" asp-route-Id="@ViewData["Id"]">
+<form asp-action="EditCourse" method="post" enctype="multipart/form-data" asp-route-Id="@ViewData["Id"]" data-unsaved-guard="true">
     <div asp-validation-summary="All" class="text-danger mb-2"></div>
     <div class="row g-4">
         <div class="col-12 col-lg-8">

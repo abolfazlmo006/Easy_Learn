@@ -3,11 +3,11 @@
 @if (Model.IsSuccess)
 {
     <div class="col-12 col-sm-6 col-lg-4 col-xl-3 mb-4">
-        <div class="course-card">
+        <article class="course-card">
             <div class="course-card-image-wrapper">
-                <img src="~/Images/course/@Model.Image" alt="@Model.Name" loading="lazy">
+                <img src="~/Images/course/@Model.Image" alt="@Model.Name" loading="lazy" width="400" height="250">
                 <div class="course-card-badge">
-                    <img src="~/Images/dot-blue.svg" alt="وضعیت دوره">
+                    <img src="~/Images/dot-blue.svg" alt="" width="7" height="7" aria-hidden="true">
                     <span>@CourseStatusDisplay.ToPersian(Model.Status)</span>
                 </div>
             </div>
@@ -21,7 +21,7 @@
                     {
                         <div class="course-card-price">
                             <span>@Model.Price.ToString("n0")</span>
-                            <img src="~/Images/TOMAN.svg" alt="تومان">
+                            <img src="~/Images/TOMAN.svg" alt="تومان" width="14" height="16">
                         </div>
                     }
                     else
@@ -31,17 +31,17 @@
                         </div>
                     }
                     <div class="course-card-duration">
-                        <img src="~/Images/Saat.svg" alt="مدت زمان دوره">
+                        <img src="~/Images/Saat.svg" alt="" width="15" height="14" aria-hidden="true">
                         <span>@Model.Length_Course ساعت</span>
                     </div>
                 </div>
-                <a asp-controller="Home" asp-action="Details" asp-route-Id="@Model.Id" class="course-card-link">
+                <a asp-controller="Home" asp-action="Details" asp-route-Id="@Model.Id" class="course-card-link stretched-link">
                     <span>مشاهده اطلاعات دوره</span>
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                    <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
                         <path fill-rule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8"/>
                     </svg>
                 </a>
             </div>
-        </div>
+        </article>
     </div>
 }

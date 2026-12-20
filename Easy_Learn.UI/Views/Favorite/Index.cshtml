@@ -4,11 +4,6 @@
     Layout = "~/Views/Shared/_LayoutUser.cshtml";
 }
 
-@if (TempData["Error"] != null)
-{
-    <div class="alert alert-danger vazir">@TempData["Error"]</div>
-}
-
 <div class="uds-page-card">
     <div class="uds-page-card-header">
         <div class="uds-page-card-title">
@@ -42,8 +37,10 @@
                             </div>
                         </div>
                         <div class="uds-course-card-full-footer">
-                            <a asp-action="Remove" asp-route-courseId="@item.Id" class="uds-btn uds-btn-danger" onclick="return confirm('از حذف این مورد از علاقه‌مندی‌ها مطمئن هستید؟')">
-                                <i class="fas fa-heart-broken"></i> حذف
+                            <a asp-action="Remove" asp-route-courseId="@item.Id" class="uds-btn uds-btn-danger"
+                               data-confirm-title="حذف از علاقه‌مندی‌ها"
+                               data-confirm="آیا از حذف دوره «@item.Name» از علاقه‌مندی‌ها مطمئن هستید؟">
+                                <i class="fas fa-heart-broken" aria-hidden="true"></i> حذف
                             </a>
                         </div>
                     </div>

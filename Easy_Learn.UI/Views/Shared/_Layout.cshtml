@@ -1,5 +1,5 @@
 @{
-    var metaDescription = ViewData["MetaDescription"] as string ?? "ایزی لرن، پلتفرم آموزش آنلاین برنامه‌نویسی با بیش از ۵۰ دوره و ۲۰۰۰ دانشجو. آموزش پایتون، جاوااسکریپت، React و سایر زبان‌ها با پشتیبانی ۲۴ ساعته و ضمانت بازگشت وجه.";
+    var metaDescription = ViewData["MetaDescription"] as string ?? "ایزی لرن، پلتفرم آموزش آنلاین برنامه‌نویسی. آموزش پایتون، جاوااسکریپت، React و سایر زبان‌ها با پشتیبانی ۲۴ ساعته و ضمانت بازگشت وجه.";
     var canonicalUrl = ViewData["CanonicalUrl"] as string ?? $"{Context.Request.Scheme}://{Context.Request.Host}{Context.Request.Path}";
     var ogImage = ViewData["OgImage"] as string ?? $"{Context.Request.Scheme}://{Context.Request.Host}/Images/easy-learn.png";
     var ogType = ViewData["OgType"] as string ?? "website";
@@ -8,7 +8,7 @@
 <html lang="fa" dir="rtl">
 <head>
     <partial name="_HeadMeta" />
-    <meta name="theme-color" content="#4f46e5" />
+    <meta name="theme-color" content="#0f766e" id="theme-color-meta" />
     <title>@ViewData["Title"] | ایزی لرن</title>
     <meta name="description" content="@metaDescription" />
     <meta name="robots" content="index, follow" />
@@ -48,7 +48,7 @@
                 "alternateName": "EasyLearn",
                 "url": "https://easylearn.ir",
                 "logo": "https://easylearn.ir/Images/easy-learn.png",
-                "description": "پلتفرم آموزش آنلاین برنامه‌نویسی با بیش از ۵۰ دوره و ۲۰۰۰ دانشجو",
+                "description": "پلتفرم آموزش آنلاین برنامه‌نویسی",
                 "contactPoint": {
                     "@@type": "ContactPoint",
                     "telephone": "09121234567",
@@ -83,9 +83,10 @@
     @await RenderSectionAsync("css", false)
 </head>
 <body>
+    <a class="skip-link" href="#main-content">پرش به محتوای اصلی</a>
     <partial name="_Header" />
 
-    <main role="main">
+    <main id="main-content" role="main" tabindex="-1">
         <partial name="_FlashMessages" />
         @RenderBody()
     </main>

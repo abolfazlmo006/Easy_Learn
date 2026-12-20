@@ -74,6 +74,7 @@ builder.Services.AddSingleton<UiErrorReportQueue>();
 builder.Services.AddHostedService<UiErrorReportWorker>();
 builder.Services.AddSingleton<Easy_Learn.UI.Services.IUiErrorReporter, Easy_Learn.UI.Services.UiErrorReporter>();
 builder.Services.AddScoped<Easy_Learn.UI.Services.INotificationBadgeService, Easy_Learn.UI.Services.NotificationBadgeService>();
+builder.Services.AddScoped<Easy_Learn.UI.Services.ICartBadgeService, Easy_Learn.UI.Services.CartBadgeService>();
 builder.Services.AddScoped<Easy_Learn.UI.Services.IAuditApiClient, Easy_Learn.UI.Services.AuditApiClient>();
 
 

@@ -11,7 +11,7 @@
 <div class="comments-page container-lg">
     <h1 class="page-header">ایجاد سوال</h1>
     <div class="comment-form-card" style="max-width: 700px;">
-        <form asp-action="create" method="post">
+        <form asp-action="create" method="post" data-unsaved-guard="true">
             @if (ViewBag.Error != null)
             {
                 <ul class="text-danger">

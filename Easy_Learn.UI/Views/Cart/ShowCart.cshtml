@@ -8,14 +8,6 @@
 }
 
 <div class="cart-shell">
-    @if (TempData["Success"] != null)
-    {
-        <div class="alert alert-success vazir">@TempData["Success"]</div>
-    }
-    @if (TempData["Error"] != null)
-    {
-        <div class="alert alert-danger vazir">@TempData["Error"]</div>
-    }
     <div class="uds-cart">
         <div class="uds-cart-page-head">
             <div>
@@ -62,8 +54,10 @@
                                     @(item.IsFree ? "رایگان" : $"{item.Price:N0} تومان")
                                 </div>
                                 <a asp-action="Delete" asp-route-id="@item.Id" class="uds-cart-item-remove"
-                                   title="حذف از سبد خرید" onclick="return confirm('از حذف این دوره مطمئن هستید؟')">
-                                    <i class="fas fa-trash-can"></i>
+                                   title="حذف از سبد خرید" aria-label="حذف @item.Name از سبد خرید"
+                                   data-confirm-title="حذف از سبد خرید"
+                                   data-confirm="آیا از حذف دوره «@item.Name» از سبد خرید مطمئن هستید؟">
+                                    <i class="fas fa-trash-can" aria-hidden="true"></i>
                                 </a>
                             </div>
                         </div>
@@ -100,8 +94,8 @@
                         </div>
                         <form asp-action="Pay" method="post">
                             @Html.AntiForgeryToken()
-                            <button type="submit" class="uds-cart-pay-btn">
-                                <i class="fas fa-lock"></i> پرداخت امن و تکمیل خرید
+                            <button type="submit" class="uds-cart-pay-btn" data-loading-text="در حال انتقال به پرداخت...">
+                                <i class="fas fa-lock" aria-hidden="true"></i> پرداخت امن و تکمیل خرید
                             </button>
                         </form>
                         <p class="uds-cart-secure-note"><i class="fas fa-shield-halved"></i> پرداخت شما کاملاً امن و رمزنگاری‌شده است</p>

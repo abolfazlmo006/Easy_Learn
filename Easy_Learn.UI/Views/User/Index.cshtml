@@ -323,3 +323,27 @@
         </aside>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var tabs = document.querySelectorAll('#udActivityTabs [data-bs-toggle="tab"]');
+            if (!tabs.length) return;
+            var hash = window.location.hash;
+            if (hash) {
+                var targetTab = document.querySelector('#udActivityTabs [data-bs-target="' + hash + '"]');
+                if (targetTab && window.bootstrap && window.bootstrap.Tab) {
+                    new window.bootstrap.Tab(targetTab).show();
+                }
+            }
+            tabs.forEach(function (tab) {
+                tab.addEventListener('shown.bs.tab', function (e) {
+                    var target = e.target.getAttribute('data-bs-target');
+                    if (target && history.replaceState) {
+                        history.replaceState(null, '', target);
+                    }
+                });
+            });
+        })();
+    </script>
+}

@@ -34,7 +34,7 @@
     font-family: "Yekan Bakh FaNum", "vazir", sans-serif;
     font-size: 0.95rem;
     font-weight: 500;
-    color: #475466;
+    color: var(--ui-text-soft, #334155);
     padding: 0.5rem 1rem;
     border-radius: 8px;
     transition: all 0.2s ease;
@@ -42,14 +42,15 @@
 
 .nav-center-links .nav-link:hover,
 .nav-center-links .nav-link:focus {
-    color: #3b82f6;
-    background: #eff6ff;
+    color: var(--ui-primary, #0f766e);
+    background: var(--ui-primary-soft, #ccfbf1);
 }
 
 .nav-center-links .nav-link.active {
-    color: #3b82f6;
-    background: #eff6ff;
+    color: var(--ui-primary, #0f766e);
+    background: var(--ui-primary-soft, #ccfbf1);
     font-weight: 700;
+    box-shadow: inset 0 -2px 0 var(--ui-accent, #e8a317);
 }
 
 .nav-center-links .dropdown-menu {
@@ -65,13 +66,13 @@
     font-size: 0.9rem;
     padding: 0.5rem 0.75rem;
     border-radius: 6px;
-    color: #475466;
+    color: var(--ui-text-soft, #334155);
     transition: all 0.15s ease;
 }
 
 .nav-center-links .dropdown-item:hover {
-    background: #eff6ff;
-    color: #3b82f6;
+    background: var(--ui-primary-soft, #ccfbf1);
+    color: var(--ui-primary, #0f766e);
 }
 
 /* Auth buttons */
@@ -96,43 +97,50 @@
 }
 
 .btn-header-primary {
-    background: #3b82f6;
+    background: var(--ui-fill-primary, #0f766e);
     color: #fff;
 }
 
 .btn-header-primary:hover {
-    background: #2563eb;
+    background: var(--ui-primary-dark, #115e59);
     color: #fff;
 }
 
 .btn-header-outline {
     background: transparent;
-    color: #3b82f6;
-    border: 1.5px solid #bfdbfe;
+    color: var(--ui-primary, #0f766e);
+    border: 1.5px solid var(--ui-border-strong, #d6cab3);
 }
 
 .btn-header-outline:hover {
-    background: #eff6ff;
-    color: #2563eb;
-    border-color: #3b82f6;
+    background: var(--ui-primary-soft, #ccfbf1);
+    color: var(--ui-primary-dark, #115e59);
+    border-color: var(--ui-primary, #0f766e);
 }
 
-/* Bell */
-.header-bell {
+/* Bell / Cart / Search icon buttons (44x44 min touch target) */
+.header-bell,
+.header-icon-btn {
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 10px;
-    color: #475466;
-    transition: all 0.2s ease;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: var(--ui-radius-sm, 6px);
+    color: var(--ui-text-soft, #334155);
+    background: transparent;
+    border: 1px solid transparent;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
     text-decoration: none;
+    padding: 0;
 }
 
-.header-bell:hover {
-    background: #eff6ff;
-    color: #3b82f6;
+.header-bell:hover,
+.header-icon-btn:hover {
+    background: var(--ui-primary-soft, #ccfbf1);
+    color: var(--ui-primary, #0f766e);
+    border-color: var(--ui-border, #e6ddcc);
 }
 
 /* User dropdown */
@@ -181,63 +189,252 @@
     font-size: 0.9rem;
     padding: 0.5rem 0.75rem;
     border-radius: 6px;
-    color: #475466;
+    color: var(--ui-text-soft, #334155);
     transition: all 0.15s ease;
 }
 
 .header-user-dropdown .dropdown-item:hover {
-    background: #eff6ff;
-    color: #3b82f6;
+    background: var(--ui-primary-soft, #ccfbf1);
+    color: var(--ui-primary, #0f766e);
 }
 
 /* Mobile toggle */
 .navbar-toggler {
-    border: 1px solid #e5e7eb;
-    border-radius: 8px;
+    border: 1px solid var(--ui-border-strong, #d6cab3);
+    border-radius: var(--ui-radius-sm, 6px);
     padding: 0.4rem 0.6rem;
+    min-width: 44px;
+    min-height: 44px;
 }
 
 .navbar-toggler:focus {
-    box-shadow: 0 0 0 3px rgba(59,130,246,0.15);
+    box-shadow: var(--ui-ring, 0 0 0 3px rgba(15, 118, 110, 0.2));
 }
 
 /* ============================================
    Responsive
    ============================================ */
 
-/* Notification bell badge */
-.header-bell-badge {
+/* Notification & cart badges (static, no endless pulse loop per R-19) */
+.header-bell-badge,
+.header-cart-badge {
     position: absolute;
-    top: -4px;
-    left: -4px;
+    top: 2px;
+    left: 2px;
     min-width: 18px;
     height: 18px;
     padding: 0 5px;
-    border-radius: 9px;
-    background: linear-gradient(135deg, #6366f1, #4f46e5);
+    border-radius: 999px;
+    background: var(--ui-secondary, #9f1239);
     color: #fff;
     font-family: "Vazir", "Yekan Bakh FaNum", sans-serif;
     font-size: 0.68rem;
     font-weight: 700;
     line-height: 18px;
     text-align: center;
-    box-shadow: 0 0 0 2px #ffffff; /* ring matching light header */
-    animation: bellBadgePulse 2.4s ease-in-out infinite;
+    font-variant-numeric: tabular-nums;
+    box-shadow: 0 0 0 2px var(--ui-surface, #fffdf7);
 }
 
-.dark-mode .header-bell-badge {
-    box-shadow: 0 0 0 2px #141c2b; /* ring matching dark header */
+.header-cart-badge {
+    background: var(--ui-fill-primary, #0f766e);
 }
 
-@keyframes bellBadgePulse {
-    0%, 100% { transform: scale(1); }
-    50%      { transform: scale(1.12); }
+.dark-mode .header-bell-badge,
+.dark-mode .header-cart-badge {
+    box-shadow: 0 0 0 2px var(--ui-surface, #121a2b);
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .header-bell-badge {
-        animation: none;
-    }
+.dark-mode .header-cart-badge {
+    color: #0b1220;
+    background: var(--ui-primary, #2dd4bf);
+}
+
+/* Header Quick Search */
+.header-search-wrap {
+    position: relative;
+}
+
+.header-search-panel {
+    position: fixed;
+    inset: 0;
+    z-index: var(--ui-z-drawer, 1050);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 80px 16px 24px;
+    background: rgba(20, 33, 61, 0.45);
+}
+
+.header-search-panel[hidden] {
+    display: none;
+}
+
+.header-search-dialog {
+    width: 100%;
+    max-width: 580px;
+    background: var(--ui-surface, #fffdf7);
+    border: 1.5px solid var(--ui-border-strong, #d6cab3);
+    border-radius: var(--ui-radius-lg, 14px);
+    box-shadow: var(--ui-shadow-lg);
+    overflow: hidden;
+}
+
+.header-search-input-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--ui-border, #e6ddcc);
+}
+
+.header-search-input-row i {
+    color: var(--ui-primary, #0f766e);
+    font-size: 1rem;
+}
+
+.header-search-input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    color: var(--ui-text, #14213d);
+    font-family: "Yekan Bakh FaNum", "Vazir", sans-serif;
+    font-size: 1rem;
+    outline: none;
+}
+
+.header-search-input::placeholder {
+    color: var(--ui-text-faint, #646b78);
+}
+
+.header-search-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    min-height: 40px;
+    border: 1px solid var(--ui-border, #e6ddcc);
+    border-radius: var(--ui-radius-sm, 6px);
+    background: var(--ui-surface-2, #f5efe3);
+    color: var(--ui-text-soft, #334155);
+}
+
+.header-search-close:hover {
+    background: var(--ui-accent-soft, #fdf0d3);
+    color: var(--ui-text, #14213d);
+}
+
+.header-search-results {
+    max-height: 360px;
+    overflow-y: auto;
+    padding: 8px;
+}
+
+.header-search-hint,
+.header-search-empty,
+.header-search-error {
+    padding: 20px 16px;
+    text-align: center;
+    color: var(--ui-text-muted, #5b6472);
+    font-size: 0.9rem;
+}
+
+.header-search-error {
+    color: var(--ui-danger, #b91c1c);
+}
+
+.header-search-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: var(--ui-radius-sm, 6px);
+    text-decoration: none;
+    color: var(--ui-text, #14213d);
+    transition: background-color 0.15s ease;
+}
+
+.header-search-item:hover,
+.header-search-item.active,
+.header-search-item:focus-visible {
+    background: var(--ui-primary-soft, #ccfbf1);
+    color: var(--ui-text, #14213d);
+}
+
+.header-search-thumb {
+    width: 56px;
+    height: 36px;
+    border-radius: var(--ui-radius-xs, 4px);
+    object-fit: cover;
+    background: var(--ui-surface-2, #f5efe3);
+    flex-shrink: 0;
+}
+
+.header-search-item-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.header-search-item-title {
+    font-weight: 700;
+    font-size: 0.92rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.header-search-item-meta {
+    font-size: 0.8rem;
+    color: var(--ui-text-muted, #5b6472);
+}
+
+.header-search-item-price {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--ui-primary, #0f766e);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.header-search-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    border-top: 1px solid var(--ui-border, #e6ddcc);
+    background: var(--ui-surface-2, #f5efe3);
+    font-size: 0.82rem;
+    color: var(--ui-text-muted, #5b6472);
+}
+
+.header-search-footer a {
+    color: var(--ui-primary, #0f766e);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.header-search-kbd {
+    display: inline-block;
+    padding: 1px 6px;
+    border: 1px solid var(--ui-border-strong, #d6cab3);
+    border-radius: 4px;
+    background: var(--ui-surface, #fffdf7);
+    color: var(--ui-text-soft, #334155);
+    font-size: 0.72rem;
+    font-family: ui-monospace, monospace;
+}
+
+.header-search-loading {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px;
+}
+
+.header-search-skeleton-row {
+    height: 52px;
+    border-radius: var(--ui-radius-sm, 6px);
 }
 
 @media (max-width: 991px) {

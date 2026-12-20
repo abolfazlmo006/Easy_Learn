@@ -1,18 +1,30 @@
 @using System.Security.Claims
 @inject IClient _client
+@inject INotificationBadgeService _notificationBadge
+@inject ICartBadgeService _cartBadge
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+    var isHome = string.Equals(currentController, "Home", StringComparison.OrdinalIgnoreCase) && string.Equals(currentAction, "Index", StringComparison.OrdinalIgnoreCase);
+    var isCourses = string.Equals(currentController, "Course", StringComparison.OrdinalIgnoreCase);
+    var isRequestTeacher = string.Equals(currentController, "Home", StringComparison.OrdinalIgnoreCase) && string.Equals(currentAction, "RequestTeacher", StringComparison.OrdinalIgnoreCase);
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var unreadNotifications = isAuthenticated ? await _notificationBadge.GetUnreadCountAsync(User) : 0;
+    var cartCount = isAuthenticated ? await _cartBadge.GetItemCountAsync(User, Context.RequestAborted) : 0;
+}
 
 <header class="site-header">
-    <nav class="navbar navbar-expand-lg" aria-label="Main navigation">
+    <nav class="navbar navbar-expand-lg" aria-label="منوی اصلی">
         <div class="container-lg">
             <!-- Logo -->
             <a class="navbar-brand" asp-action="index" asp-controller="home">
-                <img class="header-logo" src="~/Images/easy-learn.png" alt="ایزی لرن">
+                <img class="header-logo" src="~/Images/easy-learn.png" alt="ایزی لرن" width="126" height="42">
             </a>
 
             <!-- Mobile Toggle -->
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
                     data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false"
-                    aria-label="Toggle navigation">
+                    aria-label="باز و بسته کردن منو">
                 <span class="navbar-toggler-icon"></span>
             </button>
 
@@ -20,10 +32,10 @@
                 <!-- Center Nav Links -->
                 <ul class="navbar-nav mx-auto mb-2 mb-lg-0 vazir nav-center-links">
                     <li class="nav-item">
-                        <a class="nav-link" aria-current="page" asp-controller="home" asp-action="index">صفحه اصلی</a>
+                        <a class="nav-link @(isHome ? "active" : "")" aria-current="@(isHome ? "page" : null)" asp-controller="home" asp-action="index">صفحه اصلی</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" asp-controller="course" asp-action="index">دوره ها</a>
+                        <a class="nav-link @(isCourses ? "active" : "")" aria-current="@(isCourses ? "page" : null)" asp-controller="course" asp-action="index">دوره ها</a>
                     </li>
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" aria-expanded="false">گروه ها</a>
@@ -35,40 +47,57 @@
                         </ul>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" asp-controller="Home" asp-action="RequestTeacher">تدریس در ایزی لرن</a>
+                        <a class="nav-link @(isRequestTeacher ? "active" : "")" aria-current="@(isRequestTeacher ? "page" : null)" asp-controller="Home" asp-action="RequestTeacher">تدریس در ایزی لرن</a>
                     </li>
                 </ul>
 
-                <!-- Right Side: Auth + Dark Mode -->
+                <!-- Right Side: Search + Theme + Auth -->
                 <div class="header-auth">
-                    <button type="button" class="dark-mode-toggle" id="darkModeToggle" aria-label="تغییر حالت تاریک" title="حالت تاریک / روشن">
-                        <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                    <button type="button" class="header-icon-btn" id="headerSearchToggle"
+                            aria-label="جستجوی سریع دوره‌ها" aria-expanded="false" aria-controls="headerSearchPanel"
+                            title="جستجو (Ctrl+K)">
+                        <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+                    </button>
+
+                    <button type="button" class="dark-mode-toggle" id="darkModeToggle" aria-label="تغییر حالت تاریک" aria-pressed="false" title="حالت تاریک / روشن">
+                        <svg class="icon-moon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
                             <path d="M6 .278a.768.768 0 0 1 .08.858 7.208 7.208 0 0 0-.878 3.46c0 4.021 3.278 7.277 7.318 7.277.527 0 1.04-.055 1.533-.16a.787.787 0 0 1 .81.316.733.733 0 0 1-.031.893A8.349 8.349 0 0 1 8.344 16C3.734 16 0 12.286 0 7.71 0 4.266 2.114 1.312 5.124.06A.752.752 0 0 1 6 .278"/>
                         </svg>
-                        <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                        <svg class="icon-sun" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
                             <path d="M8 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6m0 1a4 4 0 1 0 0-8 4 4 0 0 0 0 8M8 0a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 0m0 13a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 13m8-5a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2a.5.5 0 0 1 .5.5M3 8a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2A.5.5 0 0 1 3 8m10.657-5.657a.5.5 0 0 1 0 .707l-1.414 1.415a.5.5 0 1 1-.707-.708l1.414-1.414a.5.5 0 0 1 .707 0m-9.193 9.193a.5.5 0 0 1 0 .707L3.05 13.657a.5.5 0 0 1-.707-.707l1.414-1.414a.5.5 0 0 1 .707 0m9.193 2.121a.5.5 0 0 1-.707 0l-1.414-1.414a.5.5 0 0 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .707M4.464 4.465a.5.5 0 0 1-.707 0L2.343 3.05a.5.5 0 1 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .708"/>
                         </svg>
                     </button>
-                    @if (!User.Identity.IsAuthenticated)
+
+                    @if (!isAuthenticated)
                     {
                         <a asp-action="login" asp-controller="Authentication" class="btn-header btn-header-outline">ورود</a>
                         <a asp-action="register" asp-controller="Authentication" class="btn-header btn-header-primary">عضویت</a>
                     }
                     else
                     {
-                        <a asp-action="Notifications" asp-controller="User" class="header-bell" onmouseenter="shakeBell()" aria-label="اعلان‌ها">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                        <a asp-action="ShowCart" asp-controller="Cart" class="header-icon-btn" aria-label="سبد خرید" title="سبد خرید">
+                            <i class="fas fa-cart-shopping" aria-hidden="true"></i>
+                            <span id="header-cart-badge" class="header-cart-badge @(cartCount == 0 ? "d-none" : "")"
+                                  data-count="@cartCount" aria-live="polite" aria-label="@cartCount دوره در سبد خرید">@(cartCount > 99 ? "99+" : cartCount.ToString())</span>
+                        </a>
+                        <a asp-action="Notifications" asp-controller="User" class="header-bell" onmouseenter="shakeBell()" aria-label="اعلان‌ها" title="اعلان‌ها">
+                            <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
                                 <path d="M8 16a2 2 0 0 0 2-2H6a2 2 0 0 0 2 2m.995-14.901a1 1 0 1 0-1.99 0A5 5 0 0 0 3 6c0 1.098-.5 6-2 7h14c-1.5-1-2-5.902-2-7 0-2.42-1.72-4.44-4.005-4.901"/>
                             </svg>
+                            @if (unreadNotifications > 0)
+                            {
+                                <span class="header-bell-badge" aria-live="polite" aria-label="@unreadNotifications اعلان">@(unreadNotifications > 99 ? "99+" : unreadNotifications.ToString())</span>
+                            }
                         </a>
                         <div class="nav-item dropdown header-user-dropdown vazir">
-                            <a class="nav-link dropdown-toggle header-user-toggle" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <a class="nav-link dropdown-toggle header-user-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                                 <span class="header-user-name">@User.FindFirstValue(ClaimTypes.GivenName)</span>
-                                <img class="header-user-avatar" src="~/Images/9b04K1DH2DpNew697kBVLIJ9bdeIISvWAUSb3nW6.webp" alt="تصویر کاربر">
+                                <img class="header-user-avatar" src="~/Images/9b04K1DH2DpNew697kBVLIJ9bdeIISvWAUSb3nW6.webp" alt="تصویر کاربر" width="36" height="36">
                             </a>
                             <ul class="dropdown-menu dropdown-menu-end vair">
                                 <li><a class="dropdown-item" asp-controller="User" asp-action="Index">پنل کاربری</a></li>
                                 <li><a class="dropdown-item" asp-controller="Cart" asp-action="ShowCart">سبد خرید</a></li>
+                                <li><a class="dropdown-item" asp-controller="Favorite" asp-action="Index">علاقه‌مندی‌ها</a></li>
                                 <li><hr class="dropdown-divider"></li>
                                 <li>
                                     <form method="post" asp-controller="Authentication" asp-action="LogOut">
@@ -82,4 +111,26 @@
             </div>
         </div>
     </nav>
+
+    <!-- Header Quick Search Modal -->
+    <div id="headerSearchPanel" class="header-search-panel" role="dialog" aria-modal="true" aria-label="جستجوی سریع دوره‌ها" hidden>
+        <div class="header-search-dialog">
+            <div class="header-search-input-row">
+                <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+                <label for="headerSearchInput" class="visually-hidden">نام دوره را وارد کنید</label>
+                <input type="search" id="headerSearchInput" class="header-search-input"
+                       placeholder="نام دوره، زبان یا موضوع را بنویسید..." autocomplete="off" />
+                <button type="button" id="headerSearchClose" class="header-search-close" aria-label="بستن جستجو">
+                    <i class="fas fa-xmark" aria-hidden="true"></i>
+                </button>
+            </div>
+            <div id="headerSearchResults" class="header-search-results" role="listbox" aria-label="نتایج جستجو">
+                <div class="header-search-hint">حداقل ۲ حرف برای جستجوی دوره‌ها وارد کنید</div>
+            </div>
+            <div class="header-search-footer">
+                <span>میانبر: <kbd class="header-search-kbd">Ctrl+K</kbd> یا <kbd class="header-search-kbd">/</kbd></span>
+                <a id="headerSearchAllLink" href="/Course">مشاهده همه دوره‌ها</a>
+            </div>
+        </div>
+    </div>
 </header>

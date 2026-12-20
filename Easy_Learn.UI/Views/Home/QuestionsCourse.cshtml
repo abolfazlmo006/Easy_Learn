@@ -6,13 +6,63 @@
 
 @section css {
     <link href="~/CSS/questions.css" rel="stylesheet" />
+    <style>
+        .qa-filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 18px;
+            padding: 12px;
+            background: var(--ui-surface, #fffdf7);
+            border: 1px solid var(--ui-border, #e6ddcc);
+            border-radius: var(--ui-radius, 10px);
+        }
+        .qa-filter-search {
+            flex: 1;
+            min-width: 220px;
+            min-height: 42px;
+            padding: 8px 14px;
+            border: 1px solid var(--ui-border-strong, #d6cab3);
+            border-radius: var(--ui-radius-sm, 6px);
+            background: var(--ui-surface-2, #f5efe3);
+            color: var(--ui-text, #14213d);
+            font-size: 0.9rem;
+        }
+        .qa-filter-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .qa-filter-pill {
+            min-height: 40px;
+            padding: 6px 14px;
+            border: 1px solid var(--ui-border-strong, #d6cab3);
+            border-radius: var(--ui-radius-sm, 6px);
+            background: var(--ui-surface, #fffdf7);
+            color: var(--ui-text-soft, #334155);
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+        .qa-filter-pill.active {
+            background: var(--ui-fill-primary, #0f766e);
+            border-color: var(--ui-fill-primary, #0f766e);
+            color: #fff;
+            box-shadow: 2px 2px 0 var(--ui-accent, #e8a317);
+        }
+        .qa-filter-count {
+            font-size: 0.82rem;
+            color: var(--ui-text-muted, #5b6472);
+            font-weight: 600;
+        }
+    </style>
 }
 
 <div class="qa-page">
     <div class="qa-page-header">
         <div class="qa-page-header-content">
             <div class="qa-page-header-icon">
-                <i class="fas fa-circle-question"></i>
+                <i class="fas fa-circle-question" aria-hidden="true"></i>
             </div>
             <div class="qa-page-header-text">
                 <h1 class="qa-page-title">پرسش و پاسخ دوره</h1>
@@ -22,7 +72,7 @@
         @if (User.Identity.IsAuthenticated)
         {
             <a asp-controller="Questions" asp-action="create" asp-route-Id="@ViewData["Id"]" class="qa-btn qa-btn-primary">
-                <i class="fas fa-plus"></i>
+                <i class="fas fa-plus" aria-hidden="true"></i>
                 <span>سوال جدید</span>
             </a>
         }
@@ -30,63 +80,89 @@
 
     @if (Model != null && Model.Items.Any())
     {
-        <div class="qa-list-modern">
+        <div class="qa-filter-bar" role="search" aria-label="فیلتر پرسش‌های این صفحه">
+            <label for="qa-search-input" class="visually-hidden">جستجو در عنوان پرسش‌ها</label>
+            <input type="search" id="qa-search-input" class="qa-filter-search" placeholder="جستجو در پرسش‌های این صفحه..." autocomplete="off" />
+            <div class="qa-filter-pills" role="group" aria-label="وضعیت پاسخ">
+                <button type="button" class="qa-filter-pill active" data-qa-filter="all" aria-pressed="true">همه</button>
+                <button type="button" class="qa-filter-pill" data-qa-filter="answered" aria-pressed="false">پاسخ‌داده‌شده</button>
+                <button type="button" class="qa-filter-pill" data-qa-filter="unanswered" aria-pressed="false">بی‌پاسخ</button>
+            </div>
+            <span class="qa-filter-count" id="qa-filter-count" aria-live="polite">@Model.Items.Count() مورد</span>
+        </div>
+
+        <div class="qa-list-modern" id="qa-list-modern">
             @foreach (var item in Model.Items)
             {
-                <div class="qa-item-modern">
+                <div class="qa-item-modern" data-qa-title="@item.Title" data-qa-answers="@item.AnswerCount">
                     <a asp-controller="Questions" asp-action="Index" asp-route-id="@item.Id" class="qa-item-modern-link">
                         <div class="qa-item-modern-main">
                             <div class="qa-item-modern-title">@item.Title</div>
                             <div class="qa-item-modern-meta">
                                 <span class="qa-item-modern-date">
-                                    <i class="fas fa-calendar-alt"></i>
+                                    <i class="fas fa-calendar-alt" aria-hidden="true"></i>
                                     @item.CreatedTime
                                 </span>
                                 <span class="qa-item-modern-badge">
-                                    <i class="fas fa-reply"></i>
+                                    <i class="fas fa-reply" aria-hidden="true"></i>
                                     @item.AnswerCount پاسخ
                                 </span>
                             </div>
                         </div>
                         <div class="qa-item-modern-right">
                             <div class="qa-item-modern-author">
-                                <img src="~/Images/9b04K1DH2DpNew697kBVLIJ9bdeIISvWAUSb3nW6.webp" alt="" />
+                                <img src="~/Images/9b04K1DH2DpNew697kBVLIJ9bdeIISvWAUSb3nW6.webp" alt="" width="32" height="32" loading="lazy" />
                                 <span>@item.Full_Name</span>
                             </div>
-                            <i class="fas fa-chevron-left qa-item-modern-arrow"></i>
+                            <i class="fas fa-chevron-left qa-item-modern-arrow" aria-hidden="true"></i>
                         </div>
                     </a>
                     @if (User.Identity.IsAuthenticated && (User.Identity.Name == item.UserName || User.IsInRole("Admin")))
                     {
                         <div class="qa-item-modern-actions">
-                            <a asp-controller="Questions" asp-action="Edit" asp-route-Id="@item.Id" class="qa-action-btn qa-action-edit" title="ویرایش">
-                                <i class="fas fa-pen"></i>
+                            <a asp-controller="Questions" asp-action="Edit" asp-route-Id="@item.Id" class="qa-action-btn qa-action-edit" title="ویرایش" aria-label="ویرایش پرسش">
+                                <i class="fas fa-pen" aria-hidden="true"></i>
                             </a>
-                            <a asp-controller="Questions" asp-action="Delete" asp-route-Id="@item.Id" asp-route-courseId="@ViewData["Id"]" class="qa-action-btn qa-action-delete" title="حذف">
-                                <i class="fas fa-trash"></i>
+                            <a asp-controller="Questions" asp-action="Delete" asp-route-Id="@item.Id" asp-route-courseId="@ViewData["Id"]"
+                               class="qa-action-btn qa-action-delete" title="حذف" aria-label="حذف پرسش"
+                               data-confirm-title="حذف پرسش"
+                               data-confirm="آیا از حذف این پرسش مطمئن هستید؟">
+                                <i class="fas fa-trash" aria-hidden="true"></i>
                             </a>
                         </div>
                     }
                 </div>
             }
         </div>
+
+        <div class="qa-empty d-none" id="qa-filter-empty">
+            <div class="qa-empty-icon"><i class="fas fa-magnifying-glass" aria-hidden="true"></i></div>
+            <h3 class="qa-empty-title">پرسشی با این فیلتر پیدا نشد</h3>
+            <p class="qa-empty-desc">عبارت جستجو یا وضعیت فیلتر را تغییر دهید.</p>
+            <button type="button" class="qa-btn qa-btn-primary" id="qa-filter-reset">نمایش همه پرسش‌ها</button>
+        </div>
+
         <partial name="_Pagination" model="Model" />
     }
     else
     {
         <div class="qa-empty">
             <div class="qa-empty-icon">
-                <i class="fas fa-circle-question"></i>
+                <i class="fas fa-circle-question" aria-hidden="true"></i>
             </div>
             <h3 class="qa-empty-title">هیچ پرسشی یافت نشد</h3>
             <p class="qa-empty-desc">اولین نفری باشید که سوال می‌پرسد.</p>
             @if (User.Identity.IsAuthenticated)
             {
                 <a asp-controller="Questions" asp-action="create" asp-route-Id="@ViewData["Id"]" class="qa-btn qa-btn-primary">
-                    <i class="fas fa-plus"></i>
+                    <i class="fas fa-plus" aria-hidden="true"></i>
                     <span>سوال جدید</span>
                 </a>
             }
         </div>
     }
 </div>
+
+@section Scripts {
+    <script src="~/js/pages/questions-course-filter.js" asp-append-version="true"></script>
+}

@@ -1,17 +1,17 @@
 :root {
-    --detail-primary: #4f46e5;
-    --detail-primary-light: #eef2ff;
-    --detail-primary-dark: #3730a3;
-    --detail-success: #10b981;
+    --detail-primary: var(--ui-primary, #0f766e);
+    --detail-primary-light: var(--ui-primary-soft, #ccfbf1);
+    --detail-primary-dark: var(--ui-primary-dark, #115e59);
+    --detail-success: var(--ui-success, #15803d);
     --detail-success-light: #ecfdf5;
-    --detail-danger: #ef4444;
-    --detail-warning: #f59e0b;
-    --detail-text: #111827;
-    --detail-text-secondary: #4b5563;
-    --detail-text-muted: #9ca3af;
-    --detail-border: #e5e7eb;
-    --detail-bg-card: #ffffff;
-    --detail-bg-body: #f8fafc;
+    --detail-danger: var(--ui-danger, #b91c1c);
+    --detail-warning: var(--ui-warning, #92400e);
+    --detail-text: var(--ui-text, #14213d);
+    --detail-text-secondary: var(--ui-text-soft, #334155);
+    --detail-text-muted: var(--ui-text-muted, #5b6472);
+    --detail-border: var(--ui-border, #e6ddcc);
+    --detail-bg-card: var(--ui-surface, #fffdf7);
+    --detail-bg-body: var(--ui-bg, #faf6ee);
     --detail-shadow-xs: 0 1px 2px rgba(0,0,0,0.04);
     --detail-shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
     --detail-shadow-md: 0 4px 12px rgba(0,0,0,0.06);
@@ -51,44 +51,276 @@
 /* ========== Hero Section ========== */
 .detail-hero {
     position: relative;
-    border-radius: var(--detail-radius);
+    border-radius: var(--ui-radius-lg, 14px);
     padding: 2.5rem 3rem;
     margin-top: 0.5rem;
     margin-bottom: 2rem;
     overflow: hidden;
-    background: linear-gradient(135deg, #1e1b4b 0%, #312e81 30%, #4338ca 70%, #4f46e5 100%);
-    box-shadow: var(--detail-shadow-xl);
+    background-color: var(--ui-fill-ink, #14213d);
+    background-image:
+        linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    background-size: 28px 28px;
+    border: 1.5px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 6px 6px 0 var(--ui-accent-soft, #fdf0d3);
 }
 
-.detail-hero::before {
-    content: '';
-    position: absolute;
-    top: -40%;
-    right: -15%;
-    width: 500px;
-    height: 500px;
-    background: radial-gradient(circle, rgba(99,102,241,0.15) 0%, transparent 70%);
-    border-radius: 50%;
-    pointer-events: none;
-    animation: float-orb 8s ease-in-out infinite;
-}
-
+.detail-hero::before,
 .detail-hero::after {
-    content: '';
-    position: absolute;
-    bottom: -30%;
-    left: -10%;
-    width: 400px;
-    height: 400px;
-    background: radial-gradient(circle, rgba(139,92,246,0.12) 0%, transparent 70%);
-    border-radius: 50%;
-    pointer-events: none;
-    animation: float-orb 10s ease-in-out infinite reverse;
+    display: none;
 }
 
-@keyframes float-orb {
-    0%, 100% { transform: translate(0, 0) scale(1); }
-    50% { transform: translate(20px, -20px) scale(1.05); }
+/* ========== Hero Utility Actions (Favorite + Share) ========== */
+.hero-utility-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1rem;
+}
+
+.hero-util-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 44px;
+    padding: 0.45rem 0.95rem;
+    border-radius: var(--ui-radius-sm, 6px);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    font-family: "Yekan Bakh FaNum", "Vazir", sans-serif;
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.hero-util-btn:hover {
+    background: rgba(255, 255, 255, 0.16);
+    border-color: var(--ui-accent, #e8a317);
+    color: #fff;
+}
+
+.hero-util-btn.is-active {
+    background: rgba(225, 29, 72, 0.22);
+    border-color: #fb7185;
+    color: #ffe4e6;
+}
+
+.hero-util-btn.is-copied {
+    background: rgba(21, 128, 61, 0.28);
+    border-color: #4ade80;
+    color: #dcfce7;
+}
+
+/* ========== Sticky Course Action & Jump Bar ========== */
+.detail-sticky-bar {
+    position: fixed;
+    top: 66px;
+    right: 0;
+    left: 0;
+    z-index: var(--ui-z-sticky, 1020);
+    background: var(--ui-surface, #fffdf7);
+    border-bottom: 2px solid var(--ui-accent, #e8a317);
+    box-shadow: var(--ui-shadow-sm);
+    transform: translateY(-120%);
+    opacity: 0;
+    visibility: hidden;
+    transition: transform 0.24s var(--ui-ease-out, ease), opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.detail-sticky-bar.visible {
+    transform: translateY(0);
+    opacity: 1;
+    visibility: visible;
+}
+
+.detail-sticky-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 0;
+    min-height: 58px;
+}
+
+.detail-sticky-title {
+    font-weight: 800;
+    font-size: 0.95rem;
+    color: var(--ui-text, #14213d);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 240px;
+}
+
+.detail-sticky-nav {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    overflow-x: auto;
+}
+
+.detail-sticky-link {
+    padding: 6px 12px;
+    border-radius: var(--ui-radius-sm, 6px);
+    color: var(--ui-text-soft, #334155);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.detail-sticky-link:hover,
+.detail-sticky-link.active {
+    background: var(--ui-primary-soft, #ccfbf1);
+    color: var(--ui-primary-dark, #115e59);
+}
+
+.dark-mode .detail-sticky-link.active {
+    color: var(--ui-primary, #2dd4bf);
+}
+
+.detail-sticky-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.detail-sticky-price {
+    font-weight: 800;
+    color: var(--ui-primary, #0f766e);
+    font-size: 0.92rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.detail-sticky-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 6px 14px;
+    border: none;
+    border-radius: var(--ui-radius-sm, 6px);
+    background: var(--ui-fill-primary, #0f766e);
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 2px 2px 0 var(--ui-accent, #e8a317);
+    white-space: nowrap;
+}
+
+.detail-sticky-btn:hover {
+    background: var(--ui-primary-dark, #115e59);
+    color: #fff;
+}
+
+/* ========== Video Progress Bar & Watched Badges ========== */
+.lesson-progress-box {
+    background: var(--ui-surface-2, #f5efe3);
+    border: 1px solid var(--ui-border, #e6ddcc);
+    border-radius: var(--ui-radius-sm, 6px);
+    padding: 12px 14px;
+    margin-bottom: 14px;
+}
+
+.lesson-progress-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: 0.86rem;
+    color: var(--ui-text-soft, #334155);
+}
+
+.lesson-progress-track {
+    height: 8px;
+    background: var(--ui-border, #e6ddcc);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.lesson-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--ui-primary, #0f766e);
+    border-radius: 999px;
+    transition: width 0.25s ease;
+}
+
+.lesson-resume-btn {
+    border: 1px solid var(--ui-primary, #0f766e);
+    background: var(--ui-surface, #fffdf7);
+    color: var(--ui-primary, #0f766e);
+    border-radius: var(--ui-radius-xs, 4px);
+    padding: 4px 10px;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.lesson-resume-btn:hover {
+    background: var(--ui-primary, #0f766e);
+    color: #fff;
+}
+
+.lesson-watched-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    margin-inline-start: 8px;
+    border-radius: 999px;
+    background: rgba(21, 128, 61, 0.14);
+    color: var(--ui-success, #15803d);
+    font-size: 0.74rem;
+    font-weight: 700;
+}
+
+.dark-mode .lesson-watched-badge {
+    background: rgba(74, 222, 128, 0.16);
+    color: #4ade80;
+}
+
+.lesson-mark-btn {
+    margin-top: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 38px;
+    padding: 6px 12px;
+    border-radius: var(--ui-radius-sm, 6px);
+    border: 1px solid var(--ui-border-strong, #d6cab3);
+    background: var(--ui-surface, #fffdf7);
+    color: var(--ui-text-soft, #334155);
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.lesson-mark-btn.is-watched {
+    border-color: var(--ui-success, #15803d);
+    color: var(--ui-success, #15803d);
+    background: rgba(21, 128, 61, 0.08);
+}
+
+@media (max-width: 991px) {
+    .detail-sticky-title {
+        display: none;
+    }
+}
+
+@media (max-width: 575px) {
+    .detail-sticky-price {
+        display: none;
+    }
+    .detail-sticky-nav {
+        max-width: 60%;
+    }
 }
 
 .hero-content {

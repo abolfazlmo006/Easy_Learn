@@ -1,0 +1,175 @@
+@model Easy_Learn.UI.Models.CourseIndexPageVM
+@{
+    var currentCategory = Model.CategoryId ?? 0;
+    var currentLevel = Model.Level ?? "";
+    var currentPrice = Model.PriceType ?? "";
+    var currentSort = Model.Sort ?? "";
+
+    var sortOptions = new (string Val, string Label, string Icon)[] {
+        ("", "پیش‌فرض", "fa-sort"),
+        ("newest", "جدیدترین", "fa-clock"),
+        ("cheap", "ارزان‌ترین", "fa-arrow-down-wide-short"),
+        ("expensive", "گران‌ترین", "fa-arrow-up-wide-short"),
+        ("duration", "طولانی‌ترین", "fa-hourglass-half")
+    };
+
+    string BuildFilterUrl(
+        string? search = null,
+        bool clearSearch = false,
+        int? categoryId = null,
+        bool clearCategory = false,
+        string? level = null,
+        bool clearLevel = false,
+        string? priceType = null,
+        bool clearPrice = false,
+        string? sort = null,
+        bool clearSort = false,
+        int page = 1)
+    {
+        var qs = new List<string> { $"page={page}", $"pageSize={Model.PageSize}" };
+        var s = clearSearch ? null : (search ?? Model.Search);
+        var cat = clearCategory ? null : (categoryId ?? Model.CategoryId);
+        var lv = clearLevel ? null : (level ?? Model.Level);
+        var pt = clearPrice ? null : (priceType ?? Model.PriceType);
+        var sr = clearSort ? null : (sort ?? Model.Sort);
+
+        if (!string.IsNullOrWhiteSpace(s)) qs.Add($"search={Uri.EscapeDataString(s)}");
+        if (cat.HasValue && cat.Value > 0) qs.Add($"categoryId={cat.Value}");
+        if (!string.IsNullOrWhiteSpace(lv)) qs.Add($"level={Uri.EscapeDataString(lv)}");
+        if (!string.IsNullOrWhiteSpace(pt)) qs.Add($"priceType={Uri.EscapeDataString(pt)}");
+        if (!string.IsNullOrWhiteSpace(sr)) qs.Add($"sort={Uri.EscapeDataString(sr)}");
+        return Url.Action("Index", "Course") + "?" + string.Join("&", qs);
+    }
+}
+
+<div class="visually-hidden" aria-live="polite" id="cfx-live-status">
+    @Model.TotalCount دوره پیدا شد
+</div>
+
+<!-- Quick sort bar + active filter chips -->
+<div class="cfx-toolbar">
+    <div class="cfx-chips">
+        @if (!string.IsNullOrEmpty(Model.Search))
+        {
+            <span class="cfx-chip">
+                جستجو: <b>@Model.Search</b>
+                <a href="@BuildFilterUrl(clearSearch: true)" class="cfx-chip-x" aria-label="حذف فیلتر جستجو" title="حذف این فیلتر">
+                    <i class="fas fa-xmark" aria-hidden="true"></i>
+                </a>
+            </span>
+        }
+        @if (currentCategory > 0)
+        {
+            var catTitle = Model.Categories.FirstOrDefault(c => c.Id == currentCategory)?.Title;
+            <span class="cfx-chip">
+                @catTitle
+                <a href="@BuildFilterUrl(clearCategory: true)" class="cfx-chip-x" aria-label="حذف فیلتر دسته‌بندی @catTitle" title="حذف این فیلتر">
+                    <i class="fas fa-xmark" aria-hidden="true"></i>
+                </a>
+            </span>
+        }
+        @if (!string.IsNullOrEmpty(currentLevel))
+        {
+            <span class="cfx-chip">
+                سطح: <b>@currentLevel</b>
+                <a href="@BuildFilterUrl(clearLevel: true)" class="cfx-chip-x" aria-label="حذف فیلتر سطح @currentLevel" title="حذف این فیلتر">
+                    <i class="fas fa-xmark" aria-hidden="true"></i>
+                </a>
+            </span>
+        }
+        @if (currentPrice == "free")
+        {
+            <span class="cfx-chip">
+                فقط رایگان
+                <a href="@BuildFilterUrl(clearPrice: true)" class="cfx-chip-x" aria-label="حذف فیلتر رایگان" title="حذف این فیلتر">
+                    <i class="fas fa-xmark" aria-hidden="true"></i>
+                </a>
+            </span>
+        }
+        else if (currentPrice == "paid")
+        {
+            <span class="cfx-chip">
+                فقط نقدی
+                <a href="@BuildFilterUrl(clearPrice: true)" class="cfx-chip-x" aria-label="حذف فیلتر نقدی" title="حذف این فیلتر">
+                    <i class="fas fa-xmark" aria-hidden="true"></i>
+                </a>
+            </span>
+        }
+    </div>
+
+    <div class="cfx-quicksort">
+        <span>مرتب‌سازی:</span>
+        @foreach (var s in sortOptions)
+        {
+            <a href="@BuildFilterUrl(sort: s.Val, clearSort: s.Val == "")"
+               data-sort-value="@s.Val"
+               aria-current="@(currentSort == s.Val ? "true" : null)"
+               class="cfx-quicksort-btn @(currentSort == s.Val ? "active" : "")">
+                <i class="fas @s.Icon" aria-hidden="true"></i> @s.Label
+            </a>
+        }
+    </div>
+</div>
+
+<!-- Cards -->
+@if (Model.Courses.Any())
+{
+    <div class="row cfx-grid">
+        @foreach (var course in Model.Courses)
+        {
+            <partial name="_CoursePartial" model="course"></partial>
+        }
+    </div>
+
+    var start = Math.Max(1, Model.Page - 2);
+    var end = Math.Min(Model.TotalPages, Model.Page + 2);
+
+    @if (Model.TotalPages > 1)
+    {
+        <nav class="cfx-pagination" aria-label="صفحه‌بندی دوره‌ها">
+            @if (Model.HasPrevious)
+            {
+                <a href="@BuildFilterUrl(page: Model.Page - 1)" class="cfx-page-btn" aria-label="صفحه قبلی" title="قبلی"><i class="fas fa-chevron-right" aria-hidden="true"></i></a>
+            }
+
+            @if (start > 1)
+            {
+                <a href="@BuildFilterUrl(page: 1)" class="cfx-page-btn">1</a>
+                if (start > 2)
+                {
+                    <span class="cfx-page-dots" aria-hidden="true">…</span>
+                }
+            }
+
+            @for (var p = start; p <= end; p++)
+            {
+                <a href="@BuildFilterUrl(page: p)" class="cfx-page-btn @(p == Model.Page ? "active" : "")" aria-current="@(p == Model.Page ? "page" : null)">@p</a>
+            }
+
+            @if (end < Model.TotalPages)
+            {
+                if (end < Model.TotalPages - 1)
+                {
+                    <span class="cfx-page-dots" aria-hidden="true">…</span>
+                }
+                <a href="@BuildFilterUrl(page: Model.TotalPages)" class="cfx-page-btn">@Model.TotalPages</a>
+            }
+
+            @if (Model.HasNext)
+            {
+                <a href="@BuildFilterUrl(page: Model.Page + 1)" class="cfx-page-btn" aria-label="صفحه بعدی" title="بعدی"><i class="fas fa-chevron-left" aria-hidden="true"></i></a>
+            }
+        </nav>
+    }
+}
+else
+{
+    <div class="cfx-empty">
+        <div class="cfx-empty-icon"><i class="fas fa-magnifying-glass" aria-hidden="true"></i></div>
+        <div class="cfx-empty-title">دوره‌ای با این فیلترها پیدا نشد</div>
+        <div class="cfx-empty-desc">فیلترها را تغییر دهید یا همه را پاک کنید تا تمام دوره‌های منتشرشده نمایش داده شوند.</div>
+        <a asp-controller="Course" asp-action="Index" class="cfx-empty-btn">
+            <i class="fas fa-rotate-left" aria-hidden="true"></i> نمایش همه دوره‌ها
+        </a>
+    </div>
+}

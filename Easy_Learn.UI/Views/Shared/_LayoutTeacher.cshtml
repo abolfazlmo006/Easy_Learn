@@ -2,6 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
     <partial name="_HeadMeta" />
+    <meta name="theme-color" content="#0f766e" id="theme-color-meta" />
     <title>@ViewData["Title"] | پنل مدرس ایزی لرن</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/vazir-font/30.1.0/font-face.css" integrity="sha512-ZHFuHiK3EA1uh2tx7nB0j9HyXR/IAFW24KVNFGjY8QIjtDKHmcowjUyObXF40wYrG25+kECHEbH8rL+HbvRwYA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
@@ -18,6 +19,7 @@
     @RenderSection("css", false)
 </head>
 <body class="dashboard-body">
+    <a class="skip-link" href="#main-content">پرش به محتوای اصلی</a>
     <div class="dashboard-wrapper">
         <aside class="dashboard-sidebar">
             <div class="sidebar-brand">
@@ -25,13 +27,13 @@
                 <span class="sidebar-brand-text">پنل مدرس</span>
             </div>
             <ul class="sidebar-nav">
-                <li><a asp-controller="Teacher" asp-action="Index" class="@((ViewContext.RouteData.Values["action"]?.ToString()=="Index") ? "active" : "")"><i class="fas fa-gauge-high"></i> داشبورد</a></li>
-                <li><a asp-controller="Teacher" asp-action="CreateCourse" class="@((ViewContext.RouteData.Values["action"]?.ToString()=="CreateCourse") ? "active" : "")"><i class="fas fa-plus-circle"></i> ایجاد دوره</a></li>
-                <li><a asp-controller="Teacher" asp-action="Manage" class="@((ViewContext.RouteData.Values["action"]?.ToString()=="Manage" || ViewContext.RouteData.Values["action"]?.ToString()=="ManageCourse" || ViewContext.RouteData.Values["action"]?.ToString()=="EditCourse" || ViewContext.RouteData.Values["action"]?.ToString()=="CourseDetail") ? "active" : "")"><i class="fas fa-list-check"></i> مدیریت دوره‌ها</a></li>
-                <li><a asp-controller="Teacher" asp-action="Questions" class="@((ViewContext.RouteData.Values["action"]?.ToString()=="Questions") ? "active" : "")"><i class="fas fa-circle-question"></i> پرسش‌های دوره‌ها</a></li>
-                <li><a asp-controller="Teacher" asp-action="Comments" class="@((ViewContext.RouteData.Values["action"]?.ToString()=="Comments") ? "active" : "")"><i class="fas fa-comments"></i> دیدگاه‌های دوره‌ها</a></li>
-                <li><a asp-controller="Teacher" asp-action="Sales" class="@((ViewContext.RouteData.Values["action"]?.ToString()=="Sales") ? "active" : "")"><i class="fas fa-coins"></i> درآمد و فروش</a></li>
-                <li><a href="/"><i class="fas fa-arrow-right-from-bracket"></i> بازگشت به سایت</a></li>
+                <li><a asp-controller="Teacher" asp-action="Index" class="@((ViewContext.RouteData.Values["action"]?.ToString()=="Index") ? "active" : "")" aria-current="@((ViewContext.RouteData.Values["action"]?.ToString()=="Index") ? "page" : null)"><i class="fas fa-gauge-high" aria-hidden="true"></i> داشبورد</a></li>
+                <li><a asp-controller="Teacher" asp-action="CreateCourse" class="@((ViewContext.RouteData.Values["action"]?.ToString()=="CreateCourse") ? "active" : "")" aria-current="@((ViewContext.RouteData.Values["action"]?.ToString()=="CreateCourse") ? "page" : null)"><i class="fas fa-plus-circle" aria-hidden="true"></i> ایجاد دوره</a></li>
+                <li><a asp-controller="Teacher" asp-action="Manage" class="@((ViewContext.RouteData.Values["action"]?.ToString()=="Manage" || ViewContext.RouteData.Values["action"]?.ToString()=="ManageCourse" || ViewContext.RouteData.Values["action"]?.ToString()=="EditCourse" || ViewContext.RouteData.Values["action"]?.ToString()=="CourseDetail") ? "active" : "")" aria-current="@((ViewContext.RouteData.Values["action"]?.ToString()=="Manage" || ViewContext.RouteData.Values["action"]?.ToString()=="ManageCourse" || ViewContext.RouteData.Values["action"]?.ToString()=="EditCourse" || ViewContext.RouteData.Values["action"]?.ToString()=="CourseDetail") ? "page" : null)"><i class="fas fa-list-check" aria-hidden="true"></i> مدیریت دوره‌ها</a></li>
+                <li><a asp-controller="Teacher" asp-action="Questions" class="@((ViewContext.RouteData.Values["action"]?.ToString()=="Questions") ? "active" : "")" aria-current="@((ViewContext.RouteData.Values["action"]?.ToString()=="Questions") ? "page" : null)"><i class="fas fa-circle-question" aria-hidden="true"></i> پرسش‌های دوره‌ها</a></li>
+                <li><a asp-controller="Teacher" asp-action="Comments" class="@((ViewContext.RouteData.Values["action"]?.ToString()=="Comments") ? "active" : "")" aria-current="@((ViewContext.RouteData.Values["action"]?.ToString()=="Comments") ? "page" : null)"><i class="fas fa-comments" aria-hidden="true"></i> دیدگاه‌های دوره‌ها</a></li>
+                <li><a asp-controller="Teacher" asp-action="Sales" class="@((ViewContext.RouteData.Values["action"]?.ToString()=="Sales") ? "active" : "")" aria-current="@((ViewContext.RouteData.Values["action"]?.ToString()=="Sales") ? "page" : null)"><i class="fas fa-coins" aria-hidden="true"></i> درآمد و فروش</a></li>
+                <li><a href="/"><i class="fas fa-arrow-right-from-bracket" aria-hidden="true"></i> بازگشت به سایت</a></li>
             </ul>
             <div class="sidebar-footer">EasyLearn Teacher v1.0</div>
         </aside>
@@ -39,7 +41,9 @@
         <div class="dashboard-main">
             <header class="dashboard-header">
                 <div class="header-title">
-                    <i class="fas fa-bars-staggered" style="color:var(--text-muted);cursor:pointer;font-size:1rem;"></i>
+                    <button type="button" class="ad-menu-toggle" aria-label="نمایش یا پنهان کردن منو" aria-expanded="false">
+                        <i class="fas fa-bars-staggered" aria-hidden="true"></i>
+                    </button>
                     <span>@ViewData["Title"]</span>
                 </div>
                 <div class="header-actions">
@@ -47,7 +51,7 @@
                     <a href="/" class="header-btn header-btn-outline"><i class="fas fa-globe"></i> سایت</a>
                 </div>
             </header>
-            <main class="dashboard-content">
+            <main id="main-content" class="dashboard-content" tabindex="-1">
                 <partial name="_FlashMessages" />
                 @RenderBody()
             </main>
@@ -56,6 +60,10 @@
 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.7/dist/sweetalert2.all.min.js"></script>
     <partial name="_CommonScripts" model="@(true)" />
+    @{
+        ViewData["SidebarToggleSelector"] = ".ad-menu-toggle";
+        ViewData["SidebarSelector"] = ".dashboard-sidebar";
+    }
     <partial name="_SidebarToggleScript" />
     @RenderSection("Scripts", false)
 </body>

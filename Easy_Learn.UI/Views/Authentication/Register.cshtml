@@ -18,10 +18,13 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/vazir-font/30.1.0/font-face.css"
           integrity="sha512-ZHFuHiK3EA1uh2tx7nB0j9HyXR/IAFW24KVNFGjY8QIjtDKHmcowjUyObXF40wYrG25+kECHEbH8rL+HbvRwYA=="
           crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <meta name="theme-color" content="#0f766e" id="theme-color-meta" />
     <link rel="icon" type="image/png" href="~/EasyLearn.ico">
+    <link href="~/CSS/tokens.css" rel="stylesheet" />
     <link href="~/CSS/global.css" rel="stylesheet" />
     <link href="~/CSS/admin-dashboard.css" rel="stylesheet" />
     <link href="~/CSS/dark-mode.css" rel="stylesheet" />
+    <link href="~/CSS/ui-kit.css" rel="stylesheet" />
     <style>
         /* ---- Auth Page Base ---- */
         .auth-page {
@@ -29,13 +32,9 @@
             min-height: 100svh;
             display: flex;
             justify-content: center;
-            /* Vertical centering comes from margin:auto on the card */
-            /* Decorative glows live in background layers (never create
-               overflow, so long pages like Register can scroll freely) */
-            background:
-                radial-gradient(circle 600px at 88% -12%, rgba(79, 70, 229, 0.06) 0%, transparent 70%),
-                radial-gradient(circle 500px at 6% 108%, rgba(99, 102, 241, 0.04) 0%, transparent 70%),
-                var(--body-bg);
+            background-color: var(--ui-bg, #faf6ee);
+            background-image: var(--ui-grid-pattern);
+            background-size: var(--ui-grid-size);
             padding: 24px;
             font-family: "Vazir", "Yekan Bakh FaNum", "Tahoma", sans-serif;
             direction: rtl;
@@ -82,7 +81,7 @@
 
         /* ---- Card Header ---- */
         .auth-card-header {
-                background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+            background: var(--ui-fill-ink, #14213d);
             padding: 36px 32px 44px;
             text-align: center;
             position: relative;
@@ -162,9 +161,9 @@
         }
 
         .auth-form .form-control:focus {
-            border-color: var(--primary);
-            background: var(--card-bg);
-            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+            border-color: var(--ui-primary, #0f766e);
+            background: var(--ui-surface, #fffdf7);
+            box-shadow: var(--ui-ring);
         }
 
         .auth-form .form-control::placeholder {
@@ -226,13 +225,14 @@
             width: 100%;
             padding: 14px;
             border: none;
-            border-radius: var(--radius);
-                background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+            border-radius: var(--ui-radius-sm, 6px);
+            background: var(--ui-fill-primary, #0f766e);
             color: #ffffff;
             font-family: inherit;
             font-size: 1rem;
             font-weight: 700;
             cursor: pointer;
+            box-shadow: 3px 3px 0 var(--ui-accent, #e8a317);
             transition: var(--transition);
             margin-top: 8px;
             display: flex;
@@ -242,8 +242,9 @@
         }
 
         .auth-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 24px rgba(79, 70, 229, 0.35);
+            background: var(--ui-primary-dark, #115e59);
+            transform: translate(-1px, -2px);
+            box-shadow: 5px 5px 0 var(--ui-accent, #e8a317);
         }
 
         .auth-btn:active {

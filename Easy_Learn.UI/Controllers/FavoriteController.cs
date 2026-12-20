@@ -64,19 +64,38 @@ namespace Easy_Learn.UI.Controllers
         [ValidateAntiForgeryToken]
         public async Task<ActionResult> Toggle(int courseId)
         {
+            var wantsJson = string.Equals(Request.Headers["X-Requested-With"], "fetch", StringComparison.OrdinalIgnoreCase)
+                || (Request.Headers.Accept.ToString().Contains("application/json", StringComparison.OrdinalIgnoreCase));
+
             try
             {
                 var response = await _client.FavoritePOSTAsync(courseId, HttpContext.RequestAborted);
-                TempData[response.SuccessFul ? "Success" : "Error"] = response.SuccessFul
+                var message = response.SuccessFul
                     ? "وضعیت علاقه‌مندی به‌روزرسانی شد"
                     : (string.IsNullOrWhiteSpace(response.Message) ? "به‌روزرسانی علاقه‌مندی‌ها با خطا مواجه شد" : response.Message);
+
+                if (wantsJson)
+                {
+                    return response.SuccessFul
+                        ? Json(new { success = true, message })
+                        : StatusCode(StatusCodes.Status400BadRequest, new { success = false, message });
+                }
+
+                TempData[response.SuccessFul ? "Success" : "Error"] = message;
             }
             catch (Exception ex)
             {
                 _errorReporter.Report(ex, "افزودن/حذف علاقه‌مندی", $"CourseId={courseId}");
-                TempData["Error"] = ex is ApiException api
+                var errMsg = ex is ApiException api
                     ? api.ToUserMessage()
                     : "به‌روزرسانی علاقه‌مندی‌ها با خطا مواجه شد";
+
+                if (wantsJson)
+                {
+                    return StatusCode(StatusCodes.Status500InternalServerError, new { success = false, message = errMsg });
+                }
+
+                TempData["Error"] = errMsg;
             }
 
             return RedirectToAction("Details", "Home", new { id = courseId });

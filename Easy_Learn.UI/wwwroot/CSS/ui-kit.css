@@ -35,6 +35,157 @@ html {
     border-radius: var(--ui-radius-xs);
 }
 
+/* Base-layer interaction affordances (antislop R-39, touch-action) */
+:where(a[href], button:not(:disabled), summary, select:not(:disabled), label[for],
+    input[type="checkbox"]:not(:disabled), input[type="radio"]:not(:disabled),
+    [role="button"]:not([aria-disabled="true"]), [role="tab"], [role="switch"]) {
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+:where(button:disabled, input:disabled, select:disabled, textarea:disabled, [aria-disabled="true"]) {
+    cursor: not-allowed;
+    opacity: 0.58;
+}
+
+/* Skip link for keyboard navigation */
+.skip-link {
+    position: fixed;
+    top: -120px;
+    right: 16px;
+    z-index: var(--ui-z-toast);
+    padding: 10px 18px;
+    background: var(--ui-fill-ink);
+    color: #fff;
+    border: 2px solid var(--ui-accent);
+    border-radius: var(--ui-radius-sm);
+    font-family: "Yekan Bakh FaNum", "Vazir", sans-serif;
+    font-size: 0.92rem;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: var(--ui-shadow);
+    transition: top var(--ui-transition);
+}
+
+.skip-link:focus,
+.skip-link:focus-visible {
+    top: 16px;
+    color: #fff;
+    outline: 3px solid var(--ui-accent);
+    outline-offset: 2px;
+}
+
+/* Prevent sticky header / jump bar from obscuring anchored sections */
+main [id] {
+    scroll-margin-top: 92px;
+}
+
+/* Shared async button loading spinner */
+.ui-btn-loading {
+    position: relative;
+    pointer-events: none;
+    opacity: 0.85;
+}
+
+.ui-spinner {
+    display: inline-block;
+    width: 0.95em;
+    height: 0.95em;
+    border: 2px solid currentColor;
+    border-left-color: transparent;
+    border-radius: 50%;
+    vertical-align: middle;
+    animation: ui-spin 0.7s linear infinite;
+}
+
+@keyframes ui-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Shared skeleton loading cards */
+.ui-skeleton {
+    position: relative;
+    overflow: hidden;
+    background: var(--ui-surface-2);
+    border-radius: var(--ui-radius-sm);
+}
+
+.ui-skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.45) 50%, transparent 100%);
+    transform: translateX(100%);
+    animation: ui-shimmer 1.25s ease-in-out infinite;
+}
+
+.dark-mode .ui-skeleton::after {
+    background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.08) 50%, transparent 100%);
+}
+
+@keyframes ui-shimmer {
+    to {
+        transform: translateX(-100%);
+    }
+}
+
+/* Back to top button */
+.ui-back-to-top {
+    position: fixed;
+    left: 20px;
+    bottom: 20px;
+    z-index: var(--ui-z-sticky);
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px solid var(--ui-border-strong);
+    border-radius: var(--ui-radius-sm);
+    background: var(--ui-surface);
+    color: var(--ui-text);
+    box-shadow: var(--ui-shadow-sm);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(12px);
+    transition: opacity var(--ui-transition), transform var(--ui-transition), visibility var(--ui-transition),
+        background-color var(--ui-transition), color var(--ui-transition), border-color var(--ui-transition);
+}
+
+.ui-back-to-top.visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.ui-back-to-top:hover {
+    background: var(--ui-fill-primary);
+    border-color: var(--ui-fill-primary);
+    color: #fff;
+    box-shadow: var(--ui-shadow-accent);
+    transform: translate(-1px, -2px);
+}
+
+/* Global SweetAlert2 Easy Notebook harmony */
+.swal2-popup.ui-swal-popup {
+    background: var(--ui-surface);
+    color: var(--ui-text);
+    border: 1.5px solid var(--ui-border-strong);
+    border-radius: var(--ui-radius-lg);
+    box-shadow: var(--ui-shadow-lg);
+    font-family: "Yekan Bakh FaNum", "Vazir", sans-serif;
+}
+
+.swal2-popup.ui-swal-popup .swal2-title {
+    color: var(--ui-text);
+}
+
+.swal2-popup.ui-swal-popup .swal2-html-container {
+    color: var(--ui-text-soft);
+}
+
 /* ---------- Forms ---------- */
 .form-control,
 .form-select {
@@ -3270,4 +3421,123 @@ html {
     gap: 2px;
     flex: 1;
     min-width: 0;
+}
+
+/* ---------- Dashboard drawer backdrop & desktop collapse ---------- */
+.dashboard-sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: var(--ui-z-backdrop);
+    background: rgba(11, 18, 32, 0.5);
+}
+
+.dashboard-sidebar-backdrop[hidden] {
+    display: none;
+}
+
+@media (min-width: 992px) {
+    .dashboard-wrapper.sidebar-collapsed .dashboard-sidebar,
+    .uds-wrapper.sidebar-collapsed .uds-sidebar {
+        display: none;
+    }
+
+    .dashboard-wrapper.sidebar-collapsed .dashboard-main,
+    .uds-wrapper.sidebar-collapsed .uds-main {
+        margin-right: 0;
+        width: 100%;
+    }
+}
+
+@media (max-width: 991px) {
+    .dashboard-sidebar,
+    .uds-sidebar {
+        z-index: var(--ui-z-drawer);
+    }
+}
+
+/* ---------- Interactive Admin Sales Chart ---------- */
+.ad-chart-readout {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 20px 10px;
+    padding: 8px 12px;
+    border-radius: var(--ui-radius-sm);
+    background: var(--ui-surface-2);
+    border: 1px solid var(--ui-border);
+    font-size: 0.84rem;
+    color: var(--ui-text-soft);
+    font-variant-numeric: tabular-nums;
+}
+
+.ad-chart-readout strong {
+    color: var(--ui-primary);
+}
+
+.ad-bar-item[type="button"] {
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--ui-radius-sm);
+    padding: 6px 4px;
+    color: inherit;
+    font: inherit;
+    transition: background-color var(--ui-transition), border-color var(--ui-transition);
+}
+
+.ad-bar-item[type="button"]:hover,
+.ad-bar-item[type="button"]:focus-visible,
+.ad-bar-item[type="button"].is-selected {
+    background: var(--ui-primary-soft);
+    border-color: var(--ui-primary);
+}
+
+/* ---------- Admin Course Filter Bar ---------- */
+.ad-course-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.ad-course-search {
+    flex: 1;
+    min-width: 200px;
+    min-height: 40px;
+    padding: 6px 12px;
+    border: 1px solid var(--ui-border-strong);
+    border-radius: var(--ui-radius-sm);
+    background: var(--ui-surface-2);
+    color: var(--ui-text);
+    font-size: 0.88rem;
+}
+
+.ad-course-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.ad-course-tab {
+    min-height: 38px;
+    padding: 5px 12px;
+    border: 1px solid var(--ui-border-strong);
+    border-radius: var(--ui-radius-sm);
+    background: var(--ui-surface);
+    color: var(--ui-text-soft);
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.ad-course-tab.active {
+    background: var(--ui-fill-primary);
+    border-color: var(--ui-fill-primary);
+    color: #fff;
+    box-shadow: 2px 2px 0 var(--ui-accent);
+}
+
+.dark-mode .ad-course-tab.active {
+    color: #0b1220;
 }

@@ -601,6 +601,122 @@ span {
     box-shadow: 0 10px 30px rgba(0, 0, 0, .45);
 }
 
+/* Keep the semantic colors in dark mode: the generic .dark-mode .alert rule
+   in dark-mode.css would otherwise paint every alert the same gray. */
+.flash-stack .flash-alert i {
+    font-size: 1.05rem;
+    flex-shrink: 0;
+}
+
+.flash-stack .flash-alert.alert-success i { color: #16a34a; }
+.flash-stack .flash-alert.alert-danger i { color: #dc2626; }
+.flash-stack .flash-alert.alert-warning i { color: #d97706; }
+.flash-stack .flash-alert.alert-info i { color: #2563eb; }
+
+.dark-mode .flash-stack .flash-alert.alert-success {
+    background: rgba(34, 197, 94, .12);
+    border-color: rgba(34, 197, 94, .35);
+    color: #86efac;
+}
+
+.dark-mode .flash-stack .flash-alert.alert-danger {
+    background: rgba(239, 68, 68, .12);
+    border-color: rgba(239, 68, 68, .35);
+    color: #fca5a5;
+}
+
+.dark-mode .flash-stack .flash-alert.alert-warning {
+    background: rgba(245, 158, 11, .12);
+    border-color: rgba(245, 158, 11, .35);
+    color: #fcd34d;
+}
+
+.dark-mode .flash-stack .flash-alert.alert-info {
+    background: rgba(59, 130, 246, .12);
+    border-color: rgba(59, 130, 246, .35);
+    color: #93c5fd;
+}
+
+.dark-mode .flash-stack .flash-alert.alert-success i { color: #4ade80; }
+.dark-mode .flash-stack .flash-alert.alert-danger i { color: #f87171; }
+.dark-mode .flash-stack .flash-alert.alert-warning i { color: #fbbf24; }
+.dark-mode .flash-stack .flash-alert.alert-info i { color: #60a5fa; }
+
+.dark-mode .flash-stack .flash-alert .btn-close {
+    filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+/* SweetAlert2 toast used for short-lived feedback. The selectors are
+   deliberately specific: SweetAlert's own ".swal2-popup.swal2-toast" sets a
+   white background and the generic dark-mode rules are not enough. */
+.swal2-popup.swal2-toast.flash-toast {
+    direction: rtl;
+    background: #fff;
+    color: #1e293b;
+    border-radius: 12px;
+    padding: .8rem 1rem;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, .18);
+}
+
+.swal2-popup.swal2-toast.flash-toast .swal2-title {
+    margin: 0 .5rem;
+    padding: 0;
+    color: #1e293b;
+    font-family: inherit;
+    font-size: .95rem;
+    font-weight: 600;
+    text-align: right;
+}
+
+.dark-mode .swal2-popup.swal2-toast.flash-toast {
+    background: #1a2235;
+    color: #e0e4eb;
+    border: 1px solid #253040;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .45);
+}
+
+.dark-mode .swal2-popup.swal2-toast.flash-toast .swal2-title {
+    color: #e0e4eb;
+}
+
+/* Draw every part of the toast icon in one color instead of mixing a custom
+   iconColor with SweetAlert's own ring/lines. */
+.flash-toast .swal2-icon {
+    border-width: .18em;
+}
+
+.flash-toast .swal2-icon.swal2-success {
+    border-color: #22c55e;
+    color: #22c55e;
+}
+
+.flash-toast .swal2-icon.swal2-success .swal2-success-ring {
+    border-color: rgba(34, 197, 94, .3);
+}
+
+.flash-toast .swal2-icon.swal2-success [class^=swal2-success-line] {
+    background-color: #22c55e;
+}
+
+.flash-toast .swal2-icon.swal2-error {
+    border-color: #ef4444;
+    color: #ef4444;
+}
+
+.flash-toast .swal2-icon.swal2-error [class^=swal2-x-mark-line] {
+    background-color: #ef4444;
+}
+
+.flash-toast .swal2-icon.swal2-warning {
+    border-color: #f59e0b;
+    color: #f59e0b;
+}
+
+.flash-toast .swal2-icon.swal2-info {
+    border-color: #3b82f6;
+    color: #3b82f6;
+}
+
 /* Result pages: action row + failure variant */
 .auth-success-actions {
     display: flex;

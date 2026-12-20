@@ -23,6 +23,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Folder Include="Logs\" />
     <Folder Include="wwwroot\Images\course\" />
     <Folder Include="wwwroot\Videos\" />
   </ItemGroup>

@@ -14,11 +14,19 @@ if (logoutForm) {
 // Dark Mode Toggle
 // ============================================
 (function () {
-    const toggle = document.getElementById('darkModeToggle');
-    if (!toggle) return;
-
     const html = document.documentElement;
     const body = document.body;
+    const themeMeta = document.getElementById('theme-color-meta');
+
+    function syncMetaAndA11y(enabled) {
+        if (themeMeta) {
+            themeMeta.setAttribute('content', enabled ? '#0b1220' : '#0f766e');
+        }
+        const toggle = document.getElementById('darkModeToggle');
+        if (toggle) {
+            toggle.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+        }
+    }
 
     function setDarkMode(enabled) {
         if (enabled) {
@@ -29,17 +37,21 @@ if (logoutForm) {
             body.classList.remove('dark-mode');
         }
         localStorage.setItem('darkMode', enabled ? 'true' : 'false');
+        syncMetaAndA11y(enabled);
     }
 
-    // Check current state
     function isDarkMode() {
-        return body.classList.contains('dark-mode');
+        return body.classList.contains('dark-mode') || html.classList.contains('dark-mode');
     }
 
     // Sync body with html in case the inline script already set it on html
     if (html.classList.contains('dark-mode') && !body.classList.contains('dark-mode')) {
         body.classList.add('dark-mode');
     }
+    syncMetaAndA11y(isDarkMode());
+
+    const toggle = document.getElementById('darkModeToggle');
+    if (!toggle) return;
 
     toggle.addEventListener('click', function () {
         setDarkMode(!isDarkMode());

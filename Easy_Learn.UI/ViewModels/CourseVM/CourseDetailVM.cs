@@ -32,6 +32,7 @@ namespace Easy_Learn.UI.ViewModels.CourseVM
         public bool IsFree { get; set; }
 
         public bool IsStudent { get; set; }
+        public bool IsFavorite { get; set; }
         public string Image { get; set; }
 
         public GetCategoryVM Category { get; set; }

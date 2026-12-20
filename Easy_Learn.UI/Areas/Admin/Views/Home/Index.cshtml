@@ -117,17 +117,29 @@
                     <h2 class="ad-sheet-title"><span class="ad-mark"></span> فروش ۷ روز اخیر</h2>
                     <span class="ad-sheet-meta">@d.TotalRevenue.ToString("N0") تومان درآمد کل</span>
                 </header>
-                <div class="ad-chart" role="img" aria-label="نمودار فروش هفت روز اخیر">
+                @{
+                    var weekTotal = d.SalesLast7Days.Sum(p => p.Amount);
+                }
+                <div class="ad-chart-readout" id="ad-chart-readout" aria-live="polite">
+                    <span>روی هر ستون بروید یا کلیک کنید تا جزئیات فروش نمایش داده شود</span>
+                    <strong>مجموع ۷ روز: @weekTotal.ToString("N0") تومان</strong>
+                </div>
+                <div class="ad-chart" role="group" aria-label="نمودار فروش هفت روز اخیر">
                     @foreach (var point in d.SalesLast7Days)
                     {
                         var height = point.Amount == 0 ? 4 : Math.Max(12, (int)(point.Amount * 100 / maxSale));
-                        <div class="ad-bar-item" title="@point.Amount.ToString("N0") تومان">
+                        var share = weekTotal > 0 ? Math.Round((double)point.Amount * 100.0 / (double)weekTotal, 1) : 0;
+                        <button type="button" class="ad-bar-item"
+                                data-bar-date="@point.Date.ToString("yyyy/MM/dd")"
+                                data-bar-amount="@point.Amount.ToString("N0")"
+                                data-bar-share="@share"
+                                aria-label="فروش تاریخ @point.Date.ToString("yyyy/MM/dd"): @point.Amount.ToString("N0") تومان (@share درصد)">
                             <div class="ad-bar-track">
                                 <div class="ad-bar" style="height:@(height)%"></div>
                             </div>
-                            <span class="ad-bar-value">@(point.Amount > 0 ? point.Amount.ToString("N0") : "—")</span>
+                            <span class="ad-bar-value">@(point.Amount > 0 ? point.Amount.ToString("N0") : "0")</span>
                             <span class="ad-bar-label">@point.Date.ToString("MM/dd")</span>
-                        </div>
+                        </button>
                     }
                 </div>
             </section>
@@ -158,7 +170,7 @@
                                         <td class="ad-mono">@order.Id</td>
                                         <td>@order.UserName</td>
                                         <td class="ad-mono">@order.TotalPrice.ToString("N0")</td>
-                                        <td class="ad-mono">@(order.BuyTime?.ToString("yyyy/MM/dd") ?? "—")</td>
+                                        <td class="ad-mono">@(order.BuyTime?.ToString("yyyy/MM/dd") ?? "-")</td>
                                         <td>
                                             @if (order.IsPaid)
                                             {
@@ -194,10 +206,19 @@
                     }
                     @if (Model.Courses.Any())
                     {
-                        <div class="course-grid">
+                        <div class="ad-course-filter" role="search" aria-label="فیلتر دوره‌ها">
+                            <label for="ad-course-search" class="visually-hidden">جستجو در نام دوره</label>
+                            <input type="search" id="ad-course-search" class="ad-course-search" placeholder="جستجو در دوره‌ها..." autocomplete="off" />
+                            <div class="ad-course-tabs" role="group" aria-label="وضعیت تایید">
+                                <button type="button" class="ad-course-tab active" data-course-filter="all" aria-pressed="true">همه (@Model.Courses.Count)</button>
+                                <button type="button" class="ad-course-tab" data-course-filter="verified" aria-pressed="false">تاییدشده (@Model.Courses.Count(c => c.IsSuccess))</button>
+                                <button type="button" class="ad-course-tab" data-course-filter="pending" aria-pressed="false">در انتظار (@Model.Courses.Count(c => !c.IsSuccess))</button>
+                            </div>
+                        </div>
+                        <div class="course-grid" id="ad-course-grid">
                             @foreach (var item in Model.Courses)
                             {
-                                <div class="course-card">
+                                <div class="course-card" data-course-name="@item.Name" data-course-status="@(item.IsSuccess ? "verified" : "pending")">
                                     <div class="course-card-image" style="background-image: url('@(string.IsNullOrEmpty(item.Image) ? "/Images/9b04K1DH2DpNew697kBVLIJ9bdeIISvWAUSb3nW6.webp" : $"/Images/course/{item.Image}")');">
                                         <span class="badge badge-info course-badge">@(item.IsFree ? "رایگان" : "پولی")</span>
                                         @if (!item.IsSuccess)
@@ -221,18 +242,21 @@
                                                 <span class="badge badge-success">رایگان</span>
                                             }
                                             <div class="course-card-actions">
-                                                <a asp-area="Admin" asp-controller="Course" asp-action="Edit" asp-route-id="@item.Id" class="btn-action btn-action-edit" title="ویرایش دوره"><i class="fas fa-pen"></i></a>
+                                                <a asp-area="Admin" asp-controller="Course" asp-action="Edit" asp-route-id="@item.Id" class="btn-action btn-action-edit" title="ویرایش دوره" aria-label="ویرایش @item.Name"><i class="fas fa-pen" aria-hidden="true"></i></a>
                                                 @if (!item.IsSuccess)
                                                 {
-                                                    <a asp-area="Admin" asp-controller="Course" asp-action="Verify" asp-route-Id="@item.Id" class="btn-action btn-action-verify" title="تایید دوره"><i class="fas fa-check"></i></a>
+                                                    <a asp-area="Admin" asp-controller="Course" asp-action="Verify" asp-route-Id="@item.Id" class="btn-action btn-action-verify" title="تایید دوره" aria-label="تایید @item.Name"><i class="fas fa-check" aria-hidden="true"></i></a>
                                                 }
-                                                <a asp-area="Admin" asp-controller="Course" asp-action="Delete" asp-route-Id="@item.Id" class="btn-action btn-action-delete" title="حذف دوره"><i class="fas fa-trash"></i></a>
+                                                <a asp-area="Admin" asp-controller="Course" asp-action="Delete" asp-route-Id="@item.Id" class="btn-action btn-action-delete" title="حذف دوره" aria-label="حذف @item.Name"
+                                                   data-confirm-title="حذف دوره"
+                                                   data-confirm="آیا از حذف دوره «@item.Name» مطمئن هستید؟"><i class="fas fa-trash" aria-hidden="true"></i></a>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
                             }
                         </div>
+                        <div class="ad-empty d-none" id="ad-course-empty"><i class="fas fa-magnifying-glass" aria-hidden="true"></i> دوره‌ای با این فیلتر پیدا نشد</div>
                     }
                     else
                     {
@@ -316,3 +340,7 @@
         </aside>
     </div>
 </div>
+
+@section Scripts {
+    <script src="~/js/pages/admin/home-dashboard.js" asp-append-version="true"></script>
+}

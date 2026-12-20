@@ -28,13 +28,50 @@ namespace Easy_Learn.UI.Controllers
         {
             try
             {
-                var apiresponse = await _client.CourseAllAsync(page, pageSize, HttpContext.RequestAborted);
+                var coursesTask = _client.CourseAllAsync(page, pageSize, HttpContext.RequestAborted);
+                var categoriesTask = GetCategoryCountSafeAsync(HttpContext.RequestAborted);
+                var freeCoursesTask = GetFreeCourseCountSafeAsync();
+
+                await Task.WhenAll(coursesTask, categoriesTask, freeCoursesTask);
+
+                var apiresponse = await coursesTask;
                 var map = _mapper.Map<List<CourseListVM>>(apiresponse.Items);
+
+                ViewData["TotalCourseCount"] = apiresponse.TotalCount;
+                ViewData["CategoryCount"] = await categoriesTask;
+                ViewData["FreeCourseCount"] = await freeCoursesTask;
+
                 return View(new PagedViewModel<CourseListVM>(map, apiresponse.Page, apiresponse.PageSize, apiresponse.TotalCount));
             }
             catch (Exception ex)
             {
                 return this.UiError(_errorReporter, ex, "صفحه اصلی — دریافت دوره‌ها");
+            }
+        }
+
+        private async Task<int?> GetCategoryCountSafeAsync(CancellationToken cancellationToken)
+        {
+            try
+            {
+                var categories = await _client.GetAsync(cancellationToken);
+                return categories?.Count;
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        private async Task<int?> GetFreeCourseCountSafeAsync()
+        {
+            try
+            {
+                var freeCourses = await _client.CourseFilteredAsync(1, 1, null, null, null, "free", null);
+                return freeCourses?.TotalCount;
+            }
+            catch
+            {
+                return null;
             }
         }
 
@@ -45,6 +82,19 @@ namespace Easy_Learn.UI.Controllers
             {
                 var apiresponse = await _client.CourseGETAsync(Id, page, pageSize, HttpContext.RequestAborted);
                 var map = _mapper.Map<CourseDetailVM>(apiresponse);
+
+                if (User?.Identity?.IsAuthenticated == true && map != null)
+                {
+                    try
+                    {
+                        var favIds = await _client.GetByUser3Async(HttpContext.RequestAborted);
+                        map.IsFavorite = favIds != null && favIds.Contains(Id.ToString());
+                    }
+                    catch
+                    {
+                        // Favorite state is best-effort; never block course detail rendering.
+                    }
+                }
 
                 return View(map);
             }

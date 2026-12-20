@@ -76,7 +76,48 @@ namespace Easy_Learn.UI.Controllers
             }
             ViewData["MetaDescription"] = "لیست دوره‌های آموزشی برنامه‌نویسی ایزی لرن با فیلتر پیشرفته: جستجو، دسته‌بندی، سطح، قیمت و مرتب‌سازی.";
 
+            if (string.Equals(Request.Headers["X-Requested-With"], "fetch", StringComparison.OrdinalIgnoreCase))
+            {
+                Response.Headers["X-Course-TotalCount"] = pageVM.TotalCount.ToString();
+                Response.Headers["X-Course-Title"] = Uri.EscapeDataString(ViewData["Title"]?.ToString() ?? "دوره‌های آموزشی");
+                return PartialView("_CourseCatalogResults", pageVM);
+            }
+
             return View(pageVM);
+        }
+
+        [HttpGet]
+        [Route("Course/QuickSearch")]
+        public async Task<IActionResult> QuickSearch(string? q)
+        {
+            var term = q?.Trim();
+            if (string.IsNullOrEmpty(term) || term.Length < 2)
+            {
+                return Json(new { total = 0, items = Array.Empty<object>() });
+            }
+
+            try
+            {
+                var paged = await _client.CourseFilteredAsync(1, 5, term, null, null, null, null);
+                var items = paged.Items
+                    .Where(c => c.IsSuccess)
+                    .Select(c => new
+                    {
+                        id = c.Id,
+                        name = c.Name,
+                        teacher = c.Teacher_Name,
+                        price = c.Price,
+                        isFree = c.IsFree,
+                        image = c.Image,
+                        url = Url.Action("Details", "Home", new { id = c.Id })
+                    });
+                return Json(new { total = paged.TotalCount, items });
+            }
+            catch (Exception ex)
+            {
+                _errorReporter.Report(ex, "جستجوی سریع دوره‌ها", $"q={term}");
+                return StatusCode(StatusCodes.Status500InternalServerError, new { error = "خطا در جستجوی دوره‌ها" });
+            }
         }
 
         [Route("Category/{Id:int}")]

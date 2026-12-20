@@ -14,11 +14,13 @@ namespace Easy_Learn.UI.Controllers
         private readonly IClient _client;
         private readonly IMapper _mapper;
         private readonly IUiErrorReporter _errorReporter;
-        public CartController(IClient client, IMapper mapper, IUiErrorReporter errorReporter)
+        private readonly ICartBadgeService? _cartBadgeService;
+        public CartController(IClient client, IMapper mapper, IUiErrorReporter errorReporter, ICartBadgeService? cartBadgeService = null)
         {
             _client = client;
             _mapper = mapper;
             _errorReporter = errorReporter;
+            _cartBadgeService = cartBadgeService;
         }
         [Route("ShowCart")]
         public async Task<ActionResult> ShowCart()
@@ -43,6 +45,7 @@ namespace Easy_Learn.UI.Controllers
                 var response = await _client.OrderDetailPOSTAsync(Id, HttpContext.RequestAborted);
                 if (response.SuccessFul)
                 {
+                    _cartBadgeService?.Invalidate(User);
                     TempData["Success"] = "دوره به سبد خرید اضافه شد";
                 }
                 else
@@ -65,6 +68,7 @@ namespace Easy_Learn.UI.Controllers
             try
             {
                 await _client.OrderDetailDELETEAsync(Id, HttpContext.RequestAborted);
+                _cartBadgeService?.Invalidate(User);
                 TempData["Success"] = "دوره از سبد خرید حذف شد";
             }
             catch (ApiException ex)
@@ -103,6 +107,7 @@ namespace Easy_Learn.UI.Controllers
                         : response.Message;
                     return Redirect("/ShowCart");
                 }
+                _cartBadgeService?.Invalidate(User);
 
                 var vM = new PaymentSuccessVM
                 {
