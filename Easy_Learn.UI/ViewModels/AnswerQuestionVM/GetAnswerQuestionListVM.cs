@@ -10,5 +10,6 @@ namespace Easy_Learn.UI.ViewModels.AnswerQuestionVM
 
         public DateTimeOffset CreatedTime { get; set; }
         public string? UserName { get; set; }
+        public int QuestionCourseId { get; set; }
     }
 }
