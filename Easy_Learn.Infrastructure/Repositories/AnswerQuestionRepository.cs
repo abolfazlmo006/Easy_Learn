@@ -23,7 +23,8 @@ namespace Easy_Learn.Infrastructure.Repositories
                 Id = a.Id,
                 Description = a.Description,
                 Full_Name = a.User.Full_Name,
-                UserName = a.User.UserName
+                UserName = a.User.UserName,
+                QuestionCourseId = a.QuestionCourseId
             }).ToListAsync(cancellationToken);
 
             return answers;
@@ -36,7 +37,8 @@ namespace Easy_Learn.Infrastructure.Repositories
                 CreatedTime = a.CreatedTime,
                 Id = a.Id,
                 Description = a.Description,
-                Full_Name = a.User.Full_Name
+                Full_Name = a.User.Full_Name,
+                QuestionCourseId = a.QuestionCourseId
             }).ToListAsync(cancellationToken);
 
             return answers;
@@ -56,7 +58,8 @@ namespace Easy_Learn.Infrastructure.Repositories
                     CreatedTime = a.CreatedTime,
                     Id = a.Id,
                     Description = a.Description,
-                    Full_Name = a.User.Full_Name
+                    Full_Name = a.User.Full_Name,
+                    QuestionCourseId = a.QuestionCourseId
                 })
                 .ToListAsync(cancellationToken);
 

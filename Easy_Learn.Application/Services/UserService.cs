@@ -97,14 +97,22 @@ namespace Easy_Learn.Application.Services
         public async Task<ProfileUserDto> GetProfile(string userName, CancellationToken cancellationToken = default)
         {
             const int recent = 3;
+            const int recentNotificationsTake = 5;
             var user = await _currentUser.FindUserAsync(_userManager, userName, cancellationToken);
             var comment = await _unitOfWork.Comment.GetRecentByUser(userName, recent, cancellationToken);
             var course = await _unitOfWork.Course.GetRecentByUser(user.Id, recent, cancellationToken);
             var question = await _unitOfWork.QuestionCourse.GetRecentForUser(user.Id, recent, cancellationToken);
             var answer = await _unitOfWork.AnswerQuestion.GetRecentForUser(user.Id, recent, cancellationToken);
+            var unreadNotificationCount = await _unitOfWork.Notification.GetUnreadCount(user.Id, cancellationToken);
+            var recentNotifications = await _unitOfWork.Notification.GetRecentByUser(user.Id, recentNotificationsTake, cancellationToken);
             var profile = new ProfileUserDto()
             {
                 Email = user.Email,
+                Full_Name = user.Full_Name,
+                Age = user.Age,
+                Avatar = user.Avatar,
+                UnreadNotificationCount = unreadNotificationCount,
+                RecentNotifications = recentNotifications,
                 answers = answer.Items,
                 AnswerCount = answer.Total,
                 comments = comment.Items,
@@ -115,6 +123,42 @@ namespace Easy_Learn.Application.Services
                 questions = question.Items
             };
             return profile;
+        }
+
+        public async Task<Response> UpdateProfile(UpdateProfileDto dto, string userName, CancellationToken cancellationToken = default)
+        {
+            var response = new Response();
+            var user = await _currentUser.FindUserAsync(_userManager, userName, cancellationToken);
+            if (user == null)
+            {
+                response.Message = "کاربری با این مشخصات یافت نشد";
+                response.SuccessFul = false;
+                response.ErrorType = ResponseErrorType.NotFound;
+                return response;
+            }
+
+            user.Full_Name = dto.Full_Name.Trim();
+            user.Age = dto.Age;
+            if (dto.Avatar is not null)
+            {
+                user.Avatar = string.IsNullOrWhiteSpace(dto.Avatar) ? null : dto.Avatar.Trim();
+            }
+
+            var result = await _userManager.UpdateAsync(user, cancellationToken);
+            if (!result.Succeeded)
+            {
+                response.errors = result.Errors.Select(e => e.Description).ToList();
+                response.Message = "ویرایش پروفایل با خطا مواجه شد";
+                response.SuccessFul = false;
+                response.ErrorType = result.ToResponseErrorType();
+                await _auditService.LogAsync(userName, "UpdateProfile-Failed", string.Join(" | ", response.errors), cancellationToken: cancellationToken);
+                return response;
+            }
+
+            response.Message = "پروفایل با موفقیت به‌روزرسانی شد";
+            response.SuccessFul = true;
+            await _auditService.LogAsync(userName, "UpdateProfile", "اطلاعات پروفایل با موفقیت به‌روزرسانی شد", cancellationToken: cancellationToken);
+            return response;
         }
 
         public async Task<LoginResponse> Login(LoginDto dto, CancellationToken cancellationToken = default)

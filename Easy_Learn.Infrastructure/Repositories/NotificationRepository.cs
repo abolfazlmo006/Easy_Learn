@@ -46,6 +46,32 @@ namespace Easy_Learn.Infrastructure.Repositories
             return result;
         }
 
+        public async Task<List<GetNotificationDto>> GetRecentByUser(string userId, int take, CancellationToken cancellationToken = default)
+        {
+            return await _context.Notifications
+                .AsNoTracking()
+                .Where(n => n.UserId == userId)
+                .OrderByDescending(n => n.DateTime)
+                .ThenByDescending(n => n.Id)
+                .Take(take)
+                .Select(n => new GetNotificationDto()
+                {
+                    Id = n.Id,
+                    DateTime = n.DateTime,
+                    Title = n.Title,
+                    Message = n.Message
+                })
+                .ToListAsync(cancellationToken);
+        }
+
+        public Task<int> GetUnreadCount(string userId, CancellationToken cancellationToken = default)
+        {
+            return _context.Notifications
+                .AsNoTracking()
+                .Where(n => n.UserId == userId && !n.IsRead)
+                .CountAsync(cancellationToken);
+        }
+
         public Task<int> Broadcast(string title, string message, string? roleName, DateTime dateTime, CancellationToken cancellationToken = default)
         {
             if (roleName is null)

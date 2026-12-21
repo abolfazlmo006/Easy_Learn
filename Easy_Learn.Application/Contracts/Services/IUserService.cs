@@ -11,5 +11,6 @@ namespace Easy_Learn.Application.Contracts.Services
         Task<Response> ResetPassword(ResetPasswordDto dto, CancellationToken cancellationToken = default);
         Task<Response> ChangePassword(ChangePasswordDto dto, string userName, CancellationToken cancellationToken = default);
         Task<ProfileUserDto> GetProfile(string userName, CancellationToken cancellationToken = default);
+        Task<Response> UpdateProfile(UpdateProfileDto dto, string userName, CancellationToken cancellationToken = default);
     }
 }
