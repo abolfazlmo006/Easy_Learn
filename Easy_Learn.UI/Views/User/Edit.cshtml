@@ -25,7 +25,7 @@
         <div class="uds-profile-preview">
             <div class="uds-avatar overflow-hidden position-relative d-flex align-items-center justify-content-center" style="width:72px;height:72px;flex-shrink:0;">
                 <img id="editAvatarPreviewImg"
-                     src="@(hasAvatar ? Url.Content($"~/Images/avatars/{Model!.Avatar}") : "")"
+                     src="@(hasAvatar ? Url.Content($"~/Images/avatars/{Model!.Avatar}") : null)"
                      alt="@displayName"
                      class="w-100 h-100 rounded-circle object-fit-cover @(hasAvatar ? "" : "d-none")"
                      onerror="this.classList.add('d-none'); document.getElementById('editAvatarPreviewFallback').classList.remove('d-none');" />

@@ -238,7 +238,7 @@ namespace Easy_Learn.UI.Controllers
                 oldAvatar = current?.Avatar;
                 vm.Email ??= current?.Email;
 
-                var avatarToSave = uploadedAvatar ?? oldAvatar ?? vm.Avatar;
+                var avatarToSave = uploadedAvatar ?? oldAvatar;
 
                 var response = await _client.UpdateUserProfileAsync(
                     new UpdateProfileRequestDto
@@ -256,7 +256,8 @@ namespace Easy_Learn.UI.Controllers
                         _fileUploadService.DeleteAvatar(uploadedAvatar);
                     }
 
-                    vm.Avatar ??= oldAvatar;
+                    vm.Avatar = oldAvatar;
+                    vm.Email = current?.Email ?? vm.Email;
                     ModelState.AddModelError(string.Empty, response.Message ?? "ذخیره تغییرات پروفایل با خطا مواجه شد");
                     return View(vm);
                 }
@@ -323,11 +324,15 @@ namespace Easy_Learn.UI.Controllers
                 existingIdentity.NameClaimType,
                 existingIdentity.RoleClaimType);
 
+            var authResult = await authService.AuthenticateAsync(
+                HttpContext,
+                CookieAuthenticationDefaults.AuthenticationScheme);
+
             await authService.SignInAsync(
                 HttpContext,
                 CookieAuthenticationDefaults.AuthenticationScheme,
                 new ClaimsPrincipal(updatedIdentity),
-                properties: null);
+                properties: authResult?.Properties);
         }
 
         public async Task<ActionResult> Comments()

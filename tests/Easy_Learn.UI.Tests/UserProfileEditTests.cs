@@ -107,6 +107,12 @@ public sealed class UserProfileEditTests : IDisposable
             .ReturnsAsync(new Response { SuccessFul = true, Message = "به‌روزرسانی انجام شد" });
 
         var controller = CreateController(client.Object, out var authService);
+        var expectedProperties = new AuthenticationProperties
+        {
+            IsPersistent = true,
+            ExpiresUtc = new DateTimeOffset(2027, 1, 1, 0, 0, 0, TimeSpan.Zero)
+        };
+        authService.ExistingProperties = expectedProperties;
 
         var vm = new UpdateProfileVM
         {
@@ -132,6 +138,40 @@ public sealed class UserProfileEditTests : IDisposable
         Assert.NotNull(authService.LastPrincipal);
         Assert.Equal("نام جدید", authService.LastPrincipal!.FindFirstValue(ClaimTypes.GivenName));
         Assert.Equal("user-1", authService.LastPrincipal.FindFirstValue(ClaimTypes.NameIdentifier));
+        Assert.Same(expectedProperties, authService.LastProperties);
+    }
+
+    [Fact]
+    public async Task Edit_Post_WhenServerAvatarIsNull_IgnoresClientSubmittedHiddenAvatar()
+    {
+        UpdateProfileRequestDto? capturedDto = null;
+        var client = new Mock<IClient>();
+        client.Setup(c => c.GetUserProfileFullAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new UserProfileDetailDto
+            {
+                Email = "student@example.com",
+                Full_Name = "سارا احمدی",
+                Age = 24,
+                Avatar = null
+            });
+        client.Setup(c => c.UpdateUserProfileAsync(It.IsAny<UpdateProfileRequestDto>(), It.IsAny<CancellationToken>()))
+            .Callback<UpdateProfileRequestDto, CancellationToken>((dto, _) => capturedDto = dto)
+            .ReturnsAsync(new Response { SuccessFul = true, Message = "ok" });
+
+        var controller = CreateController(client.Object, out _);
+        var vm = new UpdateProfileVM
+        {
+            Full_Name = "سارا احمدی",
+            Age = 24,
+            Email = "student@example.com",
+            Avatar = "../tampered-avatar.png"
+        };
+
+        var result = await controller.Edit(vm);
+
+        Assert.IsType<RedirectToActionResult>(result);
+        Assert.NotNull(capturedDto);
+        Assert.Null(capturedDto!.Avatar);
     }
 
     [Fact]
@@ -318,9 +358,19 @@ public sealed class UserProfileEditTests : IDisposable
     {
         public int SignInCount { get; private set; }
         public ClaimsPrincipal? LastPrincipal { get; private set; }
+        public AuthenticationProperties? ExistingProperties { get; set; }
+        public AuthenticationProperties? LastProperties { get; private set; }
 
-        public Task<AuthenticateResult> AuthenticateAsync(HttpContext context, string? scheme) =>
-            Task.FromResult(AuthenticateResult.NoResult());
+        public Task<AuthenticateResult> AuthenticateAsync(HttpContext context, string? scheme)
+        {
+            if (ExistingProperties == null)
+            {
+                return Task.FromResult(AuthenticateResult.NoResult());
+            }
+
+            var ticket = new AuthenticationTicket(context.User, ExistingProperties, scheme ?? CookieAuthenticationDefaults.AuthenticationScheme);
+            return Task.FromResult(AuthenticateResult.Success(ticket));
+        }
 
         public Task ChallengeAsync(HttpContext context, string? scheme, AuthenticationProperties? properties) =>
             Task.CompletedTask;
@@ -332,6 +382,7 @@ public sealed class UserProfileEditTests : IDisposable
         {
             SignInCount++;
             LastPrincipal = principal;
+            LastProperties = properties;
             return Task.CompletedTask;
         }
 
