@@ -1,53 +1,73 @@
+@using Easy_Learn.UI.Helpers
 @model Answers_QuestionsVM
 @{
     ViewData["Title"] = "پرسش و پاسخ‌های من";
     Layout = "~/Views/Shared/_LayoutUser.cshtml";
+    var questions = Model?.GetQuestions ?? new List<GetQuestionCourseListVM>();
+    var answers = Model?.GetAnswers ?? new List<GetAnswerQuestionListVM>();
 }
 
 <div class="uds-page-card">
     <!-- Tab Navigation -->
-    <div class="uds-pills-nav">
-        <a href="#questions" class="active">
-            <i class="fas fa-circle-question"></i> پرسش‌ها
-        </a>
-        <a href="#answers">
-            <i class="fas fa-reply"></i> پاسخ‌ها
-        </a>
+    <div class="uds-pills-nav" role="tablist" aria-label="تب‌های پرسش و پاسخ">
+        <button type="button"
+                id="tab-questions"
+                role="tab"
+                class="active"
+                aria-selected="true"
+                aria-controls="questions-panel"
+                data-tab-target="questions-panel"
+                data-tab-hash="#questions"
+                tabindex="0">
+            <i class="fas fa-circle-question" aria-hidden="true"></i> پرسش‌ها
+            <span class="uds-badge uds-badge-warning">@questions.Count</span>
+        </button>
+        <button type="button"
+                id="tab-answers"
+                role="tab"
+                aria-selected="false"
+                aria-controls="answers-panel"
+                data-tab-target="answers-panel"
+                data-tab-hash="#answers"
+                tabindex="-1">
+            <i class="fas fa-reply" aria-hidden="true"></i> پاسخ‌ها
+            <span class="uds-badge uds-badge-primary">@answers.Count</span>
+        </button>
     </div>
 
-    <!-- Questions Section -->
-    <div id="questions">
+    <!-- Questions Panel -->
+    <div id="questions-panel" role="tabpanel" aria-labelledby="tab-questions">
         <div class="uds-page-card-header">
             <div class="uds-page-card-title">
-                <i class="fas fa-circle-question" style="color:var(--uds-warning)"></i>
+                <i class="fas fa-circle-question" style="color:var(--uds-warning)" aria-hidden="true"></i>
                 پرسش‌های من
-                <span class="uds-badge uds-badge-warning">@Model.GetQuestions.Count()</span>
+                <span class="uds-badge uds-badge-warning">@questions.Count</span>
             </div>
-            <a asp-action="Index" class="uds-btn uds-btn-outline"><i class="fas fa-arrow-right"></i> بازگشت</a>
+            <a asp-action="Index" class="uds-btn uds-btn-outline"><i class="fas fa-arrow-right" aria-hidden="true"></i> بازگشت</a>
         </div>
         <div class="uds-page-card-body uds-nopad">
-            @if (Model.GetQuestions != null && Model.GetQuestions.Any())
+            @if (questions.Any())
             {
                 <div class="uds-activity-list">
-                    @foreach (var item in Model.GetQuestions)
+                    @foreach (var item in questions)
                     {
                         <div class="uds-activity-item">
-                            <span class="uds-activity-icon"><i class="fas fa-circle-question"></i></span>
+                            <span class="uds-activity-icon"><i class="fas fa-circle-question" aria-hidden="true"></i></span>
                             <span class="uds-activity-main">
                                 <a asp-controller="Questions" asp-action="Index" asp-route-id="@item.Id" style="text-decoration:none;">
                                     <span class="uds-activity-title">@item.Title</span>
                                 </a>
                                 <span class="uds-activity-meta">
-                                    <span><i class="fas fa-reply"></i> @item.AnswerCount پاسخ</span>
+                                    <span><i class="fas fa-reply" aria-hidden="true"></i> @item.AnswerCount پاسخ</span>
                                     <span>·</span>
-                                    <span><i class="fas fa-calendar"></i> @item.CreatedTime</span>
+                                    <span><i class="fas fa-calendar" aria-hidden="true"></i> @PersianDateHelper.ToJalaliDate(item.CreatedTime)</span>
                                     <span>·</span>
-                                    <span><i class="fas fa-user"></i> @item.Full_Name</span>
+                                    <span><i class="fas fa-user" aria-hidden="true"></i> @item.Full_Name</span>
                                 </span>
                             </span>
                             <span class="uds-activity-actions">
-                                <a asp-controller="Questions" asp-action="Edit" asp-route-Id="@item.Id" class="uds-edit" title="ویرایش">
-                                    <i class="fas fa-pen"></i>
+                                <a asp-controller="Questions" asp-action="Edit" asp-route-Id="@item.Id" class="uds-edit" title="ویرایش" aria-label="ویرایش پرسش">
+                                    <i class="fas fa-pen" aria-hidden="true"></i>
                                 </a>
                                 <form asp-controller="Questions" asp-action="Delete" asp-route-Id="@item.Id" asp-route-courseId="@ViewData["ID"]" asp-route-returnUrl="/User/Questions" method="post" class="d-inline">
                                     @Html.AntiForgeryToken()
@@ -65,7 +85,7 @@
             else
             {
                 <div class="uds-empty">
-                    <div class="uds-empty-icon"><i class="fas fa-circle-question"></i></div>
+                    <div class="uds-empty-icon"><i class="fas fa-circle-question" aria-hidden="true"></i></div>
                     <div class="uds-empty-title">هنوز پرسشی ثبت نشده</div>
                     <div class="uds-empty-text">پرسش‌های شما در دوره‌ها اینجا نمایش داده می‌شود</div>
                 </div>
@@ -73,19 +93,19 @@
         </div>
     </div>
 
-    <!-- Answers Section -->
-    <div id="answers">
+    <!-- Answers Panel -->
+    <div id="answers-panel" role="tabpanel" aria-labelledby="tab-answers" hidden>
         <div class="uds-page-card-header">
             <div class="uds-page-card-title">
-                <i class="fas fa-reply"></i>
+                <i class="fas fa-reply" aria-hidden="true"></i>
                 پاسخ‌های من
-                <span class="uds-badge uds-badge-primary">@Model.GetAnswers.Count()</span>
+                <span class="uds-badge uds-badge-primary">@answers.Count</span>
             </div>
         </div>
         <div class="uds-page-card-body uds-nopad">
-            @if (Model.GetAnswers != null && Model.GetAnswers.Any())
+            @if (answers.Any())
             {
-                @foreach (var item in Model.GetAnswers)
+                @foreach (var item in answers)
                 {
                     <div class="uds-answer-card">
                         <div class="uds-answer-user-row">
@@ -93,16 +113,24 @@
                                 @(string.IsNullOrEmpty(item.Full_Name) ? "؟" : item.Full_Name.Trim().Substring(0, 1))
                             </div>
                             <span class="uds-answer-user-name">@item.Full_Name</span>
-                            <span class="uds-answer-user-date"><i class="fas fa-calendar"></i> @item.CreatedTime</span>
+                            <span class="uds-answer-user-date"><i class="fas fa-calendar" aria-hidden="true"></i> @PersianDateHelper.ToJalaliDate(item.CreatedTime)</span>
                         </div>
                         <div class="uds-answer-text">@Html.Raw(item.Description)</div>
+                        @if (item.QuestionCourseId > 0)
+                        {
+                            <div class="mt-2">
+                                <a href="/Question/@item.QuestionCourseId" class="uds-btn uds-btn-outline">
+                                    <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i> مشاهده پرسش مرتبط
+                                </a>
+                            </div>
+                        }
                     </div>
                 }
             }
             else
             {
                 <div class="uds-empty">
-                    <div class="uds-empty-icon"><i class="fas fa-reply"></i></div>
+                    <div class="uds-empty-icon"><i class="fas fa-reply" aria-hidden="true"></i></div>
                     <div class="uds-empty-title">هنوز پاسخی ثبت نشده</div>
                     <div class="uds-empty-text">پاسخ‌های شما به پرسش‌های دیگران اینجا نمایش داده می‌شود</div>
                 </div>

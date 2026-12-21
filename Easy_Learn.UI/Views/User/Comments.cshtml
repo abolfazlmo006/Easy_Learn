@@ -2,34 +2,52 @@
 @{
     ViewData["Title"] = "نظرات من";
     Layout = "~/Views/Shared/_LayoutUser.cshtml";
+    var comments = Model ?? new List<CommentsVM>();
 }
 @section css {
-    <link href="~/css/comments.css" rel="stylesheet" />
+    <link href="~/CSS/comments.css" rel="stylesheet" />
 }
+<form id="ucCsrfForm" class="d-none" aria-hidden="true">
+    @Html.AntiForgeryToken()
+</form>
+
 <div class="uds-page-card">
     <div class="uds-page-card-header">
         <div class="uds-page-card-title">
-            <i class="fas fa-comment-dots"></i>
+            <i class="fas fa-comment-dots" aria-hidden="true"></i>
             نظرات من
-            <span class="uds-badge uds-badge-primary">@Model.Count</span>
+            <span class="uds-badge uds-badge-primary">@comments.Count</span>
         </div>
-        <a asp-action="Index" class="uds-btn uds-btn-outline"><i class="fas fa-arrow-right"></i> بازگشت</a>
+        <a asp-action="Index" class="uds-btn uds-btn-outline"><i class="fas fa-arrow-right" aria-hidden="true"></i> بازگشت</a>
     </div>
     <div class="uds-page-card-body uds-nopad">
-        @if (Model != null && Model.Any())
+        @if (comments.Any())
         {
-            @foreach (var comment in Model)
+            @foreach (var comment in comments)
             {
-                <partial name="_CommentPartial" model="@comment" />
+                <div class="ud-comment-entry" data-comment-wrapper="@comment.Id" data-course-id="@comment.CourseId">
+                    <div class="d-flex align-items-center justify-content-between px-3 py-2 border-bottom">
+                        <a href="/Home/Details/@comment.CourseId" class="uds-btn uds-btn-outline">
+                            <i class="fas fa-book-open" aria-hidden="true"></i>
+                            مشاهده دوره
+                        </a>
+                    </div>
+                    <partial name="_CommentPartial" model="@comment" />
+                </div>
             }
         }
         else
         {
             <div class="uds-empty">
-                <div class="uds-empty-icon"><i class="fas fa-comment-dots"></i></div>
+                <div class="uds-empty-icon"><i class="fas fa-comment-dots" aria-hidden="true"></i></div>
                 <div class="uds-empty-title">هنوز نظری ثبت نشده</div>
                 <div class="uds-empty-text">نظرهای شما روی دوره‌ها اینجا نمایش داده می‌شود</div>
             </div>
         }
     </div>
 </div>
+
+@section Scripts {
+    <script src="~/js/signalr/dist/browser/signalr.min.js" asp-append-version="true"></script>
+    <script src="~/js/pages/user-comments.js" asp-append-version="true"></script>
+}

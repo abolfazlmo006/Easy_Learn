@@ -354,11 +354,20 @@ namespace Easy_Learn.UI.Controllers
         {
             try
             {
-                var apiresponse = await _client.GetForUser2Async(HttpContext.RequestAborted);
-                var apiresponse2 = await _client.GetForUserAsync(HttpContext.RequestAborted);
+                var questionsTask = _client.GetForUser2Async(HttpContext.RequestAborted);
+                var answersTask = _client.GetForUserAsync(HttpContext.RequestAborted);
 
-                var map = _mapper.Map<List<GetQuestionCourseListVM>>(apiresponse);
-                var map2 = _mapper.Map<List<GetAnswerQuestionListVM>>(apiresponse2);
+                await Task.WhenAll(questionsTask, answersTask);
+
+                var apiresponse = questionsTask.Result;
+                var apiresponse2 = answersTask.Result;
+
+                var map = apiresponse is null
+                    ? new List<GetQuestionCourseListVM>()
+                    : _mapper.Map<List<GetQuestionCourseListVM>>(apiresponse) ?? new List<GetQuestionCourseListVM>();
+                var map2 = apiresponse2 is null
+                    ? new List<GetAnswerQuestionListVM>()
+                    : _mapper.Map<List<GetAnswerQuestionListVM>>(apiresponse2) ?? new List<GetAnswerQuestionListVM>();
 
                 return View(new Answers_QuestionsVM { GetAnswers = map2, GetQuestions = map });
             }
