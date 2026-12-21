@@ -37,11 +37,14 @@
                             </div>
                         </div>
                         <div class="uds-course-card-full-footer">
-                            <a asp-action="Remove" asp-route-courseId="@item.Id" class="uds-btn uds-btn-danger"
-                               data-confirm-title="حذف از علاقه‌مندی‌ها"
-                               data-confirm="آیا از حذف دوره «@item.Name» از علاقه‌مندی‌ها مطمئن هستید؟">
-                                <i class="fas fa-heart-broken" aria-hidden="true"></i> حذف
-                            </a>
+                            <form asp-action="Remove" asp-route-courseId="@item.Id" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="uds-btn uds-btn-danger"
+                                        data-confirm-title="حذف از علاقه‌مندی‌ها"
+                                        data-confirm="آیا از حذف دوره «@item.Name» از علاقه‌مندی‌ها مطمئن هستید؟">
+                                    <i class="fas fa-heart-broken" aria-hidden="true"></i> حذف
+                                </button>
+                            </form>
                         </div>
                     </div>
                 }

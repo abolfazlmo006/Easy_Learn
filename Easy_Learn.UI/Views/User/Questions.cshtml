@@ -49,9 +49,14 @@
                                 <a asp-controller="Questions" asp-action="Edit" asp-route-Id="@item.Id" class="uds-edit" title="ویرایش">
                                     <i class="fas fa-pen"></i>
                                 </a>
-                                <a asp-controller="Questions" asp-action="Delete" asp-route-Id="@item.Id" asp-route-courseId="@ViewData["ID"]" class="uds-delete" title="حذف">
-                                    <i class="fas fa-trash"></i>
-                                </a>
+                                <form asp-controller="Questions" asp-action="Delete" asp-route-Id="@item.Id" asp-route-courseId="@ViewData["ID"]" asp-route-returnUrl="/User/Questions" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="uds-delete" title="حذف" aria-label="حذف پرسش"
+                                            data-confirm-title="حذف پرسش"
+                                            data-confirm="آیا از حذف این پرسش مطمئن هستید؟">
+                                        <i class="fas fa-trash" aria-hidden="true"></i>
+                                    </button>
+                                </form>
                             </span>
                         </div>
                     }

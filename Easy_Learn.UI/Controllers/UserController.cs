@@ -42,6 +42,11 @@ namespace Easy_Learn.UI.Controllers
         [ValidateAntiForgeryToken]
         public async Task<ActionResult> ChangePassword(ChangePasswordVM vM)
         {
+            if (!ModelState.IsValid)
+            {
+                return View(vM);
+            }
+
             var map = _mapper.Map<ChangePasswordDto>(vM);
 
             try

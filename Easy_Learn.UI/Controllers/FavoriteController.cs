@@ -101,6 +101,8 @@ namespace Easy_Learn.UI.Controllers
             return RedirectToAction("Details", "Home", new { id = courseId });
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<ActionResult> Remove(int courseId)
         {
             try

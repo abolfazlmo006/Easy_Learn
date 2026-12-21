@@ -62,7 +62,8 @@ namespace Easy_Learn.UI.Controllers
             return Redirect("/ShowCart");
         }
 
-        [HttpGet]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<ActionResult> Delete(int Id)
         {
             try
