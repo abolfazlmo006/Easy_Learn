@@ -1,3 +1,4 @@
+@using Easy_Learn.UI.Helpers
 @model PagedViewModel<Easy_Learn.UI.ViewModels.UserVM.GetOrderListVM>
 @{
     Layout = "~/Views/Shared/_LayoutUser.cshtml";
@@ -25,12 +26,12 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                @{ var i = 1; }
+                                @{ var i = ((Model.Page - 1) * Model.PageSize) + 1; }
                                 @foreach (var item in Model.Items)
                                 {
                                     <tr>
                                         <td>@i</td>
-                                        <td>@(item.BuyTime?.ToString("yyyy/MM/dd") ?? "-")</td>
+                                        <td>@(item.BuyTime.HasValue ? PersianDateHelper.ToJalaliDate(item.BuyTime.Value) : "-")</td>
                                         <td>@item.TotalPrice.ToString("N0") تومان</td>
                                         <td>
                                             @if (item.IsPaid)

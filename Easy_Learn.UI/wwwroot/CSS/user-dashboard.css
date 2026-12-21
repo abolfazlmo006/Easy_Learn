@@ -470,12 +470,14 @@
 .uds-course-grid-full { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
 .uds-course-card-full { background: var(--uds-card-bg); border: 1px solid var(--uds-border-color); border-radius: var(--uds-radius-lg); overflow: hidden; transition: var(--uds-transition); display: flex; flex-direction: column; }
 .uds-course-card-full:hover { box-shadow: var(--uds-shadow-lg); transform: translateY(-3px); border-color: var(--uds-primary); }
-.uds-course-card-full-img { width: 100%; height: 180px; object-fit: cover; }
+.uds-course-card-full-thumb { position: relative; width: 100%; height: 180px; background: var(--uds-light); overflow: hidden; }
+.uds-course-card-full-fallback { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; color: var(--uds-primary); background: var(--uds-primary-light); }
+.uds-course-card-full-img { position: relative; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
 .uds-course-card-full-body { padding: 16px; flex: 1; display: flex; flex-direction: column; }
 .uds-course-card-full-title { font-weight: 700; font-size: 1rem; color: var(--uds-text-main); margin-bottom: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .uds-course-card-full-desc { font-size: 0.82rem; color: var(--uds-text-muted); line-height: 1.5; margin-bottom: 14px; flex: 1; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .uds-course-card-full-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.uds-course-card-full-footer { padding: 12px 16px; border-top: 1px solid var(--uds-border-color); display: flex; align-items: center; justify-content: space-between; }
+.uds-course-card-full-footer { padding: 12px 16px; border-top: 1px solid var(--uds-border-color); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 
 /* ---------- Tabs ---------- */
 .uds-tabs-nav { display: flex; gap: 6px; border: none; margin-bottom: 6px; flex-wrap: wrap; }
@@ -537,13 +539,16 @@ a.uds-activity-item:hover { background: var(--uds-light); padding-right: 10px; p
 .uds-richtext, .uds-richtext * { color: inherit; }
 
 /* ---------- Pill Tab Nav (Questions page) ---------- */
-.uds-pills-nav { display: flex; justify-content: center; gap: 8px; padding: 16px 24px; border-bottom: 1px solid var(--uds-border-color); }
-.uds-pills-nav a {
+.uds-pills-nav { display: flex; justify-content: center; gap: 8px; padding: 16px 24px; border-bottom: 1px solid var(--uds-border-color); flex-wrap: wrap; }
+.uds-pills-nav a,
+.uds-pills-nav button {
   display: inline-flex; align-items: center; gap: 6px; padding: 8px 20px; border-radius: 20px;
   font-size: 0.88rem; font-weight: 600; text-decoration: none; transition: var(--uds-transition);
   border: 1px solid var(--uds-border-color); color: var(--uds-text-muted); background: transparent;
+  font-family: inherit; cursor: pointer;
 }
-.uds-pills-nav a:hover, .uds-pills-nav a.active { background: var(--uds-primary-fill); color: #fff; border-color: var(--uds-primary-fill); }
+.uds-pills-nav a:hover, .uds-pills-nav a.active,
+.uds-pills-nav button:hover, .uds-pills-nav button.active { background: var(--uds-primary-fill); color: #fff; border-color: var(--uds-primary-fill); }
 
 /* ---------- Empty States ---------- */
 .uds-empty { text-align: center; padding: 48px 20px; }
@@ -582,6 +587,9 @@ a.uds-activity-item:hover { background: var(--uds-light); padding-right: 10px; p
 
 .uds-order-meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--uds-border-color); color: var(--uds-text-main); }
 .uds-order-meta i { color: var(--uds-text-muted); margin-left: 6px; }
+.uds-order-desc { font-size: 0.85rem; color: var(--uds-text-muted); }
+.uds-order-course-link { color: var(--uds-primary-dark); font-weight: 600; text-decoration: none; }
+.uds-order-course-link:hover { color: var(--uds-primary); text-decoration: underline; }
 
 /* =====================================================
    Cart flow (.cart-shell — public site layout, own scope)
@@ -873,6 +881,69 @@ a.uds-activity-item:hover { background: var(--uds-light); padding-right: 10px; p
 }
 
 .unx-more:hover { filter: brightness(0.96); }
+
+.ud-shell .unx-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ud-shell .unx-filters {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 14px 24px 0;
+}
+
+.ud-shell .unx-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--uds-border-color);
+  background: var(--uds-light);
+  color: var(--uds-text-muted);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--uds-transition);
+}
+
+.ud-shell .unx-chip:hover {
+  border-color: var(--uds-primary);
+  color: var(--uds-primary);
+}
+
+.ud-shell .unx-chip.active {
+  background: var(--uds-primary-fill);
+  border-color: var(--uds-primary-fill);
+  color: #fff;
+}
+
+.ud-shell .unx-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.ud-shell .unx-item-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: auto;
+}
+
+.ud-shell .unx-item-btns .uds-btn {
+  padding: 5px 12px;
+  font-size: 0.78rem;
+}
 
 /* --- mobile --- */
 @media (max-width: 575px) {

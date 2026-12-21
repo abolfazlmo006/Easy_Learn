@@ -376,14 +376,79 @@ namespace Easy_Learn.UI.Controllers
                 return this.UiError(_errorReporter, ex, "پرسش‌ها و پاسخ‌های کاربر");
             }
         }
-        [Route("Noifications")]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> MarkAllNotificationsRead()
+        {
+            var isAjax = IsAjaxRequest();
+            try
+            {
+                await _client.MarkAllNotificationsReadAsync(HttpContext.RequestAborted);
+                _notificationBadgeService.Invalidate(User);
+
+                if (isAjax)
+                {
+                    return Json(new { success = true });
+                }
+
+                TempData["Success"] = "همه اعلان‌ها به عنوان خوانده‌شده علامت‌گذاری شدند";
+                return RedirectToAction(nameof(Notifications));
+            }
+            catch (Easy_Learn.UI.Services.Base.ApiException ex)
+            {
+                if (isAjax)
+                {
+                    var statusCode = ex.StatusCode is >= 400 and <= 599 ? ex.StatusCode : StatusCodes.Status400BadRequest;
+                    return StatusCode(statusCode, new { success = false, message = ex.ToUserMessage() });
+                }
+
+                TempData["Error"] = ex.ToUserMessage();
+                return RedirectToAction(nameof(Notifications));
+            }
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteNotification(int id)
+        {
+            var isAjax = IsAjaxRequest();
+            try
+            {
+                await _client.DeleteNotificationAsync(id, HttpContext.RequestAborted);
+                _notificationBadgeService.Invalidate(User);
+
+                if (isAjax)
+                {
+                    return Json(new { success = true, id });
+                }
+
+                TempData["Success"] = "اعلان حذف شد";
+                return RedirectToAction(nameof(Notifications));
+            }
+            catch (Easy_Learn.UI.Services.Base.ApiException ex)
+            {
+                if (isAjax)
+                {
+                    var statusCode = ex.StatusCode is >= 400 and <= 599 ? ex.StatusCode : StatusCodes.Status400BadRequest;
+                    return StatusCode(statusCode, new { success = false, message = ex.ToUserMessage() });
+                }
+
+                TempData["Error"] = ex.ToUserMessage();
+                return RedirectToAction(nameof(Notifications));
+            }
+        }
+
+        [HttpGet]
+        [Route("Notifications")]
         public async Task<ActionResult> Notifications()
         {
             try
             {
-                var apiresponse = await _client.GetByUser4Async(HttpContext.RequestAborted);
+                var apiresponse = await _client.GetUserNotificationsFullAsync(HttpContext.RequestAborted)
+                    ?? new List<UserNotificationItemDto>();
 
-                var map = _mapper.Map<List<GetNotificationVM>>(apiresponse.OrderByDescending(a => a.Id));
+                var map = _mapper.Map<List<GetNotificationVM>>(apiresponse.OrderByDescending(a => a.Id))
+                    ?? new List<GetNotificationVM>();
 
                 return View(map);
             }
@@ -393,6 +458,10 @@ namespace Easy_Learn.UI.Controllers
             }
         }
 
+        [HttpGet]
+        [Route("Noifications")]
+        public IActionResult LegacyNotificationsRedirect() => RedirectPermanent("/Notifications");
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Route("DeleteAllNotifications")]
@@ -401,6 +470,7 @@ namespace Easy_Learn.UI.Controllers
             try
             {
                 await _client.DeleteAllForUserAsync(HttpContext.RequestAborted);
+                _notificationBadgeService.Invalidate(User);
                 TempData["Success"] = "همه‌ی اعلان‌ها حذف شدند";
             }
             catch (Easy_Learn.UI.Services.Base.ApiException ex)
