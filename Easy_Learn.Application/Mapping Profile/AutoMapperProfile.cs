@@ -42,6 +42,7 @@ namespace Easy_Learn.Application.Mapping_Profile
                 .ForMember(d => d.Version, o => o.Ignore())
                 .ForMember(d => d.IsDeleted, o => o.Ignore())
                 .ForMember(d => d.DeletedAt, o => o.Ignore())
+                .ForMember(d => d.Avatar, o => o.Ignore())
                 .ForMember(d => d.Teacher, o => o.Ignore())
                 .ForMember(d => d.Courses, o => o.Ignore())
                 .ForMember(d => d.RequestForTeacher, o => o.Ignore())

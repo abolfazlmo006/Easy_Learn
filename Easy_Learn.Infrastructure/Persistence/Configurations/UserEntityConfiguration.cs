@@ -9,6 +9,7 @@ namespace Easy_Learn.Infrastructure.Persistence.Configurations
         public void Configure(EntityTypeBuilder<UserEntity> builder)
         {
             builder.Property(u => u.Full_Name).HasMaxLength(200);
+            builder.Property(u => u.Avatar).HasMaxLength(260);
 
             // Optimistic concurrency: a user edits the profile while an admin changes
             // roles or activation. An int token is provider-agnostic (SQLite tests).
