@@ -2245,6 +2245,29 @@ body {
     background: var(--uds-border-color);
 }
 
+.dark-mode .ud-shell .text-muted,
+.dark-mode .ud-shell .ud-muted {
+    color: var(--uds-text-muted) !important;
+}
+
+.dark-mode .ud-shell .ud-inbox-item,
+.dark-mode .ud-shell .border {
+    border-color: var(--uds-border-color) !important;
+}
+
+.dark-mode .ud-shell .ud-kind-badge,
+.dark-mode .ud-shell .bg-light.text-dark {
+    background: var(--uds-light) !important;
+    color: var(--uds-text-main) !important;
+    border-color: var(--uds-border-color) !important;
+}
+
+.dark-mode .ud-shell .ud-avatar-preview-fallback,
+.dark-mode .ud-shell .bg-success-subtle {
+    background: var(--uds-primary-light) !important;
+    color: var(--uds-primary) !important;
+}
+
 /* Tab pill counter: light black overlay reads too faint
    on dark chip backgrounds, switch to a light overlay. */
 .dark-mode .uds-tabs-nav .uds-tab-btn .uds-tab-count { background: rgba(255, 255, 255, 0.14); }

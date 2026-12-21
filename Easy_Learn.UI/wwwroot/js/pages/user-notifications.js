@@ -5,6 +5,8 @@
     var timeline = document.getElementById('unxTimeline');
     var filterBar = document.getElementById('unxFilters');
     var filterEmpty = document.getElementById('unxFilterEmpty');
+    var allEmpty = document.getElementById('unxAllEmpty');
+    var headActions = document.querySelector('.unx-head-actions');
     var totalBadge = document.getElementById('unxTotalBadge');
     var unreadBadge = document.getElementById('unxUnreadBadge');
     var markAllBtn = document.getElementById('unxMarkAllBtn');
@@ -45,6 +47,19 @@
         if (!timeline) return;
 
         var items = Array.prototype.slice.call(timeline.querySelectorAll('.unx-item'));
+        var total = items.length;
+
+        if (total === 0) {
+            timeline.classList.add('d-none');
+            if (filterBar) filterBar.classList.add('d-none');
+            if (markAllForm) markAllForm.classList.add('d-none');
+            if (headActions) headActions.classList.add('d-none');
+            if (filterEmpty) filterEmpty.classList.add('d-none');
+            if (allEmpty) allEmpty.classList.remove('d-none');
+            return;
+        }
+
+        if (allEmpty) allEmpty.classList.add('d-none');
         var visible = 0;
 
         items.forEach(function (item) {

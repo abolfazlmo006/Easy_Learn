@@ -114,6 +114,20 @@
             }
 
             if (fileInput && previewImg && previewFallback) {
+                var initialSrc = previewImg.getAttribute('src') || '';
+                var initialImgHidden = previewImg.classList.contains('d-none');
+                var initialFallbackHidden = previewFallback.classList.contains('d-none');
+
+                function restoreInitialAvatar() {
+                    if (initialSrc) {
+                        previewImg.setAttribute('src', initialSrc);
+                    } else {
+                        previewImg.removeAttribute('src');
+                    }
+                    previewImg.classList.toggle('d-none', initialImgHidden);
+                    previewFallback.classList.toggle('d-none', initialFallbackHidden);
+                }
+
                 fileInput.addEventListener('change', function () {
                     if (objectUrl) {
                         URL.revokeObjectURL(objectUrl);
@@ -126,6 +140,7 @@
 
                     var file = fileInput.files && fileInput.files[0];
                     if (!file) {
+                        restoreInitialAvatar();
                         return;
                     }
 
@@ -136,6 +151,7 @@
                             errorEl.classList.remove('d-none');
                         }
                         fileInput.value = '';
+                        restoreInitialAvatar();
                         return;
                     }
 
@@ -145,6 +161,7 @@
                             errorEl.classList.remove('d-none');
                         }
                         fileInput.value = '';
+                        restoreInitialAvatar();
                         return;
                     }
 

@@ -506,13 +506,16 @@ a.uds-activity-item:hover { background: var(--uds-light); padding-right: 10px; p
 .uds-activity-meta { font-size: 0.76rem; color: var(--uds-text-muted); margin-top: 2px; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
 .uds-activity-arrow { color: var(--uds-text-muted); font-size: 0.8rem; flex-shrink: 0; }
 .uds-activity-actions { display: flex; gap: 8px; flex-shrink: 0; }
-.uds-activity-actions a {
+.uds-activity-actions a,
+.ud-shell .uds-activity-actions button {
   display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px;
   border-radius: var(--uds-radius-sm); border: 1px solid var(--uds-border-color); color: var(--uds-text-muted);
   text-decoration: none; transition: var(--uds-transition); font-size: 0.85rem;
+  background: transparent; cursor: pointer;
 }
 .uds-activity-actions a.uds-edit:hover { background: var(--uds-success-light); border-color: var(--uds-success); color: var(--uds-success); }
-.uds-activity-actions a.uds-delete:hover { background: var(--uds-danger-light); border-color: var(--uds-danger); color: var(--uds-danger); }
+.uds-activity-actions a.uds-delete:hover,
+.ud-shell .uds-activity-actions button.uds-delete:hover { background: var(--uds-danger-light); border-color: var(--uds-danger); color: var(--uds-danger); }
 
 /* ---------- Answer / Reply cards ---------- */
 .uds-answer-card { padding: 14px 4px; border-bottom: 1px solid var(--uds-border-color); transition: var(--uds-transition); }
@@ -711,7 +714,7 @@ a.uds-activity-item:hover { background: var(--uds-light); padding-right: 10px; p
   .uds-content { padding: 16px; }
   .uds-page-card-body { padding: 16px; }
   .ud-shell .uds-cmd-trigger-label,
-  .ud-shell .uds-cmd-kbd { display: none; }
+  .ud-shell .uds-cmd-trigger .uds-cmd-kbd { display: none; }
   .uds-cart-item { flex-wrap: wrap; }
   .uds-cart-item-thumb { width: 100%; height: 140px; }
   .uds-cart-item-price-block { flex-direction: row; width: 100%; align-items: center; justify-content: space-between; }
@@ -1292,3 +1295,24 @@ body.ud-cmd-open {
 .ud-shell .ud-strength-label.is-weak { color: var(--uds-danger); }
 .ud-shell .ud-strength-label.is-medium { color: var(--uds-warning); }
 .ud-shell .ud-strength-label.is-strong { color: var(--uds-primary); }
+
+/* Dashboard contrast-safe semantic utilities */
+.ud-shell .ud-muted { color: var(--uds-text-muted); }
+.ud-shell .ud-inbox-item { border: 1px solid var(--uds-border-color); }
+.ud-shell .ud-kind-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: var(--uds-light);
+  color: var(--uds-text-main);
+  border: 1px solid var(--uds-border-color);
+}
+.ud-shell .ud-avatar-preview-frame { border: 1px solid var(--uds-border-color); }
+.ud-shell .ud-avatar-preview-fallback {
+  background: var(--uds-primary-light);
+  color: var(--uds-primary);
+  border: 1px solid var(--uds-border-color);
+}

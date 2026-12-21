@@ -87,6 +87,24 @@
     var allowedExtPattern = /\.(jpe?g|png|webp)$/i;
 
     if (avatarInput) {
+        var initialAvatarSrc = avatarPreviewImg ? (avatarPreviewImg.getAttribute('src') || '') : '';
+        var initialAvatarImgHidden = avatarPreviewImg ? avatarPreviewImg.classList.contains('d-none') : true;
+        var initialAvatarFallbackHidden = avatarPreviewFallback ? avatarPreviewFallback.classList.contains('d-none') : false;
+
+        function restoreInitialAvatar() {
+            if (avatarPreviewImg) {
+                if (initialAvatarSrc) {
+                    avatarPreviewImg.setAttribute('src', initialAvatarSrc);
+                } else {
+                    avatarPreviewImg.removeAttribute('src');
+                }
+                avatarPreviewImg.classList.toggle('d-none', initialAvatarImgHidden);
+            }
+            if (avatarPreviewFallback) {
+                avatarPreviewFallback.classList.toggle('d-none', initialAvatarFallbackHidden);
+            }
+        }
+
         avatarInput.addEventListener('change', function () {
             if (previewObjectUrl) {
                 URL.revokeObjectURL(previewObjectUrl);
@@ -102,13 +120,18 @@
             }
 
             var file = avatarInput.files && avatarInput.files[0];
-            if (!file) return;
+            if (!file) {
+                restoreInitialAvatar();
+                return;
+            }
 
             if (!allowedExtPattern.test(file.name)) {
                 if (avatarError) {
                     avatarError.textContent = 'فرمت تصویر مجاز نیست؛ فقط jpg، jpeg، png و webp پذیرفته می‌شود.';
                     avatarError.classList.remove('d-none');
                 }
+                avatarInput.value = '';
+                restoreInitialAvatar();
                 if (avatarSubmitBtn) avatarSubmitBtn.disabled = true;
                 return;
             }
@@ -118,6 +141,8 @@
                     avatarError.textContent = 'حجم تصویر نباید بیشتر از ۵ مگابایت باشد.';
                     avatarError.classList.remove('d-none');
                 }
+                avatarInput.value = '';
+                restoreInitialAvatar();
                 if (avatarSubmitBtn) avatarSubmitBtn.disabled = true;
                 return;
             }
