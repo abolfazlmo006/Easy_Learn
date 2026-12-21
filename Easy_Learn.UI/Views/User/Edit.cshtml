@@ -1,7 +1,18 @@
-@model Easy_Learn.UI.ViewModels.UserVM.ProfileUserVM
+@model Easy_Learn.UI.ViewModels.UserVM.UpdateProfileVM
 @{
     ViewData["Title"] = "ویرایش پروفایل";
     Layout = "~/Views/Shared/_LayoutUser.cshtml";
+
+    var hasAvatar = !string.IsNullOrWhiteSpace(Model?.Avatar);
+    var displayName = !string.IsNullOrWhiteSpace(Model?.Full_Name)
+        ? Model.Full_Name.Trim()
+        : "پروفایل کاربری";
+    var initial = !string.IsNullOrWhiteSpace(Model?.Full_Name)
+        ? Model.Full_Name.Trim().Substring(0, 1).ToUpper()
+        : (!string.IsNullOrWhiteSpace(Model?.Email)
+            ? Model.Email.Trim().Substring(0, 1).ToUpper()
+            : "؟");
+    var hasModelOnlyErrors = ViewData.ModelState.TryGetValue(string.Empty, out var modelOnlyEntry) && modelOnlyEntry.Errors.Count > 0;
 }
 
 <div class="uds-page-card uds-narrow">
@@ -10,47 +21,140 @@
         <a asp-action="Index" class="uds-btn uds-btn-outline"><i class="fas fa-arrow-right"></i> بازگشت</a>
     </div>
     <div class="uds-page-card-body">
-        @if (ViewBag.Message != null)
-        {
-            <div class="uds-alert uds-alert-info">
-                <i class="fas fa-check-circle" style="margin-left:6px;"></i> @ViewBag.Message
-            </div>
-        }
-
-        <!-- Profile Preview -->
+        <!-- Live Avatar Preview -->
         <div class="uds-profile-preview">
-            <div class="uds-avatar">
-                @if (Model?.Email != null && Model.Email.Length > 0)
-                {
-                    @Model.Email.Substring(0, 1).ToUpper()
-                }
-                else
-                {
-                    @("؟")
-                }
+            <div class="uds-avatar overflow-hidden position-relative d-flex align-items-center justify-content-center" style="width:72px;height:72px;flex-shrink:0;">
+                <img id="editAvatarPreviewImg"
+                     src="@(hasAvatar ? Url.Content($"~/Images/avatars/{Model!.Avatar}") : "")"
+                     alt="@displayName"
+                     class="w-100 h-100 rounded-circle object-fit-cover @(hasAvatar ? "" : "d-none")"
+                     onerror="this.classList.add('d-none'); document.getElementById('editAvatarPreviewFallback').classList.remove('d-none');" />
+                <span id="editAvatarPreviewFallback" class="@(hasAvatar ? "d-none" : "")">@initial</span>
             </div>
             <div>
-                <div class="uds-profile-preview-name">پروفایل کاربری</div>
-                <div class="uds-profile-preview-email">@Model?.Email</div>
+                <div class="uds-profile-preview-name" id="editPreviewName">@displayName</div>
+                <div class="uds-profile-preview-email" dir="ltr">@Model?.Email</div>
             </div>
         </div>
 
-        <form asp-action="Edit" method="post">
+        <form asp-action="Edit" method="post" enctype="multipart/form-data">
             @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="Email" />
+            <input type="hidden" asp-for="Avatar" />
+
+            @if (hasModelOnlyErrors)
+            {
+                <div asp-validation-summary="ModelOnly" class="uds-alert uds-alert-danger" role="alert"></div>
+            }
 
             <div class="uds-form-group">
-                <label asp-for="Email">ایمیل</label>
-                <input type="email" class="uds-form-control" value="@Model?.Email" disabled />
+                <label asp-for="Full_Name"></label>
+                <input asp-for="Full_Name" class="uds-form-control" maxlength="100" autocomplete="name" />
+                <span asp-validation-for="Full_Name" class="uds-form-error"></span>
+            </div>
+
+            <div class="uds-form-group">
+                <label asp-for="Age"></label>
+                <input asp-for="Age" type="number" class="uds-form-control" min="5" max="120" />
+                <span asp-validation-for="Age" class="uds-form-error"></span>
+            </div>
+
+            <div class="uds-form-group">
+                <label asp-for="AvatarFile"></label>
+                <input asp-for="AvatarFile"
+                       type="file"
+                       class="uds-form-control"
+                       accept="image/jpeg,image/png,image/webp" />
+                <small class="uds-form-text">
+                    <i class="fas fa-image"></i> فرمت‌های مجاز: JPG، PNG، WebP (حداکثر ۵ مگابایت) — اختیاری
+                </small>
+                <span asp-validation-for="AvatarFile" class="uds-form-error"></span>
+                <div id="editAvatarClientError" class="uds-form-error d-none" role="alert"></div>
+            </div>
+
+            <div class="uds-form-group">
+                <label for="ReadOnlyEmail">ایمیل</label>
+                <input id="ReadOnlyEmail" type="email" class="uds-form-control" value="@Model?.Email" disabled dir="ltr" />
                 <small class="uds-form-text">
                     <i class="fas fa-info-circle"></i> ایمیل قابل تغییر نیست
                 </small>
             </div>
 
             <div class="uds-form-actions">
+                <button type="submit" class="uds-btn uds-btn-primary">
+                    <i class="fas fa-check"></i> ذخیره تغییرات
+                </button>
                 <a asp-action="Index" class="uds-btn uds-btn-outline">
-                    <i class="fas fa-arrow-right"></i> بازگشت به پنل کاربری
+                    <i class="fas fa-arrow-right"></i> انصراف
                 </a>
             </div>
         </form>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var fileInput = document.getElementById('AvatarFile');
+            var previewImg = document.getElementById('editAvatarPreviewImg');
+            var previewFallback = document.getElementById('editAvatarPreviewFallback');
+            var errorEl = document.getElementById('editAvatarClientError');
+            var nameInput = document.getElementById('Full_Name');
+            var previewName = document.getElementById('editPreviewName');
+            var objectUrl = null;
+
+            if (nameInput && previewName) {
+                nameInput.addEventListener('input', function () {
+                    var val = nameInput.value.trim();
+                    previewName.textContent = val || 'پروفایل کاربری';
+                    if (previewFallback && (!previewImg || previewImg.classList.contains('d-none'))) {
+                        previewFallback.textContent = val ? val.charAt(0).toUpperCase() : '؟';
+                    }
+                });
+            }
+
+            if (fileInput && previewImg && previewFallback) {
+                fileInput.addEventListener('change', function () {
+                    if (objectUrl) {
+                        URL.revokeObjectURL(objectUrl);
+                        objectUrl = null;
+                    }
+                    if (errorEl) {
+                        errorEl.textContent = '';
+                        errorEl.classList.add('d-none');
+                    }
+
+                    var file = fileInput.files && fileInput.files[0];
+                    if (!file) {
+                        return;
+                    }
+
+                    var allowed = ['image/jpeg', 'image/png', 'image/webp'];
+                    if (allowed.indexOf(file.type) === -1) {
+                        if (errorEl) {
+                            errorEl.textContent = 'فقط تصاویر JPG، PNG و WebP مجاز هستند.';
+                            errorEl.classList.remove('d-none');
+                        }
+                        fileInput.value = '';
+                        return;
+                    }
+
+                    if (file.size > 5 * 1024 * 1024) {
+                        if (errorEl) {
+                            errorEl.textContent = 'حجم تصویر نباید بیشتر از ۵ مگابایت باشد.';
+                            errorEl.classList.remove('d-none');
+                        }
+                        fileInput.value = '';
+                        return;
+                    }
+
+                    objectUrl = URL.createObjectURL(file);
+                    previewImg.src = objectUrl;
+                    previewImg.classList.remove('d-none');
+                    previewFallback.classList.add('d-none');
+                });
+            }
+        })();
+    </script>
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

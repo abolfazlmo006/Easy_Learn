@@ -1,6 +1,8 @@
 using Easy_Learn.UI.Helpers;
 using Easy_Learn.UI.Services;
 using Easy_Learn.UI.Services.FileUpload;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
@@ -188,10 +190,16 @@ namespace Easy_Learn.UI.Controllers
         {
             try
             {
-                var apiresponse = await _client.ProfileAsync(HttpContext.RequestAborted);
-                var map = _mapper.Map<ProfileUserVM>(apiresponse);
+                var apiresponse = await _client.GetUserProfileFullAsync(HttpContext.RequestAborted);
+                var vm = new UpdateProfileVM
+                {
+                    Email = apiresponse?.Email,
+                    Full_Name = apiresponse?.Full_Name ?? string.Empty,
+                    Age = apiresponse?.Age ?? 0,
+                    Avatar = apiresponse?.Avatar
+                };
 
-                return View(map);
+                return View(vm);
             }
             catch (Exception ex)
             {
@@ -201,17 +209,125 @@ namespace Easy_Learn.UI.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<ActionResult> Edit(ProfileUserVM vM)
+        public async Task<ActionResult> Edit(UpdateProfileVM vm)
         {
             if (!ModelState.IsValid)
             {
-                return View(vM);
+                return View(vm);
             }
 
-            // No update-profile endpoint is currently exposed by the API,
-            // so the submitted data is simply accepted and the user is redirected back.
-            TempData["Warning"] = "ذخیره‌ی پروفایل در حال حاضر در دسترس نیست؛ تغییری ثبت نشد";
+            string? uploadedAvatar = null;
+            if (vm.AvatarFile != null && vm.AvatarFile.Length > 0)
+            {
+                var upload = await _fileUploadService.SaveAvatarAsync(vm.AvatarFile, HttpContext.RequestAborted);
+                if (!upload.Success || string.IsNullOrWhiteSpace(upload.FileName))
+                {
+                    ModelState.AddModelError(nameof(UpdateProfileVM.AvatarFile), upload.ErrorMessage ?? "آپلود تصویر پروفایل با خطا مواجه شد");
+                    return View(vm);
+                }
+
+                uploadedAvatar = upload.FileName;
+            }
+
+            string? oldAvatar = null;
+            string fullName = vm.Full_Name.Trim();
+
+            try
+            {
+                var current = await _client.GetUserProfileFullAsync(HttpContext.RequestAborted);
+                oldAvatar = current?.Avatar;
+                vm.Email ??= current?.Email;
+
+                var avatarToSave = uploadedAvatar ?? oldAvatar ?? vm.Avatar;
+
+                var response = await _client.UpdateUserProfileAsync(
+                    new UpdateProfileRequestDto
+                    {
+                        Full_Name = fullName,
+                        Age = vm.Age,
+                        Avatar = avatarToSave
+                    },
+                    HttpContext.RequestAborted);
+
+                if (!response.SuccessFul)
+                {
+                    if (uploadedAvatar != null)
+                    {
+                        _fileUploadService.DeleteAvatar(uploadedAvatar);
+                    }
+
+                    vm.Avatar ??= oldAvatar;
+                    ModelState.AddModelError(string.Empty, response.Message ?? "ذخیره تغییرات پروفایل با خطا مواجه شد");
+                    return View(vm);
+                }
+            }
+            catch (Easy_Learn.UI.Services.Base.ApiException ex)
+            {
+                if (uploadedAvatar != null)
+                {
+                    _fileUploadService.DeleteAvatar(uploadedAvatar);
+                }
+
+                ModelState.AddModelError(string.Empty, ex.ToUserMessage());
+                return View(vm);
+            }
+            catch (Exception)
+            {
+                if (uploadedAvatar != null)
+                {
+                    _fileUploadService.DeleteAvatar(uploadedAvatar);
+                }
+
+                ModelState.AddModelError(string.Empty, "خطا در ذخیره تغییرات پروفایل");
+                return View(vm);
+            }
+
+            if (uploadedAvatar != null &&
+                !string.IsNullOrWhiteSpace(oldAvatar) &&
+                !string.Equals(oldAvatar, uploadedAvatar, StringComparison.Ordinal))
+            {
+                _fileUploadService.DeleteAvatar(oldAvatar);
+            }
+
+            await RefreshGivenNameClaimAsync(fullName);
+
+            TempData["Success"] = "اطلاعات پروفایل با موفقیت به‌روزرسانی شد";
             return RedirectToAction(nameof(Index));
+        }
+
+        private async Task RefreshGivenNameClaimAsync(string fullName)
+        {
+            if (User.Identity is not ClaimsIdentity existingIdentity || !existingIdentity.IsAuthenticated)
+            {
+                return;
+            }
+
+            var authService = HttpContext.RequestServices?.GetService(typeof(IAuthenticationService)) as IAuthenticationService;
+            if (authService == null)
+            {
+                return;
+            }
+
+            var claims = existingIdentity.Claims
+                .Where(c => c.Type != ClaimTypes.GivenName)
+                .ToList();
+            claims.Add(new Claim(ClaimTypes.GivenName, fullName));
+
+            var scheme = string.IsNullOrWhiteSpace(existingIdentity.AuthenticationType)
+                ? CookieAuthenticationDefaults.AuthenticationScheme
+                : existingIdentity.AuthenticationType;
+
+            var updatedIdentity = new ClaimsIdentity(
+                claims,
+                scheme,
+                existingIdentity.NameClaimType,
+                existingIdentity.RoleClaimType);
+
+            await authService.SignInAsync(
+                HttpContext,
+                CookieAuthenticationDefaults.AuthenticationScheme,
+                new ClaimsPrincipal(updatedIdentity),
+                properties: null);
         }
 
         public async Task<ActionResult> Comments()
