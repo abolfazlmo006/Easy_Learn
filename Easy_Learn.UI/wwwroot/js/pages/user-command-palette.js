@@ -126,6 +126,7 @@
             e.preventDefault();
             setActive(activeIndex - 1);
         } else if (e.key === 'Enter') {
+            if (e.isComposing || e.target !== input) return;
             var visible = getVisibleItems();
             if (activeIndex >= 0 && activeIndex < visible.length) {
                 var link = visible[activeIndex].querySelector('a[href]');
