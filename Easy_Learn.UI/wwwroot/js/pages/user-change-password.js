@@ -1,7 +1,7 @@
 (function () {
     'use strict';
 
-    var pwd = document.getElementById('new-password');
+    var pwd = document.getElementById('NewPassword');
     var bars = [
         document.getElementById('cp-bar-1'),
         document.getElementById('cp-bar-2'),
@@ -32,7 +32,7 @@
         });
     }
 
-    var confirmInput = document.getElementById('confirm-new-password');
+    var confirmInput = document.getElementById('ConfirmNewPassword');
     var matchHint = document.getElementById('cp-match-hint');
     if (pwd && confirmInput && matchHint) {
         function updateMatch() {
