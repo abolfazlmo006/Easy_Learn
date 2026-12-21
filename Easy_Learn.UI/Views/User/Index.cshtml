@@ -1,349 +1,409 @@
-﻿@using System.Security.Claims
+﻿@using System.Net
+@using System.Security.Claims
+@using System.Text.RegularExpressions
+@using Easy_Learn.UI.Helpers
 @model ProfileUserVM
 @{
     ViewData["Title"] = "داشبورد";
     Layout = "~/Views/Shared/_LayoutUser.cshtml";
-    var fullName = User.FindFirstValue(ClaimTypes.GivenName);
-    var initial = string.IsNullOrWhiteSpace(fullName) ? "؟" : fullName.Trim().Substring(0, 1);
 
-    var hour = DateTime.Now.Hour;
-    string greeting;
-    string greetingIcon;
-    if (hour >= 5 && hour < 12) { greeting = "صبح بخیر"; greetingIcon = "fa-sun"; }
-    else if (hour >= 12 && hour < 17) { greeting = "ظهر بخیر"; greetingIcon = "fa-cloud-sun"; }
-    else if (hour >= 17 && hour < 20) { greeting = "عصر بخیر"; greetingIcon = "fa-cloud-moon"; }
-    else { greeting = "شب بخیر"; greetingIcon = "fa-moon"; }
+    var claimName = User.FindFirstValue(ClaimTypes.GivenName);
+    var displayName = !string.IsNullOrWhiteSpace(Model.Full_Name)
+        ? Model.Full_Name.Trim()
+        : (!string.IsNullOrWhiteSpace(claimName) ? claimName.Trim() : "کاربر گرامی");
+    var initial = string.IsNullOrWhiteSpace(displayName) ? "؟" : displayName.Substring(0, 1);
 
-    var hasCourses = Model.courses != null && Model.courses.Any();
-    var hasQuestions = Model.questions != null && Model.questions.Any();
-    var hasAnswers = Model.answers != null && Model.answers.Any();
-    var hasComments = Model.comments != null && Model.comments.Any();
+    var (greeting, greetingIcon) = PersianDateHelper.GetTehranGreeting();
+    var jalaliToday = PersianDateHelper.ToJalaliDate(DateTimeOffset.UtcNow);
 
-    var activityTotal = Model.QuestionCount + Model.AnswerCount + Model.CommentCount;
+    var courses = Model.courses ?? new List<CourseListVM>();
+    var questions = Model.questions ?? new List<GetQuestionCourseListVM>();
+    var answers = Model.answers ?? new List<GetAnswerQuestionListVM>();
+    var comments = Model.comments ?? new List<CommentsVM>();
+    var recentNotifications = Model.RecentNotifications ?? new List<GetNotificationVM>();
 
-    // Daily note: deterministic choice based on day of year so it stays fixed per day.
-    var notes = new[]
+    var previewNotifications = recentNotifications
+        .OrderBy(n => n.IsRead)
+        .ThenByDescending(n => n.Id)
+        .Take(4)
+        .ToList();
+
+    var hasCourses = courses.Count > 0;
+    var hasAvatar = !string.IsNullOrWhiteSpace(Model.Avatar);
+
+    var totalActivity = Model.QuestionCount + Model.AnswerCount + Model.CommentCount;
+    var xp = (Model.CourseCount * 3) + (Model.QuestionCount * 2) + (Model.AnswerCount * 2) + Model.CommentCount;
+    var level = (xp / 10) + 1;
+    var progressInLevel = (xp % 10) * 10;
+    var ringRadius = 35.0;
+    var ringCircumference = 2.0 * Math.PI * ringRadius;
+    var ringDashOffset = ringCircumference * (1.0 - (progressInLevel / 100.0));
+
+    var activityItems = new List<(string Kind, string Icon, string DotClass, string Label, string TitleText, string Meta, string Href, DateTimeOffset SortDate)>();
+
+    foreach (var q in questions)
     {
-        "هر روز یک قدم کوچک؛ بعد از یک ماه یک مسیر کامل شده است.",
-        "بهترین زمان مرور، همان روزی است که چیزی را یاد گرفتید.",
-        "سوالی که می‌پرسید، درسی است که نگه می‌دارید.",
-        "کد را بخوانید، اجرا کنید، بشکنید و دوباره بسازید.",
-        "استراحت کوتاه هم بخشی از یادگیری است."
-    };
-    var note = notes[DateTime.Now.DayOfYear % notes.Length];
+        var dateLabel = q.CreatedTime != default ? PersianDateHelper.ToJalaliDate(q.CreatedTime) : "—";
+        activityItems.Add((
+            Kind: "question",
+            Icon: "fa-circle-question",
+            DotClass: "ud-timeline-dot-teal",
+            Label: "پرسش",
+            TitleText: PlainText(q.Title),
+            Meta: $"{q.AnswerCount} پاسخ · {dateLabel}",
+            Href: Url.Action("Index", "Questions", new { Id = q.Id }) ?? $"/Questions/Index/{q.Id}",
+            SortDate: q.CreatedTime
+        ));
+    }
+
+    foreach (var a in answers)
+    {
+        var dateLabel = a.CreatedTime != default ? PersianDateHelper.ToJalaliDate(a.CreatedTime) : "—";
+        activityItems.Add((
+            Kind: "answer",
+            Icon: "fa-reply",
+            DotClass: "ud-timeline-dot-saffron",
+            Label: "پاسخ",
+            TitleText: PlainText(a.Description),
+            Meta: dateLabel,
+            Href: $"/Question/{a.QuestionCourseId}",
+            SortDate: a.CreatedTime
+        ));
+    }
+
+    foreach (var c in comments)
+    {
+        var cDate = c.DateTime != default
+            ? new DateTimeOffset(DateTime.SpecifyKind(c.DateTime, DateTimeKind.Utc))
+            : DateTimeOffset.MinValue;
+        var dateLabel = c.DateTime != default ? PersianDateHelper.ToJalaliDate(cDate) : "—";
+        activityItems.Add((
+            Kind: "comment",
+            Icon: "fa-comment-dots",
+            DotClass: "ud-timeline-dot-rose",
+            Label: "نظر",
+            TitleText: PlainText(c.Title),
+            Meta: $"{c.LikeCount} پسند · {dateLabel}",
+            Href: Url.Action("Details", "Home", new { Id = c.CourseId }) ?? $"/Home/Details/{c.CourseId}",
+            SortDate: cDate
+        ));
+    }
+
+    var sortedActivities = activityItems
+        .OrderByDescending(i => i.SortDate)
+        .Take(12)
+        .ToList();
 }
 
-<div class="ud-dash">
+@functions {
+    static string PlainText(string? html)
+    {
+        if (string.IsNullOrEmpty(html)) return string.Empty;
+        var stripped = Regex.Replace(html, "<.*?>", " ");
+        var decoded = WebUtility.HtmlDecode(stripped);
+        return Regex.Replace(decoded, @"\s+", " ").Trim();
+    }
+}
 
-    <!-- ===== Hero ===== -->
-    <section class="ud-hero">
-        <div class="ud-kicker">
-            <span class="ud-kicker-dot"></span>
-            <span>داشبورد من</span>
-            <span class="ud-kicker-sep">/</span>
-            <span class="ud-kicker-date">@DateTime.Now.ToString("yyyy/MM/dd")</span>
-        </div>
+<div class="ud-dash" id="udDashboard" data-mark-read-url="@Url.Action("MarkNotificationRead", "User")">
+    <form id="udCsrfForm" class="d-none" aria-hidden="true">
+        @Html.AntiForgeryToken()
+    </form>
 
-        <div class="ud-hero-body">
-            <div class="ud-hero-main">
-                <p class="ud-hero-greeting"><i class="fas @greetingIcon"></i> @greeting،</p>
-                <h1 class="ud-hero-name">@fullName</h1>
-                <p class="ud-hero-email"><i class="fas fa-envelope"></i> @Model.Email</p>
+    <div class="ud-bento">
 
-                <div class="ud-hero-actions">
-                    <a asp-action="Edit" class="ud-hero-btn ud-hero-btn-ink"><i class="fas fa-user-pen"></i> ویرایش پروفایل</a>
-                    <a asp-action="ChangePassword" class="ud-hero-btn"><i class="fas fa-key"></i> تغییر رمز</a>
+        <!-- ===== 1. Learner Spotlight Card ===== -->
+        <section class="ud-bento-card ud-bento-hero ud-bento-span-8" aria-label="معرفی یادگیرنده">
+            <div class="ud-bento-head">
+                <div class="ud-kicker m-0 text-white-50">
+                    <span class="ud-kicker-dot bg-white"></span>
+                    <span>استودیوی یادگیری</span>
+                    <span class="ud-kicker-sep">/</span>
+                    <span class="ud-kicker-date text-white">@jalaliToday</span>
+                </div>
+                <span class="badge rounded-pill bg-white bg-opacity-25 text-white fw-semibold px-3 py-2">
+                    سطح @level · @xp امتیاز یادگیری
+                </span>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-4 my-auto">
+                <div class="d-flex align-items-center gap-3 flex-grow-1 min-w-0">
+                    <button type="button"
+                            class="ud-avatar border-0 p-0 position-relative flex-shrink-0 overflow-visible"
+                            data-bs-toggle="modal"
+                            data-bs-target="#avatarModal"
+                            aria-label="تغییر تصویر پروفایل">
+                        @if (hasAvatar)
+                        {
+                            <img src="~/Images/avatars/@Model.Avatar"
+                                 alt="@displayName"
+                                 class="w-100 h-100 rounded-circle object-fit-cover"
+                                 onerror="this.classList.add('d-none'); this.nextElementSibling.classList.remove('d-none');" />
+                            <span class="ud-avatar-initial d-none">@initial</span>
+                        }
+                        else
+                        {
+                            <span class="ud-avatar-initial">@initial</span>
+                        }
+                        <span class="ud-avatar-edit"><i class="fas fa-camera" aria-hidden="true"></i></span>
+                    </button>
+
+                    <div class="min-w-0">
+                        <p class="mb-1 opacity-75 small">
+                            <i class="@greetingIcon" aria-hidden="true"></i> @greeting،
+                        </p>
+                        <h1 class="h3 fw-bold mb-1 text-white text-truncate">@displayName</h1>
+                        @if (!string.IsNullOrWhiteSpace(Model.Email))
+                        {
+                            <p class="mb-0 small opacity-75 text-truncate" dir="ltr">
+                                <i class="fas fa-envelope ms-1" aria-hidden="true"></i>@Model.Email
+                            </p>
+                        }
+                    </div>
+                </div>
+
+                <!-- SVG Learning Milestone Ring -->
+                <div class="d-flex align-items-center gap-3 bg-white bg-opacity-10 rounded-4 px-3 py-2">
+                    <div class="ud-ring" role="progressbar" aria-valuenow="@progressInLevel" aria-valuemin="0" aria-valuemax="100" aria-label="پیشرفت به سطح بعدی">
+                        <svg viewBox="0 0 84 84" aria-hidden="true">
+                            <circle class="ud-ring-track" cx="42" cy="42" r="35" stroke="rgba(255,255,255,0.28)"></circle>
+                            <circle class="ud-ring-fill"
+                                    cx="42"
+                                    cy="42"
+                                    r="35"
+                                    stroke-dasharray="@ringCircumference.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)"
+                                    stroke-dashoffset="@ringDashOffset.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)"></circle>
+                        </svg>
+                        <span class="ud-ring-value text-white">@progressInLevel%</span>
+                    </div>
+                    <div class="small">
+                        <div class="fw-bold text-white">مسیر یادگیری</div>
+                        <div class="opacity-75">@Model.CourseCount دوره · @totalActivity مشارکت</div>
+                    </div>
                 </div>
             </div>
 
-            <div class="ud-hero-side">
-                <button type="button" class="ud-avatar" data-bs-toggle="modal" data-bs-target="#avatarModal" aria-label="تغییر عکس پروفایل">
-                    <span class="ud-avatar-initial">@initial</span>
-                    <span class="ud-avatar-edit"><i class="fas fa-camera"></i></span>
-                </button>
+            <div class="ud-hero-actions pt-2 border-top border-white border-opacity-25">
+                <a asp-action="Edit" class="btn btn-sm btn-light rounded-pill px-3 fw-semibold">
+                    <i class="fas fa-user-pen ms-1" aria-hidden="true"></i> ویرایش پروفایل
+                </a>
+                <a asp-action="ChangePassword" class="btn btn-sm btn-outline-light rounded-pill px-3 fw-semibold">
+                    <i class="fas fa-key ms-1" aria-hidden="true"></i> تغییر رمز عبور
+                </a>
+                <a asp-controller="Course" asp-action="Index" class="btn btn-sm btn-outline-light rounded-pill px-3 fw-semibold ud-hero-explore">
+                    <i class="fas fa-compass ms-1" aria-hidden="true"></i> کاوش دوره‌ها
+                </a>
+            </div>
+        </section>
 
-                <div class="ud-stamp">
-                    <span class="ud-stamp-num">@activityTotal</span>
-                    <span class="ud-stamp-label">فعالیت ثبت‌شده</span>
-                </div>
-            </div>
-        </div>
+        <!-- ===== 2. Inbox Preview Card ===== -->
+        <section class="ud-bento-card ud-bento-span-4" aria-label="پیش‌نمایش اعلان‌ها">
+            <header class="ud-bento-head">
+                <h2 class="ud-bento-title">
+                    <i class="fas fa-bell text-success" aria-hidden="true"></i>
+                    <span>صندوق پیام</span>
+                    <span id="udUnreadCountBadge" class="uds-badge uds-badge-primary @(Model.UnreadNotificationCount > 0 ? "" : "d-none")">
+                        @Model.UnreadNotificationCount
+                    </span>
+                </h2>
+                <a asp-action="Notifications" class="ud-bento-link">همه اعلان‌ها <i class="fas fa-arrow-left" aria-hidden="true"></i></a>
+            </header>
 
-        <div class="ud-hero-rail">
-            <div class="ud-rail-item">
-                <span class="ud-rail-num">@Model.CourseCount</span>
-                <span class="ud-rail-label">دوره خریداری‌شده</span>
-            </div>
-            <div class="ud-rail-item">
-                <span class="ud-rail-num">@Model.QuestionCount</span>
-                <span class="ud-rail-label">پرسش</span>
-            </div>
-            <div class="ud-rail-item">
-                <span class="ud-rail-num">@Model.AnswerCount</span>
-                <span class="ud-rail-label">پاسخ</span>
-            </div>
-            <div class="ud-rail-item">
-                <span class="ud-rail-num">@Model.CommentCount</span>
-                <span class="ud-rail-label">نظر</span>
-            </div>
-        </div>
-    </section>
+            @if (previewNotifications.Count > 0)
+            {
+                <div class="d-flex flex-column gap-2 flex-grow-1" id="udInboxList">
+                    @foreach (var n in previewNotifications)
+                    {
+                        <div class="rounded-3 p-2 d-flex flex-column gap-1 ud-inbox-item @(n.IsRead ? "opacity-75" : "")" data-notification-id="@n.Id">
+                            <div class="d-flex align-items-start justify-content-between gap-2">
+                                <div class="fw-semibold small text-truncate">
+                                    @if (!n.IsRead)
+                                    {
+                                        <span class="badge bg-success rounded-pill p-1 ms-1 ud-unread-dot" aria-label="خوانده‌نشده"></span>
+                                    }
+                                    @n.Title
+                                </div>
+                                <span class="ud-muted flex-shrink-0" style="font-size:0.72rem;">@PersianDateHelper.ToRelativePersian(n.DateTime)</span>
+                            </div>
+                            <div class="ud-muted small text-truncate">@PlainText(n.Message)</div>
+                            @if (!n.IsRead)
+                            {
+                                <div class="d-flex justify-content-end">
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-success py-0 px-2 rounded-pill ud-mark-read-btn"
+                                            data-mark-read-id="@n.Id">
+                                        <i class="fas fa-check ms-1" aria-hidden="true"></i>خواندم
+                                    </button>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="ud-empty py-4 my-auto">
+                    <div class="ud-empty-icon"><i class="fas fa-inbox" aria-hidden="true"></i></div>
+                    <div class="ud-empty-title">اعلان تازه‌ای نیست</div>
+                    <div class="ud-empty-text">پیام‌ها و رویدادهای مهم دوره‌ها اینجا نمایش داده می‌شوند.</div>
+                </div>
+            }
+        </section>
 
-    <!-- Avatar Modal -->
-    <div class="modal fade" id="avatarModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content uds-modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">تغییر عکس پروفایل</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
+        <!-- ===== 3. My Courses Shelf ===== -->
+        <section class="ud-bento-card ud-bento-span-6" aria-label="دوره‌های من">
+            <header class="ud-bento-head">
+                <h2 class="ud-bento-title">
+                    <i class="fas fa-book-open text-success" aria-hidden="true"></i>
+                    <span>دوره‌های من</span>
+                    <span class="ud-muted small fw-normal">(@Model.CourseCount)</span>
+                </h2>
+                <a asp-controller="Course" asp-action="Index" class="ud-bento-link">فروشگاه دوره‌ها <i class="fas fa-arrow-left" aria-hidden="true"></i></a>
+            </header>
+
+            @if (hasCourses)
+            {
+                <div>
+                    <label for="udCourseSearch" class="visually-hidden">جستجو در دوره‌های من</label>
+                    <input type="search"
+                           id="udCourseSearch"
+                           class="form-control form-control-sm rounded-pill"
+                           placeholder="جستجوی سریع در دوره‌های من..."
+                           autocomplete="off" />
                 </div>
-                <div class="modal-body">
-                    <input type="file" class="form-control uds-modal-file" accept="image/*">
+
+                <div class="uds-course-grid" id="udCourseGrid">
+                    @foreach (var item in courses)
+                    {
+                        <a asp-controller="Home"
+                           asp-action="Details"
+                           asp-route-Id="@item.Id"
+                           class="uds-course-card ud-course-item"
+                           data-course-search="@($"{item.Name} {item.Teacher_Name}")">
+                            <div class="uds-course-thumb">
+                                <div class="uds-course-thumb-fallback"><i class="fas fa-graduation-cap" aria-hidden="true"></i></div>
+                                <img src="~/Images/course/@item.Image" alt="@item.Name" onerror="this.style.display='none'">
+                                <span class="uds-course-badge @(item.IsFree ? "free" : "")">@(item.IsFree ? "رایگان" : $"{item.Price:N0} ت")</span>
+                            </div>
+                            <div class="uds-course-body">
+                                <div class="uds-course-title">@item.Name</div>
+                                <div class="uds-course-teacher"><i class="fas fa-chalkboard-user" aria-hidden="true"></i> @item.Teacher_Name</div>
+                            </div>
+                        </a>
+                    }
                 </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-sm uds-modal-btn-cancel" data-bs-dismiss="modal">انصراف</button>
-                    <button type="button" class="btn btn-sm uds-modal-btn-save">ذخیره</button>
+
+                <div id="udCourseEmptyFilter" class="ud-empty py-3 d-none">
+                    <div class="ud-empty-title">دوره‌ای مطابق جستجو پیدا نشد</div>
                 </div>
+            }
+            else
+            {
+                <div class="ud-empty py-4 my-auto">
+                    <div class="ud-empty-icon"><i class="fas fa-book-open" aria-hidden="true"></i></div>
+                    <div class="ud-empty-title">هنوز دوره‌ای تهیه نکرده‌اید</div>
+                    <div class="ud-empty-text">از بین دوره‌های ایزی‌لرن اولین مسیر یادگیری‌تان را شروع کنید.</div>
+                    <a asp-controller="Course" asp-action="Index" class="ud-empty-cta"><i class="fas fa-compass" aria-hidden="true"></i> مشاهده دوره‌ها</a>
+                </div>
+            }
+        </section>
+
+        <!-- ===== 4. Unified Activity Feed ===== -->
+        <section class="ud-bento-card ud-bento-span-6" aria-label="جریان فعالیت">
+            <header class="ud-bento-head">
+                <h2 class="ud-bento-title">
+                    <i class="fas fa-stream text-success" aria-hidden="true"></i>
+                    <span>دفتر فعالیت</span>
+                </h2>
+                <span class="ud-muted small">@totalActivity رویداد@(totalActivity > sortedActivities.Count ? $" · نمایش {sortedActivities.Count} مورد اخیر" : (totalActivity > 0 ? " · موارد اخیر" : ""))</span>
+            </header>
+
+            <div class="d-flex flex-wrap gap-2" role="tablist" aria-label="فیلتر فعالیت‌ها" id="udActivityFilters">
+                <button type="button" class="btn btn-sm btn-success rounded-pill px-3 ud-filter-chip active" data-activity-filter="all" aria-pressed="true">همه (@activityItems.Count)</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 ud-filter-chip" data-activity-filter="question" aria-pressed="false">پرسش‌ها (@questions.Count)</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 ud-filter-chip" data-activity-filter="answer" aria-pressed="false">پاسخ‌ها (@answers.Count)</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 ud-filter-chip" data-activity-filter="comment" aria-pressed="false">نظرات (@comments.Count)</button>
             </div>
-        </div>
+
+            @if (sortedActivities.Count > 0)
+            {
+                <div class="ud-timeline" id="udActivityList">
+                    @foreach (var item in sortedActivities)
+                    {
+                        <a href="@item.Href" class="ud-timeline-item" data-activity-kind="@item.Kind">
+                            <span class="ud-timeline-dot @item.DotClass"><i class="fas @item.Icon" aria-hidden="true"></i></span>
+                            <div class="ud-timeline-main min-w-0">
+                                <div class="ud-timeline-title">@item.TitleText</div>
+                                <div class="ud-timeline-meta">
+                                    <span class="ud-kind-badge ms-1">@item.Label</span>
+                                    @item.Meta
+                                </div>
+                            </div>
+                            <i class="fas fa-chevron-left ud-timeline-arrow" aria-hidden="true"></i>
+                        </a>
+                    }
+                </div>
+
+                <div id="udActivityEmptyFilter" class="ud-empty py-3 d-none">
+                    <div class="ud-empty-title">موردی در این دسته ثبت نشده است</div>
+                </div>
+            }
+            else
+            {
+                <div class="ud-empty py-4 my-auto">
+                    <div class="ud-empty-icon"><i class="fas fa-feather" aria-hidden="true"></i></div>
+                    <div class="ud-empty-title">هنوز فعالیتی ثبت نکرده‌اید</div>
+                    <div class="ud-empty-text">با پرسیدن سوال، ثبت پاسخ یا نوشتن نظر درباره دوره‌ها، اینجا پر می‌شود.</div>
+                </div>
+            }
+        </section>
+
     </div>
 
-    <!-- ===== Ledger stats ===== -->
-    <section class="ud-ledger" aria-label="آمار من">
-        <div class="ud-ledger-item ud-ledger-courses">
-            <span class="ud-ledger-icon"><i class="fas fa-book"></i></span>
-            <span class="ud-ledger-num">@Model.CourseCount</span>
-            <span class="ud-ledger-label">دوره خریداری‌شده</span>
-        </div>
-        <div class="ud-ledger-item ud-ledger-comments">
-            <span class="ud-ledger-icon"><i class="fas fa-comments"></i></span>
-            <span class="ud-ledger-num">@Model.CommentCount</span>
-            <span class="ud-ledger-label">نظر ثبت‌شده</span>
-        </div>
-        <div class="ud-ledger-item ud-ledger-questions">
-            <span class="ud-ledger-icon"><i class="fas fa-circle-question"></i></span>
-            <span class="ud-ledger-num">@Model.QuestionCount</span>
-            <span class="ud-ledger-label">پرسش مطرح‌شده</span>
-        </div>
-        <div class="ud-ledger-item ud-ledger-answers">
-            <span class="ud-ledger-icon"><i class="fas fa-reply"></i></span>
-            <span class="ud-ledger-num">@Model.AnswerCount</span>
-            <span class="ud-ledger-label">پاسخ داده‌شده</span>
-        </div>
-    </section>
-
-    <!-- ===== Main grid ===== -->
-    <div class="ud-dash-grid">
-
-        <div class="ud-dash-main">
-
-            <!-- My courses -->
-            <section class="ud-sheet">
-                <header class="ud-sheet-head">
-                    <h2 class="ud-sheet-title"><span class="ud-sheet-mark"></span> دوره‌های من</h2>
-                    <a asp-controller="Course" asp-action="Index" class="ud-sheet-link">مشاهده همه <i class="fas fa-arrow-left"></i></a>
-                </header>
-
-                @if (hasCourses)
-                {
-                    <div class="uds-course-grid">
-                        @foreach (var item in Model.courses)
-                        {
-                            <a asp-controller="Home" asp-action="Details" asp-route-Id="@item.Id" class="uds-course-card">
-                                <div class="uds-course-thumb">
-                                    <div class="uds-course-thumb-fallback"><i class="fas fa-graduation-cap"></i></div>
-                                    <img src="~/Images/course/@item.Image" alt="@item.Name" onerror="this.style.display='none'">
-                                    <span class="uds-course-badge @(item.IsFree ? "free" : "")">@(item.IsFree ? "رایگان" : $"{item.Price:N0} ت")</span>
-                                </div>
-                                <div class="uds-course-body">
-                                    <div class="uds-course-title">@item.Name</div>
-                                    <div class="uds-course-teacher"><i class="fas fa-chalkboard-user"></i> @item.Teacher_Name</div>
-                                </div>
-                            </a>
-                        }
+    <!-- ===== Avatar Upload Modal ===== -->
+    <div class="modal fade" id="avatarModal" tabindex="-1" aria-labelledby="avatarModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content uds-modal-content">
+                <form method="post" enctype="multipart/form-data" asp-action="UploadAvatar" id="udAvatarForm">
+                    @Html.AntiForgeryToken()
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="avatarModalLabel">تغییر تصویر پروفایل</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
                     </div>
-                }
-                else
-                {
-                    <div class="ud-empty">
-                        <div class="ud-empty-icon"><i class="fas fa-book-open"></i></div>
-                        <div class="ud-empty-title">هنوز دوره‌ای نداری</div>
-                        <div class="ud-empty-text">دوره‌های متنوعی منتظرت هستن تا مسیر یادگیری‌ات رو شروع کنی</div>
-                        <a asp-controller="Course" asp-action="Index" class="ud-empty-cta"><i class="fas fa-compass"></i> مشاهده دوره‌ها</a>
+                    <div class="modal-body d-flex flex-column gap-3">
+                        <div class="text-center">
+                            <img id="udAvatarPreviewImg"
+                                 src="@(hasAvatar ? Url.Content($"~/Images/avatars/{Model.Avatar}") : "")"
+                                 alt="پیش‌نمایش تصویر پروفایل"
+                                 class="rounded-circle object-fit-cover ud-avatar-preview-frame @(hasAvatar ? "" : "d-none")"
+                                 style="width:112px;height:112px;" />
+                            <div id="udAvatarPreviewFallback"
+                                 class="rounded-circle ud-avatar-preview-fallback d-inline-flex align-items-center justify-content-center fw-bold fs-2 @(hasAvatar ? "d-none" : "")"
+                                 style="width:112px;height:112px;">
+                                @initial
+                            </div>
+                        </div>
+                        <div>
+                            <label for="udAvatarInput" class="form-label small fw-semibold">انتخاب تصویر (jpg، jpeg، png، webp — حداکثر ۵ مگابایت)</label>
+                            <input type="file"
+                                   id="udAvatarInput"
+                                   name="avatarFile"
+                                   class="form-control uds-modal-file"
+                                   accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                                   required />
+                            <div id="udAvatarPreviewError" class="text-danger small mt-2 d-none" role="alert"></div>
+                        </div>
                     </div>
-                }
-            </section>
-
-            <!-- Activity -->
-            <section class="ud-sheet">
-                <header class="ud-sheet-head">
-                    <h2 class="ud-sheet-title"><span class="ud-sheet-mark"></span> دفتر فعالیت</h2>
-                    <span class="ud-sheet-meta">@activityTotal رویداد</span>
-                </header>
-
-                <div class="ud-tabs-wrap">
-                    <ul class="nav ud-tabs" id="udActivityTabs" role="tablist">
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link ud-tab active" id="ud-tab-questions-btn" data-bs-toggle="tab" data-bs-target="#ud-tab-questions" type="button" role="tab" aria-controls="ud-tab-questions" aria-selected="true">
-                                پرسش‌ها <span class="ud-tab-count">@Model.QuestionCount</span>
-                            </button>
-                        </li>
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link ud-tab" id="ud-tab-answers-btn" data-bs-toggle="tab" data-bs-target="#ud-tab-answers" type="button" role="tab" aria-controls="ud-tab-answers" aria-selected="false">
-                                پاسخ‌ها <span class="ud-tab-count">@Model.AnswerCount</span>
-                            </button>
-                        </li>
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link ud-tab" id="ud-tab-comments-btn" data-bs-toggle="tab" data-bs-target="#ud-tab-comments" type="button" role="tab" aria-controls="ud-tab-comments" aria-selected="false">
-                                نظرات <span class="ud-tab-count">@Model.CommentCount</span>
-                            </button>
-                        </li>
-                    </ul>
-                </div>
-
-                <div class="tab-content" id="udActivityTabsContent">
-                    <div class="tab-pane fade show active" id="ud-tab-questions" role="tabpanel" aria-labelledby="ud-tab-questions-btn">
-                        @if (hasQuestions)
-                        {
-                            <div class="ud-timeline">
-                                @foreach (var item in Model.questions)
-                                {
-                                    <a asp-controller="Questions" asp-action="Index" asp-route-Id="@item.Id" class="ud-timeline-item">
-                                        <span class="ud-timeline-dot ud-timeline-dot-teal"><i class="fas fa-circle-question"></i></span>
-                                        <span class="ud-timeline-main">
-                                            <span class="ud-timeline-title">@item.Title</span>
-                                            <span class="ud-timeline-meta"><i class="fas fa-reply"></i> @item.AnswerCount پاسخ</span>
-                                        </span>
-                                        <i class="fas fa-chevron-left ud-timeline-arrow"></i>
-                                    </a>
-                                }
-                            </div>
-                        }
-                        else
-                        {
-                            <div class="ud-empty">
-                                <div class="ud-empty-icon"><i class="fas fa-circle-question"></i></div>
-                                <div class="ud-empty-title">هنوز پرسشی مطرح نکرده‌اید</div>
-                                <div class="ud-empty-text">سوالت رو زیر هر دوره از مدرس یا سایر دانشجوها بپرس</div>
-                                <a asp-controller="Course" asp-action="Index" class="ud-empty-cta"><i class="fas fa-compass"></i> مشاهده دوره‌ها</a>
-                            </div>
-                        }
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-sm uds-modal-btn-cancel" data-bs-dismiss="modal">انصراف</button>
+                        <button type="submit" class="btn btn-sm uds-modal-btn-save" id="udAvatarSubmitBtn">ذخیره تصویر</button>
                     </div>
-
-                    <div class="tab-pane fade" id="ud-tab-answers" role="tabpanel" aria-labelledby="ud-tab-answers-btn">
-                        @if (hasAnswers)
-                        {
-                            <div class="ud-timeline">
-                                @foreach (var item in Model.answers)
-                                {
-                                    <div class="ud-timeline-item">
-                                        <span class="ud-timeline-dot ud-timeline-dot-saffron"><i class="fas fa-reply"></i></span>
-                                        <span class="ud-timeline-main">
-                                            <span class="ud-timeline-title">@Html.Raw(item.Description)</span>
-                                            <span class="ud-timeline-meta"><i class="fas fa-clock"></i> @item.CreatedTime.ToString("yyyy/MM/dd")</span>
-                                        </span>
-                                    </div>
-                                }
-                            </div>
-                        }
-                        else
-                        {
-                            <div class="ud-empty">
-                                <div class="ud-empty-icon"><i class="fas fa-reply"></i></div>
-                                <div class="ud-empty-title">هنوز پاسخی ثبت نکرده‌اید</div>
-                                <div class="ud-empty-text">با پاسخ دادن به پرسش‌های دیگران به جامعه ایزی‌لرن کمک کن</div>
-                            </div>
-                        }
-                    </div>
-
-                    <div class="tab-pane fade" id="ud-tab-comments" role="tabpanel" aria-labelledby="ud-tab-comments-btn">
-                        @if (hasComments)
-                        {
-                            <div class="ud-timeline">
-                                @foreach (var item in Model.comments)
-                                {
-                                    <a asp-controller="Home" asp-action="Details" asp-route-Id="@item.CourseId" class="ud-timeline-item">
-                                        <span class="ud-timeline-dot ud-timeline-dot-rose"><i class="fas fa-comment-dots"></i></span>
-                                        <span class="ud-timeline-main">
-                                            <span class="ud-timeline-title">@Html.Raw(item.Title)</span>
-                                            <span class="ud-timeline-meta"><i class="fas fa-thumbs-up"></i> @item.LikeCount پسندیده شده</span>
-                                        </span>
-                                        <i class="fas fa-chevron-left ud-timeline-arrow"></i>
-                                    </a>
-                                }
-                            </div>
-                        }
-                        else
-                        {
-                            <div class="ud-empty">
-                                <div class="ud-empty-icon"><i class="fas fa-comment-slash"></i></div>
-                                <div class="ud-empty-title">هنوز نظری ثبت نکرده‌اید</div>
-                                <div class="ud-empty-text">تجربه‌ات از دوره‌ها رو با دیگران به اشتراک بگذار</div>
-                                <a asp-controller="Course" asp-action="Index" class="ud-empty-cta"><i class="fas fa-compass"></i> مشاهده دوره‌ها</a>
-                            </div>
-                        }
-                    </div>
-                </div>
-            </section>
+                </form>
+            </div>
         </div>
-
-        <!-- Side column -->
-        <aside class="ud-dash-side">
-
-            <section class="ud-sheet ud-sheet-compact">
-                <header class="ud-sheet-head">
-                    <h2 class="ud-sheet-title"><span class="ud-sheet-mark"></span> دسترسی سریع</h2>
-                </header>
-                <nav class="ud-index-list">
-                    <a asp-controller="Cart" asp-action="ShowCart" class="ud-index-item">
-                        <span class="ud-index-text"><span class="ud-index-title">سبد خرید</span><span class="ud-index-desc">دوره‌های در انتظار پرداخت</span></span>
-                        <i class="fas fa-arrow-left ud-index-arrow"></i>
-                    </a>
-                    <a asp-controller="Favorite" asp-action="Index" class="ud-index-item">
-                        <span class="ud-index-text"><span class="ud-index-title">علاقه‌مندی‌ها</span><span class="ud-index-desc">دوره‌های ذخیره‌شده</span></span>
-                        <i class="fas fa-arrow-left ud-index-arrow"></i>
-                    </a>
-                    <a asp-controller="Cart" asp-action="OrderHistory" class="ud-index-item">
-                        <span class="ud-index-text"><span class="ud-index-title">تاریخچه خرید</span><span class="ud-index-desc">سوابق تراکنش‌ها</span></span>
-                        <i class="fas fa-arrow-left ud-index-arrow"></i>
-                    </a>
-                    <a asp-controller="Course" asp-action="Index" class="ud-index-item">
-                        <span class="ud-index-text"><span class="ud-index-title">مشاهده دوره‌ها</span><span class="ud-index-desc">کاوش در دوره‌های ایزی‌لرن</span></span>
-                        <i class="fas fa-arrow-left ud-index-arrow"></i>
-                    </a>
-                </nav>
-            </section>
-
-            <section class="ud-note" aria-label="یادداشت امروز">
-                <span class="ud-note-label">یادداشت امروز</span>
-                <p class="ud-note-text">@note</p>
-                <span class="ud-note-sign">ایزی‌لرن</span>
-            </section>
-
-        </aside>
     </div>
 </div>
 
 @section Scripts {
-    <script>
-        (function () {
-            var tabs = document.querySelectorAll('#udActivityTabs [data-bs-toggle="tab"]');
-            if (!tabs.length) return;
-            var hash = window.location.hash;
-            if (hash) {
-                var targetTab = document.querySelector('#udActivityTabs [data-bs-target="' + hash + '"]');
-                if (targetTab && window.bootstrap && window.bootstrap.Tab) {
-                    new window.bootstrap.Tab(targetTab).show();
-                }
-            }
-            tabs.forEach(function (tab) {
-                tab.addEventListener('shown.bs.tab', function (e) {
-                    var target = e.target.getAttribute('data-bs-target');
-                    if (target && history.replaceState) {
-                        history.replaceState(null, '', target);
-                    }
-                });
-            });
-        })();
-    </script>
+    <script src="~/js/pages/user-dashboard.js"></script>
 }

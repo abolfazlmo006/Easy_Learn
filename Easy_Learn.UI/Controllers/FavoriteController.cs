@@ -20,44 +20,16 @@ namespace Easy_Learn.UI.Controllers
 
         public async Task<ActionResult> Index()
         {
-            ICollection<string> courseIds;
             try
             {
-                courseIds = await _client.GetByUser3Async(HttpContext.RequestAborted);
+                var courses = await _client.GetFavoriteCoursesAsync(HttpContext.RequestAborted)
+                    ?? new List<CourseListVM>();
+                return View(courses);
             }
             catch (Exception ex)
             {
-                return this.UiError(_errorReporter, ex, "لیست علاقه‌مندی‌ها — دریافت شناسه‌ها");
+                return this.UiError(_errorReporter, ex, "لیست علاقه‌مندی‌ها");
             }
-
-            var courses = new List<CourseListVM>();
-
-            foreach (var id in courseIds)
-            {
-                if (int.TryParse(id, out int courseId))
-                {
-                    try
-                    {
-                        var course = await _client.CourseGETAsync(courseId, 1, 20, HttpContext.RequestAborted);
-                        courses.Add(new CourseListVM
-                        {
-                            Id = course.Id,
-                            Name = course.Name,
-                            ShortDescription = course.ShortDescription,
-                            Image = course.Image,
-                            Price = course.Price,
-                            IsFree = course.IsFree
-                        });
-                    }
-                    catch (Exception ex)
-                    {
-                        // Invalid/deleted course - skip the record but keep it logged
-                        _errorReporter.Report(ex, "خواندن لیست علاقه‌مندی‌ها", $"CourseId={courseId}");
-                    }
-                }
-            }
-
-            return View(courses);
         }
 
         [HttpPost]
@@ -101,6 +73,8 @@ namespace Easy_Learn.UI.Controllers
             return RedirectToAction("Details", "Home", new { id = courseId });
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<ActionResult> Remove(int courseId)
         {
             try

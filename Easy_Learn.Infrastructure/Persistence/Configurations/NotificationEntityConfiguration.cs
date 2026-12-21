@@ -10,6 +10,7 @@ namespace Easy_Learn.Infrastructure.Persistence.Configurations
         {
             builder.Property(n => n.Title).HasMaxLength(200);
             builder.Property(n => n.Message).HasMaxLength(4000);
+            builder.Property(n => n.IsRead).HasDefaultValue(false);
 
             // Notifications are always read or deleted per user, newest first.
             builder.HasIndex(n => new { n.UserId, n.DateTime });

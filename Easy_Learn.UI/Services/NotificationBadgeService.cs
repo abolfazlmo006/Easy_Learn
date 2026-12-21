@@ -12,6 +12,7 @@ namespace Easy_Learn.UI.Services
     public interface INotificationBadgeService
     {
         Task<int> GetUnreadCountAsync(ClaimsPrincipal user);
+        void Invalidate(ClaimsPrincipal user);
     }
 
     public class NotificationBadgeService : INotificationBadgeService
@@ -29,6 +30,15 @@ namespace Easy_Learn.UI.Services
             _tokenStore = tokenStore;
         }
 
+        public void Invalidate(ClaimsPrincipal user)
+        {
+            var userId = user.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!string.IsNullOrEmpty(userId))
+            {
+                _cache.TryRemove(userId, out _);
+            }
+        }
+
         public async Task<int> GetUnreadCountAsync(ClaimsPrincipal user)
         {
             var userId = user.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -44,8 +54,8 @@ namespace Easy_Learn.UI.Services
                 if (string.IsNullOrEmpty(token))
                     return 0;
 
-                var items = await _client.GetByUser4Async();
-                var count = items?.Count ?? 0;
+                var items = await _client.GetUserNotificationsFullAsync();
+                var count = items?.Count(n => !n.IsRead) ?? 0;
 
                 _cache[userId] = (count, DateTime.UtcNow);
                 return count;

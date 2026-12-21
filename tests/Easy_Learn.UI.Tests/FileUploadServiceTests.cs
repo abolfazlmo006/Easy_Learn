@@ -242,6 +242,37 @@ public sealed class FileUploadServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task SaveAvatarAsync_AcceptsValidPng_AndRejectsSpoofedExtensionOrTraversal()
+    {
+        var webRoot = Path.Combine(_root, "wwwroot");
+        var environment = new Mock<IWebHostEnvironment>();
+        environment.SetupGet(e => e.WebRootPath).Returns(webRoot);
+        var service = new FileUploadService(environment.Object);
+
+        Assert.Equal(Path.Combine(webRoot, "Images", "avatars"), service.AvatarImageDirectory);
+
+        var ok = await service.SaveAvatarAsync(CreateFile(OnePixelPng, "avatar.png", "image/png"));
+        Assert.True(ok.Success, ok.ErrorMessage);
+        Assert.NotNull(ok.FileName);
+        Assert.Matches("^[0-9a-f]{32}\\.png$", ok.FileName!);
+        Assert.True(File.Exists(Path.Combine(service.AvatarImageDirectory, ok.FileName!)));
+
+        var spoofed = await service.SaveAvatarAsync(CreateFile("not a jpeg"u8.ToArray(), "avatar.jpg", "image/jpeg"));
+        Assert.False(spoofed.Success);
+        Assert.Null(spoofed.FileName);
+
+        var traversal = await service.SaveAvatarAsync(CreateFile(OnePixelPng, "../evil.png", "image/png"));
+        Assert.False(traversal.Success);
+        Assert.Null(traversal.FileName);
+
+        // Only the valid PNG should exist in the avatars directory.
+        Assert.Single(Directory.EnumerateFiles(service.AvatarImageDirectory));
+
+        service.DeleteAvatar(ok.FileName);
+        Assert.False(File.Exists(Path.Combine(service.AvatarImageDirectory, ok.FileName!)));
+    }
+
+    [Fact]
     public void DeleteFile_WithPathTraversalName_DoesNotDeleteOutsideRoot()
     {
         Directory.CreateDirectory(_root);

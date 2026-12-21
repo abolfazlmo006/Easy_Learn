@@ -1,10 +1,8 @@
 @model GetOrderDetailVM
 @{
+    Layout = "~/Views/Shared/_LayoutUser.cshtml";
     ViewData["Title"] = "سبد خرید";
     var hasItems = Model?.CourseListDtos != null && Model.CourseListDtos.Any();
-}
-@section css {
-    <link href="~/CSS/user-dashboard.css" rel="stylesheet" />
 }
 
 <div class="cart-shell">
@@ -53,12 +51,15 @@
                                 <div class="uds-cart-item-price @(item.IsFree ? "free" : "")">
                                     @(item.IsFree ? "رایگان" : $"{item.Price:N0} تومان")
                                 </div>
-                                <a asp-action="Delete" asp-route-id="@item.Id" class="uds-cart-item-remove"
-                                   title="حذف از سبد خرید" aria-label="حذف @item.Name از سبد خرید"
-                                   data-confirm-title="حذف از سبد خرید"
-                                   data-confirm="آیا از حذف دوره «@item.Name» از سبد خرید مطمئن هستید؟">
-                                    <i class="fas fa-trash-can" aria-hidden="true"></i>
-                                </a>
+                                <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="uds-cart-item-remove"
+                                            title="حذف از سبد خرید" aria-label="حذف @item.Name از سبد خرید"
+                                            data-confirm-title="حذف از سبد خرید"
+                                            data-confirm="آیا از حذف دوره «@item.Name» از سبد خرید مطمئن هستید؟">
+                                        <i class="fas fa-trash-can" aria-hidden="true"></i>
+                                    </button>
+                                </form>
                             </div>
                         </div>
                     }

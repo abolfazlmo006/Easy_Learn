@@ -14,5 +14,6 @@ namespace Easy_Learn.Domain.Entities
         public string UserId { get; set; } = null!; // required column
         public UserEntity User { get; set; } = null!; // required relationship
         public DateTime DateTime { get; set; }
+        public bool IsRead { get; set; }
     }
 }

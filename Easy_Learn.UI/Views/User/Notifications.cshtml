@@ -1,98 +1,167 @@
-﻿@model List<GetNotificationVM>
+﻿@using System.Text.RegularExpressions
+@using Easy_Learn.UI.Helpers
+@model List<GetNotificationVM>
 @{
     ViewData["Title"] = "اعلانات";
     Layout = "~/Views/Shared/_LayoutUser.cshtml";
+
+    var items = Model ?? new List<GetNotificationVM>();
+    var unreadCount = items.Count(n => !n.IsRead);
 }
 
 @functions {
-    /// <summary>Icon and bubble color based on the notification topic</summary>
-    static (string Icon, string Cls) NotifIcon(string title)
+    static (string Icon, string Cls, string Category) NotifMeta(string? title)
     {
-        title = title ?? "";
-        if (title.Contains("تایید") || title.Contains("ثبت‌نام") || title.Contains("خوش")) return ("fa-user-check", "unx-ic-success");
-        if (title.Contains("نظر") || title.Contains("کامنت") || title.Contains("پاسخ")) return ("fa-comment-dots", "unx-ic-info");
-        if (title.Contains("خرید") || title.Contains("دوره") || title.Contains("دانلود")) return ("fa-graduation-cap", "unx-ic-primary");
-        if (title.Contains("تخفیف") || title.Contains("جشن") || title.Contains("ویژه")) return ("fa-gift", "unx-ic-warning");
-        return ("fa-bell", "unx-ic-primary");
+        var t = title ?? string.Empty;
+        if (t.Contains("خرید") || t.Contains("دوره") || t.Contains("دانلود") || t.Contains("سفارش") || t.Contains("تخفیف"))
+            return ("fa-graduation-cap", "unx-ic-primary", "course");
+        if (t.Contains("نظر") || t.Contains("کامنت") || t.Contains("پاسخ") || t.Contains("پرسش") || t.Contains("سوال"))
+            return ("fa-comment-dots", "unx-ic-info", "qa");
+        if (t.Contains("تایید") || t.Contains("ثبت‌نام") || t.Contains("خوش") || t.Contains("پروفایل") || t.Contains("رمز"))
+            return ("fa-user-check", "unx-ic-success", "system");
+        if (t.Contains("جشن") || t.Contains("ویژه"))
+            return ("fa-gift", "unx-ic-warning", "course");
+        return ("fa-bell", "unx-ic-primary", "system");
     }
 
-    /// <summary>Readable relative time</summary>
-    static string Relative(DateTimeOffset dt)
+    static string PlainText(string? html)
     {
-        var diff = DateTimeOffset.Now - dt;
-        if (diff.TotalMinutes < 1) return "همین حالا";
-        if (diff.TotalMinutes < 60) return $"{(int)diff.TotalMinutes} دقیقه پیش";
-        if (diff.TotalHours < 24) return $"{(int)diff.TotalHours} ساعت پیش";
-        if (diff.TotalDays < 7) return $"{(int)diff.TotalDays} روز پیش";
-        if (diff.TotalDays < 30) return $"{(int)(diff.TotalDays / 7)} هفته پیش";
-        return dt.ToString("yyyy/MM/dd");
+        if (string.IsNullOrEmpty(html)) return string.Empty;
+        return Regex.Replace(html, "<.*?>", string.Empty);
     }
 }
 
-<div class="uds-page-card">
+<div class="uds-page-card"
+     id="unxRoot"
+     data-mark-read-url="@Url.Action("MarkNotificationRead", "User")"
+     data-mark-all-url="@Url.Action("MarkAllNotificationsRead", "User")"
+     data-delete-url="@Url.Action("DeleteNotification", "User")">
+    <form id="unxCsrfForm" class="d-none" aria-hidden="true">
+        @Html.AntiForgeryToken()
+    </form>
+
     <div class="uds-page-card-header">
         <div class="uds-page-card-title">
-            <i class="fas fa-bell" style="color:var(--uds-warning)"></i>
+            <i class="fas fa-bell" style="color:var(--uds-warning)" aria-hidden="true"></i>
             اعلانات شما
-            @if (Model != null && Model.Any())
+            @if (items.Count > 0)
             {
-                <span class="uds-badge uds-badge-primary">@Model.Count</span>
+                <span class="uds-badge uds-badge-primary" id="unxTotalBadge">@items.Count</span>
+            }
+            @if (unreadCount > 0)
+            {
+                <span class="uds-badge uds-badge-warning" id="unxUnreadBadge">@unreadCount خوانده‌نشده</span>
             }
         </div>
-        @if (Model != null && Model.Any())
+        @if (items.Count > 0)
         {
-            <form asp-action="DeleteAllNotifications" method="post" onsubmit="return confirm('آیا از پاک کردن همه اعلانات مطمئن هستید؟')">
-                @Html.AntiForgeryToken()
-                <button type="submit" class="uds-btn uds-btn-danger">
-                    <i class="fas fa-trash"></i> پاک کردن همه
-                </button>
-            </form>
+            <div class="unx-head-actions">
+                <form asp-action="MarkAllNotificationsRead" method="post" class="d-inline" id="unxMarkAllForm">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="uds-btn uds-btn-outline" id="unxMarkAllBtn" @(unreadCount == 0 ? "disabled" : null)>
+                        <i class="fas fa-check-double" aria-hidden="true"></i> خواندن همه
+                    </button>
+                </form>
+                <form asp-action="DeleteAllNotifications" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <button type="submit"
+                            class="uds-btn uds-btn-danger"
+                            data-confirm-title="پاک کردن همه اعلانات"
+                            data-confirm="آیا از پاک کردن همه اعلانات مطمئن هستید؟">
+                        <i class="fas fa-trash" aria-hidden="true"></i> پاک کردن همه
+                    </button>
+                </form>
+            </div>
         }
     </div>
-    <div class="uds-page-card-body uds-nopad">
-        @if (Model != null && Model.Any())
-        {
-            <div class="unx-timeline">
-                @foreach (var item in Model)
-                {
-                    var (icon, iconCls) = NotifIcon(item.Title);
-                    var isNew = (DateTimeOffset.Now - item.DateTime).TotalHours <= 48;
-                    var isLong = !string.IsNullOrEmpty(item.Message) && item.Message.Length > 400;
 
-                    <article class="unx-item @(isNew ? "unx-new" : "")">
+    <div class="uds-page-card-body uds-nopad">
+        @if (items.Count > 0)
+        {
+            <div class="unx-filters" id="unxFilters" role="toolbar" aria-label="فیلتر دسته‌بندی اعلانات">
+                <button type="button" class="unx-chip active" data-filter="all" aria-pressed="true">همه</button>
+                <button type="button" class="unx-chip" data-filter="unread" aria-pressed="false">خوانده‌نشده</button>
+                <button type="button" class="unx-chip" data-filter="course" aria-pressed="false">دوره و خرید</button>
+                <button type="button" class="unx-chip" data-filter="qa" aria-pressed="false">پرسش و نظر</button>
+                <button type="button" class="unx-chip" data-filter="system" aria-pressed="false">سیستمی</button>
+            </div>
+
+            <div class="unx-timeline" id="unxTimeline">
+                @foreach (var item in items)
+                {
+                    var (icon, iconCls, category) = NotifMeta(item.Title);
+                    var isUnread = !item.IsRead;
+                    var isLong = PlainText(item.Message).Length > 260;
+
+                    <article class="unx-item @(isUnread ? "unx-new" : "")"
+                             data-notification-id="@item.Id"
+                             data-category="@category"
+                             data-read="@(item.IsRead ? "true" : "false")">
                         <div class="unx-rail">
-                            <div class="unx-dot @iconCls"><i class="fas @icon"></i></div>
+                            <div class="unx-dot @iconCls"><i class="fas @icon" aria-hidden="true"></i></div>
                             <span class="unx-line"></span>
                         </div>
                         <div class="unx-card">
                             <header class="unx-head">
                                 <h3 class="unx-title">
                                     @item.Title
-                                    @if (isNew)
+                                    @if (isUnread)
                                     {
-                                        <span class="unx-new-badge">جدید</span>
+                                        <span class="unx-new-badge">خوانده‌نشده</span>
                                     }
                                 </h3>
-                                <time class="unx-time" title="@item.DateTime.ToString("yyyy/MM/dd - HH:mm")">
-                                    <i class="fas fa-clock"></i>@Relative(item.DateTime)
+                                <time class="unx-time" title="@PersianDateHelper.ToJalaliDateTime(item.DateTime)">
+                                    <i class="fas fa-clock" aria-hidden="true"></i>@PersianDateHelper.ToRelativePersian(item.DateTime)
                                 </time>
                             </header>
                             <div class="unx-msg uds-richtext @(isLong ? "unx-clamped" : "")">@Html.Raw(item.Message)</div>
-                            @if (isLong)
-                            {
-                                <button type="button" class="unx-more">
-                                    <span>نمایش بیشتر</span> <i class="fas fa-chevron-down"></i>
-                                </button>
-                            }
+                            <div class="unx-actions">
+                                @if (isLong)
+                                {
+                                    <button type="button" class="unx-more">
+                                        <span>نمایش بیشتر</span> <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                                    </button>
+                                }
+                                <div class="unx-item-btns">
+                                    @if (isUnread)
+                                    {
+                                        <form asp-action="MarkNotificationRead" asp-route-id="@item.Id" method="post" class="d-inline unx-read-form">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="returnUrl" value="/Notifications" />
+                                            <button type="submit" class="uds-btn uds-btn-outline unx-read-btn" data-id="@item.Id">
+                                                <i class="fas fa-check" aria-hidden="true"></i> خواندم
+                                            </button>
+                                        </form>
+                                    }
+                                    <form asp-action="DeleteNotification" asp-route-id="@item.Id" method="post" class="d-inline unx-delete-form">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="uds-btn uds-btn-danger unx-delete-btn" data-id="@item.Id">
+                                            <i class="fas fa-trash-can" aria-hidden="true"></i> حذف
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
                         </div>
                     </article>
                 }
+            </div>
+
+            <div class="uds-empty d-none" id="unxFilterEmpty">
+                <div class="uds-empty-icon"><i class="fas fa-filter" aria-hidden="true"></i></div>
+                <div class="uds-empty-title">اعلانی در این دسته یافت نشد</div>
+                <div class="uds-empty-text">برای مشاهده سایر پیام‌ها، فیلتر «همه» را انتخاب کنید.</div>
+            </div>
+
+            <div class="uds-empty d-none" id="unxAllEmpty">
+                <div class="uds-empty-icon"><i class="fas fa-bell-slash" aria-hidden="true"></i></div>
+                <div class="uds-empty-title">هیچ اعلانی ندارید</div>
+                <div class="uds-empty-text">اعلانات جدید شما اینجا نمایش داده می‌شود</div>
             </div>
         }
         else
         {
             <div class="uds-empty">
-                <div class="uds-empty-icon"><i class="fas fa-bell-slash"></i></div>
+                <div class="uds-empty-icon"><i class="fas fa-bell-slash" aria-hidden="true"></i></div>
                 <div class="uds-empty-title">هیچ اعلانی ندارید</div>
                 <div class="uds-empty-text">اعلانات جدید شما اینجا نمایش داده می‌شود</div>
             </div>

@@ -34,6 +34,29 @@ namespace Easy_Learn.Infrastructure.Repositories
             await _context.Notifications.Where(n => n.UserId == UserId).ExecuteDeleteAsync(cancellationToken);
         }
 
+        public async Task<bool> DeleteForUser(string userId, int notificationId, CancellationToken cancellationToken = default)
+        {
+            var deleted = await _context.Notifications
+                .Where(n => n.Id == notificationId && n.UserId == userId)
+                .ExecuteDeleteAsync(cancellationToken);
+            return deleted > 0;
+        }
+
+        public async Task<bool> MarkAsRead(string userId, int notificationId, CancellationToken cancellationToken = default)
+        {
+            var updated = await _context.Notifications
+                .Where(n => n.Id == notificationId && n.UserId == userId)
+                .ExecuteUpdateAsync(setters => setters.SetProperty(n => n.IsRead, true), cancellationToken);
+            return updated > 0;
+        }
+
+        public async Task MarkAllAsRead(string userId, CancellationToken cancellationToken = default)
+        {
+            await _context.Notifications
+                .Where(n => n.UserId == userId && !n.IsRead)
+                .ExecuteUpdateAsync(setters => setters.SetProperty(n => n.IsRead, true), cancellationToken);
+        }
+
         public async Task<List<GetNotificationDto>> GetByUser(string UserId, CancellationToken cancellationToken = default)
         {
             var result = await _context.Notifications.AsNoTracking().Where(n => n.UserId == UserId).Select(n => new GetNotificationDto()
@@ -41,9 +64,37 @@ namespace Easy_Learn.Infrastructure.Repositories
                 Id = n.Id,
                 DateTime = n.DateTime,
                 Title = n.Title,
-                Message = n.Message
+                Message = n.Message,
+                IsRead = n.IsRead
             }).ToListAsync(cancellationToken);
             return result;
+        }
+
+        public async Task<List<GetNotificationDto>> GetRecentByUser(string userId, int take, CancellationToken cancellationToken = default)
+        {
+            return await _context.Notifications
+                .AsNoTracking()
+                .Where(n => n.UserId == userId)
+                .OrderByDescending(n => n.DateTime)
+                .ThenByDescending(n => n.Id)
+                .Take(take)
+                .Select(n => new GetNotificationDto()
+                {
+                    Id = n.Id,
+                    DateTime = n.DateTime,
+                    Title = n.Title,
+                    Message = n.Message,
+                    IsRead = n.IsRead
+                })
+                .ToListAsync(cancellationToken);
+        }
+
+        public Task<int> GetUnreadCount(string userId, CancellationToken cancellationToken = default)
+        {
+            return _context.Notifications
+                .AsNoTracking()
+                .Where(n => n.UserId == userId && !n.IsRead)
+                .CountAsync(cancellationToken);
         }
 
         public Task<int> Broadcast(string title, string message, string? roleName, DateTime dateTime, CancellationToken cancellationToken = default)

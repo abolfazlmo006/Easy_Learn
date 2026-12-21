@@ -1,9 +1,8 @@
+@using Easy_Learn.UI.Helpers
 @model ICollection<Easy_Learn.UI.Services.Base.GetOrderDetailDto>
 @{
+    Layout = "~/Views/Shared/_LayoutUser.cshtml";
     ViewData["Title"] = "جزئیات سفارش";
-}
-@section css {
-    <link href="~/CSS/user-dashboard.css" rel="stylesheet" />
 }
 
 <div class="cart-shell">
@@ -20,40 +19,44 @@
                     {
                         <div class="mb-4">
                             <div class="uds-order-meta">
-                                <span><i class="fas fa-calendar-check"></i><strong>تاریخ تکمیل:</strong> @(order.FinalyTime?.ToString("yyyy/MM/dd HH:mm") ?? "تکمیل نشده")</span>
+                                <span><i class="fas fa-calendar-check"></i><strong>تاریخ تکمیل:</strong> @(order.FinalyTime.HasValue ? PersianDateHelper.ToJalaliDateTime(order.FinalyTime.Value) : "تکمیل نشده")</span>
                                 <span><i class="fas fa-coins"></i><strong>مبلغ کل:</strong> @order.TotalPrice.ToString("N0") تومان</span>
                             </div>
 
                             @if (order.CourseListDtos != null && order.CourseListDtos.Any())
                             {
-                                <table class="uds-table">
-                                    <thead>
-                                        <tr>
-                                            <th>دوره</th>
-                                            <th>توضیحات</th>
-                                            <th>قیمت</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        @foreach (var course in order.CourseListDtos)
-                                        {
+                                <div class="table-responsive">
+                                    <table class="uds-table">
+                                        <thead>
                                             <tr>
-                                                <td>@course.Name</td>
-                                                <td style="font-size:0.85rem;">@course.ShortDescription</td>
-                                                <td>
-                                                    @if (course.IsFree)
-                                                    {
-                                                        <span class="uds-badge uds-badge-success">رایگان</span>
-                                                    }
-                                                    else
-                                                    {
-                                                        <span>@course.Price.ToString("N0") تومان</span>
-                                                    }
-                                                </td>
+                                                <th>دوره</th>
+                                                <th>توضیحات</th>
+                                                <th>قیمت</th>
                                             </tr>
-                                        }
-                                    </tbody>
-                                </table>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var course in order.CourseListDtos)
+                                            {
+                                                <tr>
+                                                    <td>
+                                                        <a asp-controller="Home" asp-action="Details" asp-route-id="@course.Id" class="uds-order-course-link">@course.Name</a>
+                                                    </td>
+                                                    <td class="uds-order-desc">@course.ShortDescription</td>
+                                                    <td>
+                                                        @if (course.IsFree)
+                                                        {
+                                                            <span class="uds-badge uds-badge-success">رایگان</span>
+                                                        }
+                                                        else
+                                                        {
+                                                            <span>@course.Price.ToString("N0") تومان</span>
+                                                        }
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
                             }
                         </div>
                     }

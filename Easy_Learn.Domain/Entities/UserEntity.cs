@@ -9,6 +9,7 @@ namespace Easy_Learn.Domain.Entities
         public bool IsDeleted { get; set; }
         public DateTime? DeletedAt { get; set; }
         public int Age { get; set; }
+        public string? Avatar { get; set; }
         public TeacherEntity? Teacher { get; set; }
         public List<CourseEntityUserEntity>? Courses { get; set; }
         public RequestForTeacherEntity? RequestForTeacher { get; set; }

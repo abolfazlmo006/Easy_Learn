@@ -9,5 +9,7 @@ namespace Easy_Learn.UI.ViewModels.UserVM
         public string Message { get; set; }
 
         public DateTimeOffset DateTime { get; set; }
+
+        public bool IsRead { get; set; }
     }
 }

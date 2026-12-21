@@ -7,5 +7,6 @@ namespace Easy_Learn.Application.DTOs.AnswerQuestionDto
         public string Description { get; set; }
         public DateTime CreatedTime { get; set; }
         public string? UserName { get; set; }
+        public int QuestionCourseId { get; set; }
     }
 }

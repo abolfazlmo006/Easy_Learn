@@ -1,9 +1,29 @@
 ﻿@using System.Security.Claims
-@inject IClient _client
+@inject INotificationBadgeService _notificationBadge
+@inject ICartBadgeService _cartBadge
 @{
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
     var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
     Func<string, string?, bool> isActive = (ctrl, act) => currentController == ctrl && (act == null || currentAction == act);
+
+    var unreadCount = 0;
+    var cartCount = 0;
+    if (User.Identity?.IsAuthenticated == true)
+    {
+        try
+        {
+            var unreadTask = _notificationBadge.GetUnreadCountAsync(User);
+            var cartTask = _cartBadge.GetItemCountAsync(User, Context.RequestAborted);
+            await Task.WhenAll(unreadTask, cartTask);
+            unreadCount = unreadTask.Result;
+            cartCount = cartTask.Result;
+        }
+        catch
+        {
+            unreadCount = 0;
+            cartCount = 0;
+        }
+    }
 }
 
 <!DOCTYPE html>
@@ -34,9 +54,9 @@
 <body class="ud-shell">
     <a class="skip-link" href="#main-content">پرش به محتوای اصلی</a>
     <div class="uds-wrapper">
-        <aside class="uds-sidebar">
+        <aside class="uds-sidebar" aria-label="منوی پنل کاربری">
             <div class="uds-sidebar-brand">
-                <div class="uds-sidebar-brand-icon"><i class="fas fa-graduation-cap"></i></div>
+                <div class="uds-sidebar-brand-icon" aria-hidden="true"><i class="fas fa-graduation-cap" aria-hidden="true"></i></div>
                 <span class="uds-sidebar-brand-text">پنل کاربری</span>
             </div>
             <ul class="uds-sidebar-nav">
@@ -45,22 +65,40 @@
                 <li><a asp-controller="User" asp-action="ChangePassword" class="@(isActive("User", "ChangePassword") ? "active" : "")" aria-current="@(isActive("User", "ChangePassword") ? "page" : null)"><i class="fas fa-key" aria-hidden="true"></i> تغییر رمز عبور</a></li>
                 <li><a asp-controller="User" asp-action="Questions" class="@(isActive("User", "Questions") ? "active" : "")" aria-current="@(isActive("User", "Questions") ? "page" : null)"><i class="fas fa-circle-question" aria-hidden="true"></i> پرسش و پاسخ‌ها</a></li>
                 <li><a asp-controller="User" asp-action="Comments" class="@(isActive("User", "Comments") ? "active" : "")" aria-current="@(isActive("User", "Comments") ? "page" : null)"><i class="fas fa-comment-dots" aria-hidden="true"></i> نظرات من</a></li>
-                <li><a asp-controller="User" asp-action="Notifications" class="@(isActive("User", "Notifications") ? "active" : "")" aria-current="@(isActive("User", "Notifications") ? "page" : null)"><i class="fas fa-bell" aria-hidden="true"></i> اعلانات</a></li>
+                <li>
+                    <a asp-controller="User" asp-action="Notifications" class="@(isActive("User", "Notifications") ? "active" : "")" aria-current="@(isActive("User", "Notifications") ? "page" : null)">
+                        <i class="fas fa-bell" aria-hidden="true"></i>
+                        <span>اعلانات</span>
+                        @if (unreadCount > 0)
+                        {
+                            <span class="uds-nav-badge" aria-label="@unreadCount اعلان خوانده‌نشده">@(unreadCount > 99 ? "99+" : unreadCount.ToString())</span>
+                        }
+                    </a>
+                </li>
                 <li><a asp-controller="Favorite" asp-action="Index" class="@(isActive("Favorite", null) ? "active" : "")" aria-current="@(isActive("Favorite", null) ? "page" : null)"><i class="fas fa-heart" aria-hidden="true"></i> علاقه‌مندی‌ها</a></li>
-                <li class="uds-nav-sep"></li>
-                <li><a asp-controller="Cart" asp-action="ShowCart" class="@(isActive("Cart", "ShowCart") ? "active" : "")" aria-current="@(isActive("Cart", "ShowCart") ? "page" : null)"><i class="fas fa-cart-shopping" aria-hidden="true"></i> سبد خرید</a></li>
+                <li class="uds-nav-sep" role="separator"></li>
+                <li>
+                    <a asp-controller="Cart" asp-action="ShowCart" class="@(isActive("Cart", "ShowCart") ? "active" : "")" aria-current="@(isActive("Cart", "ShowCart") ? "page" : null)">
+                        <i class="fas fa-cart-shopping" aria-hidden="true"></i>
+                        <span>سبد خرید</span>
+                        @if (cartCount > 0)
+                        {
+                            <span class="uds-nav-badge" aria-label="@cartCount دوره در سبد خرید">@(cartCount > 99 ? "99+" : cartCount.ToString())</span>
+                        }
+                    </a>
+                </li>
                 <li><a asp-controller="Cart" asp-action="OrderHistory" class="@(isActive("Cart", "OrderHistory") || isActive("Cart", "OrderHistoryDetail") ? "active" : "")" aria-current="@(isActive("Cart", "OrderHistory") || isActive("Cart", "OrderHistoryDetail") ? "page" : null)"><i class="fas fa-clock-rotate-left" aria-hidden="true"></i> تاریخچه خرید</a></li>
                 @if (User.IsInRole("Teacher"))
                 {
-                    <li class="uds-nav-sep"></li>
-                    <li><a asp-controller="Teacher" asp-action="Index"><i class="fas fa-chalkboard-user"></i> پنل مدرس</a></li>
+                    <li class="uds-nav-sep" role="separator"></li>
+                    <li><a asp-controller="Teacher" asp-action="Index"><i class="fas fa-chalkboard-user" aria-hidden="true"></i> پنل مدرس</a></li>
                 }
                 @if (User.IsInRole("Admin"))
                 {
-                    <li><a asp-area="Admin" asp-controller="Home" asp-action="Index"><i class="fas fa-shield-halved"></i> پنل مدیریت</a></li>
+                    <li><a asp-area="Admin" asp-controller="Home" asp-action="Index"><i class="fas fa-shield-halved" aria-hidden="true"></i> پنل مدیریت</a></li>
                 }
-                <li class="uds-nav-sep"></li>
-                <li><a href="/"><i class="fas fa-arrow-right-from-bracket"></i> بازگشت به سایت</a></li>
+                <li class="uds-nav-sep" role="separator"></li>
+                <li><a href="/"><i class="fas fa-arrow-right-from-bracket" aria-hidden="true"></i> بازگشت به سایت</a></li>
             </ul>
             <div class="uds-sidebar-footer">EasyLearn © @DateTime.Now.Year</div>
         </aside>
@@ -72,10 +110,15 @@
                     <span>@ViewData["Title"]</span>
                 </div>
                 <div class="uds-topbar-actions">
+                    <button type="button" id="udCmdOpenBtn" class="uds-cmd-trigger" data-ud-cmd-open aria-haspopup="dialog" aria-controls="udCommandPalette" aria-label="جستجوی سریع (Ctrl+K)">
+                        <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+                        <span class="uds-cmd-trigger-label">جستجوی سریع</span>
+                        <kbd class="uds-cmd-kbd" dir="ltr">Ctrl+K</kbd>
+                    </button>
                     <partial name="_DarkModeToggle" />
-                    <a href="/" class="uds-btn uds-btn-outline"><i class="fas fa-globe"></i> سایت</a>
-                    <form method="post" asp-controller="Authentication" asp-action="LogOut">
-                        <button type="submit" class="uds-btn uds-btn-danger"><i class="fas fa-right-from-bracket"></i> خروج</button>
+                    <a href="/" class="uds-btn uds-btn-outline uds-topbar-site-btn" aria-label="بازگشت به سایت"><i class="fas fa-globe" aria-hidden="true"></i><span class="uds-topbar-btn-label">سایت</span></a>
+                    <form method="post" asp-controller="Authentication" asp-action="LogOut" class="uds-topbar-logout-form">
+                        <button type="submit" class="uds-btn uds-btn-danger uds-topbar-logout-btn" aria-label="خروج از حساب"><i class="fas fa-right-from-bracket" aria-hidden="true"></i><span class="uds-topbar-btn-label">خروج</span></button>
                     </form>
                 </div>
             </header>
@@ -86,6 +129,126 @@
         </div>
     </div>
 
+    <div id="udCommandPalette" class="ud-cmd" role="dialog" aria-modal="true" aria-labelledby="udCmdTitle" hidden>
+        <div class="ud-cmd-backdrop" data-ud-cmd-close></div>
+        <div class="ud-cmd-panel">
+            <div class="ud-cmd-head">
+                <i class="fas fa-magnifying-glass ud-cmd-search-icon" aria-hidden="true"></i>
+                <label id="udCmdTitle" for="udCmdInput" class="visually-hidden">جستجوی سریع در پنل کاربری</label>
+                <input id="udCmdInput" type="search" class="ud-cmd-input" placeholder="جستجوی صفحه یا اقدام... (مثال: پروفایل، سبد خرید، profile)" autocomplete="off" spellcheck="false" />
+                <button type="button" class="ud-cmd-close" data-ud-cmd-close aria-label="بستن جستجوی سریع">
+                    <kbd class="uds-cmd-kbd" dir="ltr">Esc</kbd>
+                </button>
+            </div>
+            <ul id="udCmdList" class="ud-cmd-list" role="listbox" aria-label="دستورات سریع">
+                <li role="option" aria-selected="false" data-keywords="dashboard home panel user داشبورد خانه پنل">
+                    <a asp-controller="User" asp-action="Index" class="ud-cmd-item">
+                        <i class="fas fa-gauge-high" aria-hidden="true"></i>
+                        <span class="ud-cmd-item-title">داشبورد</span>
+                        <span class="ud-cmd-item-hint">نمای کلی حساب و دوره‌ها</span>
+                    </a>
+                </li>
+                <li role="option" aria-selected="false" data-keywords="edit profile avatar account ویرایش پروفایل حساب تصویر">
+                    <a asp-controller="User" asp-action="Edit" class="ud-cmd-item">
+                        <i class="fas fa-user-pen" aria-hidden="true"></i>
+                        <span class="ud-cmd-item-title">ویرایش پروفایل</span>
+                        <span class="ud-cmd-item-hint">اطلاعات کاربری و تصویر</span>
+                    </a>
+                </li>
+                <li role="option" aria-selected="false" data-keywords="password security change رمز عبور پسورد امنیت تغییر رمز">
+                    <a asp-controller="User" asp-action="ChangePassword" class="ud-cmd-item">
+                        <i class="fas fa-key" aria-hidden="true"></i>
+                        <span class="ud-cmd-item-title">تغییر رمز عبور</span>
+                        <span class="ud-cmd-item-hint">به‌روزرسانی رمز ورود</span>
+                    </a>
+                </li>
+                <li role="option" aria-selected="false" data-keywords="questions answers qa پرسش پاسخ سوال جواب">
+                    <a asp-controller="User" asp-action="Questions" class="ud-cmd-item">
+                        <i class="fas fa-circle-question" aria-hidden="true"></i>
+                        <span class="ud-cmd-item-title">پرسش و پاسخ‌ها</span>
+                        <span class="ud-cmd-item-hint">سوال‌ها و پاسخ‌های من</span>
+                    </a>
+                </li>
+                <li role="option" aria-selected="false" data-keywords="comments reviews نظرات کامنت دیدگاه">
+                    <a asp-controller="User" asp-action="Comments" class="ud-cmd-item">
+                        <i class="fas fa-comment-dots" aria-hidden="true"></i>
+                        <span class="ud-cmd-item-title">نظرات من</span>
+                        <span class="ud-cmd-item-hint">مدیریت دیدگاه‌های ثبت‌شده</span>
+                    </a>
+                </li>
+                <li role="option" aria-selected="false" data-keywords="notifications alerts messages اعلانات اعلان پیام">
+                    <a asp-controller="User" asp-action="Notifications" class="ud-cmd-item">
+                        <i class="fas fa-bell" aria-hidden="true"></i>
+                        <span class="ud-cmd-item-title">اعلانات</span>
+                        @if (unreadCount > 0)
+                        {
+                            <span class="uds-nav-badge ud-cmd-badge">@(unreadCount > 99 ? "99+" : unreadCount.ToString())</span>
+                        }
+                        <span class="ud-cmd-item-hint">پیام‌ها و رویدادها</span>
+                    </a>
+                </li>
+                <li role="option" aria-selected="false" data-keywords="favorites wishlist bookmark علاقه‌مندی علاقه نشان شده">
+                    <a asp-controller="Favorite" asp-action="Index" class="ud-cmd-item">
+                        <i class="fas fa-heart" aria-hidden="true"></i>
+                        <span class="ud-cmd-item-title">علاقه‌مندی‌ها</span>
+                        <span class="ud-cmd-item-hint">دوره‌های ذخیره‌شده</span>
+                    </a>
+                </li>
+                <li role="option" aria-selected="false" data-keywords="cart basket checkout سبد خرید پرداخت">
+                    <a asp-controller="Cart" asp-action="ShowCart" class="ud-cmd-item">
+                        <i class="fas fa-cart-shopping" aria-hidden="true"></i>
+                        <span class="ud-cmd-item-title">سبد خرید</span>
+                        @if (cartCount > 0)
+                        {
+                            <span class="uds-nav-badge ud-cmd-badge">@(cartCount > 99 ? "99+" : cartCount.ToString())</span>
+                        }
+                        <span class="ud-cmd-item-hint">تکمیل خرید دوره‌ها</span>
+                    </a>
+                </li>
+                <li role="option" aria-selected="false" data-keywords="orders history invoices purchases تاریخچه خرید سفارش فاکتور">
+                    <a asp-controller="Cart" asp-action="OrderHistory" class="ud-cmd-item">
+                        <i class="fas fa-clock-rotate-left" aria-hidden="true"></i>
+                        <span class="ud-cmd-item-title">تاریخچه خرید</span>
+                        <span class="ud-cmd-item-hint">سفارش‌های پیشین</span>
+                    </a>
+                </li>
+                <li role="option" aria-selected="false" data-keywords="courses browse explore catalog کاوش مشاهده دوره‌ها آموزش">
+                    <a asp-controller="Course" asp-action="Index" class="ud-cmd-item">
+                        <i class="fas fa-compass" aria-hidden="true"></i>
+                        <span class="ud-cmd-item-title">مشاهده دوره‌ها</span>
+                        <span class="ud-cmd-item-hint">جستجو در کاتالوگ آموزش</span>
+                    </a>
+                </li>
+                @if (User.IsInRole("Teacher"))
+                {
+                    <li role="option" aria-selected="false" data-keywords="teacher instructor panel پنل مدرس استاد">
+                        <a asp-controller="Teacher" asp-action="Index" class="ud-cmd-item">
+                            <i class="fas fa-chalkboard-user" aria-hidden="true"></i>
+                            <span class="ud-cmd-item-title">پنل مدرس</span>
+                            <span class="ud-cmd-item-hint">مدیریت دوره‌های شما</span>
+                        </a>
+                    </li>
+                }
+                @if (User.IsInRole("Admin"))
+                {
+                    <li role="option" aria-selected="false" data-keywords="admin management panel پنل مدیریت ادمین">
+                        <a asp-area="Admin" asp-controller="Home" asp-action="Index" class="ud-cmd-item">
+                            <i class="fas fa-shield-halved" aria-hidden="true"></i>
+                            <span class="ud-cmd-item-title">پنل مدیریت</span>
+                            <span class="ud-cmd-item-hint">تنظیمات و گزارش‌های سایت</span>
+                        </a>
+                    </li>
+                }
+            </ul>
+            <div id="udCmdEmpty" class="ud-cmd-empty" hidden>موردی برای جستجوی شما یافت نشد.</div>
+            <div class="ud-cmd-foot">
+                <span><kbd class="uds-cmd-kbd" dir="ltr">↑↓</kbd> جابه‌جایی</span>
+                <span><kbd class="uds-cmd-kbd" dir="ltr">Enter</kbd> باز کردن</span>
+                <span><kbd class="uds-cmd-kbd" dir="ltr">Esc</kbd> بستن</span>
+            </div>
+        </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.7/dist/sweetalert2.all.min.js"></script>
     <partial name="_CommonScripts" model="@(true)" />
     @{
@@ -93,6 +256,7 @@
         ViewData["SidebarSelector"] = ".uds-sidebar";
     }
     <partial name="_SidebarToggleScript" />
+    <script src="~/js/pages/user-command-palette.js"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

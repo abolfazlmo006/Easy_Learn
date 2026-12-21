@@ -112,10 +112,15 @@ namespace Easy_Learn.UI.Services.FileUpload
 
         public string CourseImageDirectory => Path.Combine(WebRoot, "Images", "course");
 
+        public string AvatarImageDirectory => Path.Combine(WebRoot, "Images", "avatars");
+
         public string VideoDirectory => Path.Combine(WebRoot, "Videos");
 
         public Task<UploadResult> SaveCourseImageAsync(IFormFile? file, CancellationToken cancellationToken = default) =>
             SaveImageAsync(file, CourseImageDirectory, cancellationToken);
+
+        public Task<UploadResult> SaveAvatarAsync(IFormFile? file, CancellationToken cancellationToken = default) =>
+            SaveImageAsync(file, AvatarImageDirectory, cancellationToken);
 
         public Task<UploadResult> SaveVideoAsync(IFormFile? file, CancellationToken cancellationToken = default) =>
             SaveVideoAsync(file, VideoDirectory, cancellationToken);
@@ -131,6 +136,8 @@ namespace Easy_Learn.UI.Services.FileUpload
             SaveAsync(file, rootDirectory, VideoPolicy, cancellationToken, maxSizeBytes);
 
         public void DeleteCourseImage(string? fileName) => DeleteFile(CourseImageDirectory, fileName);
+
+        public void DeleteAvatar(string? fileName) => DeleteFile(AvatarImageDirectory, fileName);
 
         public void DeleteVideo(string? fileName) => DeleteFile(VideoDirectory, fileName);
 

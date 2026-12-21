@@ -76,7 +76,9 @@ namespace Easy_Learn.UI.Controllers
         }
 
         [Authorize]
-        public async Task<ActionResult> Delete(int Id, int? courseId = null)
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<ActionResult> Delete(int Id, int? courseId = null, string? returnUrl = null)
         {
             try
             {
@@ -90,6 +92,11 @@ namespace Easy_Learn.UI.Controllers
                     ? api.ToUserMessage()
                     : "حذف پرسش با خطا مواجه شد";
             }
+            if (!string.IsNullOrWhiteSpace(returnUrl) && Url != null && Url.IsLocalUrl(returnUrl))
+            {
+                return Redirect(returnUrl);
+            }
+
             if (courseId != null)
             {
                 return Redirect($"/Details/{courseId}/Questions");
