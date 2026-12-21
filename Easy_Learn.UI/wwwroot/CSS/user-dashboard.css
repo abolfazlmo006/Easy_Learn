@@ -1,6 +1,7 @@
 ﻿/* =====================================================
    EasyLearn User Dashboard + Cart Design System
-   Emerald-Teal palette, RTL-ready
+   "Easy Notebook" palette: Ink Navy, Persian Turquoise,
+   Warm Saffron accent, Pomegranate complement, Warm Paper
    Scoped under .ud-shell (dashboard) / .cart-shell (cart flow)
    so it never collides with the Admin/Teacher panel tokens
    defined in admin-dashboard.css
@@ -8,44 +9,44 @@
 
 .ud-shell,
 .cart-shell {
-  --uds-primary: #059669;
-  --uds-primary-dark: #047857;
-  --uds-primary-light: #d1fae5;
+  --uds-primary: #0f766e;
+  --uds-primary-dark: #115e59;
+  --uds-primary-light: #d5f5ef;
   /* "-fill" tokens back solid buttons/hero/badges that carry white text.
-     In light mode they match --uds-primary/etc exactly; dark mode gives
-     them their own deeper values so white text stays legible (see
-     dark-mode.css) instead of sitting on a pastel background. */
-  --uds-primary-fill: #059669;
-  --uds-primary-fill-dark: #047857;
-  --uds-accent: #0d9488;
-  --uds-accent-light: #ccfbf1;
-  --uds-accent-fill: #0d9488;
-  --uds-success: #22c55e;
+     In light mode they match --uds-primary/etc; dark mode gives them
+     deep values so white text stays crisp (see dark-mode.css). */
+  --uds-primary-fill: #0f766e;
+  --uds-primary-fill-dark: #115e59;
+  --uds-accent: #b45309;
+  --uds-accent-light: #fdf0d3;
+  --uds-accent-fill: #e8a317;
+  --uds-success: #15803d;
   --uds-success-light: #dcfce7;
-  --uds-danger: #ef4444;
-  --uds-danger-light: #fee2e2;
-  --uds-danger-fill: #ef4444;
-  --uds-warning: #f59e0b;
+  --uds-danger: #9f1239;
+  --uds-danger-light: #ffe4e6;
+  --uds-danger-fill: #9f1239;
+  --uds-warning: #92400e;
   --uds-warning-light: #fef3c7;
-  --uds-info: #0891b2;
-  --uds-info-light: #cffafe;
-  --uds-info-fill: #0891b2;
-  --uds-dark: #0f2a20;
-  --uds-sidebar-bg: #0b2118;
-  --uds-sidebar-hover: #123527;
-  --uds-light: #eef6f2;
-  --uds-body-bg: #f4faf7;
-  --uds-card-bg: #ffffff;
-  --uds-text-main: #142b22;
-  --uds-text-muted: #5b6b64;
-  --uds-border-color: #e1ece6;
-  --uds-shadow-sm: 0 1px 2px 0 rgba(4, 60, 44, 0.06);
-  --uds-shadow: 0 4px 6px -1px rgba(4, 60, 44, 0.1), 0 2px 4px -2px rgba(4, 60, 44, 0.08);
-  --uds-shadow-lg: 0 10px 15px -3px rgba(4, 60, 44, 0.12), 0 4px 6px -4px rgba(4, 60, 44, 0.08);
-  --uds-radius-sm: 8px;
-  --uds-radius: 12px;
-  --uds-radius-lg: 16px;
-  --uds-transition: all 0.25s ease;
+  --uds-info: #0369a1;
+  --uds-info-light: #e0f2fe;
+  --uds-info-fill: #0369a1;
+  --uds-dark: #14213d;
+  --uds-sidebar-bg: #121e36;
+  --uds-sidebar-hover: #1d2f52;
+  --uds-light: #efe6d4;
+  --uds-body-bg: #f7f1e3;
+  --uds-card-bg: #fffdf8;
+  --uds-text-main: #14213d;
+  --uds-text-muted: #4e5968;
+  --uds-border-color: #dfd3bc;
+  --uds-shadow-sm: 2px 2px 0 rgba(20, 33, 61, 0.08);
+  --uds-shadow: 4px 4px 0 rgba(20, 33, 61, 0.11);
+  --uds-shadow-lg: 6px 6px 0 rgba(20, 33, 61, 0.15);
+  --uds-shadow-accent: 5px 5px 0 var(--uds-accent-fill);
+  --uds-radius-sm: 7px;
+  --uds-radius: 10px;
+  --uds-radius-lg: 14px;
+  --uds-transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .ud-shell *,
@@ -84,7 +85,7 @@
 .uds-sidebar {
   width: 264px;
   background: var(--uds-sidebar-bg);
-  color: #a9c4b8;
+  color: #b9c5d9;
   display: flex;
   flex-direction: column;
   position: fixed;
@@ -95,6 +96,7 @@
   transition: var(--uds-transition);
   overflow-y: auto;
   overflow-x: hidden;
+  border-left: 1px solid rgba(232, 163, 23, 0.22);
 }
 
 .uds-sidebar-brand {
@@ -102,7 +104,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .uds-sidebar-brand-icon {
@@ -110,18 +112,19 @@
   height: 40px;
   border-radius: var(--uds-radius);
   flex-shrink: 0;
-  background: linear-gradient(135deg, var(--uds-primary-fill), var(--uds-accent-fill));
+  background: var(--uds-accent-fill);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
+  color: #14213d;
   font-size: 18px;
+  box-shadow: 3px 3px 0 rgba(15, 118, 110, 0.85);
 }
 
 .uds-sidebar-brand-text {
-  color: #fff;
+  color: #fffdf8;
   font-size: 1.1rem;
-  font-weight: 700;
+  font-weight: 800;
 }
 
 .uds-sidebar-nav {
@@ -141,22 +144,25 @@
   gap: 12px;
   padding: 11px 14px;
   border-radius: var(--uds-radius-sm);
-  color: #9db8ac;
+  color: #b9c5d9;
   text-decoration: none;
   font-size: 0.92rem;
   font-weight: 500;
   transition: var(--uds-transition);
+  border-right: 3px solid transparent;
 }
 
 .uds-sidebar-nav a:hover,
 .uds-sidebar-nav a.active {
   background: var(--uds-sidebar-hover);
-  color: #fff;
+  color: #fffdf8;
 }
 
 .uds-sidebar-nav a.active {
-  background: linear-gradient(135deg, var(--uds-primary-fill), var(--uds-accent-fill));
-  box-shadow: var(--uds-shadow-sm);
+  background: var(--uds-primary-fill);
+  border-right-color: var(--uds-accent-fill);
+  font-weight: 700;
+  box-shadow: 3px 3px 0 rgba(8, 14, 28, 0.35);
 }
 
 .uds-sidebar-nav a i {
@@ -167,15 +173,15 @@
 
 .uds-sidebar-nav .uds-nav-sep {
   height: 1px;
-  background: rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.08);
   margin: 10px 6px;
 }
 
 .uds-sidebar-footer {
   padding: 14px 20px;
-  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
   font-size: 0.78rem;
-  color: #5f7c70;
+  color: #7f8fa9;
   text-align: center;
 }
 
@@ -345,7 +351,7 @@
 }
 .uds-form-control:focus {
   border-color: var(--uds-primary);
-  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.14);
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.18);
   outline: none;
 }
 .uds-form-control:disabled {
@@ -362,7 +368,7 @@
   margin-bottom: 20px;
   font-size: 0.88rem;
 }
-.uds-alert-info { background: var(--uds-primary-light); border: 1px solid rgba(5, 150, 105, 0.25); color: var(--uds-text-main); }
+.uds-alert-info { background: var(--uds-primary-light); border: 1px solid rgba(15, 118, 110, 0.28); color: var(--uds-text-main); }
 .uds-alert-danger { background: var(--uds-danger-light); border: 1px solid rgba(239, 68, 68, 0.25); color: var(--uds-danger); }
 
 /* ---------- Avatar ---------- */
@@ -390,13 +396,13 @@
   font-size: 0.7rem;
   font-weight: 700;
   line-height: 1;
-  background: var(--uds-primary-fill);
+  background: var(--uds-danger-fill);
   color: #fff;
 }
 
 .ud-shell .uds-sidebar-nav a.active .uds-nav-badge {
-  background: rgba(255, 255, 255, 0.24);
-  color: #fff;
+  background: var(--uds-accent-fill);
+  color: #14213d;
 }
 
 /* ---------- Topbar Command Trigger ---------- */
@@ -787,8 +793,8 @@ a.uds-activity-item:hover { background: var(--uds-light); padding-right: 10px; p
 
 .unx-item:hover .unx-card {
   border-color: var(--uds-primary);
-  box-shadow: 0 4px 16px rgba(5, 150, 105, 0.10);
-  transform: translateY(-1px);
+  box-shadow: var(--uds-shadow-sm);
+  transform: translate(-1px, -1px);
 }
 
 /* New notification: green side bar + soft background */
@@ -821,15 +827,9 @@ a.uds-activity-item:hover { background: var(--uds-light); padding-right: 10px; p
   font-size: 0.68rem;
   font-weight: 700;
   color: #fff;
-  background: var(--uds-primary);
+  background: var(--uds-danger-fill);
   padding: 2px 10px;
-  border-radius: 999px;
-  animation: unx-pulse 2s ease-in-out infinite;
-}
-
-@keyframes unx-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.35); }
-  50% { box-shadow: 0 0 0 5px rgba(5, 150, 105, 0); }
+  border-radius: 6px;
 }
 
 .unx-time {
@@ -992,10 +992,15 @@ a.uds-activity-item:hover { background: var(--uds-light); padding-right: 10px; p
 }
 
 .ud-shell .ud-bento-hero {
-  background: linear-gradient(135deg, var(--uds-primary-fill) 0%, var(--uds-accent-fill) 60%, var(--uds-info-fill) 100%);
-  border-color: transparent;
-  color: #fff;
-  box-shadow: var(--uds-shadow-lg);
+  background: linear-gradient(135deg, #14213d 0%, #0f4c5c 54%, #0f766e 100%);
+  border: 1px solid #14213d;
+  color: #fffdf8;
+  box-shadow: var(--uds-shadow-accent);
+}
+
+.ud-shell .ud-bento-hero:hover {
+  border-color: var(--uds-accent-fill);
+  box-shadow: 6px 6px 0 var(--uds-accent-fill);
 }
 
 .ud-shell .ud-bento-head {
@@ -1087,7 +1092,7 @@ a.uds-activity-item:hover { background: var(--uds-light); padding-right: 10px; p
 
 .ud-shell .ud-ring-fill {
   fill: none;
-  stroke: var(--uds-primary);
+  stroke: var(--uds-accent-fill);
   stroke-width: 7;
   stroke-linecap: round;
   transition: stroke-dashoffset 0.5s ease;
@@ -1128,7 +1133,7 @@ body.ud-cmd-open {
 .ud-shell .ud-cmd-backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(11, 33, 24, 0.55);
+  background: rgba(11, 18, 32, 0.62);
   backdrop-filter: blur(4px);
 }
 
@@ -1140,7 +1145,7 @@ body.ud-cmd-open {
   background: var(--uds-card-bg);
   border: 1px solid var(--uds-border-color);
   border-radius: var(--uds-radius-lg);
-  box-shadow: 0 24px 60px rgba(4, 30, 22, 0.28);
+  box-shadow: 0 24px 60px rgba(20, 33, 61, 0.28);
   overflow: hidden;
   display: flex;
   flex-direction: column;
