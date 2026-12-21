@@ -2,7 +2,9 @@ using AutoMapper;
 using Easy_Learn.UI.Controllers;
 using Easy_Learn.UI.Services;
 using Easy_Learn.UI.Services.Base;
+using Easy_Learn.UI.Services.FileUpload;
 using Easy_Learn.UI.ViewModels.UserVM;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
@@ -36,8 +38,12 @@ public sealed class UserPanelSecurityTests
         var client = new Mock<IClient>();
         var mapper = new Mock<IMapper>();
         var errorReporter = new Mock<IUiErrorReporter>();
+        var env = new Mock<IWebHostEnvironment>();
+        env.SetupGet(e => e.WebRootPath).Returns(Path.GetTempPath());
+        env.SetupGet(e => e.ContentRootPath).Returns(Path.GetTempPath());
+        var fileUploadService = new FileUploadService(env.Object);
 
-        var controller = new UserController(client.Object, mapper.Object, errorReporter.Object)
+        var controller = new UserController(client.Object, mapper.Object, errorReporter.Object, fileUploadService, Mock.Of<INotificationBadgeService>())
         {
             ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() }
         };

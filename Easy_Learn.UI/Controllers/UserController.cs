@@ -1,5 +1,6 @@
 using Easy_Learn.UI.Helpers;
 using Easy_Learn.UI.Services;
+using Easy_Learn.UI.Services.FileUpload;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
@@ -12,25 +13,139 @@ namespace Easy_Learn.UI.Controllers
         private readonly IClient _client;
         private readonly IMapper _mapper;
         private readonly IUiErrorReporter _errorReporter;
-        public UserController(IClient client, IMapper mapper, IUiErrorReporter errorReporter)
+        private readonly FileUploadService _fileUploadService;
+        private readonly INotificationBadgeService _notificationBadgeService;
+
+        public UserController(
+            IClient client,
+            IMapper mapper,
+            IUiErrorReporter errorReporter,
+            FileUploadService fileUploadService,
+            INotificationBadgeService notificationBadgeService)
         {
             _client = client;
             _mapper = mapper;
             _errorReporter = errorReporter;
+            _fileUploadService = fileUploadService;
+            _notificationBadgeService = notificationBadgeService;
         }
 
         public async Task<ActionResult> Index()
         {
             try
             {
-                var apiresponse = await _client.ProfileAsync(HttpContext.RequestAborted);
-                var map = _mapper.Map<ProfileUserVM>(apiresponse);
+                var apiresponse = await _client.GetUserProfileFullAsync(HttpContext.RequestAborted);
+                var map = _mapper.Map<ProfileUserVM>(apiresponse) ?? new ProfileUserVM();
+                map.courses ??= new List<CourseListVM>();
+                map.questions ??= new List<GetQuestionCourseListVM>();
+                map.answers ??= new List<GetAnswerQuestionListVM>();
+                map.comments ??= new List<CommentsVM>();
+                map.RecentNotifications ??= new List<GetNotificationVM>();
                 return View(map);
             }
             catch (Exception ex)
             {
                 return this.UiError(_errorReporter, ex, "پروفایل کاربر");
             }
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<ActionResult> UploadAvatar(IFormFile? avatarFile)
+        {
+            var upload = await _fileUploadService.SaveAvatarAsync(avatarFile, HttpContext.RequestAborted);
+            if (!upload.Success || string.IsNullOrWhiteSpace(upload.FileName))
+            {
+                TempData["Error"] = upload.ErrorMessage ?? "آپلود تصویر پروفایل با خطا مواجه شد";
+                return RedirectToAction(nameof(Index));
+            }
+
+            var newAvatar = upload.FileName;
+            try
+            {
+                var current = await _client.GetUserProfileFullAsync(HttpContext.RequestAborted);
+                var oldAvatar = current?.Avatar;
+
+                var response = await _client.UpdateUserProfileAsync(
+                    new UpdateProfileRequestDto
+                    {
+                        Full_Name = current?.Full_Name ?? string.Empty,
+                        Age = current?.Age ?? 0,
+                        Avatar = newAvatar
+                    },
+                    HttpContext.RequestAborted);
+
+                if (!response.SuccessFul)
+                {
+                    _fileUploadService.DeleteAvatar(newAvatar);
+                    TempData["Error"] = response.Message ?? "ذخیره تصویر پروفایل با خطا مواجه شد";
+                    return RedirectToAction(nameof(Index));
+                }
+
+                if (!string.IsNullOrWhiteSpace(oldAvatar) &&
+                    !string.Equals(oldAvatar, newAvatar, StringComparison.Ordinal))
+                {
+                    _fileUploadService.DeleteAvatar(oldAvatar);
+                }
+
+                TempData["Success"] = "تصویر پروفایل با موفقیت به‌روزرسانی شد";
+            }
+            catch (Easy_Learn.UI.Services.Base.ApiException ex)
+            {
+                _fileUploadService.DeleteAvatar(newAvatar);
+                TempData["Error"] = ex.ToUserMessage();
+            }
+            catch (Exception)
+            {
+                _fileUploadService.DeleteAvatar(newAvatar);
+                TempData["Error"] = "خطا در ذخیره تصویر پروفایل";
+            }
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> MarkNotificationRead(int id)
+        {
+            var isAjax = IsAjaxRequest();
+            try
+            {
+                await _client.MarkNotificationReadAsync(id, HttpContext.RequestAborted);
+                _notificationBadgeService.Invalidate(User);
+
+                if (isAjax)
+                {
+                    return Json(new { success = true, id });
+                }
+
+                TempData["Success"] = "اعلان به عنوان خوانده‌شده علامت‌گذاری شد";
+                return RedirectToAction(nameof(Index));
+            }
+            catch (Easy_Learn.UI.Services.Base.ApiException ex)
+            {
+                if (isAjax)
+                {
+                    var statusCode = ex.StatusCode is >= 400 and <= 599 ? ex.StatusCode : StatusCodes.Status400BadRequest;
+                    return StatusCode(statusCode, new { success = false, message = ex.ToUserMessage() });
+                }
+
+                TempData["Error"] = ex.ToUserMessage();
+                return RedirectToAction(nameof(Index));
+            }
+        }
+
+        private bool IsAjaxRequest()
+        {
+            var requestedWith = Request.Headers["X-Requested-With"].ToString();
+            if (string.Equals(requestedWith, "fetch", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(requestedWith, "XMLHttpRequest", StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+
+            var accept = Request.Headers.Accept.ToString();
+            return accept.Contains("application/json", StringComparison.OrdinalIgnoreCase);
         }
 
         public ActionResult ChangePassword()
