@@ -103,7 +103,8 @@
     line-height: 1.7;
     color: var(--comment-text);
     margin-bottom: 1rem;
-    word-wrap: break-word;
+    overflow-wrap: anywhere;
+    word-break: break-word;
 }
 
 /* Reactions */
@@ -259,6 +260,8 @@
     font-size: 0.95rem;
     line-height: 1.6;
     color: var(--comment-text);
+    overflow-wrap: anywhere;
+    word-break: break-word;
 }
 
 /* Admin Actions */
@@ -413,13 +416,17 @@
 
 /* Responsive */
 @media (max-width: 767px) {
+    .comment-header {
+        flex-wrap: wrap;
+    }
+
     .replies-list {
-        margin-right: 1rem;
-        padding-right: 0.75rem;
+        margin-right: 0.5rem;
+        padding-right: 0.65rem;
     }
 
     .comment-card {
-        padding: 1rem;
+        padding: 0.9rem;
     }
 
     .comment-avatar {

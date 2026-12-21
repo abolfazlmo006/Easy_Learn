@@ -31,9 +31,9 @@
                      onerror="this.classList.add('d-none'); document.getElementById('editAvatarPreviewFallback').classList.remove('d-none');" />
                 <span id="editAvatarPreviewFallback" class="@(hasAvatar ? "d-none" : "")">@initial</span>
             </div>
-            <div>
-                <div class="uds-profile-preview-name" id="editPreviewName">@displayName</div>
-                <div class="uds-profile-preview-email" dir="ltr">@Model?.Email</div>
+            <div class="min-w-0 flex-grow-1">
+                <div class="uds-profile-preview-name text-truncate" id="editPreviewName">@displayName</div>
+                <div class="uds-profile-preview-email text-truncate" dir="ltr">@Model?.Email</div>
             </div>
         </div>
 

@@ -25,36 +25,38 @@
 
                             @if (order.CourseListDtos != null && order.CourseListDtos.Any())
                             {
-                                <table class="uds-table">
-                                    <thead>
-                                        <tr>
-                                            <th>دوره</th>
-                                            <th>توضیحات</th>
-                                            <th>قیمت</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        @foreach (var course in order.CourseListDtos)
-                                        {
+                                <div class="table-responsive">
+                                    <table class="uds-table">
+                                        <thead>
                                             <tr>
-                                                <td>
-                                                    <a asp-controller="Home" asp-action="Details" asp-route-id="@course.Id" class="uds-order-course-link">@course.Name</a>
-                                                </td>
-                                                <td class="uds-order-desc">@course.ShortDescription</td>
-                                                <td>
-                                                    @if (course.IsFree)
-                                                    {
-                                                        <span class="uds-badge uds-badge-success">رایگان</span>
-                                                    }
-                                                    else
-                                                    {
-                                                        <span>@course.Price.ToString("N0") تومان</span>
-                                                    }
-                                                </td>
+                                                <th>دوره</th>
+                                                <th>توضیحات</th>
+                                                <th>قیمت</th>
                                             </tr>
-                                        }
-                                    </tbody>
-                                </table>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var course in order.CourseListDtos)
+                                            {
+                                                <tr>
+                                                    <td>
+                                                        <a asp-controller="Home" asp-action="Details" asp-route-id="@course.Id" class="uds-order-course-link">@course.Name</a>
+                                                    </td>
+                                                    <td class="uds-order-desc">@course.ShortDescription</td>
+                                                    <td>
+                                                        @if (course.IsFree)
+                                                        {
+                                                            <span class="uds-badge uds-badge-success">رایگان</span>
+                                                        }
+                                                        else
+                                                        {
+                                                            <span>@course.Price.ToString("N0") تومان</span>
+                                                        }
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
                             }
                         </div>
                     }

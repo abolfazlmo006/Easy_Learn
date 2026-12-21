@@ -79,6 +79,8 @@
 .uds-wrapper {
   display: flex;
   min-height: 100vh;
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 /* ---------- Sidebar ---------- */
@@ -188,6 +190,8 @@
 /* ---------- Main / Topbar ---------- */
 .uds-main {
   flex: 1;
+  min-width: 0;
+  max-width: 100%;
   margin-right: 264px;
   display: flex;
   flex-direction: column;
@@ -206,6 +210,7 @@
   position: sticky;
   top: 0;
   z-index: 100;
+  min-width: 0;
 }
 
 .uds-topbar-title {
@@ -215,26 +220,55 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.uds-topbar-title > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
 }
 
 .uds-topbar-toggle {
   background: none;
-  border: none;
-  color: var(--uds-text-muted);
-  font-size: 1.05rem;
+  border: 1px solid transparent;
+  border-radius: var(--uds-radius-sm);
+  color: var(--uds-text-main);
+  font-size: 1.1rem;
   cursor: pointer;
   display: none;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.uds-topbar-toggle:hover,
+.uds-topbar-toggle:focus-visible {
+  background: var(--uds-light);
+  border-color: var(--uds-border-color);
 }
 
 .uds-topbar-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.uds-topbar-logout-form {
+  margin: 0;
+  display: inline-flex;
 }
 
 .uds-content {
   padding: 26px;
   flex: 1;
+  min-width: 0;
+  width: 100%;
 }
 
 /* ---------- Buttons ---------- */
@@ -460,7 +494,7 @@
 .uds-profile-preview-email { font-size: 0.82rem; color: var(--uds-text-muted); direction: ltr; text-align: right; }
 
 /* ---------- Course Grid (Index mini-cards) ---------- */
-.uds-course-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; }
+.uds-course-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(170px, 100%), 1fr)); gap: 14px; }
 .uds-course-card { display: block; text-decoration: none; border-radius: var(--uds-radius); border: 1px solid var(--uds-border-color); overflow: hidden; background: var(--uds-card-bg); transition: var(--uds-transition); }
 .uds-course-card:hover { box-shadow: var(--uds-shadow-lg); transform: translateY(-4px); border-color: var(--uds-primary); }
 .uds-course-thumb { position: relative; height: 96px; background: var(--uds-light); overflow: hidden; }
@@ -473,7 +507,7 @@
 .uds-course-teacher { font-size: 0.76rem; color: var(--uds-text-muted); display: flex; align-items: center; gap: 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ---------- Full Course Cards (Favorite page) ---------- */
-.uds-course-grid-full { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+.uds-course-grid-full { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 20px; }
 .uds-course-card-full { background: var(--uds-card-bg); border: 1px solid var(--uds-border-color); border-radius: var(--uds-radius-lg); overflow: hidden; transition: var(--uds-transition); display: flex; flex-direction: column; }
 .uds-course-card-full:hover { box-shadow: var(--uds-shadow-lg); transform: translateY(-3px); border-color: var(--uds-primary); }
 .ud-shell .uds-course-card-full-thumb { position: relative; width: 100%; height: 180px; background: var(--uds-light); overflow: hidden; }
@@ -531,7 +565,7 @@ a.uds-activity-item:hover { background: var(--uds-light); padding-right: 10px; p
 .uds-answer-avatar { width: 36px; height: 36px; font-size: 0.85rem; }
 .uds-answer-user-name { font-weight: 600; font-size: 0.88rem; color: var(--uds-text-main); }
 .uds-answer-user-date { font-size: 0.78rem; color: var(--uds-text-muted); margin-right: auto; }
-.uds-answer-text { color: var(--uds-text-main); font-size: 0.9rem; line-height: 1.7; padding-right: 46px; }
+.uds-answer-text { color: var(--uds-text-main); font-size: 0.9rem; line-height: 1.7; padding-right: 46px; overflow-wrap: anywhere; word-break: break-word; }
 
 /* ---------- Notifications ---------- */
 .uds-notification-item { padding: 16px 4px; border-bottom: 1px solid var(--uds-border-color); transition: var(--uds-transition); }
@@ -619,6 +653,8 @@ a.uds-activity-item:hover { background: var(--uds-light); padding-right: 10px; p
 .uds-cart-continue-btn:hover { background: var(--uds-primary-light); border-color: var(--uds-primary); color: var(--uds-primary); }
 
 .uds-cart-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+.uds-cart-items-col,
+.uds-cart-summary-col { min-width: 0; max-width: 100%; }
 
 .uds-cart-item {
   background: var(--uds-card-bg); border: 1px solid var(--uds-border-color); border-radius: var(--uds-radius-lg);
@@ -657,7 +693,8 @@ a.uds-activity-item:hover { background: var(--uds-light); padding-right: 10px; p
 .uds-cart-step.active .uds-cart-step-dot { background: var(--uds-primary-fill); border-color: var(--uds-primary-fill); color: #fff; }
 .uds-cart-step-label { font-size: 0.68rem; color: var(--uds-text-muted); font-weight: 600; white-space: nowrap; }
 .uds-cart-step.active .uds-cart-step-label { color: var(--uds-primary); }
-.uds-cart-step-line { position: absolute; top: 13px; right: -50%; width: 100%; height: 2px; background: var(--uds-border-color); z-index: -1; }
+.uds-cart-step-line { position: absolute; top: 13px; left: -50%; width: 100%; height: 2px; background: var(--uds-border-color); z-index: 0; }
+.uds-cart-step-dot { position: relative; z-index: 1; }
 .uds-cart-step:last-child .uds-cart-step-line { display: none; }
 
 .uds-cart-summary-title { font-size: 1rem; font-weight: 700; color: var(--uds-dark); display: flex; align-items: center; gap: 8px; margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--uds-border-color); }
@@ -669,7 +706,7 @@ a.uds-activity-item:hover { background: var(--uds-light); padding-right: 10px; p
 
 .uds-cart-pay-btn {
   width: 100%; margin-top: 18px; padding: 14px; border: none; border-radius: var(--uds-radius);
-  background: linear-gradient(135deg, var(--uds-primary-fill) 0%, var(--uds-accent-fill) 100%);
+  background: linear-gradient(135deg, #14213d 0%, var(--uds-primary-fill) 100%);
   color: #fff; font-size: 1rem; font-weight: 700; cursor: pointer; text-decoration: none;
   display: flex; align-items: center; justify-content: center; gap: 8px;
   transition: var(--uds-transition); box-shadow: var(--uds-shadow);
@@ -706,26 +743,198 @@ a.uds-activity-item:hover { background: var(--uds-light); padding-right: 10px; p
 
 .uds-order-page { padding: 32px 4% 48px; max-width: 1100px; margin: 0 auto; }
 
-/* ---------- Responsive ---------- */
-@media (max-width: 991px) {
-  .uds-sidebar { transform: translateX(100%); }
-  .uds-sidebar.open { transform: translateX(0); }
-  .uds-main { margin-right: 0; }
-  .uds-topbar-toggle { display: inline-block; }
+/* Remove double outer padding when Cart / Order History render inside _LayoutUser */
+.ud-shell .uds-cart { padding: 0 0 24px; max-width: 100%; }
+.ud-shell .uds-order-page { padding: 0 0 24px; max-width: 100%; }
+.ud-shell .uds-cart-page-head { padding: 4px 0 18px; }
+
+/* Hero actions inside Bento Learner Spotlight */
+.ud-shell .ud-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
 }
-@media (max-width: 992px) {
-  .uds-cart-layout { grid-template-columns: 1fr; }
+.ud-shell .ud-hero-explore {
+  margin-right: auto;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 991.98px) {
+  .uds-sidebar {
+    width: min(280px, 84vw);
+    transform: translateX(100%);
+    visibility: hidden;
+  }
+  .uds-sidebar.open {
+    transform: translateX(0);
+    visibility: visible;
+  }
+  .uds-sidebar-nav a {
+    min-height: 44px;
+  }
+  .uds-main {
+    margin-right: 0;
+  }
+  .uds-topbar-toggle {
+    display: inline-flex;
+  }
+  .uds-cart-layout {
+    grid-template-columns: 1fr;
+  }
+  .uds-cart-summary {
+    position: static;
+  }
+}
+@media (max-width: 640px) {
+  .ud-shell .uds-topbar-btn-label,
+  .ud-shell .uds-cmd-trigger-label,
+  .ud-shell .uds-cmd-trigger .uds-cmd-kbd {
+    display: none;
+  }
+  .ud-shell .uds-topbar-site-btn,
+  .ud-shell .uds-topbar-logout-btn,
+  .ud-shell .uds-cmd-trigger {
+    min-width: 38px;
+    min-height: 38px;
+    padding: 0 10px;
+    justify-content: center;
+  }
+  .uds-course-grid-full {
+    grid-template-columns: 1fr;
+  }
+  .uds-course-card-full-footer > form {
+    flex: 1 1 auto;
+  }
+  .uds-course-card-full-footer .uds-btn {
+    width: 100%;
+    justify-content: center;
+  }
 }
 @media (max-width: 576px) {
-  .uds-content { padding: 16px; }
-  .uds-page-card-body { padding: 16px; }
-  .ud-shell .uds-cmd-trigger-label,
-  .ud-shell .uds-cmd-trigger .uds-cmd-kbd { display: none; }
-  .uds-cart-item { flex-wrap: wrap; }
-  .uds-cart-item-thumb { width: 100%; height: 140px; }
-  .uds-cart-item-price-block { flex-direction: row; width: 100%; align-items: center; justify-content: space-between; }
-  .uds-cart-page-head { padding: 18px 0 14px; }
-  .uds-course-grid-full { grid-template-columns: 1fr; }
+  .uds-topbar {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  .uds-topbar-title {
+    font-size: 1rem;
+    gap: 6px;
+  }
+  .uds-topbar-actions {
+    gap: 6px;
+  }
+  .uds-content {
+    padding: 14px 12px;
+  }
+  .uds-page-card-header {
+    padding: 14px 16px;
+  }
+  .uds-page-card-body {
+    padding: 14px 16px;
+  }
+  .uds-page-card-body.uds-nopad {
+    padding: 6px 0;
+  }
+  .uds-profile-preview {
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 12px;
+  }
+  .uds-activity-item {
+    flex-wrap: wrap;
+    padding: 12px 14px;
+    gap: 10px;
+  }
+  .uds-activity-title {
+    white-space: normal;
+  }
+  .uds-activity-actions {
+    margin-right: auto;
+  }
+  .uds-activity-actions a,
+  .ud-shell .uds-activity-actions button {
+    width: 40px;
+    height: 40px;
+  }
+  .uds-answer-card {
+    padding: 12px 14px;
+  }
+  .uds-answer-user-row {
+    flex-wrap: wrap;
+  }
+  .uds-answer-text {
+    padding-right: 0;
+  }
+  .uds-pills-nav {
+    padding: 12px;
+    gap: 6px;
+  }
+  .uds-pills-nav a,
+  .ud-shell .uds-pills-nav button {
+    padding: 7px 14px;
+    font-size: 0.82rem;
+  }
+  .uds-table thead th,
+  .uds-table tbody td {
+    padding: 10px 12px;
+    font-size: 0.82rem;
+  }
+  .uds-cart-item {
+    flex-wrap: wrap;
+    padding: 12px;
+    gap: 12px;
+  }
+  .uds-cart-item-name {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .uds-cart-item-thumb {
+    width: 100%;
+    height: 140px;
+  }
+  .ud-shell .ud-bento-hero .ud-avatar {
+    width: 58px;
+    height: 58px;
+    font-size: 1.5rem;
+  }
+  .uds-cart-item-price-block {
+    flex-direction: row;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .uds-cart-summary {
+    padding: 16px;
+  }
+  .uds-cart-step-label {
+    font-size: 0.64rem;
+  }
+  .ud-shell .ud-bento-card {
+    padding: 16px 14px;
+  }
+  .ud-shell .ud-hero-explore {
+    margin-right: 0;
+  }
+  .ud-shell .ud-cmd {
+    padding: 16px 10px;
+  }
+  .ud-shell .ud-cmd-item-hint {
+    display: none;
+  }
+  .ud-shell .ud-cmd-foot {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 8px 12px;
+  }
+}
+@media (max-width: 420px) {
+  .uds-course-grid {
+    grid-template-columns: 1fr;
+  }
+  .ud-shell .ud-hero-actions .btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
 }
 
 /* ============================================
@@ -846,6 +1055,8 @@ a.uds-activity-item:hover { background: var(--uds-light); padding-right: 10px; p
   font-size: 0.88rem;
   color: var(--uds-text-main);
   line-height: 1.9;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 /* Clamp long text + bottom fade */
@@ -951,9 +1162,13 @@ a.uds-activity-item:hover { background: var(--uds-light); padding-right: 10px; p
 /* --- mobile --- */
 @media (max-width: 575px) {
   .unx-timeline { padding: 14px 12px; }
-  .unx-rail { width: 36px; }
-  .unx-dot { width: 36px; height: 36px; font-size: 0.85rem; border-radius: 11px; }
-  .unx-card { padding: 12px 14px; }
+  .unx-item { gap: 10px; }
+  .unx-rail { width: 34px; }
+  .unx-dot { width: 34px; height: 34px; font-size: 0.85rem; border-radius: 10px; }
+  .unx-card { padding: 12px; }
+  .ud-shell .unx-filters { padding: 12px 12px 0; gap: 6px; }
+  .ud-shell .unx-chip { padding: 5px 11px; font-size: 0.76rem; }
+  .ud-shell .unx-item-btns { margin-right: 0; }
 }
 
 /* ============================================
@@ -972,6 +1187,33 @@ a.uds-activity-item:hover { background: var(--uds-light); padding-right: 10px; p
 .ud-shell .ud-bento-span-6 { grid-column: span 6; }
 .ud-shell .ud-bento-span-4 { grid-column: span 4; }
 .ud-shell .ud-bento-span-3 { grid-column: span 3; }
+
+.ud-shell .min-w-0,
+.cart-shell .min-w-0 {
+  min-width: 0 !important;
+}
+
+.ud-shell .ud-bento-hero .ud-avatar {
+  width: 72px;
+  height: 72px;
+  box-shadow: 0 0 0 5px rgba(232, 163, 23, 0.22);
+}
+
+.ud-shell .ud-bento-hero .ud-avatar-edit {
+  width: 24px;
+  height: 24px;
+  font-size: 0.62rem;
+}
+
+.ud-shell .ud-bento-hero {
+  overflow-x: clip;
+}
+
+.ud-shell .ud-filter-chip.active {
+  background: var(--uds-primary-fill) !important;
+  border-color: var(--uds-primary-fill) !important;
+  color: #fff !important;
+}
 
 .ud-shell .ud-bento-card {
   background: var(--uds-card-bg);
@@ -1047,7 +1289,7 @@ a.uds-activity-item:hover { background: var(--uds-light); padding-right: 10px; p
   color: var(--uds-text-muted);
 }
 
-@media (max-width: 992px) {
+@media (max-width: 991.98px) {
   .ud-shell .ud-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ud-shell .ud-bento-span-12,
   .ud-shell .ud-bento-span-8,

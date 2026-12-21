@@ -116,9 +116,9 @@
                         <kbd class="uds-cmd-kbd" dir="ltr">Ctrl+K</kbd>
                     </button>
                     <partial name="_DarkModeToggle" />
-                    <a href="/" class="uds-btn uds-btn-outline"><i class="fas fa-globe" aria-hidden="true"></i> سایت</a>
-                    <form method="post" asp-controller="Authentication" asp-action="LogOut">
-                        <button type="submit" class="uds-btn uds-btn-danger"><i class="fas fa-right-from-bracket" aria-hidden="true"></i> خروج</button>
+                    <a href="/" class="uds-btn uds-btn-outline uds-topbar-site-btn" aria-label="بازگشت به سایت"><i class="fas fa-globe" aria-hidden="true"></i><span class="uds-topbar-btn-label">سایت</span></a>
+                    <form method="post" asp-controller="Authentication" asp-action="LogOut" class="uds-topbar-logout-form">
+                        <button type="submit" class="uds-btn uds-btn-danger uds-topbar-logout-btn" aria-label="خروج از حساب"><i class="fas fa-right-from-bracket" aria-hidden="true"></i><span class="uds-topbar-btn-label">خروج</span></button>
                     </form>
                 </div>
             </header>
