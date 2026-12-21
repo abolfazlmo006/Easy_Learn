@@ -2186,9 +2186,64 @@ body {
     color: inherit !important;
 }
 
-/* Hero glass surfaces stay legible in dark mode too;
-   only the ambient shadow needs to get deeper. */
-.dark-mode .uds-hero { box-shadow: var(--uds-shadow-lg); }
+/* Bento Studio, Command Palette, Badges & Password Strength (dark) */
+.dark-mode .ud-shell .uds-cmd-trigger {
+    background: var(--uds-light);
+    border-color: var(--uds-border-color);
+    color: var(--uds-text-muted);
+}
+
+.dark-mode .ud-shell .uds-cmd-trigger:hover,
+.dark-mode .ud-shell .uds-cmd-trigger:focus-visible {
+    background: var(--uds-card-bg);
+    border-color: var(--uds-primary);
+    color: var(--uds-primary);
+}
+
+.dark-mode .ud-shell .uds-cmd-kbd {
+    background: #0d1b16;
+    border-color: var(--uds-border-color);
+    color: var(--uds-text-muted);
+}
+
+.dark-mode .ud-shell .ud-bento-card {
+    background: var(--uds-card-bg);
+    border-color: var(--uds-border-color);
+}
+
+.dark-mode .ud-shell .ud-bento-hero {
+    border-color: transparent;
+    box-shadow: var(--uds-shadow-lg);
+}
+
+.dark-mode .ud-shell .ud-ring-track {
+    stroke: var(--uds-border-color);
+}
+
+.dark-mode .ud-shell .ud-cmd-backdrop {
+    background: rgba(3, 10, 8, 0.72);
+}
+
+.dark-mode .ud-shell .ud-cmd-panel {
+    background: var(--uds-card-bg);
+    border-color: var(--uds-border-color);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+}
+
+.dark-mode .ud-shell .ud-cmd-list li.is-active .ud-cmd-item,
+.dark-mode .ud-shell .ud-cmd-item:hover {
+    background: var(--uds-primary-light);
+    color: var(--uds-dark);
+}
+
+.dark-mode .ud-shell .ud-cmd-foot {
+    background: var(--uds-light);
+    border-top-color: var(--uds-border-color);
+}
+
+.dark-mode .ud-shell .ud-strength-bar {
+    background: var(--uds-border-color);
+}
 
 /* Tab pill counter: light black overlay reads too faint
    on dark chip backgrounds, switch to a light overlay. */

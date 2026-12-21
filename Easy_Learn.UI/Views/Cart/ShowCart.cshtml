@@ -1,10 +1,8 @@
 @model GetOrderDetailVM
 @{
+    Layout = "~/Views/Shared/_LayoutUser.cshtml";
     ViewData["Title"] = "سبد خرید";
     var hasItems = Model?.CourseListDtos != null && Model.CourseListDtos.Any();
-}
-@section css {
-    <link href="~/CSS/user-dashboard.css" rel="stylesheet" />
 }
 
 <div class="cart-shell">
