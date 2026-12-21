@@ -1,3 +1,5 @@
+using Easy_Learn.Application.DTOs.CourseDto;
+
 namespace Easy_Learn.Application.Services
 {
     public class FavoriteService : IFavoriteService
@@ -44,6 +46,12 @@ namespace Easy_Learn.Application.Services
             var user = await _currentUser.FindUserAsync(_userManager, userName, cancellationToken);
             var course_Names = await _unitOfWork.Favorite.GetByUser(user.Id, cancellationToken: cancellationToken);
             return course_Names;
+        }
+
+        public async Task<List<CourseListDto>> GetCoursesByUser(string userName, CancellationToken cancellationToken = default)
+        {
+            var user = await _currentUser.FindUserAsync(_userManager, userName, cancellationToken);
+            return await _unitOfWork.Favorite.GetCoursesByUser(user.Id, cancellationToken);
         }
     }
 }

@@ -22,6 +22,24 @@ namespace Easy_Learn.Application.Services
             await _unitOfWork.Notification.DeleteAllForUser(user.Id, cancellationToken: cancellationToken);
         }
 
+        public async Task<bool> DeleteForUser(string userName, int notificationId, CancellationToken cancellationToken = default)
+        {
+            var user = await _currentUser.FindUserAsync(_userManager, userName, cancellationToken);
+            return await _unitOfWork.Notification.DeleteForUser(user.Id, notificationId, cancellationToken);
+        }
+
+        public async Task<bool> MarkAsRead(string userName, int notificationId, CancellationToken cancellationToken = default)
+        {
+            var user = await _currentUser.FindUserAsync(_userManager, userName, cancellationToken);
+            return await _unitOfWork.Notification.MarkAsRead(user.Id, notificationId, cancellationToken);
+        }
+
+        public async Task MarkAllAsRead(string userName, CancellationToken cancellationToken = default)
+        {
+            var user = await _currentUser.FindUserAsync(_userManager, userName, cancellationToken);
+            await _unitOfWork.Notification.MarkAllAsRead(user.Id, cancellationToken);
+        }
+
         public async Task<List<GetNotificationDto>> GetByUser(string UserNane, CancellationToken cancellationToken = default)
         {
             var user = await _currentUser.FindUserAsync(_userManager, UserNane, cancellationToken);

@@ -5,6 +5,9 @@ namespace Easy_Learn.Application.Contracts.Repositories
     public interface INotificationRepository : IGenericRepository<NotificationEntity>
     {
         Task DeleteAllForUser(string UserId, CancellationToken cancellationToken = default);
+        Task<bool> DeleteForUser(string userId, int notificationId, CancellationToken cancellationToken = default);
+        Task<bool> MarkAsRead(string userId, int notificationId, CancellationToken cancellationToken = default);
+        Task MarkAllAsRead(string userId, CancellationToken cancellationToken = default);
         Task<List<GetNotificationDto>> GetByUser(string UserId, CancellationToken cancellationToken = default);
         Task<List<GetNotificationDto>> GetRecentByUser(string userId, int take, CancellationToken cancellationToken = default);
         Task<int> GetUnreadCount(string userId, CancellationToken cancellationToken = default);
