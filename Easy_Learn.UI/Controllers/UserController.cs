@@ -108,7 +108,7 @@ namespace Easy_Learn.UI.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> MarkNotificationRead(int id)
+        public async Task<IActionResult> MarkNotificationRead(int id, string? returnUrl = null)
         {
             var isAjax = IsAjaxRequest();
             try
@@ -122,7 +122,7 @@ namespace Easy_Learn.UI.Controllers
                 }
 
                 TempData["Success"] = "اعلان به عنوان خوانده‌شده علامت‌گذاری شد";
-                return RedirectToAction(nameof(Index));
+                return RedirectToLocalOrAction(returnUrl, nameof(Notifications));
             }
             catch (Easy_Learn.UI.Services.Base.ApiException ex)
             {
@@ -133,8 +133,18 @@ namespace Easy_Learn.UI.Controllers
                 }
 
                 TempData["Error"] = ex.ToUserMessage();
-                return RedirectToAction(nameof(Index));
+                return RedirectToLocalOrAction(returnUrl, nameof(Notifications));
             }
+        }
+
+        private IActionResult RedirectToLocalOrAction(string? returnUrl, string fallbackAction)
+        {
+            if (!string.IsNullOrWhiteSpace(returnUrl) && Url != null && Url.IsLocalUrl(returnUrl))
+            {
+                return LocalRedirect(returnUrl);
+            }
+
+            return RedirectToAction(fallbackAction);
         }
 
         private bool IsAjaxRequest()

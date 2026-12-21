@@ -127,7 +127,7 @@ public sealed class UserNotificationsFavoritesOrdersTests : IDisposable
         var result = await controller.MarkNotificationRead(42);
 
         var redirect = Assert.IsType<RedirectToActionResult>(result);
-        Assert.Equal(nameof(UserController.Index), redirect.ActionName);
+        Assert.Equal(nameof(UserController.Notifications), redirect.ActionName);
         client.Verify(c => c.MarkNotificationReadAsync(42, It.IsAny<CancellationToken>()), Times.Once);
         badgeService.Verify(b => b.Invalidate(It.IsAny<ClaimsPrincipal>()), Times.Once);
     }

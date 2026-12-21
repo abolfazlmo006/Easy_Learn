@@ -127,6 +127,7 @@
                                     {
                                         <form asp-action="MarkNotificationRead" asp-route-id="@item.Id" method="post" class="d-inline unx-read-form">
                                             @Html.AntiForgeryToken()
+                                            <input type="hidden" name="returnUrl" value="/Notifications" />
                                             <button type="submit" class="uds-btn uds-btn-outline unx-read-btn" data-id="@item.Id">
                                                 <i class="fas fa-check" aria-hidden="true"></i> خواندم
                                             </button>
