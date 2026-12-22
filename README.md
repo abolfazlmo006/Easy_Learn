@@ -13,10 +13,10 @@ An online learning platform (LMS) built with **ASP.NET Core**, **Entity Framewor
 - Course details with cover image, level, length, price / free flag and videos
 - Course comments with replies, likes / dislikes, and private-comment flag
 - Per-course Q&A: ask questions and answer them
-- Favorites (wishlist)
-- Shopping cart, checkout and order history
-- In-app notifications with unread badge
-- Account area: profile, change password, comments, questions and notifications
+- Favorites (wishlist) loaded via batch query (`GET /api/Favorite/Courses`) with 1-click Add to Cart
+- Shopping cart, checkout and order history (integrated inside the unified user dashboard shell)
+- Real notification inbox with `IsRead` tracking, category filters, mark-as-read / mark-all-read / per-item delete, unread sidebar badge and `/Notifications` route (with `/Noifications` permanent redirect)
+- **Editorial Learning Studio** user dashboard: Jalali dates (`PersianCalendar` / Tehran time), `Ctrl+K` quick-command palette, learner milestone ring, searchable courses, unified filterable activity feed, real profile editing with validated avatar upload (`PUT /api/User/Profile`), hardened password change (confirmation, toggle, strength meter), parallel-fetched Q&A with RTL-aware ARIA tabs, comments management with course links, and responsive light/dark modes (`320px–1440px`)
 
 ### Teachers
 - Apply to become a teacher (request reviewed by admin)
@@ -42,14 +42,14 @@ An online learning platform (LMS) built with **ASP.NET Core**, **Entity Framewor
 - Registration with email confirmation, login, forgot / reset password
 - ASP.NET Core Identity roles: `User`, `Admin`, `Teacher`
 - JWT access tokens with rotating refresh tokens in the API; cookie authentication in the UI
-- Policy-based authorization with ownership checks on mutating endpoints
+- Policy-based authorization with ownership checks on mutating endpoints and CSRF-protected POST actions (including `Questions/Delete`, `Favorite/Remove`, and `Cart/Delete`)
 - Rate limiting on auth/write endpoints, a CORS allow-list and security headers
 - Persian-translated Identity error messages
 - Audit trail of important actions and exception logging
 
 ### Extras
 - Real-time comments, answers and cart through SignalR
-- Editorial design system (`tokens.css`, `ui-kit.css`) with a Persian-inspired palette, shared components, dark mode and reduced-motion support
+- Editorial "Easy Notebook" design system (`tokens.css`, `ui-kit.css`, `user-dashboard.css`, `dark-mode.css`) with ink navy, Persian turquoise, warm saffron accent and pomegranate complement, shared components, dark mode and reduced-motion support
 - Dark mode, responsive Persian UI, Vazir font and Bootstrap RTL
 - SEO: meta/Open Graph tags, canonical URLs, JSON-LD and a dynamic `sitemap.xml`
 - Structured logging with Serilog (console + rolling files)
@@ -169,7 +169,7 @@ Easy_Learn/
 
 | Entity | Purpose |
 |---|---|
-| `UserEntity` | Identity user + profile fields (full name, age, teacher profile, enrollments, orders…) |
+| `UserEntity` | Identity user + profile fields (full name, age, avatar, teacher profile, enrollments, orders…) |
 | `TeacherEntity` | Teacher profile linked 1:1 to a user; owns courses |
 | `CourseEntity` | Course: description, price, level, status, image, length, free/approved flags, category, teacher |
 | `CategoryEntity` | Course categories |
@@ -180,7 +180,7 @@ Easy_Learn/
 | `QuestionCourseEntity`, `AnswerQuestionEntity` | Course Q&A |
 | `FavoriteEntity` | User favorites (composite key) |
 | `OrderEntity`, `OrderDetailEntity` | Cart/order and its course lines |
-| `NotificationEntity` | Per-user notifications |
+| `NotificationEntity` | Per-user notifications with `IsRead` tracking |
 | `RequestForTeacherEntity` | Teacher application |
 | `AuditLogEntity` | Audit log (actions, errors, IP, details) |
 
@@ -412,10 +412,10 @@ nswag run easylearn.nswag
 
 ## Notes & limitations
 
-- Automated tests live in `tests/` (xUnit): API integration tests and UI tests. Run them with `dotnet test Easy_Learn.sln`.
+- Automated tests live in `tests/` (xUnit): 238 API integration tests and 108 UI tests. Run them with `dotnet test Easy_Learn.sln`.
 - The API's CORS policy allows only the origins in `Cors:AllowedOrigins` (Development defaults to the UI's local origins) and only the methods/headers the UI uses.
 - Rate limiting is in-memory and per API instance, so limits are not shared between instances, and its partition cache has no eviction yet (see the setup section).
-- Migrations live in `Easy_Learn.Infrastructure` (11 so far, from `Initial` to `AddRefreshTokens`); add new migrations there after model changes.
+- Migrations live in `Easy_Learn.Infrastructure` (13 so far, from `Initial` to `AddUserAvatarAndNotificationReadState`); add new migrations there after model changes.
 - `Directory.Build.props` sets `AllowMissingPrunePackageData` to work around a .NET 10 SDK pruning-data issue.
 - The previous README mentioned ASP.NET Core 7; the solution now targets **.NET 10**.
 
