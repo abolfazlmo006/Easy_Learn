@@ -1,4 +1,15 @@
+@using System.Net
+@using System.Text.RegularExpressions
 @model Easy_Learn.UI.ViewModels.Common.PagedViewModel<Easy_Learn.UI.ViewModels.TeacherVM.TeacherCommentVM>
+@functions {
+    static string PlainText(string? html)
+    {
+        if (string.IsNullOrEmpty(html)) return string.Empty;
+        var stripped = Regex.Replace(html, "<.*?>", " ");
+        var decoded = WebUtility.HtmlDecode(stripped);
+        return Regex.Replace(decoded, @"\s+", " ").Trim();
+    }
+}
 @{
     ViewData["Title"] = "دیدگاه‌های دوره‌ها";
     Layout = "~/Views/Shared/_LayoutTeacher.cshtml";
@@ -17,7 +28,7 @@
             <span class="ad-kicker-dot"></span>
             <span>پنل مدرس</span>
             <span class="ad-kicker-sep">/</span>
-            <span class="ad-kicker-date">@DateTime.Now.ToString("yyyy/MM/dd")</span>
+            <span class="ad-kicker-date">@PersianDateHelper.ToJalaliDate(DateTimeOffset.UtcNow)</span>
         </div>
         <div class="ad-hero-main">
             <h1 class="ad-hero-title">دیدگاه‌های دوره‌ها</h1>
@@ -75,7 +86,7 @@
                         {
                             <tr>
                                 <td class="ad-mono">@i</td>
-                                <td><span class="ad-cell-main ad-cell-clamp">@item.Title</span></td>
+                                <td><span class="ad-cell-main ad-cell-clamp">@PlainText(item.Title)</span></td>
                                 <td><a asp-action="CourseDetail" asp-route-id="@item.CourseId" class="ad-row-link">@item.CourseName</a></td>
                                 <td>@item.StudentName</td>
                                 <td class="ad-mono">@item.CreateTime.ToString("yyyy/MM/dd")</td>

@@ -101,7 +101,7 @@
                 <p class="tr-form-header-desc">اطلاعات خود را با دقت تکمیل کنید. تیم ما در اسرع وقت با شما تماس خواهد گرفت.</p>
             </div>
 
-            <form asp-action="RequestTeacher" method="post" class="tr-form" id="teacherForm">
+            <form asp-action="RequestTeacher" method="post" class="tr-form" id="teacherForm" novalidate>
                 <div asp-validation-summary="ModelOnly" class="tr-alert-error"></div>
 
                 <!-- Step indicators -->
@@ -122,7 +122,7 @@
                     <div class="tr-form-row">
                         <div class="tr-form-group">
                             <label asp-for="Mobile" class="tr-form-label">
-                                <i class="fas fa-mobile-screen-button"></i>
+                                <i class="fas fa-mobile-screen-button" aria-hidden="true"></i>
                                 شماره موبایل
                             </label>
                             <div class="tr-input-wrapper">
@@ -132,7 +132,7 @@
                         </div>
                         <div class="tr-form-group">
                             <label asp-for="Email" class="tr-form-label">
-                                <i class="fas fa-envelope"></i>
+                                <i class="fas fa-envelope" aria-hidden="true"></i>
                                 ایمیل
                             </label>
                             <div class="tr-input-wrapper">
@@ -157,7 +157,7 @@
                 <div class="tr-form-step" id="step2">
                     <div class="tr-form-group">
                         <label asp-for="Address_Resumes" class="tr-form-label">
-                            <i class="fas fa-link"></i>
+                            <i class="fas fa-link" aria-hidden="true"></i>
                             لینک رزومه
                         </label>
                         <div class="tr-input-wrapper">                                <input asp-for="Address_Resumes" class="tr-form-control" type="url" placeholder="https://example.com/resume.pdf" required />
@@ -168,7 +168,7 @@
 
                     <div class="tr-form-group">
                         <label asp-for="Description" class="tr-form-label">
-                            <i class="fas fa-pen-to-square"></i>
+                            <i class="fas fa-pen-to-square" aria-hidden="true"></i>
                             توضیحات و معرفی
                         </label>
                         <div class="tr-input-wrapper">

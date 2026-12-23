@@ -16,13 +16,15 @@ namespace Easy_Learn.Application.Services
             _timeProvider = timeProvider;
         }
 
-        public async Task<Response> Add(CreateCourseDto dto, string UserName, CancellationToken cancellationToken = default)
+        public async Task<Response> Add(CreateCourseDto dto, string UserName, bool canChangeStatus = false, CancellationToken cancellationToken = default)
         {
             var response = new Response();
             var map = _mapper.Map<CourseEntity>(dto);
-            // Moderation state is server-controlled: every new course starts pending
-            // admin review, regardless of any Status sent by the client.
-            map.Status = CourseStatus.Pending;
+            // Moderation state is server-controlled: non-admins always start pending
+            // admin review; admins may set the initial status from the admin create form.
+            map.Status = canChangeStatus
+                ? CourseStatusExtensions.FromString(dto.Status, CourseStatus.Pending)
+                : CourseStatus.Pending;
             var TeacherId = await _unitOfWork.User.GetWithIncludeId(UserName, "Teacher", cancellationToken: cancellationToken);
             if (TeacherId == 0 || TeacherId == null)
             {
@@ -72,9 +74,13 @@ namespace Easy_Learn.Application.Services
             await _unitOfWork.SaveChangesAsync(cancellationToken: cancellationToken);
         }
 
-        public async Task<CourseDetailDto> Get(int Id, string? UserName, CancellationToken cancellationToken = default)
+        public async Task<CourseDetailDto?> Get(int Id, string? UserName, CancellationToken cancellationToken = default)
         {
             var course = await _unitOfWork.Course.Get(Id, cancellationToken: cancellationToken);
+            if (course == null)
+            {
+                return null;
+            }
             if (UserName != null)
             {
                 var user = await _currentUser.FindUserAsync(_userManager, UserName, cancellationToken);

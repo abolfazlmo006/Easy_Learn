@@ -86,11 +86,11 @@ namespace Easy_Learn.Application.Services
                 .ToList();
         }
 
-        public async Task<List<VideosDto>> GetByCourse(int CourseId, CancellationToken cancellationToken = default)
+        public async Task<List<VideosDto>> GetByCourse(int CourseId, bool includePending = false, CancellationToken cancellationToken = default)
         {
-            var videos = await _unitOfWork.Video.GetVideosByCourse(CourseId, cancellationToken: cancellationToken);
+            var videos = await _unitOfWork.Video.GetVideosByCourse(CourseId, includePending, cancellationToken: cancellationToken);
             return videos
-                .Select(v => new VideosDto { Id = v.Id, VideoAddress = v.VideoAddress, VideoTitle = v.VideoTitle })
+                .Select(v => new VideosDto { Id = v.Id, VideoAddress = v.VideoAddress, VideoTitle = v.VideoTitle, IsSuccess = v.IsSuccess })
                 .ToList();
         }
 

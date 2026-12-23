@@ -37,6 +37,7 @@ namespace Easy_Learn.Infrastructure.Repositories
                 Title = c.Title,
                 CourseId = c.CourseId,
                 IsDeleted = c.IsDeleted,
+                IsCourseAvailable = _context.Courses.Any(course => course.Id == c.CourseId && course.Status == CourseStatus.Approved),
                 LikeCount = _context.CommentReactions.Count(r => r.CommentId == c.Id && r.IsLike),
                 DislikeCount = _context.CommentReactions.Count(r => r.CommentId == c.Id && !r.IsLike),
                 ReplyCount = _context.CommentReplies.Count(r => r.CommentId == c.Id)
@@ -69,6 +70,7 @@ namespace Easy_Learn.Infrastructure.Repositories
                 CourseId = c.CourseId,
                 UserName = c.User.UserName,
                 IsDeleted = c.IsDeleted,
+                IsCourseAvailable = _context.Courses.Any(course => course.Id == c.CourseId && course.Status == CourseStatus.Approved),
                 LikeCount = _context.CommentReactions.Count(r => r.CommentId == c.Id && r.IsLike),
                 DislikeCount = _context.CommentReactions.Count(r => r.CommentId == c.Id && !r.IsLike),
                 ReplyCount = _context.CommentReplies.Count(r => r.CommentId == c.Id),
@@ -119,6 +121,7 @@ namespace Easy_Learn.Infrastructure.Repositories
                 CourseId = c.CourseId,
                 UserName = c.User.UserName,
                 IsDeleted = c.IsDeleted,
+                IsCourseAvailable = _context.Courses.Any(course => course.Id == c.CourseId && course.Status == CourseStatus.Approved),
                 LikeCount = _context.CommentReactions.Count(r => r.CommentId == c.Id && r.IsLike),
                 DislikeCount = _context.CommentReactions.Count(r => r.CommentId == c.Id && !r.IsLike),
                 ReplyCount = _context.CommentReplies.Count(r => r.CommentId == c.Id)
@@ -147,6 +150,7 @@ namespace Easy_Learn.Infrastructure.Repositories
                     CourseId = c.CourseId,
                     UserName = c.User.UserName,
                     IsDeleted = c.IsDeleted,
+                    IsCourseAvailable = _context.Courses.Any(course => course.Id == c.CourseId && course.Status == CourseStatus.Approved),
                     LikeCount = _context.CommentReactions.Count(r => r.CommentId == c.Id && r.IsLike),
                     DislikeCount = _context.CommentReactions.Count(r => r.CommentId == c.Id && !r.IsLike),
                     ReplyCount = _context.CommentReplies.Count(r => r.CommentId == c.Id)

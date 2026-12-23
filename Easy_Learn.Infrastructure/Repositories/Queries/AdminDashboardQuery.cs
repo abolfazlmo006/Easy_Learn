@@ -36,8 +36,8 @@ namespace Easy_Learn.Infrastructure.Repositories.Queries
                 CourseCount = await _context.Courses.CountAsync(cancellationToken),
                 PendingCourseCount = await _context.Courses.CountAsync(c => c.Status != CourseStatus.Approved, cancellationToken),
 
-                VideoCount = await _context.Videos.CountAsync(cancellationToken),
-                PendingVideoCount = await _context.Videos.CountAsync(v => !v.IsSuccess, cancellationToken),
+                VideoCount = await _context.Videos.CountAsync(v => !v.Course.IsDeleted, cancellationToken),
+                PendingVideoCount = await _context.Videos.CountAsync(v => !v.IsSuccess && !v.Course.IsDeleted, cancellationToken),
 
                 CommentCount = await _context.Comments.CountAsync(cancellationToken),
                 PendingCommentCount = await _context.Comments.CountAsync(c => !c.IsSuccess, cancellationToken),

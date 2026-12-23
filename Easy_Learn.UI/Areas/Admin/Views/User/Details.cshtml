@@ -64,7 +64,7 @@
             <section class="ad-sheet">
                 <header class="ad-sheet-head">
                     <h2 class="ad-sheet-title"><span class="ad-mark"></span> نقش‌ها و دسترسی‌ها</h2>
-                    <span class="ad-sheet-meta">@string.Join("، ", Model.Roles)</span>
+                    <span class="ad-sheet-meta">@string.Join("، ", Model.Roles.Select(r => r == "Admin" ? "مدیر" : r == "Teacher" ? "مدرس" : r == "User" ? "کاربر" : r))</span>
                 </header>
                 <div class="ad-sheet-body">
                     <form asp-action="UpdateRoles" method="post">

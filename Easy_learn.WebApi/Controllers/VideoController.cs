@@ -21,7 +21,9 @@ namespace Easy_learn.WebApi.Controllers
         [HttpGet("GetByCourse/{CourseId}")]
         public async Task<ActionResult<List<VideosDto>>> GetByCourse(int CourseId, CancellationToken cancellationToken)
         {
-            var result = await _videoService.GetByCourse(CourseId, cancellationToken: cancellationToken);
+            var includePending = User?.Identity?.IsAuthenticated == true
+                && (User.IsInRole(RoleNames.Teacher) || User.IsInRole(RoleNames.Admin));
+            var result = await _videoService.GetByCourse(CourseId, includePending, cancellationToken: cancellationToken);
             return Ok(result);
         }
 

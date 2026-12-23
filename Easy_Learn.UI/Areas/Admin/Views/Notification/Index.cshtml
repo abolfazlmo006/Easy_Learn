@@ -36,15 +36,15 @@
             </div>
             <div class="ad-rail-item">
                 <span class="ad-rail-num">کاربر</span>
-                <span class="ad-rail-label">نقش User</span>
+                <span class="ad-rail-label">نقش پایه</span>
             </div>
             <div class="ad-rail-item">
                 <span class="ad-rail-num">مدرس</span>
-                <span class="ad-rail-label">نقش Teacher</span>
+                <span class="ad-rail-label">نقش مدرس</span>
             </div>
             <div class="ad-rail-item">
                 <span class="ad-rail-num">مدیر</span>
-                <span class="ad-rail-label">نقش Admin</span>
+                <span class="ad-rail-label">نقش مدیر</span>
             </div>
         </div>
     </section>
@@ -104,9 +104,13 @@
                 <div class="ad-sheet-body">
                     <p class="ad-hint"><i class="fas fa-circle-info"></i> اعلان برای هر کاربر به‌صورت جداگانه ساخته می‌شود.</p>
                     <p class="ad-hint"><i class="fas fa-shield-halved"></i> ارسال هر اعلان در گزارش عملیات ثبت می‌شود.</p>
-                    <p class="ad-hint"><i class="fas fa-clock"></i> زمان اعلان به وقت UTC ذخیره و در UI به وقت ایران نمایش داده می‌شود.</p>
+                    <p class="ad-hint"><i class="fas fa-clock"></i> زمان اعلان به وقت تهران (UTC+3:30) در رابط کاربری نمایش داده می‌شود.</p>
                 </div>
             </section>
         </aside>
     </div>
 </div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

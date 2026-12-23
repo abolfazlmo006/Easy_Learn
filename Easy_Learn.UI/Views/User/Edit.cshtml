@@ -17,8 +17,8 @@
 
 <div class="uds-page-card uds-narrow">
     <div class="uds-page-card-header">
-        <div class="uds-page-card-title"><i class="fas fa-user-pen"></i> ویرایش پروفایل</div>
-        <a asp-action="Index" class="uds-btn uds-btn-outline"><i class="fas fa-arrow-right"></i> بازگشت</a>
+        <h1 class="uds-page-card-title" style="font-size:inherit;margin:0;"><i class="fas fa-user-pen" aria-hidden="true"></i> ویرایش پروفایل</h1>
+        <a asp-action="Index" class="uds-btn uds-btn-outline"><i class="fas fa-arrow-right" aria-hidden="true"></i> بازگشت</a>
     </div>
     <div class="uds-page-card-body">
         <!-- Live Avatar Preview -->
@@ -55,7 +55,7 @@
 
             <div class="uds-form-group">
                 <label asp-for="Age"></label>
-                <input asp-for="Age" type="number" class="uds-form-control" min="5" max="120" />
+                <input asp-for="Age" type="number" min="5" max="120" class="uds-form-control" />
                 <span asp-validation-for="Age" class="uds-form-error"></span>
             </div>
 
@@ -66,7 +66,7 @@
                        class="uds-form-control"
                        accept="image/jpeg,image/png,image/webp" />
                 <small class="uds-form-text">
-                    <i class="fas fa-image"></i> فرمت‌های مجاز: JPG، PNG، WebP (حداکثر ۵ مگابایت) — اختیاری
+                    <i class="fas fa-image" aria-hidden="true"></i> فرمت‌های مجاز: JPG، PNG، WebP (حداکثر ۵ مگابایت) — اختیاری
                 </small>
                 <span asp-validation-for="AvatarFile" class="uds-form-error"></span>
                 <div id="editAvatarClientError" class="uds-form-error d-none" role="alert"></div>
@@ -76,16 +76,16 @@
                 <label for="ReadOnlyEmail">ایمیل</label>
                 <input id="ReadOnlyEmail" type="email" class="uds-form-control" value="@Model?.Email" disabled dir="ltr" />
                 <small class="uds-form-text">
-                    <i class="fas fa-info-circle"></i> ایمیل قابل تغییر نیست
+                    <i class="fas fa-info-circle" aria-hidden="true"></i> ایمیل قابل تغییر نیست
                 </small>
             </div>
 
             <div class="uds-form-actions">
                 <button type="submit" class="uds-btn uds-btn-primary">
-                    <i class="fas fa-check"></i> ذخیره تغییرات
+                    <i class="fas fa-check" aria-hidden="true"></i> ذخیره تغییرات
                 </button>
                 <a asp-action="Index" class="uds-btn uds-btn-outline">
-                    <i class="fas fa-arrow-right"></i> انصراف
+                    <i class="fas fa-arrow-right" aria-hidden="true"></i> انصراف
                 </a>
             </div>
         </form>
@@ -93,6 +93,7 @@
 </div>
 
 @section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
     <script>
         (function () {
             var fileInput = document.getElementById('AvatarFile');

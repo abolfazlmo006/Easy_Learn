@@ -20,6 +20,10 @@ namespace Easy_Learn.UI.Helpers
             string? extra = null)
         {
             errorReporter.Report(exception, action, extra);
+            if (exception is Easy_Learn.UI.Services.Base.ApiException apiEx && apiEx.StatusCode == 404)
+            {
+                controller.Response.StatusCode = StatusCodes.Status404NotFound;
+            }
             return controller.View("Error", new ErrorViewModel
             {
                 RequestId = Activity.Current?.Id ?? controller.HttpContext.TraceIdentifier

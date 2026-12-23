@@ -37,6 +37,7 @@ namespace Easy_Learn.UI
             CreateMap<CreateCommentDto, CreateCommentVM>().ReverseMap();
             CreateMap<CreateCategoryDto, CreateCategoryVM>().ReverseMap();
             CreateMap<GetCategoryDto, GetCategoryVM>().ReverseMap();
+            CreateMap<GetCategoryDto, UpdateCategoryVM>();
             CreateMap<UpdateCategoryDto, UpdateCategoryVM>().ReverseMap();
             CreateMap<CreateAnswerQuestionDto, CreateAnswerQuestionVM>().ReverseMap();
             CreateMap<UpdateAnswerQuestionDto, UpdateAnswerQuestionVM>().ReverseMap();

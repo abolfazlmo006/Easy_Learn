@@ -284,6 +284,8 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
             }
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<ActionResult> Verify(int Id)
         {
             try
@@ -298,6 +300,8 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
             return RedirectToAction("Index", "Home", new { area = "Admin" });
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<ActionResult> Delete(int id)
         {
             try

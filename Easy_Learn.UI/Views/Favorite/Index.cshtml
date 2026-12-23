@@ -6,15 +6,15 @@
 
 <div class="uds-page-card">
     <div class="uds-page-card-header">
-        <div class="uds-page-card-title">
-            <i class="fas fa-heart" style="color:var(--uds-danger)"></i>
+        <h1 class="uds-page-card-title" style="font-size:inherit;margin:0;">
+            <i class="fas fa-heart" style="color:var(--uds-danger)" aria-hidden="true"></i>
             علاقه‌مندی‌های من
             @if (Model != null && Model.Any())
             {
                 <span class="uds-badge uds-badge-danger">@Model.Count</span>
             }
-        </div>
-        <a asp-action="Index" asp-controller="User" class="uds-btn uds-btn-outline"><i class="fas fa-arrow-right"></i> بازگشت</a>
+        </h1>
+        <a asp-action="Index" asp-controller="User" class="uds-btn uds-btn-outline"><i class="fas fa-arrow-right" aria-hidden="true"></i> بازگشت</a>
     </div>
     <div class="uds-page-card-body">
         @if (Model != null && Model.Any())
@@ -67,11 +67,11 @@
         else
         {
             <div class="uds-empty">
-                <div class="uds-empty-icon"><i class="fas fa-heart"></i></div>
+                <div class="uds-empty-icon" aria-hidden="true"><i class="fas fa-heart"></i></div>
                 <div class="uds-empty-title">هیچ دوره‌ای در علاقه‌مندی‌ها نیست</div>
                 <div class="uds-empty-text">دوره‌های مورد علاقه خود را اینجا ذخیره کنید.</div>
                 <a asp-controller="Course" asp-action="Index" class="uds-empty-cta">
-                    <i class="fas fa-compass"></i> مشاهده دوره‌ها
+                    <i class="fas fa-compass" aria-hidden="true"></i> مشاهده دوره‌ها
                 </a>
             </div>
         }

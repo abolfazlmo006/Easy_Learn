@@ -5,7 +5,7 @@
 }
 
 @section css {
-    <link href="~/css/admin-dashboard.css" rel="stylesheet" />
+    <link href="~/CSS/admin-dashboard.css" rel="stylesheet" />
     <partial name="_CourseFormStyles" />
     <style>
         .image-upload-box {
@@ -164,8 +164,8 @@ else if (ViewBag.Message != null)
                 </div>
                 <div class="form-section-body form-modern">
                     <div class="form-group">
-                        <label asp-for="Image" style="display:none;">تصویر دوره</label>
-                        <input asp-for="Image" class="form-control" />
+                        <label asp-for="Image" for="CourseImageFile">تصویر دوره</label>
+                        <input asp-for="Image" id="CourseImageFile" class="form-control" />
                         <span asp-validation-for="Image" class="text-danger"></span>
                     </div>
                 </div>
@@ -179,6 +179,7 @@ else if (ViewBag.Message != null)
                 <div class="form-section-body form-modern">
                     <div id="todo-list">
                         <div class="d-flex gap-2">
+                            <label for="new-todo" class="visually-hidden">پیش‌نیاز جدید</label>
                             <input type="text" id="new-todo" class="form-control" placeholder="افزودن پیش‌نیاز جدید" />
                             <button type="button" id="add-todo" class="form-btn-submit" style="padding:10px 18px;white-space:nowrap;"><i class="fas fa-plus"></i></button>
                         </div>

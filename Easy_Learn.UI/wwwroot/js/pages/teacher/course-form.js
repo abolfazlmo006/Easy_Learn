@@ -9,9 +9,9 @@ var courseFormConfig = (function () {
                 language: 'fa',
                 toolbar: [
                     'heading', '|',
-                    'bold', 'italic', 'underline', 'strikethrough', '|',
+                    'bold', 'italic', '|',
                     'link', 'imageUpload', 'mediaEmbed', 'insertTable', 'blockQuote', '|',
-                    'bulletedList', 'numberedList', 'todoList', 'outdent', 'indent', '|',
+                    'bulletedList', 'numberedList', 'outdent', 'indent', '|',
                     'undo', 'redo'
                 ],
                 extraPlugins: [Base64UploadAdapterPlugin],
@@ -99,6 +99,20 @@ if (courseFormConfig.includeFreeToggle) {
                 newTodoInput.value = '';
             }
         });
+
+    var courseForm = document.querySelector('form[data-unsaved-guard]');
+    if (courseForm) {
+        courseForm.addEventListener('submit', function () {
+            if (typeof $ !== 'undefined' && typeof $.fn.valid === 'function' && !$(courseForm).valid()) {
+                return;
+            }
+            var submitBtn = courseForm.querySelector('button[type="submit"]');
+            if (submitBtn && !submitBtn.disabled) {
+                submitBtn.disabled = true;
+                submitBtn.dataset.submitted = 'true';
+            }
+        });
+    }
 
     if (courseFormConfig.includeRemoveTodo) {
         document.querySelectorAll('.remove-todo').forEach(button => {

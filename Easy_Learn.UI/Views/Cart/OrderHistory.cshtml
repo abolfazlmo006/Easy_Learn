@@ -9,7 +9,7 @@
     <div class="uds-order-page">
         <div class="uds-page-card">
             <div class="uds-page-card-header">
-                <span class="uds-page-card-title"><i class="fas fa-clock-rotate-left"></i> تاریخچه خرید</span>
+                <h1 class="uds-page-card-title" style="font-size:inherit;margin:0;"><i class="fas fa-clock-rotate-left" aria-hidden="true"></i> تاریخچه خرید</h1>
             </div>
             <div class="uds-page-card-body">
                 @if (Model != null && Model.Items.Any())
@@ -45,7 +45,7 @@
                                         </td>
                                         <td>
                                             <a asp-action="OrderHistoryDetail" asp-route-orderId="@item.Id" class="uds-btn uds-btn-outline">
-                                                <i class="fas fa-eye"></i> جزئیات
+                                                <i class="fas fa-eye" aria-hidden="true"></i> جزئیات
                                             </a>
                                         </td>
                                     </tr>
@@ -59,7 +59,7 @@
                 else
                 {
                     <div class="uds-empty">
-                        <div class="uds-empty-icon"><i class="fas fa-shopping-bag"></i></div>
+                        <div class="uds-empty-icon" aria-hidden="true"><i class="fas fa-shopping-bag"></i></div>
                         <div class="uds-empty-title">هیچ خریدی ثبت نشده</div>
                         <div class="uds-empty-text">تاریخچه خریدهای شما اینجا نمایش داده خواهد شد.</div>
                     </div>

@@ -5,7 +5,7 @@
 }
 
 @section css {
-    <link href="~/css/admin-dashboard.css" rel="stylesheet" />
+    <link href="~/CSS/admin-dashboard.css" rel="stylesheet" />
     <style>
         .video-count-bar {
             display: flex;
@@ -174,11 +174,19 @@
                             <div class="d-flex align-center">
                                 <span class="video-item-number">@counter</span>
                                 <span class="video-item-title">@item.VideoTitle</span>
+                                @if (item.IsSuccess)
+                                {
+                                    <span class="badge badge-success" style="font-size:.75rem;">تایید شده</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-warning" style="font-size:.75rem;">در انتظار تایید</span>
+                                }
                             </div>
                             <div class="d-flex align-center">
                                 <div class="video-item-actions">
                                     <a asp-controller="Teacher" asp-action="EditVideo" asp-route-CourseId="@ViewData["ID"]" asp-route-Id="@item.Id" class="btn-action btn-action-edit" title="ویرایش ویدیو"><i class="fas fa-pen"></i></a>
-                                    <form asp-controller="Teacher" asp-action="DeleteVideo" asp-route-Id="@ViewData["ID"]" asp-route-VideoId="@item.Id" asp-route-Video="@item.VideoAddress" method="post" class="d-inline">
+                                    <form asp-controller="Teacher" asp-action="DeleteVideo" asp-route-Id="@ViewData["ID"]" asp-route-VideoId="@item.Id" asp-route-Video="@item.VideoAddress" method="post" class="d-inline" onsubmit="return confirm('آیا از حذف این ویدیو مطمئن هستید؟');">
                                         <button type="submit" class="btn-action btn-action-delete" title="حذف ویدیو"><i class="fas fa-trash"></i></button>
                                     </form>
                                 </div>

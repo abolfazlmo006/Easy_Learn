@@ -58,6 +58,10 @@ namespace Easy_learn.WebApi.Controllers
             CancellationToken cancellationToken = default)
         {
             var course = await _courseSerivce.Get(id, User.Identity.Name, cancellationToken: cancellationToken);
+            if (course == null)
+            {
+                return NotFound();
+            }
 
             var comments = await _commentService.GetByCourse(course.Id, User.Identity.Name, commentPage, commentPageSize, cancellationToken: cancellationToken);
             course.Comments = comments.Items;
@@ -77,7 +81,7 @@ namespace Easy_learn.WebApi.Controllers
         [ProducesResponseType(typeof(Response), StatusCodes.Status422UnprocessableEntity)]
         public async Task<ActionResult<Response>> Post([FromBody] CreateCourseDto dto, CancellationToken cancellationToken)
         {
-            var result = await _courseSerivce.Add(dto, User.Identity.Name, cancellationToken: cancellationToken);
+            var result = await _courseSerivce.Add(dto, User.Identity.Name, User.IsInRole(RoleNames.Admin), cancellationToken: cancellationToken);
             return this.ToActionResult(result);
         }
 

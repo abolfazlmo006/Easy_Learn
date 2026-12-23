@@ -5,7 +5,7 @@
 
 <div class="page-card">
     <div class="page-card-header">
-        <span class="page-card-title"><i class="fas fa-plus-circle" style="color:var(--primary);margin-left:8px;"></i> ایجاد دوره جدید</span>
+        <h1 class="page-card-title" style="font-size:1.1rem;margin:0;"><i class="fas fa-plus-circle" style="color:var(--primary);margin-left:8px;" aria-hidden="true"></i> ایجاد دوره جدید</h1>
     </div>
     <div class="page-card-body">
         <form asp-action="Create" method="post" enctype="multipart/form-data" class="form-modern" style="max-width:720px;">
@@ -44,7 +44,7 @@
 
             <div class="d-flex gap-3 flex-wrap">
                 <div class="form-group" style="flex:1;min-width:200px;">
-                    <label asp-for="Price"></label>
+                    <label asp-for="Price" for="priceInput"></label>
                     <input asp-for="Price" step="0.01" class="form-control" id="priceInput" placeholder="قیمت به تومان" />
                     <span asp-validation-for="Price" class="text-danger"></span>
                 </div>
@@ -91,7 +91,7 @@
 
             <div class="d-flex gap-3 mt-4">
                 <button type="submit" class="form-btn-submit"><i class="fas fa-save" style="margin-left:6px;"></i> ذخیره دوره</button>
-                <a asp-area="Admin" asp-controller="Home" asp-action="Index" class="form-btn-cancel">انصراف</a>
+                <a asp-area="Admin" asp-controller="Course" asp-action="Index" class="form-btn-cancel">انصراف</a>
             </div>
         </form>
     </div>

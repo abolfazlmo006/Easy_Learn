@@ -33,7 +33,7 @@
                 <span class="ad-rail-label">وضعیت</span>
             </div>
             <div class="ad-rail-item">
-                <span class="ad-rail-num">@(Model.BuyTime?.ToString("yyyy/MM/dd") ?? "—")</span>
+                <span class="ad-rail-num">@(Model.BuyTime.HasValue ? PersianDateHelper.ToJalaliDate(Model.BuyTime.Value) : "—")</span>
                 <span class="ad-rail-label">تاریخ خرید</span>
             </div>
         </div>
@@ -111,7 +111,7 @@
                                 }
                             </dd>
                         </div>
-                        <div class="ad-fact"><dt>تاریخ خرید</dt><dd class="ad-mono">@(Model.BuyTime?.ToString("yyyy/MM/dd HH:mm") ?? "—")</dd></div>
+                        <div class="ad-fact"><dt>تاریخ خرید</dt><dd class="ad-mono">@(Model.BuyTime.HasValue ? PersianDateHelper.ToJalaliDateTime(Model.BuyTime.Value) : "—")</dd></div>
                         <div class="ad-fact"><dt>مبلغ کل</dt><dd class="ad-mono">@Model.TotalPrice.ToString("N0") تومان</dd></div>
                     </dl>
                 </div>

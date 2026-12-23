@@ -5,14 +5,20 @@
         <img class="comment-avatar" src="~/Images/9b04K1DH2DpNew697kBVLIJ9bdeIISvWAUSb3nW6.webp" alt="">
         <div class="comment-meta">
             <p class="comment-author">@Model.Full_Name</p>
-            <p class="comment-date">@Model.DateTime</p>
+            <p class="comment-date">@(Model.DateTime != default ? PersianDateHelper.ToJalaliDateTime(new DateTimeOffset(DateTime.SpecifyKind(Model.DateTime, DateTimeKind.Utc))) : "—")</p>
         </div>
         <div class="comment-actions">
             @if (!Model.IsSuccess)
             {
-                <a asp-area="Admin" asp-controller="Comment" asp-action="Verify" asp-route-Id="@Model.Id" class="btn-action btn-action-verify" title="تایید نظر"><i class="fas fa-check"></i></a>
+                <form asp-area="Admin" asp-controller="Comment" asp-action="Verify" asp-route-Id="@Model.Id" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn-action btn-action-verify" title="تایید نظر" aria-label="تایید نظر"><i class="fas fa-check" aria-hidden="true"></i></button>
+                </form>
             }
-            <a asp-area="Admin" asp-controller="Comment" asp-action="Delete" asp-route-Id="@Model.Id" class="btn-action btn-action-delete" title="حذف نظر"><i class="fas fa-trash"></i></a>
+            <form asp-area="Admin" asp-controller="Comment" asp-action="Delete" asp-route-Id="@Model.Id" method="post" class="d-inline" onsubmit="return confirm('آیا از حذف این نظر مطمئن هستید؟')">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn-action btn-action-delete" title="حذف نظر" aria-label="حذف نظر"><i class="fas fa-trash" aria-hidden="true"></i></button>
+            </form>
         </div>
     </div>
     <div class="comment-body">@Html.Raw(Model.Title)</div>

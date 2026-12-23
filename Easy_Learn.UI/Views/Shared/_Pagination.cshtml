@@ -35,8 +35,8 @@
         <div class="ux-page-btns">
             @if (Model?.HasPrevious == true)
             {
-                <a href="@UrlFor(currentPage - 1)" class="ux-page-btn" title="قبلی">
-                    <i class="fas fa-chevron-right"></i>
+                <a href="@UrlFor(currentPage - 1)" class="ux-page-btn" title="قبلی" aria-label="صفحه قبلی">
+                    <i class="fas fa-chevron-right" aria-hidden="true"></i>
                 </a>
             }
 
@@ -65,8 +65,8 @@
 
             @if (Model?.HasNext == true)
             {
-                <a href="@UrlFor(currentPage + 1)" class="ux-page-btn" title="بعدی">
-                    <i class="fas fa-chevron-left"></i>
+                <a href="@UrlFor(currentPage + 1)" class="ux-page-btn" title="بعدی" aria-label="صفحه بعدی">
+                    <i class="fas fa-chevron-left" aria-hidden="true"></i>
                 </a>
             }
         </div>

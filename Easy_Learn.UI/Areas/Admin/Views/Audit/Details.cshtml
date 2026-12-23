@@ -5,10 +5,10 @@
 
 <div class="page-card">
     <div class="page-card-header">
-        <span class="page-card-title">
-            <i class="fas fa-bug" style="color:var(--danger);margin-left:8px;"></i>
+        <h1 class="page-card-title" style="font-size:1.1rem;margin:0;">
+            <i class="fas fa-bug" style="color:var(--danger);margin-left:8px;" aria-hidden="true"></i>
             جزییات رکورد # @Model.Id
-        </span>
+        </h1>
         <a asp-area="Admin" asp-controller="Audit" asp-action="Index" class="badge badge-primary" style="text-decoration:none;">
             <i class="fas fa-arrow-right"></i> بازگشت به گزارش
         </a>
@@ -34,12 +34,12 @@
                 </tr>
                 <tr>
                     <td><b>زمان (ایران)</b></td>
-                    <td>@Model.IranTime.ToString("yyyy/MM/dd HH:mm:ss")</td>
+                    <td>@PersianDateHelper.ToJalaliDateTime(new DateTimeOffset(DateTime.SpecifyKind(Model.IranTime, DateTimeKind.Utc)))</td>
                 </tr>
             </tbody>
         </table>
 
-        <h4 style="margin:1.2rem 0 0.6rem;color:var(--text-main);">جزییات فنی</h4>
+        <h2 style="margin:1.2rem 0 0.6rem;color:var(--text-main);font-size:1.05rem;">جزییات فنی</h2>
         <pre class="audit-details-pre">@Model.Details</pre>
 
         <button type="button" class="btn btn-secondary btn-sm" style="margin-top:0.8rem;" onclick="copyDetails(this)">

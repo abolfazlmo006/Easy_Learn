@@ -53,7 +53,7 @@
                     <h2 class="ad-sheet-title"><span class="ad-mark"></span> متن پرسش</h2>
                 </header>
                 <div class="ad-sheet-body">
-                    <div class="ad-rich-text">@Model.Description</div>
+                    <div class="ad-rich-text">@Html.Raw(Model.Description)</div>
                 </div>
             </section>
 
@@ -76,7 +76,7 @@
                                             <span class="ad-sub">@answer.UserName · @answer.CreatedTime.ToString("yyyy/MM/dd HH:mm")</span>
                                         </span>
                                     </div>
-                                    <div class="ad-rich-text">@answer.Description</div>
+                                    <div class="ad-rich-text">@Html.Raw(answer.Description)</div>
                                 </div>
                             }
                         </div>

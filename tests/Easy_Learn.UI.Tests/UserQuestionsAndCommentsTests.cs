@@ -76,7 +76,7 @@ public sealed class UserQuestionsAndCommentsTests
         Assert.Contains("~/CSS/comments.css", content, StringComparison.Ordinal);
         Assert.DoesNotContain("~/css/comments.css", content, StringComparison.Ordinal);
         Assert.Contains("user-comments.js", content, StringComparison.Ordinal);
-        Assert.Contains("/Home/Details/@comment.CourseId", content, StringComparison.Ordinal);
+        Assert.Contains("asp-controller=\"Home\" asp-action=\"Details\" asp-route-id=\"@comment.CourseId\"", content, StringComparison.Ordinal);
         Assert.Contains("AntiForgeryToken", content, StringComparison.Ordinal);
     }
 

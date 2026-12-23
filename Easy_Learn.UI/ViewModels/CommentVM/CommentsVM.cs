@@ -16,5 +16,6 @@ namespace Easy_Learn.UI.ViewModels.CommentVM
         public List<CommentReplyVM>? Replies { get; set; }
         public bool? UserReaction { get; set; } // null = no reaction, true = like, false = dislike
         public bool IsDeleted { get; set; }
+        public bool IsCourseAvailable { get; set; }
     }
 }

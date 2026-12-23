@@ -1,3 +1,5 @@
+@using Microsoft.AspNetCore.Hosting
+@inject IWebHostEnvironment WebHostEnv
 @model Easy_Learn.UI.ViewModels.Common.PagedViewModel<Easy_Learn.UI.ViewModels.AdminVM.AdminCourseListVM>
 @{
     ViewData["Title"] = "مدیریت دوره‌ها";
@@ -29,7 +31,7 @@
 
     <section class="ad-sheet">
         <header class="ad-sheet-head">
-            <h2 class="ad-sheet-title"><span class="ad-mark"></span> دوره‌ها</h2>
+            <h1 class="ad-sheet-title"><span class="ad-mark"></span> دوره‌ها</h1>
             <div class="ad-head-actions">
                 <span class="ad-sheet-meta">@Model.TotalCount دوره</span>
                 <a asp-action="Create" class="header-btn header-btn-primary"><i class="fas fa-plus"></i> دوره جدید</a>
@@ -41,14 +43,14 @@
             <!-- Filters -->
             <form method="get" asp-area="Admin" asp-controller="Course" asp-action="Index" class="ad-filter" autocomplete="off">
                 <div class="ad-filter-field ad-filter-search">
-                    <i class="fas fa-search"></i>
+                    <i class="fas fa-search" aria-hidden="true"></i>
                     <input type="text" name="search" value="@currentSearch" class="form-control form-control-sm"
-                           placeholder="جستجو در نام دوره یا مدرس..." />
+                           placeholder="جستجو در نام دوره یا مدرس..." aria-label="جستجو در نام دوره یا مدرس" />
                 </div>
 
                 <div class="ad-filter-field">
-                    <label class="ad-filter-label">وضعیت</label>
-                    <select name="status" class="form-select form-select-sm">
+                    <label for="course-status" class="ad-filter-label">وضعیت</label>
+                    <select id="course-status" name="status" class="form-select form-select-sm">
                         @foreach (var s in statusOptions)
                         {
                             <option value="@s.Val" selected="@(currentStatus == s.Val)">@s.Label</option>
@@ -94,7 +96,13 @@
                                         <div class="ad-course-cell">
                                             <span class="ad-course-thumb">
                                                 <i class="fas fa-graduation-cap"></i>
-                                                <img src="~/Images/course/@item.Image" alt="@item.Name" onerror="this.style.display='none'">
+                                                @{
+                                                    var courseImgPath = !string.IsNullOrWhiteSpace(item.Image)
+                                                        && System.IO.File.Exists(System.IO.Path.Combine(WebHostEnv.WebRootPath, "Images", "course", item.Image))
+                                                        ? Url.Content($"~/Images/course/{item.Image}")
+                                                        : Url.Content("~/Images/9b04K1DH2DpNew697kBVLIJ9bdeIISvWAUSb3nW6.webp");
+                                                }
+                                                <img src="@courseImgPath" alt="@item.Name" onerror="this.style.display='none'">
                                             </span>
                                             <span>
                                                 <span class="ad-cell-main">@item.Name</span>
@@ -124,32 +132,37 @@
                                             <span class="ad-pill">در انتظار</span>
                                         }
                                     </td>
-                                    <td class="ad-mono">@item.CreateTime.ToString("yyyy/MM/dd")</td>
+                                    <td class="ad-mono">@PersianDateHelper.ToJalaliDate(item.CreateTime)</td>
                                     <td>
                                         <div class="ad-row-actions">
-                                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn-action btn-action-edit" title="ویرایش دوره"><i class="fas fa-pen"></i></a>
+                                            @if (!item.IsDeleted)
+                                            {
+                                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn-action btn-action-edit" title="ویرایش دوره" aria-label="ویرایش دوره @item.Name"><i class="fas fa-pen" aria-hidden="true"></i></a>
+                                            }
 
                                             @if (!item.IsSuccess)
                                             {
                                                 <form asp-action="VerifyCourse" method="post" class="ad-inline-form">
                                                     @Html.AntiForgeryToken()
                                                     <input type="hidden" name="id" value="@item.Id" />
-                                                    <button type="submit" class="btn-action btn-action-verify" title="تایید دوره"><i class="fas fa-check"></i></button>
+                                                    <button type="submit" class="btn-action btn-action-verify" title="تایید دوره" aria-label="تایید دوره @item.Name"><i class="fas fa-check" aria-hidden="true"></i></button>
                                                 </form>
 
                                                 <details class="ad-inline-details">
-                                                    <summary class="btn-action btn-action-delete" title="رد دوره"><i class="fas fa-ban"></i></summary>
+                                                    <summary class="btn-action btn-action-delete" title="رد دوره" aria-label="رد دوره @item.Name"><i class="fas fa-ban" aria-hidden="true"></i></summary>
                                                     <form asp-action="Reject" method="post" class="ad-reject-form">
                                                         @Html.AntiForgeryToken()
                                                         <input type="hidden" name="id" value="@item.Id" />
-                                                        <input type="text" name="reason" class="form-control form-control-sm" minlength="5" required placeholder="دلیل رد..." />
-                                                        <button type="submit" class="btn-action btn-action-delete" title="ثبت رد"><i class="fas fa-paper-plane"></i></button>
+                                                        <input type="text" name="reason" class="form-control form-control-sm" minlength="5" required placeholder="دلیل رد..." aria-label="دلیل رد دوره" />
+                                                        <button type="submit" class="btn-action btn-action-delete" title="ثبت رد" aria-label="ثبت رد دوره"><i class="fas fa-paper-plane" aria-hidden="true"></i></button>
                                                     </form>
                                                 </details>
                                             }
 
-                                            <a asp-action="Delete" asp-route-Id="@item.Id" class="btn-action btn-action-delete" title="حذف دوره"
-                                               onclick="return confirm('حذف دوره @item.Name قطعی است. مطمئن هستید؟')"><i class="fas fa-trash"></i></a>
+                                            <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="ad-inline-form" onsubmit="return confirm('حذف دوره @item.Name قطعی است. مطمئن هستید؟')">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn-action btn-action-delete" title="حذف دوره" aria-label="حذف دوره @item.Name"><i class="fas fa-trash" aria-hidden="true"></i></button>
+                                            </form>
                                         </div>
                                     </td>
                                 </tr>

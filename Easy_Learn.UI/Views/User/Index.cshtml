@@ -83,8 +83,8 @@
             DotClass: "ud-timeline-dot-rose",
             Label: "نظر",
             TitleText: PlainText(c.Title),
-            Meta: $"{c.LikeCount} پسند · {dateLabel}",
-            Href: Url.Action("Details", "Home", new { Id = c.CourseId }) ?? $"/Home/Details/{c.CourseId}",
+            Meta: c.IsCourseAvailable ? $"{c.LikeCount} پسند · {dateLabel}" : $"{c.LikeCount} پسند · {dateLabel} · دوره حذف شده است",
+            Href: c.IsCourseAvailable ? (Url.Action("Details", "Home", new { Id = c.CourseId }) ?? $"/Details/{c.CourseId}") : "",
             SortDate: cDate
         ));
     }
@@ -330,17 +330,33 @@
                 <div class="ud-timeline" id="udActivityList">
                     @foreach (var item in sortedActivities)
                     {
-                        <a href="@item.Href" class="ud-timeline-item" data-activity-kind="@item.Kind">
-                            <span class="ud-timeline-dot @item.DotClass"><i class="fas @item.Icon" aria-hidden="true"></i></span>
-                            <div class="ud-timeline-main min-w-0">
-                                <div class="ud-timeline-title">@item.TitleText</div>
-                                <div class="ud-timeline-meta">
-                                    <span class="ud-kind-badge ms-1">@item.Label</span>
-                                    @item.Meta
+                        if (!string.IsNullOrEmpty(item.Href))
+                        {
+                            <a href="@item.Href" class="ud-timeline-item" data-activity-kind="@item.Kind">
+                                <span class="ud-timeline-dot @item.DotClass"><i class="fas @item.Icon" aria-hidden="true"></i></span>
+                                <div class="ud-timeline-main min-w-0">
+                                    <div class="ud-timeline-title">@item.TitleText</div>
+                                    <div class="ud-timeline-meta">
+                                        <span class="ud-kind-badge ms-1">@item.Label</span>
+                                        @item.Meta
+                                    </div>
+                                </div>
+                                <i class="fas fa-chevron-left ud-timeline-arrow" aria-hidden="true"></i>
+                            </a>
+                        }
+                        else
+                        {
+                            <div class="ud-timeline-item" data-activity-kind="@item.Kind" aria-disabled="true">
+                                <span class="ud-timeline-dot @item.DotClass"><i class="fas @item.Icon" aria-hidden="true"></i></span>
+                                <div class="ud-timeline-main min-w-0">
+                                    <div class="ud-timeline-title">@item.TitleText</div>
+                                    <div class="ud-timeline-meta">
+                                        <span class="ud-kind-badge ms-1">@item.Label</span>
+                                        @item.Meta
+                                    </div>
                                 </div>
                             </div>
-                            <i class="fas fa-chevron-left ud-timeline-arrow" aria-hidden="true"></i>
-                        </a>
+                        }
                     }
                 </div>
 
@@ -373,7 +389,7 @@
                     <div class="modal-body d-flex flex-column gap-3">
                         <div class="text-center">
                             <img id="udAvatarPreviewImg"
-                                 src="@(hasAvatar ? Url.Content($"~/Images/avatars/{Model.Avatar}") : "")"
+                                 src="@(hasAvatar ? Url.Content($"~/Images/avatars/{Model.Avatar}") : "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7")"
                                  alt="پیش‌نمایش تصویر پروفایل"
                                  class="rounded-circle object-fit-cover ud-avatar-preview-frame @(hasAvatar ? "" : "d-none")"
                                  style="width:112px;height:112px;" />

@@ -60,7 +60,7 @@ namespace Easy_Learn.Infrastructure.Repositories
 
         public async Task<List<GetOrderDetailDto>> GetOrderByUserWithDetail(int OrderId, string UserName, CancellationToken cancellationToken = default)
         {
-            var order = await _context.Orders.AsNoTracking().Where(o => o.Id == OrderId && o.User.UserName == UserName).Select(o => new GetOrderDetailDto()
+            var order = await _context.Orders.AsNoTracking().IgnoreQueryFilters().Where(o => o.Id == OrderId && o.User.UserName == UserName).Select(o => new GetOrderDetailDto()
             {
                 Id = o.Id,
                 FinalyTime = o.BuyTime,
@@ -158,6 +158,7 @@ namespace Easy_Learn.Infrastructure.Repositories
         {
             return await _context.Orders
                 .AsNoTracking()
+                .IgnoreQueryFilters()
                 .Where(o => o.Id == id)
                 .Select(o => new AdminOrderDetailDto
                 {

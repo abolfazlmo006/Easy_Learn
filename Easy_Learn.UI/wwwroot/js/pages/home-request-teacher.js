@@ -26,22 +26,58 @@
             document.querySelector('.tr-form-header').scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
 
-        function validateAndGoToStep(step) {
-            var form = document.getElementById('teacherForm');
-            var step1 = document.getElementById('step1');
-            var inputs = step1.querySelectorAll('.tr-form-control[required]');
+        function getPersianValidationMessage(input) {
+            var v = input.validity;
+            if (v.valueMissing) return 'لطفاً این فیلد را تکمیل کنید.';
+            if (v.typeMismatch) {
+                if (input.type === 'email') return 'لطفاً یک ایمیل معتبر وارد کنید.';
+                if (input.type === 'url') return 'لطفاً یک نشانی اینترنتی معتبر (با https://) وارد کنید.';
+                return 'مقدار واردشده معتبر نیست.';
+            }
+            return 'مقدار واردشده معتبر نیست.';
+        }
+
+        function showFieldError(input, message) {
+            var group = input.closest('.tr-form-group');
+            if (!group) return;
+            var errEl = group.querySelector('.tr-form-error');
+            if (errEl) errEl.textContent = message || '';
+        }
+
+        function validateStep(stepEl) {
+            var inputs = stepEl.querySelectorAll('.tr-form-control[required]');
             var allValid = true;
+            var firstInvalid = null;
 
             inputs.forEach(function (input) {
                 if (!input.checkValidity()) {
                     allValid = false;
-                    input.reportValidity();
+                    if (!firstInvalid) firstInvalid = input;
+                    showFieldError(input, getPersianValidationMessage(input));
+                } else {
+                    showFieldError(input, '');
                 }
             });
 
-            if (allValid) {
+            if (firstInvalid) firstInvalid.focus();
+            return allValid;
+        }
+
+        function validateAndGoToStep(step) {
+            var step1 = document.getElementById('step1');
+            if (validateStep(step1)) {
                 goToStep(step);
             }
+        }
+
+        var teacherForm = document.getElementById('teacherForm');
+        if (teacherForm) {
+            teacherForm.addEventListener('submit', function (e) {
+                var step2 = document.getElementById('step2');
+                if (step2 && !validateStep(step2)) {
+                    e.preventDefault();
+                }
+            });
         }
 
         // Add focus ring animation to inputs

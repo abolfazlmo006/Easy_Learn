@@ -16,5 +16,6 @@ namespace Easy_Learn.Application.DTOs.CommentDto
         public List<CommentReplyDto>? Replies { get; set; }
         public bool? UserReaction { get; set; } // null = no reaction, true = like, false = dislike
         public bool IsDeleted { get; set; }
+        public bool IsCourseAvailable { get; set; }
     }
 }

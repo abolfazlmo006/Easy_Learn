@@ -36,6 +36,11 @@
 }
 
 /* ---------- Base ---------- */
+html:has(.dashboard-body),
+.dashboard-body {
+  overflow-x: clip;
+}
+
 .dashboard-body {
   font-family: 'Vazir', "Yekan Bakh FaNum", "Vazir", "Tahoma", sans-serif;
   background-color: var(--body-bg);
@@ -54,6 +59,8 @@
 .dashboard-wrapper {
   display: flex;
   min-height: 100vh;
+  max-width: 100%;
+  overflow-x: hidden;
 }
 
 /* ---------- Sidebar ---------- */
@@ -154,6 +161,7 @@
 /* ---------- Main Content ---------- */
 .dashboard-main {
   flex: 1;
+  min-width: 0;
   margin-right: 260px;
   display: flex;
   flex-direction: column;
@@ -836,12 +844,43 @@
 @media (max-width: 991px) {
   .dashboard-sidebar {
     transform: translateX(100%);
+    visibility: hidden;
+    pointer-events: none;
   }
   .dashboard-sidebar.open {
     transform: translateX(0);
+    visibility: visible;
+    pointer-events: auto;
   }
   .dashboard-main {
     margin-right: 0;
+    width: 100%;
+    max-width: 100%;
+  }
+  .dashboard-content,
+  .page-card,
+  .page-card-body,
+  .ad-dash,
+  .ad-sheet,
+  .ad-sheet-body {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .ad-table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .ck-editor {
+    max-width: 100%;
+  }
+  .ck.ck-toolbar .ck-toolbar__items {
+    flex-wrap: wrap !important;
+  }
+  .audit-details-pre {
+    max-width: 100%;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
   }
   .teacher-course-row {
     flex-direction: column;

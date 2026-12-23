@@ -1,11 +1,12 @@
-﻿@model CommentsVM
+﻿@using Easy_Learn.UI.Helpers
+@model CommentsVM
 
 <div class="comment-card" data-comment-id="@Model.Id">
     <div class="comment-header">
         <img class="comment-avatar" src="~/Images/9b04K1DH2DpNew697kBVLIJ9bdeIISvWAUSb3nW6.webp" alt="آواتار کاربر">
         <div class="comment-meta">
             <p class="comment-author">@Model.Full_Name</p>
-            <p class="comment-date">@Model.DateTime</p>
+            <p class="comment-date">@(Model.DateTime != default ? PersianDateHelper.ToJalaliDate(new DateTimeOffset(DateTime.SpecifyKind(Model.DateTime, DateTimeKind.Utc))) : "—")</p>
         </div>
         @if (User.Identity.IsAuthenticated)
         {
@@ -101,7 +102,7 @@
                         <img class="reply-avatar" src="~/Images/9b04K1DH2DpNew697kBVLIJ9bdeIISvWAUSb3nW6.webp" alt="آواتار کاربر">
                         <div class="comment-meta">
                             <p class="reply-author">@reply.Full_Name</p>
-                            <p class="reply-date">@reply.DateTime</p>
+                            <p class="reply-date">@PersianDateHelper.ToJalaliDateTime(reply.DateTime)</p>
                         </div>
                         @if (User.Identity.Name == reply.UserName || User.IsInRole("Admin"))
                         {

@@ -21,16 +21,16 @@
 
     <section class="ad-sheet">
         <header class="ad-sheet-head">
-            <h2 class="ad-sheet-title"><span class="ad-mark"></span> پرسش و پاسخ</h2>
+            <h1 class="ad-sheet-title"><span class="ad-mark"></span> پرسش و پاسخ</h1>
             <span class="ad-sheet-meta">@Model.TotalCount پرسش</span>
         </header>
 
         <div class="ad-sheet-body">
             <form method="get" asp-area="Admin" asp-controller="Question" asp-action="Index" class="ad-filter" autocomplete="off">
                 <div class="ad-filter-field ad-filter-search">
-                    <i class="fas fa-search"></i>
+                    <i class="fas fa-search" aria-hidden="true"></i>
                     <input type="text" name="search" value="@currentSearch" class="form-control form-control-sm"
-                           placeholder="جستجو در عنوان، کاربر یا دوره..." />
+                           placeholder="جستجو در عنوان، کاربر یا دوره..." aria-label="جستجو در عنوان، کاربر یا دوره" />
                 </div>
                 <div class="ad-filter-actions">
                     <button type="submit" class="ad-hero-btn ad-hero-btn-ink"><i class="fas fa-filter"></i> اعمال</button>

@@ -17,7 +17,7 @@
                 <h1 class="qd-question-title">@Model.Title</h1>
                 <div class="qd-question-desc">@Html.Raw(Model.Description)</div>
                 <div class="qd-question-meta">
-                    <span><i class="fas fa-calendar-alt"></i> @Model.CreatedTime.Year/@Model.CreatedTime.Month/@Model.CreatedTime.Day</span>
+                    <span><i class="fas fa-calendar-alt"></i> @PersianDateHelper.ToJalaliDate(Model.CreatedTime)</span>
                     <span><i class="fas fa-comment"></i> @Model.AnswerQuestions.Count پاسخ</span>
                 </div>
             </div>
@@ -88,7 +88,7 @@
                             <img src="~/Images/9b04K1DH2DpNew697kBVLIJ9bdeIISvWAUSb3nW6.webp" alt="آواتار کاربر" />
                             <div class="qd-answer-author-info">
                                 <span class="qd-answer-author-name">@item.Full_Name</span>
-                                <span class="qd-answer-date">@item.CreatedTime</span>
+                                <span class="qd-answer-date">@PersianDateHelper.ToJalaliDateTime(item.CreatedTime)</span>
                             </div>
                         </div>
                         @if (User.Identity.IsAuthenticated)

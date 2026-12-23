@@ -1,16 +1,19 @@
 <footer class="site-footer">
     <div class="container-lg">
-        <!-- CTA band -->
-        <div class="footer-cta">
-            <div class="footer-cta-text">
-                <h3>یادگیری برنامه‌نویسی رو همین امروز شروع کن!</h3>
-                <p>به خانواده ایزی لرن بپیوند و مسیر حرفه‌ای شدن رو با ما قدم به قدم برو.</p>
+        @if (User?.Identity?.IsAuthenticated != true)
+        {
+            <!-- CTA band -->
+            <div class="footer-cta">
+                <div class="footer-cta-text">
+                    <h3>یادگیری برنامه‌نویسی رو همین امروز شروع کن!</h3>
+                    <p>به خانواده ایزی لرن بپیوند و مسیر حرفه‌ای شدن رو با ما قدم به قدم برو.</p>
+                </div>
+                <a asp-controller="Authentication" asp-action="Register" class="footer-cta-btn">
+                    ثبت‌نام رایگان
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8"/></svg>
+                </a>
             </div>
-            <a asp-controller="Authentication" asp-action="Register" class="footer-cta-btn">
-                ثبت‌نام رایگان
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8"/></svg>
-            </a>
-        </div>
+        }
 
         <div class="footer-grid">
             <!-- About / Brand -->

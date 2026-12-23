@@ -29,7 +29,7 @@
 
 <div class="page-card">
     <div class="page-card-header">
-        <span class="page-card-title"><i class="fas fa-users" style="color:var(--primary);margin-left:8px;"></i> مدیریت کاربران</span>
+        <h1 class="page-card-title" style="font-size:1.1rem;margin:0;"><i class="fas fa-users" style="color:var(--primary);margin-left:8px;" aria-hidden="true"></i> مدیریت کاربران</h1>
         <span class="badge badge-primary" id="user-count-badge">@Model.TotalCount کاربر</span>
     </div>
     <div class="page-card-body">
@@ -52,9 +52,10 @@
               id="user-filter-form" class="audit-filterbar" autocomplete="off">
 
             <div class="audit-search-wrap">
-                <i class="fas fa-search audit-search-icon"></i>
+                <i class="fas fa-search audit-search-icon" aria-hidden="true"></i>
                 <input type="text" name="search" id="user-search" value="@currentSearch"
                        placeholder="جستجو در نام، نام کاربری و ایمیل..."
+                       aria-label="جستجو در نام، نام کاربری و ایمیل"
                        class="form-control form-control-sm audit-search-input" />
             </div>
 
@@ -152,8 +153,8 @@
                                     }
                                 </td>
                                 <td data-label="عملیات" style="text-align:center;">
-                                    <a asp-action="Details" asp-route-id="@item.Id" class="btn-action btn-action-view" title="جزئیات و نقش‌ها">
-                                        <i class="fas fa-eye"></i>
+                                    <a asp-action="Details" asp-route-id="@item.Id" class="btn-action btn-action-view" title="جزئیات و نقش‌ها" aria-label="جزئیات و نقش‌های @item.Full_Name">
+                                        <i class="fas fa-eye" aria-hidden="true"></i>
                                     </a>
                                     @if (!isSelf)
                                     {

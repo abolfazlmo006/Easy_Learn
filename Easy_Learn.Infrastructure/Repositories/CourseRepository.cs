@@ -138,7 +138,7 @@ namespace Easy_Learn.Infrastructure.Repositories
         {
             (page, pageSize) = Paging.Normalize(page, pageSize);
 
-            var query = _context.CourseEntityUserEntities.AsNoTracking().Where(c => c.UserId == UserId);
+            var query = _context.CourseEntityUserEntities.AsNoTracking().Where(c => c.UserId == UserId && !c.Course.IsDeleted);
 
             var total = await query.CountAsync(cancellationToken);
 
@@ -159,7 +159,7 @@ namespace Easy_Learn.Infrastructure.Repositories
 
         public async Task<(List<CourseListDto> Items, int Total)> GetRecentByUser(string UserId, int take, CancellationToken cancellationToken = default)
         {
-            var query = _context.CourseEntityUserEntities.AsNoTracking().Where(c => c.UserId == UserId);
+            var query = _context.CourseEntityUserEntities.AsNoTracking().Where(c => c.UserId == UserId && !c.Course.IsDeleted);
 
             var total = await query.CountAsync(cancellationToken);
             var items = await query

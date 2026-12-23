@@ -41,7 +41,7 @@
     </form>
 
     <div class="uds-page-card-header">
-        <div class="uds-page-card-title">
+        <h1 class="uds-page-card-title" style="font-size:inherit;margin:0;">
             <i class="fas fa-bell" style="color:var(--uds-warning)" aria-hidden="true"></i>
             اعلانات شما
             @if (items.Count > 0)
@@ -52,7 +52,7 @@
             {
                 <span class="uds-badge uds-badge-warning" id="unxUnreadBadge">@unreadCount خوانده‌نشده</span>
             }
-        </div>
+        </h1>
         @if (items.Count > 0)
         {
             <div class="unx-head-actions">

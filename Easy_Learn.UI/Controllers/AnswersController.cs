@@ -106,7 +106,7 @@ namespace Easy_Learn.UI.Controllers
                     TempData["Success"] = "پاسخ به‌روزرسانی شد";
                     if (questionId != null)
                     {
-                        return Redirect($"Question/{questionId}");
+                        return Redirect($"/Question/{questionId}");
                     }
                     return Redirect($"/user");
                 }

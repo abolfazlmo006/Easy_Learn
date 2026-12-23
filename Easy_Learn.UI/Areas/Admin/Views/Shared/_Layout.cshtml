@@ -20,7 +20,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.7/dist/sweetalert2.min.css">
     <link rel="stylesheet" href="~/CSS/tokens.css" />
     <link rel="stylesheet" href="~/CSS/global.css" />
-    <link rel="stylesheet" href="~/CSS/admin-dashboard.css" />
+    <link rel="stylesheet" href="~/CSS/admin-dashboard.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/CSS/dark-mode.css" />
     <link rel="stylesheet" href="~/CSS/ui-kit.css" />
     @RenderSection("css", false)
@@ -56,7 +56,7 @@
                 <li><a asp-area="Admin" asp-controller="Audit" asp-action="Index" class="@(isActive("Audit", null) ? "active" : "")" aria-current="@(isActive("Audit", null) ? "page" : null)"><i class="fas fa-clipboard-list" aria-hidden="true"></i> گزارش عملیات</a></li>
                 <li><a href="/"><i class="fas fa-arrow-right-from-bracket"></i> بازگشت به سایت</a></li>
             </ul>
-            <div class="sidebar-footer">EasyLearn Admin · @DateTime.Now.Year</div>
+            <div class="sidebar-footer">پنل مدیریت ایزی‌لرن · @PersianDateHelper.ToJalaliDate(DateTimeOffset.UtcNow).Split('/')[0]</div>
         </aside>
 
         <div class="dashboard-main">

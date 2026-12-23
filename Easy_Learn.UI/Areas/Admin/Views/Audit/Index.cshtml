@@ -50,10 +50,10 @@
 
 <div class="page-card">
     <div class="page-card-header">
-        <span class="page-card-title">
-            <i class="fas fa-clipboard-list" style="color:var(--primary);margin-left:8px;"></i>
+        <h1 class="page-card-title" style="font-size:1.1rem;margin:0;">
+            <i class="fas fa-clipboard-list" style="color:var(--primary);margin-left:8px;" aria-hidden="true"></i>
             گزارش عملیات و خطاها
-        </span>
+        </h1>
         <div style="display:flex;gap:0.5rem;align-items:center;">
             @if (errorCount > 0)
             {
@@ -73,9 +73,10 @@
 
             <!-- Search with icon -->
             <div class="audit-search-wrap">
-                <i class="fas fa-search audit-search-icon"></i>
+                <i class="fas fa-search audit-search-icon" aria-hidden="true"></i>
                 <input type="text" name="q" id="audit-q" value="@ViewBag.Q"
                        placeholder="جستجو در توضیحات و جزییات خطا..."
+                       aria-label="جستجو در توضیحات و جزییات خطا"
                        class="form-control form-control-sm audit-search-input" />
             </div>
 
@@ -107,17 +108,17 @@
 
             <!-- User -->
             <div class="audit-user-wrap">
-                <i class="fas fa-user audit-input-icon"></i>
+                <i class="fas fa-user audit-input-icon" aria-hidden="true"></i>
                 <input type="text" name="user" id="audit-user" value="@ViewBag.User"
-                       placeholder="کاربر..." class="form-control form-control-sm audit-mini-input" />
+                       placeholder="کاربر..." aria-label="فیلتر بر اساس کاربر" class="form-control form-control-sm audit-mini-input" />
             </div>
 
             <!-- Clear button (only when a filter is active) -->
             @if (!string.IsNullOrEmpty(currentType) || currentRange > 0 || !string.IsNullOrEmpty(ViewBag.User as string) || !string.IsNullOrEmpty(ViewBag.Q as string))
             {
                 <a asp-area="Admin" asp-controller="Audit" asp-action="Index"
-                   class="audit-clear-btn" title="حذف همه فیلترها">
-                    <i class="fas fa-rotate-left"></i>
+                   class="audit-clear-btn" title="حذف همه فیلترها" aria-label="حذف همه فیلترها">
+                    <i class="fas fa-rotate-left" aria-hidden="true"></i>
                 </a>
             }
 
@@ -125,8 +126,8 @@
             <a asp-area="Admin" asp-controller="Audit" asp-action="Export"
                asp-route-type="@currentType" asp-route-user="@ViewBag.User"
                asp-route-range="@currentRange" asp-route-q="@ViewBag.Q"
-               class="audit-clear-btn" title="خروجی CSV">
-                <i class="fas fa-file-csv"></i>
+               class="audit-clear-btn" title="خروجی CSV" aria-label="خروجی CSV">
+                <i class="fas fa-file-csv" aria-hidden="true"></i>
             </a>
 
             <!-- spinner -->
@@ -213,13 +214,13 @@
                                     @item.Description
                                 </td>
                                 <td data-label="IP" style="direction:ltr;">@(item.IpAddress ?? "—")</td>
-                                <td data-label="زمان">@item.IranTime.ToString("MM/dd HH:mm:ss")</td>
+                                <td data-label="زمان">@PersianDateHelper.ToJalaliDateTime(new DateTimeOffset(DateTime.SpecifyKind(item.IranTime, DateTimeKind.Utc)))</td>
                                 <td data-label="جزییات" style="text-align:center;">
                                     @if (item.IsError)
                                     {
                                         <a asp-area="Admin" asp-controller="Audit" asp-action="Details" asp-route-id="@item.Id"
-                                           class="btn-action btn-action-view" title="مشاهده جزییات خطا">
-                                            <i class="fas fa-search"></i>
+                                           class="btn-action btn-action-view" title="مشاهده جزییات خطا" aria-label="مشاهده جزییات خطای #@item.Id">
+                                            <i class="fas fa-search" aria-hidden="true"></i>
                                         </a>
                                     }
                                     else

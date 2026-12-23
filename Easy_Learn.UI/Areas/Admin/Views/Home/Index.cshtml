@@ -21,7 +21,7 @@
                 <span class="ad-kicker-dot"></span>
                 <span>پنل مدیریت</span>
                 <span class="ad-kicker-sep">/</span>
-                <span class="ad-kicker-date">@DateTime.Now.ToString("yyyy/MM/dd")</span>
+                <span class="ad-kicker-date">@PersianDateHelper.ToJalaliDate(DateTimeOffset.UtcNow)</span>
             </div>
             <h1 class="ad-hero-title">نمای کلی ایزی‌لرن</h1>
             <p class="ad-hero-sub">کاربران، محتوا، فروش و صف بررسی را از یک نگاه ببینید.</p>
@@ -129,16 +129,17 @@
                     {
                         var height = point.Amount == 0 ? 4 : Math.Max(12, (int)(point.Amount * 100 / maxSale));
                         var share = weekTotal > 0 ? Math.Round((double)point.Amount * 100.0 / (double)weekTotal, 1) : 0;
+                        var jalaliPoint = PersianDateHelper.ToJalaliDate(point.Date);
                         <button type="button" class="ad-bar-item"
-                                data-bar-date="@point.Date.ToString("yyyy/MM/dd")"
+                                data-bar-date="@jalaliPoint"
                                 data-bar-amount="@point.Amount.ToString("N0")"
                                 data-bar-share="@share"
-                                aria-label="فروش تاریخ @point.Date.ToString("yyyy/MM/dd"): @point.Amount.ToString("N0") تومان (@share درصد)">
+                                aria-label="فروش تاریخ @jalaliPoint: @point.Amount.ToString("N0") تومان (@share درصد)">
                             <div class="ad-bar-track">
                                 <div class="ad-bar" style="height:@(height)%"></div>
                             </div>
                             <span class="ad-bar-value">@(point.Amount > 0 ? point.Amount.ToString("N0") : "0")</span>
-                            <span class="ad-bar-label">@point.Date.ToString("MM/dd")</span>
+                            <span class="ad-bar-label">@jalaliPoint.Substring(5)</span>
                         </button>
                     }
                 </div>
@@ -170,7 +171,7 @@
                                         <td class="ad-mono">@order.Id</td>
                                         <td>@order.UserName</td>
                                         <td class="ad-mono">@order.TotalPrice.ToString("N0")</td>
-                                        <td class="ad-mono">@(order.BuyTime?.ToString("yyyy/MM/dd") ?? "-")</td>
+                                        <td class="ad-mono">@(order.BuyTime.HasValue ? PersianDateHelper.ToJalaliDate(order.BuyTime.Value) : "-")</td>
                                         <td>
                                             @if (order.IsPaid)
                                             {
@@ -245,11 +246,16 @@
                                                 <a asp-area="Admin" asp-controller="Course" asp-action="Edit" asp-route-id="@item.Id" class="btn-action btn-action-edit" title="ویرایش دوره" aria-label="ویرایش @item.Name"><i class="fas fa-pen" aria-hidden="true"></i></a>
                                                 @if (!item.IsSuccess)
                                                 {
-                                                    <a asp-area="Admin" asp-controller="Course" asp-action="Verify" asp-route-Id="@item.Id" class="btn-action btn-action-verify" title="تایید دوره" aria-label="تایید @item.Name"><i class="fas fa-check" aria-hidden="true"></i></a>
+                                                    <form asp-area="Admin" asp-controller="Course" asp-action="Verify" asp-route-Id="@item.Id" method="post" class="d-inline">
+                                                        @Html.AntiForgeryToken()
+                                                        <button type="submit" class="btn-action btn-action-verify" title="تایید دوره" aria-label="تایید @item.Name"><i class="fas fa-check" aria-hidden="true"></i></button>
+                                                    </form>
                                                 }
-                                                <a asp-area="Admin" asp-controller="Course" asp-action="Delete" asp-route-Id="@item.Id" class="btn-action btn-action-delete" title="حذف دوره" aria-label="حذف @item.Name"
-                                                   data-confirm-title="حذف دوره"
-                                                   data-confirm="آیا از حذف دوره «@item.Name» مطمئن هستید؟"><i class="fas fa-trash" aria-hidden="true"></i></a>
+                                                <form asp-area="Admin" asp-controller="Course" asp-action="Delete" asp-route-Id="@item.Id" method="post" class="d-inline"
+                                                      onsubmit="return confirm('آیا از حذف دوره «@item.Name» مطمئن هستید؟')">
+                                                    @Html.AntiForgeryToken()
+                                                    <button type="submit" class="btn-action btn-action-delete" title="حذف دوره" aria-label="حذف @item.Name"><i class="fas fa-trash" aria-hidden="true"></i></button>
+                                                </form>
                                             </div>
                                         </div>
                                     </div>
