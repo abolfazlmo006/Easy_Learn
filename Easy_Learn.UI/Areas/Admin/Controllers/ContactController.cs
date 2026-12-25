@@ -110,6 +110,11 @@ namespace Easy_Learn.UI.Areas.Admin.Controllers
             {
                 var response = await _client.AdminUpdateContactStatusAsync(id, status, cancellationToken);
                 TempData[response.SuccessFul ? "Success" : "Error"] = response.Message;
+                if (response.SuccessFul && string.Equals(status, "New", StringComparison.OrdinalIgnoreCase))
+                {
+                    // Returning to Details would immediately auto-mark the message Read again.
+                    return RedirectToAction(nameof(Index));
+                }
             }
             catch (ApiException ex)
             {

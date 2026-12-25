@@ -135,7 +135,7 @@ public sealed class AdminContactControllerTests
         var controller = CreateController(client);
 
         var statusRedirect = Assert.IsType<RedirectToActionResult>(await controller.MarkStatus(5, "New"));
-        Assert.Equal(nameof(ContactController.Details), statusRedirect.ActionName);
+        Assert.Equal(nameof(ContactController.Index), statusRedirect.ActionName);
         Assert.Equal("به‌روزرسانی شد", controller.TempData["Success"]);
 
         var deleteRedirect = Assert.IsType<RedirectToActionResult>(await controller.Delete(5));
