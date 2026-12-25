@@ -383,14 +383,31 @@ html:has(.dashboard-body),
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   border-radius: var(--radius-sm);
   border: none;
   cursor: pointer;
   font-size: 0.85rem;
   transition: var(--transition);
   text-decoration: none;
+}
+
+.btn-action:focus-visible {
+  outline: 2px solid var(--ui-primary, #0f766e);
+  outline-offset: 2px;
+}
+
+/* Secondary buttons placed on light/dark .ad-sheet surfaces need surface-aware contrast. */
+.ad-sheet .ad-hero-btn:not(.ad-hero-btn-ink) {
+  background: var(--ui-surface-2);
+  border-color: var(--ui-border-strong);
+  color: var(--ui-text);
+}
+
+.ad-sheet .ad-hero-btn:not(.ad-hero-btn-ink):hover {
+  background: var(--ui-border);
+  color: var(--ui-text);
 }
 
 .btn-action-edit {

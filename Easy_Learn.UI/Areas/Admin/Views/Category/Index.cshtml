@@ -1,58 +1,83 @@
 @model List<Easy_Learn.UI.ViewModels.CategoryVM.GetCategoryVM>
 @{
     ViewData["Title"] = "مدیریت دسته‌بندی‌ها";
+    var count = Model?.Count ?? 0;
 }
 
-@if (TempData["Success"] != null)
-{
-    <div class="ad-alert ad-alert-success"><i class="fas fa-circle-check"></i> @TempData["Success"]</div>
-}
-@if (TempData["Error"] != null)
-{
-    <div class="ad-alert"><i class="fas fa-triangle-exclamation"></i> @TempData["Error"]</div>
-}
+<div class="ad-dash">
+    <section class="ad-sheet">
+        <header class="ad-sheet-head">
+            <h1 class="ad-sheet-title"><span class="ad-mark" aria-hidden="true"></span> مدیریت دسته‌بندی‌ها</h1>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <span class="ad-sheet-meta">@count دسته‌بندی</span>
+                <a asp-action="Create" class="ad-hero-btn ad-hero-btn-ink">
+                    <i class="fas fa-plus" aria-hidden="true"></i>
+                    <span>افزودن دسته‌بندی</span>
+                </a>
+            </div>
+        </header>
 
-<div class="page-card">
-    <div class="page-card-header">
-        <h1 class="page-card-title" style="font-size:1.1rem;margin:0;"><i class="fas fa-tags" style="color:var(--primary);margin-left:8px;" aria-hidden="true"></i> مدیریت دسته‌بندی‌ها</h1>
-        <a asp-action="Create" class="form-btn-submit" style="font-size:0.85rem;padding:6px 16px;"><i class="fas fa-plus" style="margin-left:4px;" aria-hidden="true"></i> افزودن</a>
-    </div>
-    <div class="page-card-body">
-        <div class="table-responsive">
-        <table class="table-modern">
-            <thead>
-                <tr>
-                    <th>#</th>
-                    <th>عنوان</th>
-                    <th>عملیات</th>
-                </tr>
-            </thead>
-            <tbody>
-                @if (Model != null && Model.Any())
-                {
-                    var i = 1;
-                    @foreach (var item in Model)
-                    {
+        @if (Model != null && Model.Any())
+        {
+            <div class="ad-table-wrap">
+                <table class="ad-table">
+                    <thead>
                         <tr>
-                            <td>@i</td>
-                            <td>@item.Title</td>
-                            <td>
-                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn-sm btn-edit"><i class="fas fa-edit" aria-hidden="true"></i> ویرایش</a>
-                                <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline" onsubmit="return confirm('آیا از حذف این دسته‌بندی مطمئن هستید؟')">
-                                    @Html.AntiForgeryToken()
-                                    <button type="submit" class="btn-sm btn-delete"><i class="fas fa-trash" aria-hidden="true"></i> حذف</button>
-                                </form>
-                            </td>
+                            <th style="width:72px;">#</th>
+                            <th>عنوان</th>
+                            <th>توضیحات</th>
+                            <th style="width:120px;text-align:center;">عملیات</th>
                         </tr>
-                        i++;
-                    }
-                }
-                else
-                {
-                    <tr><td colspan="3" class="text-center">هیچ دسته‌بندی یافت نشد.</td></tr>
-                }
-            </tbody>
-        </table>
-        </div>
-    </div>
+                    </thead>
+                    <tbody>
+                        @{
+                            var i = 1;
+                        }
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="ad-mono">@i</td>
+                                <td class="fw-bold">@item.Title</td>
+                                <td style="max-width:420px;white-space:normal;color:var(--ui-text-muted);">
+                                    @(string.IsNullOrWhiteSpace(item.Description) ? "—" : item.Description)
+                                </td>
+                                <td style="text-align:center;">
+                                    <div class="d-inline-flex align-items-center justify-content-center gap-2">
+                                        <a asp-action="Edit" asp-route-id="@item.Id"
+                                           class="btn-action btn-action-edit"
+                                           title="ویرایش @item.Title"
+                                           aria-label="ویرایش دسته‌بندی @item.Title">
+                                            <i class="fas fa-pen" aria-hidden="true"></i>
+                                        </a>
+                                        <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline m-0"
+                                              onsubmit="return confirm('آیا از حذف این دسته‌بندی مطمئن هستید؟')">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit"
+                                                    class="btn-action btn-action-delete"
+                                                    title="حذف @item.Title"
+                                                    aria-label="حذف دسته‌بندی @item.Title">
+                                                <i class="fas fa-trash" aria-hidden="true"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            i++;
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="ad-sheet-body text-center py-5" style="color:var(--ui-text-muted);">
+                <i class="fas fa-tags fa-2x mb-3" style="opacity:0.45;" aria-hidden="true"></i>
+                <p class="mb-3">هنوز دسته‌بندی ثبت نشده است.</p>
+                <a asp-action="Create" class="ad-hero-btn ad-hero-btn-ink">
+                    <i class="fas fa-plus" aria-hidden="true"></i>
+                    <span>اولین دسته‌بندی را اضافه کنید</span>
+                </a>
+            </div>
+        }
+    </section>
 </div>
