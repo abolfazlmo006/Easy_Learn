@@ -47,6 +47,7 @@
                 <li class="sidebar-nav-label">کاربران</li>
                 <li><a asp-area="Admin" asp-controller="User" asp-action="Index" class="@(isActive("User", null) ? "active" : "")" aria-current="@(isActive("User", null) ? "page" : null)"><i class="fas fa-users" aria-hidden="true"></i> کاربران</a></li>
                 <li><a asp-area="Admin" asp-controller="Home" asp-action="Requests" class="@(isActive("Home", "Requests") ? "active" : "")" aria-current="@(isActive("Home", "Requests") ? "page" : null)"><i class="fas fa-chalkboard-user" aria-hidden="true"></i> درخواست‌های تدریس</a></li>
+                <li><a asp-area="Admin" asp-controller="Contact" asp-action="Index" class="@(isActive("Contact", null) ? "active" : "")" aria-current="@(isActive("Contact", null) ? "page" : null)"><i class="fas fa-envelope" aria-hidden="true"></i> پیام‌های تماس</a></li>
 
                 <li class="sidebar-nav-label">مالی</li>
                 <li><a asp-area="Admin" asp-controller="Order" asp-action="Index" class="@(isActive("Order", null) ? "active" : "")" aria-current="@(isActive("Order", null) ? "page" : null)"><i class="fas fa-receipt" aria-hidden="true"></i> سفارش‌ها</a></li>

@@ -1,0 +1,159 @@
+@model Easy_Learn.UI.ViewModels.AdminVM.AdminContactDetailVM
+@{
+    ViewData["Title"] = $"جزئیات پیام #{Model.Id}";
+
+    string StatusLabel(string status) => status switch
+    {
+        "New" => "جدید",
+        "Read" => "خوانده‌شده",
+        "Replied" => "پاسخ‌داده‌شده",
+        _ => status
+    };
+
+    string StatusPillClass(string status) => status switch
+    {
+        "New" => "ad-pill ad-pill-warn",
+        "Replied" => "ad-pill ad-pill-success",
+        _ => "ad-pill"
+    };
+}
+
+<div class="ad-dash">
+    <section class="ad-hero ad-hero-sm">
+        <div class="ad-kicker">
+            <span class="ad-kicker-dot"></span>
+            <span>پیام‌های تماس</span>
+            <span class="ad-kicker-sep">/</span>
+            <span class="ad-kicker-date">#@Model.Id</span>
+        </div>
+        <div class="ad-hero-main">
+            <h1 class="ad-hero-title">@Model.Subject</h1>
+            <p class="ad-hero-sub">@Model.FullName · @Model.Email · @PersianDateHelper.ToJalaliDate(Model.CreatedAt)</p>
+        </div>
+        <div class="ad-hero-actions">
+            <a asp-action="Index" class="ad-hero-btn"><i class="fas fa-arrow-right" aria-hidden="true"></i> بازگشت</a>
+
+            @if (Model.Status == "Read")
+            {
+                <form asp-action="MarkStatus" method="post" class="ad-inline-form">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <input type="hidden" name="status" value="New" />
+                    <button type="submit" class="ad-hero-btn"><i class="fas fa-envelope" aria-hidden="true"></i> علامت به‌عنوان جدید</button>
+                </form>
+            }
+
+            <form asp-action="Delete" method="post" class="ad-inline-form">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.Id" />
+                <button type="submit" class="ad-hero-btn ad-btn-danger"
+                        onclick="return confirm('آیا از حذف این پیام مطمئن هستید؟')">
+                    <i class="fas fa-trash" aria-hidden="true"></i> حذف پیام
+                </button>
+            </form>
+        </div>
+        <div class="ad-hero-rail">
+            <div class="ad-rail-item">
+                <span class="@StatusPillClass(Model.Status)">@StatusLabel(Model.Status)</span>
+                <span class="ad-rail-label">وضعیت</span>
+            </div>
+            <div class="ad-rail-item">
+                <span class="ad-rail-num">@PersianDateHelper.ToJalaliDate(Model.CreatedAt)</span>
+                <span class="ad-rail-label">تاریخ دریافت</span>
+            </div>
+            <div class="ad-rail-item">
+                <span class="ad-rail-num">@(Model.RepliedAt.HasValue ? PersianDateHelper.ToJalaliDate(Model.RepliedAt.Value) : "—")</span>
+                <span class="ad-rail-label">تاریخ پاسخ</span>
+            </div>
+        </div>
+    </section>
+
+    <div class="ad-grid ad-grid-detail">
+        <div class="ad-main">
+            <!-- Message body (ALWAYS plain text, never Html.Raw) -->
+            <section class="ad-sheet">
+                <header class="ad-sheet-head">
+                    <h2 class="ad-sheet-title"><span class="ad-mark"></span> متن پیام</h2>
+                </header>
+                <div class="ad-sheet-body">
+                    <div style="white-space:pre-wrap;line-height:1.95;font-size:0.96rem;overflow-wrap:anywhere;">@Model.Message</div>
+                </div>
+            </section>
+
+            @if (!string.IsNullOrWhiteSpace(Model.AdminReply))
+            {
+                <section class="ad-sheet">
+                    <header class="ad-sheet-head">
+                        <h2 class="ad-sheet-title"><span class="ad-mark"></span> پاسخ ارسال‌شده</h2>
+                        <span class="ad-sheet-meta">
+                            @(Model.RepliedBy ?? "مدیر")
+                            @if (Model.RepliedAt.HasValue)
+                            {
+                                @($" · {PersianDateHelper.ToJalaliDate(Model.RepliedAt.Value)}")
+                            }
+                        </span>
+                    </header>
+                    <div class="ad-sheet-body">
+                        <div style="white-space:pre-wrap;line-height:1.95;font-size:0.96rem;overflow-wrap:anywhere;">@Model.AdminReply</div>
+                    </div>
+                </section>
+            }
+
+            <!-- Reply via Email -->
+            <section class="ad-sheet">
+                <header class="ad-sheet-head">
+                    <h2 class="ad-sheet-title"><span class="ad-mark"></span> @(string.IsNullOrWhiteSpace(Model.AdminReply) ? "ارسال پاسخ با ایمیل" : "ارسال پاسخ جدید با ایمیل")</h2>
+                </header>
+                <div class="ad-sheet-body">
+                    <form asp-action="Reply" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <div class="mb-3">
+                            <label for="replyMessage" class="form-label fw-bold">متن پاسخ (به @Model.Email ارسال می‌شود)</label>
+                            <textarea id="replyMessage" name="replyMessage" class="form-control" rows="6"
+                                      minlength="5" maxlength="4000" required
+                                      placeholder="پاسخ خود را بنویسید..."></textarea>
+                            <div class="form-text">حداقل ۵ نویسه. این پاسخ از طریق ایمیل برای فرستنده ارسال می‌شود.</div>
+                        </div>
+                        <button type="submit" class="ad-hero-btn ad-hero-btn-ink">
+                            <i class="fas fa-paper-plane" aria-hidden="true"></i> ارسال پاسخ با ایمیل
+                        </button>
+                    </form>
+                </div>
+            </section>
+        </div>
+
+        <aside class="ad-side">
+            <section class="ad-sheet">
+                <header class="ad-sheet-head">
+                    <h2 class="ad-sheet-title"><span class="ad-mark"></span> اطلاعات فرستنده</h2>
+                </header>
+                <div class="ad-sheet-body" style="display:flex;flex-direction:column;gap:12px;">
+                    <div>
+                        <div class="ad-sub">نام و نام خانوادگی</div>
+                        <div class="ad-cell-main">@Model.FullName</div>
+                    </div>
+                    <div>
+                        <div class="ad-sub">ایمیل</div>
+                        <a href="mailto:@Model.Email" dir="ltr" class="ad-cell-main">@Model.Email</a>
+                    </div>
+                    <div>
+                        <div class="ad-sub">شماره تماس</div>
+                        @if (!string.IsNullOrWhiteSpace(Model.Phone))
+                        {
+                            <a href="tel:@Model.Phone" dir="ltr" class="ad-cell-main">@Model.Phone</a>
+                        }
+                        else
+                        {
+                            <div class="ad-cell-main">—</div>
+                        }
+                    </div>
+                    <div>
+                        <div class="ad-sub">نوع کاربر</div>
+                        <div class="ad-cell-main">@(string.IsNullOrWhiteSpace(Model.UserId) ? "کاربر مهمان" : "کاربر عضو")</div>
+                    </div>
+                </div>
+            </section>
+        </aside>
+    </div>
+</div>

@@ -1,0 +1,126 @@
+@model Easy_Learn.UI.ViewModels.Common.PagedViewModel<Easy_Learn.UI.ViewModels.AdminVM.AdminContactListVM>
+@{
+    ViewData["Title"] = "پیام‌های تماس";
+    var currentSearch = ViewBag.Search as string ?? "";
+    var currentStatus = ViewBag.Status as string ?? "";
+    var hasFilter = !string.IsNullOrEmpty(currentSearch) || !string.IsNullOrEmpty(currentStatus);
+
+    string StatusLabel(string status) => status switch
+    {
+        "New" => "جدید",
+        "Read" => "خوانده‌شده",
+        "Replied" => "پاسخ‌داده‌شده",
+        _ => status
+    };
+
+    string StatusPillClass(string status) => status switch
+    {
+        "New" => "ad-pill ad-pill-warn",
+        "Replied" => "ad-pill ad-pill-success",
+        _ => "ad-pill"
+    };
+}
+
+<div class="ad-dash">
+    @if (ViewBag.Error != null)
+    {
+        <div class="ad-alert"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i> @ViewBag.Error</div>
+    }
+
+    <section class="ad-sheet">
+        <header class="ad-sheet-head">
+            <h1 class="ad-sheet-title"><span class="ad-mark"></span> پیام‌های تماس</h1>
+            <span class="ad-sheet-meta">@Model.TotalCount پیام</span>
+        </header>
+
+        <div class="ad-sheet-body">
+            <!-- Filters -->
+            <form method="get" asp-area="Admin" asp-controller="Contact" asp-action="Index" class="ad-filter" autocomplete="off">
+                <div class="ad-filter-field ad-filter-search">
+                    <i class="fas fa-search" aria-hidden="true"></i>
+                    <input type="text" name="search" value="@currentSearch" class="form-control form-control-sm"
+                           placeholder="جستجو در نام، ایمیل یا موضوع..." aria-label="جستجو در نام، ایمیل یا موضوع" />
+                </div>
+
+                <div class="ad-filter-field">
+                    <label for="contact-status" class="ad-filter-label">وضعیت</label>
+                    <select id="contact-status" name="status" class="form-select form-select-sm">
+                        <option value="" selected="@(string.IsNullOrEmpty(currentStatus))">همه</option>
+                        <option value="New" selected="@(currentStatus == "New")">جدید</option>
+                        <option value="Read" selected="@(currentStatus == "Read")">خوانده‌شده</option>
+                        <option value="Replied" selected="@(currentStatus == "Replied")">پاسخ‌داده‌شده</option>
+                    </select>
+                </div>
+
+                <div class="ad-filter-actions">
+                    <button type="submit" class="ad-hero-btn ad-hero-btn-ink"><i class="fas fa-filter" aria-hidden="true"></i> اعمال</button>
+                    @if (hasFilter)
+                    {
+                        <a asp-area="Admin" asp-controller="Contact" asp-action="Index" class="ad-hero-btn"><i class="fas fa-rotate-left" aria-hidden="true"></i> پاک کردن</a>
+                    }
+                </div>
+            </form>
+
+            @if (Model.Items.Any())
+            {
+                <div class="ad-table-wrap">
+                    <table class="ad-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>فرستنده</th>
+                                <th>موضوع</th>
+                                <th>تاریخ</th>
+                                <th>وضعیت</th>
+                                <th>عملیات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.Items)
+                            {
+                                <tr>
+                                    <td class="ad-mono">@item.Id</td>
+                                    <td>
+                                        <span class="ad-cell-main">@item.FullName</span>
+                                        <span class="ad-sub" dir="ltr">@item.Email</span>
+                                    </td>
+                                    <td>@item.Subject</td>
+                                    <td class="ad-mono">@PersianDateHelper.ToJalaliDate(item.CreatedAt)</td>
+                                    <td>
+                                        <span class="@StatusPillClass(item.Status)">@StatusLabel(item.Status)</span>
+                                    </td>
+                                    <td>
+                                        <div class="ad-actions-inline" style="display:inline-flex;gap:6px;align-items:center;">
+                                            <a asp-area="Admin" asp-controller="Contact" asp-action="Details" asp-route-id="@item.Id"
+                                               class="btn-action btn-action-view" title="مشاهده و پاسخ" aria-label="مشاهده پیام #@item.Id">
+                                                <i class="fas fa-eye" aria-hidden="true"></i>
+                                            </a>
+                                            <form asp-area="Admin" asp-controller="Contact" asp-action="Delete" method="post" class="ad-inline-form">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@item.Id" />
+                                                <button type="submit" class="btn-action btn-action-delete" title="حذف پیام"
+                                                        aria-label="حذف پیام #@item.Id"
+                                                        onclick="return confirm('آیا از حذف این پیام مطمئن هستید؟')">
+                                                    <i class="fas fa-trash" aria-hidden="true"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <partial name="_Pagination" model="Model" />
+            }
+            else
+            {
+                <div class="ad-empty" style="text-align:center;padding:40px 16px;">
+                    <i class="fas fa-inbox fa-2x mb-2" aria-hidden="true" style="opacity:0.5;"></i>
+                    <p class="mb-0">@(hasFilter ? "پیامی با این فیلتر یافت نشد." : "هنوز پیام تماسی ثبت نشده است.")</p>
+                </div>
+            }
+        </div>
+    </section>
+</div>
