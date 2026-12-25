@@ -28,5 +28,6 @@ namespace Easy_Learn.Application.Contracts
         ICommentReactionRepository CommentReaction { get; }
         IAuditLogRepository AuditLog { get; }
         IRefreshTokenRepository RefreshToken { get; }
+        IContactMessageRepository ContactMessage { get; }
     }
 }

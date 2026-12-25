@@ -26,6 +26,7 @@ namespace Easy_Learn.Infrastructure.Repositories
             CommentReaction = new CommentReactionRepository(_context);
             AuditLog = new AuditLogRepository(_context);
             RefreshToken = new RefreshTokenRepository(_context);
+            ContactMessage = new ContactMessageRepository(_context);
         }
 
         public IUserRepository User { get; private set; }
@@ -46,6 +47,7 @@ namespace Easy_Learn.Infrastructure.Repositories
         public ICommentReactionRepository CommentReaction { get; private set; }
         public IAuditLogRepository AuditLog { get; private set; }
         public IRefreshTokenRepository RefreshToken { get; private set; }
+        public IContactMessageRepository ContactMessage { get; private set; }
 
 
 
