@@ -3,6 +3,7 @@ using Easy_Learn.UI.Models;
 using Easy_Learn.UI.Services;
 using Easy_Learn.UI.Services.Base;
 using Easy_Learn.UI.ViewModels.Common;
+using Easy_Learn.UI.ViewModels.ContactVM;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
@@ -159,6 +160,72 @@ namespace Easy_Learn.UI.Controllers
                 SecondaryUrl = Url.Action("Index", "Course")
             });
         }
+
+        [HttpGet("Contact")]
+        public async Task<IActionResult> Contact(CancellationToken cancellationToken = default)
+        {
+            var vm = new ContactFormVM();
+
+            if (User?.Identity?.IsAuthenticated == true)
+            {
+                try
+                {
+                    var profile = await _client.GetUserProfileFullAsync(cancellationToken);
+                    if (profile != null)
+                    {
+                        vm.FullName = profile.Full_Name ?? string.Empty;
+                        vm.Email = profile.Email ?? string.Empty;
+                    }
+                }
+                catch
+                {
+                    // Auto-fill is best-effort; never block rendering the contact page.
+                    vm.FullName = User.FindFirstValue(ClaimTypes.GivenName) ?? string.Empty;
+                }
+            }
+
+            return View(vm);
+        }
+
+        [HttpPost("Contact")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Contact(ContactFormVM vm, CancellationToken cancellationToken = default)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(vm);
+            }
+
+            try
+            {
+                await _client.SubmitContactAsync(new ContactSubmitRequestDto
+                {
+                    FullName = vm.FullName,
+                    Email = vm.Email,
+                    Phone = vm.Phone,
+                    Subject = vm.Subject,
+                    Message = vm.Message,
+                    Website = vm.Website
+                }, cancellationToken);
+            }
+            catch (ApiException ex)
+            {
+                ModelState.AddModelError(string.Empty, ex.ToUserMessage());
+                return View(vm);
+            }
+
+            return View("ContactSuccess", new ResultMessageVM
+            {
+                Title = "پیام شما ثبت شد",
+                Message = "پیام شما با موفقیت دریافت شد. تیم پشتیبانی ایزی‌لرن آن را بررسی می‌کند و در اسرع وقت از طریق ایمیل با شما تماس می‌گیرد.",
+                Icon = "fa-envelope-circle-check",
+                PrimaryText = "بازگشت به خانه",
+                PrimaryUrl = Url.Action("Index", "Home"),
+                SecondaryText = "مشاهده دوره‌ها",
+                SecondaryUrl = Url.Action("Index", "Course")
+            });
+        }
+
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
         {

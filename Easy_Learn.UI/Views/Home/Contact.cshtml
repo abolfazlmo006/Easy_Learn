@@ -1,0 +1,182 @@
+@model Easy_Learn.UI.ViewModels.ContactVM.ContactFormVM
+@{
+    ViewData["Title"] = "تماس با ما | پشتیبانی ایزی لرن";
+    ViewData["MetaDescription"] = "ارتباط با تیم پشتیبانی ایزی لرن. سوالات، پیشنهادها و درخواست‌های همکاری خود را از طریق فرم تماس ارسال کنید.";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section css {
+    <link href="~/CSS/contact.css" rel="stylesheet" asp-append-version="true" />
+}
+
+<section class="ct-page" aria-labelledby="contact-heading">
+    <div class="container-lg">
+        <header class="ct-hero">
+            <div class="ct-kicker">
+                <i class="fas fa-paper-plane" aria-hidden="true"></i>
+                <span>ارتباط مستقیم با پشتیبانی</span>
+            </div>
+            <h1 id="contact-heading" class="ct-title">تماس با ما</h1>
+            <p class="ct-subtitle">
+                سوالی درباره دوره‌ها، پرداخت، یا همکاری با ایزی‌لرن دارید؟ پیام خود را ارسال کنید تا در کوتاه‌ترین زمان پاسخ دهیم.
+            </p>
+        </header>
+
+        <div class="ct-grid">
+            <!-- Form Card -->
+            <div class="ct-card ct-form-card">
+                <div class="ct-card-head">
+                    <h2 class="ct-card-title">ارسال پیام</h2>
+                    <span class="ct-card-note">فیلدهای دارای <span class="ct-req" aria-hidden="true">*</span> الزامی هستند</span>
+                </div>
+
+                <form asp-controller="Home" asp-action="Contact" method="post" class="ct-form" id="contactForm" novalidate>
+                    @Html.AntiForgeryToken()
+
+                    <div asp-validation-summary="ModelOnly" class="ct-alert-error" role="alert"></div>
+
+                    <!-- Honeypot field (hidden from real users & screen readers) -->
+                    <div class="ct-hp" aria-hidden="true">
+                        <label for="Website">Website</label>
+                        <input asp-for="Website" type="text" id="Website" tabindex="-1" autocomplete="off" />
+                    </div>
+
+                    <div class="ct-row">
+                        <div class="ct-field">
+                            <label asp-for="FullName" class="ct-label">
+                                نام و نام خانوادگی <span class="ct-req" aria-hidden="true">*</span>
+                            </label>
+                            <input asp-for="FullName" class="ct-input" autocomplete="name" placeholder="مثلاً: علی رضایی" required />
+                            <span asp-validation-for="FullName" class="ct-error"></span>
+                        </div>
+
+                        <div class="ct-field">
+                            <label asp-for="Email" class="ct-label">
+                                ایمیل <span class="ct-req" aria-hidden="true">*</span>
+                            </label>
+                            <input asp-for="Email" type="email" dir="ltr" class="ct-input ct-input-ltr" autocomplete="email" placeholder="you@example.com" required />
+                            <span asp-validation-for="Email" class="ct-error"></span>
+                        </div>
+                    </div>
+
+                    <div class="ct-row">
+                        <div class="ct-field">
+                            <label asp-for="Phone" class="ct-label">
+                                شماره تماس <span class="ct-opt">(اختیاری)</span>
+                            </label>
+                            <input asp-for="Phone" type="tel" dir="ltr" class="ct-input ct-input-ltr" autocomplete="tel" placeholder="09121234567" />
+                            <span asp-validation-for="Phone" class="ct-error"></span>
+                        </div>
+
+                        <div class="ct-field">
+                            <label asp-for="Subject" class="ct-label">
+                                موضوع <span class="ct-req" aria-hidden="true">*</span>
+                            </label>
+                            <input asp-for="Subject" class="ct-input" placeholder="مثلاً: راهنمایی برای انتخاب دوره" required />
+                            <span asp-validation-for="Subject" class="ct-error"></span>
+                        </div>
+                    </div>
+
+                    <div class="ct-field">
+                        <div class="ct-label-row">
+                            <label asp-for="Message" class="ct-label">
+                                متن پیام <span class="ct-req" aria-hidden="true">*</span>
+                            </label>
+                            <span class="ct-counter" id="messageCounter" aria-live="polite">0 / 4000</span>
+                        </div>
+                        <textarea asp-for="Message" class="ct-textarea" rows="6" maxlength="4000"
+                                  placeholder="توضیحات کامل پیام یا پرسش خود را بنویسید..."
+                                  aria-describedby="messageCounter messageHint" required></textarea>
+                        <small id="messageHint" class="ct-hint">حداقل ۱۰ نویسه بنویسید تا بهتر بتوانیم راهنمایی‌تان کنیم.</small>
+                        <span asp-validation-for="Message" class="ct-error"></span>
+                    </div>
+
+                    <div class="ct-actions">
+                        <button type="submit" class="ct-submit" id="contactSubmitBtn">
+                            <i class="fas fa-paper-plane" aria-hidden="true"></i>
+                            <span>ارسال پیام</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Support Info Sidebar -->
+            <aside class="ct-aside" aria-label="راه‌های ارتباطی دیگر">
+                <div class="ct-card ct-info-card">
+                    <h2 class="ct-card-title">اطلاعات پشتیبانی</h2>
+                    <p class="ct-aside-desc">می‌توانید از طریق راه‌های زیر نیز با ما در ارتباط باشید:</p>
+
+                    <ul class="ct-info-list">
+                        <li class="ct-info-item">
+                            <span class="ct-info-icon" aria-hidden="true"><i class="fas fa-phone"></i></span>
+                            <div>
+                                <strong>تلفن پشتیبانی</strong>
+                                <a href="tel:09121234567" dir="ltr" class="ct-info-link">۰۹۱۲-۱۲۳۴۵۶۷</a>
+                            </div>
+                        </li>
+                        <li class="ct-info-item">
+                            <span class="ct-info-icon" aria-hidden="true"><i class="fas fa-envelope"></i></span>
+                            <div>
+                                <strong>ایمیل</strong>
+                                <a href="mailto:abolfazlmohamadi690@gmail.com" dir="ltr" class="ct-info-link">abolfazlmohamadi690@gmail.com</a>
+                            </div>
+                        </li>
+                        <li class="ct-info-item">
+                            <span class="ct-info-icon" aria-hidden="true"><i class="fas fa-clock"></i></span>
+                            <div>
+                                <strong>زمان پاسخ‌گویی</strong>
+                                <span>شنبه تا پنج‌شنبه، ۹ تا ۱۸</span>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="ct-card ct-quick-card">
+                    <div class="ct-quick-icon" aria-hidden="true"><i class="fas fa-chalkboard-user"></i></div>
+                    <h3>قصد تدریس دارید؟</h3>
+                    <p>اگر می‌خواهید به جمع مدرسان ایزی‌لرن بپیوندید، از فرم درخواست تدریس استفاده کنید.</p>
+                    <a asp-controller="Home" asp-action="RequestTeacher" class="ct-quick-link">
+                        رفتن به فرم تدریس
+                        <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                    </a>
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            var message = document.getElementById('Message');
+            var counter = document.getElementById('messageCounter');
+            var form = document.getElementById('contactForm');
+            var submitBtn = document.getElementById('contactSubmitBtn');
+
+            function updateCount() {
+                if (!message || !counter) return;
+                var len = message.value.length;
+                counter.textContent = len + ' / 4000';
+                counter.classList.toggle('ct-counter--warn', len >= 3800);
+            }
+
+            if (message && counter) {
+                message.addEventListener('input', updateCount);
+                updateCount();
+            }
+
+            if (form && submitBtn) {
+                form.addEventListener('submit', function () {
+                    if (window.jQuery && !window.jQuery(form).valid()) {
+                        return;
+                    }
+                    submitBtn.disabled = true;
+                    submitBtn.classList.add('ct-submit--loading');
+                    var label = submitBtn.querySelector('span');
+                    if (label) label.textContent = 'در حال ارسال...';
+                });
+            }
+        })();
+    </script>
+}

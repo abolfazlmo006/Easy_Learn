@@ -8,6 +8,7 @@
     var isHome = string.Equals(currentController, "Home", StringComparison.OrdinalIgnoreCase) && string.Equals(currentAction, "Index", StringComparison.OrdinalIgnoreCase);
     var isCourses = string.Equals(currentController, "Course", StringComparison.OrdinalIgnoreCase);
     var isRequestTeacher = string.Equals(currentController, "Home", StringComparison.OrdinalIgnoreCase) && string.Equals(currentAction, "RequestTeacher", StringComparison.OrdinalIgnoreCase);
+    var isContact = string.Equals(currentController, "Home", StringComparison.OrdinalIgnoreCase) && string.Equals(currentAction, "Contact", StringComparison.OrdinalIgnoreCase);
     var isAuthenticated = User.Identity?.IsAuthenticated == true;
     var unreadNotifications = isAuthenticated ? await _notificationBadge.GetUnreadCountAsync(User) : 0;
     var cartCount = isAuthenticated ? await _cartBadge.GetItemCountAsync(User, Context.RequestAborted) : 0;
@@ -48,6 +49,9 @@
                     </li>
                     <li class="nav-item">
                         <a class="nav-link @(isRequestTeacher ? "active" : "")" aria-current="@(isRequestTeacher ? "page" : null)" asp-controller="Home" asp-action="RequestTeacher">تدریس در ایزی لرن</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(isContact ? "active" : "")" aria-current="@(isContact ? "page" : null)" asp-controller="Home" asp-action="Contact">تماس با ما</a>
                     </li>
                 </ul>
 
