@@ -1,6 +1,7 @@
 using Easy_Learn.Application.DTOs.AnswerQuestionDto;
 using Easy_Learn.Application.DTOs.Category;
 using Easy_Learn.Application.DTOs.CommentDto;
+using Easy_Learn.Application.DTOs.ContactDto;
 using Easy_Learn.Application.DTOs.CourseDto;
 using Easy_Learn.Application.DTOs.QuestionCourseDto;
 using Easy_Learn.Application.DTOs.TeacherDto;
@@ -154,6 +155,24 @@ namespace Easy_Learn.Application.Mapping_Profile
                 .ForMember(d => d.QuestionCourse, o => o.Ignore())
                 .ForMember(d => d.UserId, o => o.Ignore())
                 .ForMember(d => d.User, o => o.Ignore());
+
+            // -------------------------------------------------- contact messages
+            CreateMap<CreateContactMessageDto, ContactMessageEntity>()
+                .ForMember(d => d.FullName, o => o.MapFrom(s => s.FullName.Trim()))
+                .ForMember(d => d.Email, o => o.MapFrom(s => s.Email.Trim()))
+                .ForMember(d => d.Phone, o => o.MapFrom(s => string.IsNullOrWhiteSpace(s.Phone) ? null : s.Phone.Trim()))
+                .ForMember(d => d.Subject, o => o.MapFrom(s => s.Subject.Trim()))
+                .ForMember(d => d.Message, o => o.MapFrom(s => s.Message.Trim()))
+                .ForMember(d => d.Id, o => o.Ignore())
+                .ForMember(d => d.UserId, o => o.Ignore())
+                .ForMember(d => d.Status, o => o.Ignore())
+                .ForMember(d => d.CreatedAt, o => o.Ignore())
+                .ForMember(d => d.ReadAt, o => o.Ignore())
+                .ForMember(d => d.AdminReply, o => o.Ignore())
+                .ForMember(d => d.RepliedAt, o => o.Ignore())
+                .ForMember(d => d.RepliedBy, o => o.Ignore())
+                .ForMember(d => d.IsDeleted, o => o.Ignore())
+                .ForMember(d => d.DeletedAt, o => o.Ignore());
         }
     }
 }
