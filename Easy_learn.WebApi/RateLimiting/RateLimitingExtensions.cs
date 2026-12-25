@@ -20,8 +20,13 @@ public static class RateLimitingExtensions
     /// <summary>Policy applied to the authentication controller.</summary>
     public const string AuthPolicy = "auth";
 
+    /// <summary>Policy applied to the public contact form submission endpoint.</summary>
+    public const string ContactPolicy = "contact";
+
     public const string AuthPermitLimitKey = "RateLimiting:Auth:PermitLimit";
     public const string AuthWindowSecondsKey = "RateLimiting:Auth:WindowSeconds";
+    public const string ContactPermitLimitKey = "RateLimiting:Contact:PermitLimit";
+    public const string ContactWindowSecondsKey = "RateLimiting:Contact:WindowSeconds";
     public const string GeneralTokenLimitKey = "RateLimiting:General:TokenLimit";
     public const string GeneralTokensPerPeriodKey = "RateLimiting:General:TokensPerPeriod";
     public const string GeneralReplenishmentSecondsKey = "RateLimiting:General:ReplenishmentSeconds";
@@ -32,6 +37,8 @@ public static class RateLimitingExtensions
     // slowing brute force - Identity's per-account lockout caps password guessing.
     private const int DefaultAuthPermitLimit = 30;
     private const int DefaultAuthWindowSeconds = 60;
+    private const int DefaultContactPermitLimit = 5;
+    private const int DefaultContactWindowSeconds = 60;
     private const int DefaultGeneralTokenLimit = 60;
     private const int DefaultGeneralTokensPerPeriod = 30;
     private const int DefaultGeneralReplenishmentSeconds = 60;
@@ -44,6 +51,8 @@ public static class RateLimitingExtensions
     {
         var authPermitLimit = Positive(configuration, AuthPermitLimitKey, DefaultAuthPermitLimit);
         var authWindowSeconds = Positive(configuration, AuthWindowSecondsKey, DefaultAuthWindowSeconds);
+        var contactPermitLimit = Positive(configuration, ContactPermitLimitKey, DefaultContactPermitLimit);
+        var contactWindowSeconds = Positive(configuration, ContactWindowSecondsKey, DefaultContactWindowSeconds);
         var generalTokenLimit = Positive(configuration, GeneralTokenLimitKey, DefaultGeneralTokenLimit);
         var generalTokensPerPeriod = Positive(configuration, GeneralTokensPerPeriodKey, DefaultGeneralTokensPerPeriod);
         var generalReplenishmentSeconds = Positive(configuration, GeneralReplenishmentSecondsKey, DefaultGeneralReplenishmentSeconds);
@@ -75,6 +84,18 @@ public static class RateLimitingExtensions
                     {
                         PermitLimit = authPermitLimit,
                         Window = TimeSpan.FromSeconds(authWindowSeconds),
+                        QueueLimit = 0,
+                        AutoReplenishment = true
+                    }));
+
+            // Public contact form: stricter fixed window per caller to deter spam floods.
+            options.AddPolicy(ContactPolicy, httpContext =>
+                RateLimitPartition.GetFixedWindowLimiter(
+                    PartitionKey(httpContext),
+                    _ => new FixedWindowRateLimiterOptions
+                    {
+                        PermitLimit = contactPermitLimit,
+                        Window = TimeSpan.FromSeconds(contactWindowSeconds),
                         QueueLimit = 0,
                         AutoReplenishment = true
                     }));
