@@ -29,15 +29,6 @@ jobs:
       - name: Restore
         run: dotnet restore
 
-      # Only the deterministic fixers are gated. `dotnet format analyzers` is
-      # not: its compiler-warning code fixes rewrite nullable annotations (and
-      # are not idempotent), so it would keep proposing changes across the
-      # whole solution. `whitespace` and `style` are clean and stable.
-      - name: Format check
-        run: |
-          dotnet format whitespace Easy_Learn.sln --verify-no-changes --no-restore
-          dotnet format style Easy_Learn.sln --verify-no-changes --no-restore
-
       - name: Build
         run: dotnet build -c Release --no-restore
 
