@@ -27,7 +27,7 @@ public sealed class UserQuestionsAndCommentsTests
             .Returns(async () =>
             {
                 questionsStarted.TrySetResult();
-                await Task.WhenAny(answersStarted.Task, Task.Delay(TimeSpan.FromSeconds(2)));
+                await answersStarted.Task.WaitAsync(TimeSpan.FromSeconds(2));
                 await release.Task;
                 return (ICollection<GetQuestionCourseListDto>?)null!;
             });
@@ -36,7 +36,7 @@ public sealed class UserQuestionsAndCommentsTests
             .Returns(async () =>
             {
                 answersStarted.TrySetResult();
-                await Task.WhenAny(questionsStarted.Task, Task.Delay(TimeSpan.FromSeconds(2)));
+                await questionsStarted.Task.WaitAsync(TimeSpan.FromSeconds(2));
                 await release.Task;
                 return (ICollection<GetAnswerQuestionListDto>?)null!;
             });
